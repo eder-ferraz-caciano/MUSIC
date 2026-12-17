@@ -1,5 +1,5 @@
-import { noteName, type NoteName, type PitchClass } from './notes'
-import { pitchClassAt, type StringNumber } from './tuning'
+import { noteName, type NoteName, type PitchClass } from './notas'
+import { pitchClassAt, type StringNumber } from './afinacao'
 
 // #region Modelo único de posição e nota no braço
 

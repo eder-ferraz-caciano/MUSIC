@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import Fretboard from '../../components/Fretboard.vue'
+import Fretboard from '../../../componentes/BracoGuitarra.vue'
 import { useRouter } from 'vue-router'
-import { useProgressStore } from '../../store/progress'
+import { useProgressStore } from '../../../compartilhado/progresso.estado'
 import { Play, Music, CheckCircle } from 'lucide-vue-next'
-import { audio } from '../../utils/audio'
-import { chordDefinitions, openChordDefinitions } from '../../data/chords'
-import TopNav from '../../components/TopNav.vue'
+import { audio } from '../../../compartilhado/audio'
+import { chordDefinitions, openChordDefinitions } from './acordes.dados'
+import TopNav from '../../../componentes/MenuTopo.vue'
 
 audio.setPreset('steel')
 
@@ -57,7 +57,7 @@ const playCurrentChord = async () => {
 
 const completeLesson = () => {
     store.markLessonComplete('chords')
-    router.push('/dashboard')
+    router.push('/painel')
 }
 </script>
 

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import Fretboard from '../../components/Fretboard.vue'
+import Fretboard from '../../../componentes/BracoGuitarra.vue'
 import { useRouter } from 'vue-router'
-import { useProgressStore } from '../../store/progress'
+import { useProgressStore } from '../../../compartilhado/progresso.estado'
 import { CheckCircle } from 'lucide-vue-next'
-import TopNav from '../../components/TopNav.vue'
-import { audio } from '../../utils/audio'
+import TopNav from '../../../componentes/MenuTopo.vue'
+import { audio } from '../../../compartilhado/audio'
 
 audio.setPreset('steel')
 
@@ -13,7 +13,7 @@ const store = useProgressStore()
 
 const completeLesson = () => {
     store.markLessonComplete('intro')
-    router.push('/dashboard')
+    router.push('/painel')
 }
 
 // C D E F G A B scale to highlight in string 5 for example

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useProgressStore } from '../store/progress'
+import { useProgressStore } from '../../compartilhado/progresso.estado'
 import { useRouter } from 'vue-router'
 import { PlayCircle, CheckCircle, BookOpen } from 'lucide-vue-next'
-import TopNav from '../components/TopNav.vue'
+import TopNav from '../../componentes/MenuTopo.vue'
 
 const store = useProgressStore()
 const router = useRouter()
@@ -10,13 +10,18 @@ const router = useRouter()
 const user = store.userName
 
 if (!user) {
-    router.push('/welcome')
+    router.push('/boas-vindas')
 }
 
 const modules = [
-    { id: 'intro', title: 'Introdução', description: 'O Básico do Instrumento e Teoria', route: '/lesson/intro' },
-    { id: 'chords', title: 'Formação de Acordes', description: 'Acordes Básicos e Avançados', route: '/lesson/chords' },
-    { id: 'scales', title: 'Escalas Musicais', description: 'Mapeando o braço da Guitarra', route: '/lesson/scales' },
+    { id: 'intro', title: 'Introdução', description: 'O Básico do Instrumento e Teoria', route: '/licoes/introducao' },
+    {
+        id: 'chords',
+        title: 'Formação de Acordes',
+        description: 'Acordes Básicos e Avançados',
+        route: '/licoes/acordes',
+    },
+    { id: 'scales', title: 'Escalas Musicais', description: 'Mapeando o braço da Guitarra', route: '/licoes/escalas' },
 ]
 </script>
 
@@ -66,7 +71,7 @@ const modules = [
             <div class="grid gap-6 md:grid-cols-2">
                 <div
                     class="bg-gradient-to-br from-purple-600/10 via-zinc-900 to-zinc-900 border border-purple-500/30 rounded-2xl p-6 transition-all duration-300 hover:border-purple-500/70 hover:shadow-[0_0_30px_-5px_rgba(168,85,247,0.4)] group relative overflow-hidden cursor-pointer"
-                    @click="router.push('/dictionary')"
+                    @click="router.push('/dicionario')"
                 >
                     <div
                         class="absolute -top-20 -right-20 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl pointer-events-none"

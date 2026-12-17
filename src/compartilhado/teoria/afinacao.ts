@@ -1,4 +1,4 @@
-import { midiToNote, mod12, noteName, type NoteName, type PitchClass } from './notes'
+import { midiToNote, mod12, noteName, type NoteName, type PitchClass } from './notas'
 
 // #region Afinação padrão: corda 1 = Mi agudo (E4) … corda 6 = Mi grave (E2)
 

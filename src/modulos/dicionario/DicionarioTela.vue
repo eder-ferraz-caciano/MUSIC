@@ -1,23 +1,23 @@
 <script setup lang="ts">
 import { ref, computed, onUnmounted } from 'vue'
 import { BookOpen, Play, Pause, ListMusic, Search } from 'lucide-vue-next'
-import ChordDiagram from '../components/ChordDiagram.vue'
-import TopNav from '../components/TopNav.vue'
+import ChordDiagram from '../../componentes/DiagramaAcorde.vue'
+import TopNav from '../../componentes/MenuTopo.vue'
 import {
     chordDictionary,
     CATEGORY_META as CHORD_CATS,
     chordById,
     type DictChord,
     type ChordCategory,
-} from '../data/chord-dictionary'
+} from './dados/acordes'
 import {
     progressions,
     CATEGORY_META as PROG_CATS,
     type Progression,
     type ProgressionCategory,
-} from '../data/progressions'
-import { RHYTHMS, type StringedNote } from '../data/rhythms'
-import { audio } from '../utils/audio'
+} from './dados/progressoes'
+import { RHYTHMS, type StringedNote } from './dados/ritmos'
+import { audio } from '../../compartilhado/audio'
 
 // Static class maps — Tailwind JIT needs literal class names, so we map per color.
 // Covers every color referenced in CHORD_CATS and PROG_CATS.

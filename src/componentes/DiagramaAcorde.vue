@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { DictChord, NoteRole } from '../data/chord-dictionary'
+import type { DictChord, NoteRole } from '../modulos/dicionario/dados/acordes'
 
 const props = defineProps<{
     chord: DictChord

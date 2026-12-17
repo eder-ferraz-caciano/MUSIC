@@ -1,5 +1,5 @@
 // #region Ponto de entrada do núcleo de teoria musical (sem dependência de Vue/Tone)
-export * from './notes'
-export * from './tuning'
-export * from './fretboard'
+export * from './notas'
+export * from './afinacao'
+export * from './braco'
 // #endregion

@@ -1,4 +1,4 @@
-import { colorTones, tonesInRange, type FretNote, type Intervals } from '../compartilhado/teoria'
+import { colorTones, tonesInRange, type FretNote, type Intervals } from '../../../compartilhado/teoria'
 
 // #region Tipos do modelo de acordes das lições
 

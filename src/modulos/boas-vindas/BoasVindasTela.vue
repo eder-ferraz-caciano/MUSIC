@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useProgressStore } from '../store/progress'
+import { useProgressStore } from '../../compartilhado/progresso.estado'
 
 const router = useRouter()
 const store = useProgressStore()
@@ -11,7 +11,7 @@ const name = ref(store.userName)
 const enterSite = () => {
     if (name.value.trim()) {
         store.setUserName(name.value.trim())
-        router.push('/')
+        router.push('/dicionario')
     }
 }
 </script>

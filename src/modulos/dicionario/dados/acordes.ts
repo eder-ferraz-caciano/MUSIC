@@ -1,4 +1,4 @@
-import type { FretPosition, StringNumber } from '../compartilhado/teoria'
+import type { FretPosition, StringNumber } from '../../../compartilhado/teoria'
 
 // Compact chord dictionary — one playable shape per chord, sized for mini-diagram cards.
 // Roles drive the dot color in ChordDiagram.vue.

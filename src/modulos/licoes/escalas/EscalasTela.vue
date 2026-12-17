@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import Fretboard from '../../components/Fretboard.vue'
+import Fretboard from '../../../componentes/BracoGuitarra.vue'
 import { useRouter } from 'vue-router'
-import { useProgressStore } from '../../store/progress'
+import { useProgressStore } from '../../../compartilhado/progresso.estado'
 import { CheckCircle, Play } from 'lucide-vue-next'
-import TopNav from '../../components/TopNav.vue'
-import { audio } from '../../utils/audio'
-import { buildScalesForRoot, ROOT_NOTES, scaleTemplateKeys } from '../../data/scales'
+import TopNav from '../../../componentes/MenuTopo.vue'
+import { audio } from '../../../compartilhado/audio'
+import { buildScalesForRoot, ROOT_NOTES, scaleTemplateKeys } from './escalas.dados'
 
 audio.setPreset('steel')
 
@@ -66,7 +66,7 @@ const playScaleSequence = async () => {
 
 const completeLesson = () => {
     store.markLessonComplete('scales')
-    router.push('/dashboard')
+    router.push('/painel')
 }
 
 // ── Teoria de cada escala ─────────────────────────────────

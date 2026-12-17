@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { chordById } from '../../src/data/chord-dictionary'
-import { progressions } from '../../src/data/progressions'
+import { chordById } from '../../../src/modulos/dicionario/dados/acordes'
+import { progressions } from '../../../src/modulos/dicionario/dados/progressoes'
 
 // #region Integridade: toda progressão referencia acordes que existem no dicionário
 describe('progressões', () => {

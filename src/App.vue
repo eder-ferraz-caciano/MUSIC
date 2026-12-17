@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { RouterView } from 'vue-router'
-import { audio, PRESET_KEYS, PRESET_META } from './utils/audio'
-import type { SoundPreset } from './utils/audio'
+import { audio, PRESET_KEYS, PRESET_META } from './compartilhado/audio'
+import type { SoundPreset } from './compartilhado/audio'
 
 const open = ref(false)
 

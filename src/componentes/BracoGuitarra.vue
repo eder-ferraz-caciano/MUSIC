@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { audio } from '../utils/audio'
+import { audio } from '../compartilhado/audio'
 import { noteNameAt } from '../compartilhado/teoria'
 
 const props = defineProps<{
