@@ -1,8 +1,10 @@
-import { colorTones, tonesInRange, type FretNote, type Intervals } from '../../../compartilhado/teoria'
+import { tonesInRange, type Intervals } from '../../../compartilhado/teoria'
+import type { Matiz } from '../../../compartilhado/tema/matizes'
+import { pintarTons, type EstiloNota, type NotaBraco } from '../../../componentes/BracoGuitarra.tipos'
 
 // #region Tipos do modelo de escalas
 
-export type ScaleNote = FretNote
+export type ScaleNote = NotaBraco
 export interface ScaleShape {
     name: string
     notes: ScaleNote[]
@@ -10,9 +12,7 @@ export interface ScaleShape {
 export interface ScaleDef {
     name: string
     desc: string
-    btnActive: string
-    btnInactive: string
-    glowClass: string
+    matiz: Matiz // cor de destaque da escala (raiz, botões, brilho)
     shapes: ScaleShape[]
 }
 
@@ -39,14 +39,14 @@ function gen(
     root: number,
     intervals: Intervals,
     range: [number, number],
-    rootClr: string,
-    noteClr: string,
-    specials?: { interval: number; color: string }[],
+    rootClr: EstiloNota,
+    noteClr: EstiloNota,
+    specials?: { interval: number; estilo: EstiloNota }[],
 ): ScaleNote[] {
-    return colorTones(tonesInRange(root, intervals, range), { root: rootClr, other: noteClr, specials })
+    return pintarTons(tonesInRange(root, intervals, range), { raiz: rootClr, outras: noteClr, especiais: specials })
 }
 
-const G = 'bg-zinc-600 text-white'
+const G: EstiloNota = { matiz: 'zinc', enfase: 'normal' }
 
 // ── Intervals ────────────────────────────────────────────
 const PENTA_MAJ = [0, 2, 4, 7, 9]
@@ -64,21 +64,8 @@ const DIMINISHED = [0, 2, 3, 5, 6, 8, 9, 11]
 const WHOLE_TONE = [0, 2, 4, 6, 8, 10]
 
 // ── Color tokens ─────────────────────────────────────────
-const R_RED = 'bg-red-500 text-white shadow-lg shadow-red-500/40'
-const R_SKY = 'bg-sky-500 text-white shadow-lg shadow-sky-500/40'
-const R_BLUE = 'bg-blue-500 text-white shadow-lg shadow-blue-500/40'
-const R_EMER = 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/40'
-const R_PURP = 'bg-purple-500 text-white shadow-lg shadow-purple-500/40'
-const R_PINK = 'bg-pink-500 text-white shadow-lg shadow-pink-500/40'
-const R_ORAN = 'bg-orange-500 text-white shadow-lg shadow-orange-500/40'
-const R_TEAL = 'bg-teal-500 text-white shadow-lg shadow-teal-500/40'
-const R_LIME = 'bg-lime-500 text-white shadow-lg shadow-lime-500/40'
-const R_CYAN = 'bg-cyan-500 text-white shadow-lg shadow-cyan-500/40'
-const R_VIOLET = 'bg-violet-500 text-white shadow-lg shadow-violet-500/40'
-const R_AMBER = 'bg-amber-500 text-white shadow-lg shadow-amber-500/40'
-const R_ROSE = 'bg-rose-500 text-white shadow-lg shadow-rose-500/40'
-const BLUE_NOTE = 'bg-yellow-400 text-black font-bold ring-2 ring-yellow-300'
-const SPECIAL = 'bg-amber-400 text-black font-bold ring-2 ring-amber-300'
+const BLUE_NOTE: EstiloNota = { matiz: 'yellow', enfase: 'especial' }
+const SPECIAL: EstiloNota = { matiz: 'amber', enfase: 'especial' }
 
 // ── Shape position offsets (relative to root on 6th string) ──
 // For each scale we define offsets from the root fret on the 6th string
@@ -87,12 +74,9 @@ const SPECIAL = 'bg-amber-400 text-black font-bold ring-2 ring-amber-300'
 interface ScaleTemplate {
     name: string
     desc: string
-    btnActive: string
-    btnInactive: string
-    glowClass: string
+    matiz: Matiz // cor de destaque da escala (raiz, botões, brilho)
     intervals: number[]
-    rootColor: string
-    specials?: { interval: number; color: string }[]
+    specials?: { interval: number; estilo: EstiloNota }[]
     // Each shape: [name suffix, fret offset from root6, span]
     shapeOffsets: { label: string; offset: number; span: number }[]
 }
@@ -101,11 +85,8 @@ const templates: Record<string, ScaleTemplate> = {
     major_pentatonic: {
         name: 'Pentatônica Maior',
         desc: 'A companheira brilhante da pentatônica menor — 5 notas com som alegre e melódico. Muito usada em pop, country, rock melódico e solos de blues com sentimento "maior". Toque sobre acordes maiores e dominantes.',
-        btnActive: 'bg-lime-500 text-white shadow-[0_0_15px_rgba(132,204,22,0.5)]',
-        btnInactive: 'bg-zinc-950 text-zinc-400 hover:text-white',
-        glowClass: 'bg-lime-600',
         intervals: PENTA_MAJ,
-        rootColor: R_LIME,
+        matiz: 'lime',
         shapeOffsets: [
             { label: 'Shape 1', offset: -2, span: 3 },
             { label: 'Shape 2', offset: 0, span: 3 },
@@ -117,11 +98,8 @@ const templates: Record<string, ScaleTemplate> = {
     minor_pentatonic: {
         name: 'Pentatônica Menor',
         desc: 'A rainha do Rock & Blues — apenas 5 notas que soam perfeitas sobre qualquer progressão menor. Decore os 5 shapes e o braço inteiro vira seu playground!',
-        btnActive: 'bg-red-500 text-white shadow-[0_0_15px_rgba(239,68,68,0.5)]',
-        btnInactive: 'bg-zinc-950 text-zinc-400 hover:text-white',
-        glowClass: 'bg-red-600',
         intervals: PENTA_MIN,
-        rootColor: R_RED,
+        matiz: 'red',
         shapeOffsets: [
             { label: 'Shape 1', offset: 0, span: 3 },
             { label: 'Shape 2', offset: 2, span: 3 },
@@ -133,12 +111,9 @@ const templates: Record<string, ScaleTemplate> = {
     blues: {
         name: 'Pentatônica Blues',
         desc: 'A Pentatônica Menor turbinada com a famosa "Blue Note" (b5) — aquela nota tensa e chorosa que define o Blues, Jazz e o Soul.',
-        btnActive: 'bg-sky-500 text-white shadow-[0_0_15px_rgba(14,165,233,0.5)]',
-        btnInactive: 'bg-zinc-950 text-zinc-400 hover:text-white',
-        glowClass: 'bg-sky-600',
         intervals: BLUES,
-        rootColor: R_SKY,
-        specials: [{ interval: 6, color: BLUE_NOTE }],
+        matiz: 'sky',
+        specials: [{ interval: 6, estilo: BLUE_NOTE }],
         shapeOffsets: [
             { label: 'Shape 1', offset: 0, span: 3 },
             { label: 'Shape 2', offset: 2, span: 4 },
@@ -150,11 +125,8 @@ const templates: Record<string, ScaleTemplate> = {
     major: {
         name: 'Maior Natural (Diatônica)',
         desc: 'A escala-mãe de toda a harmonia ocidental. Sete notas, cinco shapes no sistema CAGED. Domine-a e entenderá qualquer música!',
-        btnActive: 'bg-blue-500 text-white shadow-[0_0_15px_rgba(59,130,246,0.5)]',
-        btnInactive: 'bg-zinc-950 text-zinc-400 hover:text-white',
-        glowClass: 'bg-blue-600',
         intervals: MAJOR,
-        rootColor: R_BLUE,
+        matiz: 'blue',
         shapeOffsets: [
             { label: 'Shape 1', offset: -4, span: 4 },
             { label: 'Shape 2', offset: -2, span: 3 },
@@ -166,11 +138,8 @@ const templates: Record<string, ScaleTemplate> = {
     dorian: {
         name: 'Dórico (2º Modo)',
         desc: 'Menor com a 6ª elevada — aquela nota que dá o toque "jazzy" e suave. O modo favorito do rock e do jazz: Carlos Santana, Miles Davis e praticamente todo o funk moram aqui. Toque sobre acordes m7.',
-        btnActive: 'bg-cyan-500 text-white shadow-[0_0_15px_rgba(6,182,212,0.5)]',
-        btnInactive: 'bg-zinc-950 text-zinc-400 hover:text-white',
-        glowClass: 'bg-cyan-600',
         intervals: DORIAN,
-        rootColor: R_CYAN,
+        matiz: 'cyan',
         shapeOffsets: [
             { label: 'Shape 1', offset: 0, span: 4 },
             { label: 'Shape 2', offset: 2, span: 3 },
@@ -182,11 +151,8 @@ const templates: Record<string, ScaleTemplate> = {
     mixolydian: {
         name: 'Mixolídio (5º Modo)',
         desc: 'Maior com a 7ª abaixada — o modo do Blues, do Rock e do Funk. Toda progressão I7 pede Mixolídio. Jimi Hendrix, Eric Clapton, Led Zeppelin. Também a base dos riffs de blues sobre acorde dominante.',
-        btnActive: 'bg-amber-500 text-white shadow-[0_0_15px_rgba(245,158,11,0.5)]',
-        btnInactive: 'bg-zinc-950 text-zinc-400 hover:text-white',
-        glowClass: 'bg-amber-600',
         intervals: MIXOLYDIAN,
-        rootColor: R_AMBER,
+        matiz: 'amber',
         shapeOffsets: [
             { label: 'Shape 1', offset: -4, span: 4 },
             { label: 'Shape 2', offset: -2, span: 3 },
@@ -198,11 +164,8 @@ const templates: Record<string, ScaleTemplate> = {
     phrygian: {
         name: 'Frígio (3º Modo)',
         desc: 'Menor com a 2ª abaixada — aquele semitom descendente que define o flamenco, o metal e a música oriental. O riff de "Wherever I May Roam" do Metallica? Frígio puro.',
-        btnActive: 'bg-rose-500 text-white shadow-[0_0_15px_rgba(244,63,94,0.5)]',
-        btnInactive: 'bg-zinc-950 text-zinc-400 hover:text-white',
-        glowClass: 'bg-rose-600',
         intervals: PHRYGIAN,
-        rootColor: R_ROSE,
+        matiz: 'rose',
         shapeOffsets: [
             { label: 'Shape 1', offset: 0, span: 4 },
             { label: 'Shape 2', offset: 3, span: 3 },
@@ -214,12 +177,9 @@ const templates: Record<string, ScaleTemplate> = {
     lydian: {
         name: 'Lídio (4º Modo)',
         desc: 'Maior com a 4ª elevada — aquele som "flutuante" e onírico. Favorito de Joe Satriani, Steve Vai e das trilhas cinematográficas de John Williams. Cria tensão suave e etérea sobre acordes maiores.',
-        btnActive: 'bg-violet-500 text-white shadow-[0_0_15px_rgba(139,92,246,0.5)]',
-        btnInactive: 'bg-zinc-950 text-zinc-400 hover:text-white',
-        glowClass: 'bg-violet-600',
         intervals: LYDIAN,
-        rootColor: R_VIOLET,
-        specials: [{ interval: 6, color: SPECIAL }],
+        matiz: 'violet',
+        specials: [{ interval: 6, estilo: SPECIAL }],
         shapeOffsets: [
             { label: 'Shape 1', offset: -4, span: 4 },
             { label: 'Shape 2', offset: -2, span: 4 },
@@ -231,11 +191,8 @@ const templates: Record<string, ScaleTemplate> = {
     minor: {
         name: 'Menor Natural (Eólia)',
         desc: 'O relativo menor da escala Maior — mesmas notas, porém iniciando na sexta nota. Produz um som melancólico e introspectivo.',
-        btnActive: 'bg-emerald-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.5)]',
-        btnInactive: 'bg-zinc-950 text-zinc-400 hover:text-white',
-        glowClass: 'bg-emerald-600',
         intervals: MINOR_NAT,
-        rootColor: R_EMER,
+        matiz: 'emerald',
         shapeOffsets: [
             { label: 'Shape 1', offset: 0, span: 4 },
             { label: 'Shape 2', offset: 2, span: 3 },
@@ -247,12 +204,9 @@ const templates: Record<string, ScaleTemplate> = {
     harmonic_minor: {
         name: 'Menor Harmônica',
         desc: 'A Menor Natural com a 7ª elevada — aquele salto "árabe/neoclássico" exótico. Base do Metal neoclássico e da música oriental.',
-        btnActive: 'bg-purple-500 text-white shadow-[0_0_15px_rgba(168,85,247,0.5)]',
-        btnInactive: 'bg-zinc-950 text-zinc-400 hover:text-white',
-        glowClass: 'bg-purple-600',
         intervals: HARM_MIN,
-        rootColor: R_PURP,
-        specials: [{ interval: 11, color: SPECIAL }],
+        matiz: 'purple',
+        specials: [{ interval: 11, estilo: SPECIAL }],
         shapeOffsets: [
             { label: 'Shape 1', offset: -1, span: 5 },
             { label: 'Shape 2', offset: 2, span: 4 },
@@ -264,14 +218,11 @@ const templates: Record<string, ScaleTemplate> = {
     melodic_minor: {
         name: 'Menor Melódica',
         desc: 'A 6ª e 7ª elevadas eliminam o salto árabe, criando uma subida suave — essencial no Jazz e na Bossa Nova.',
-        btnActive: 'bg-pink-500 text-white shadow-[0_0_15px_rgba(236,72,153,0.5)]',
-        btnInactive: 'bg-zinc-950 text-zinc-400 hover:text-white',
-        glowClass: 'bg-pink-600',
         intervals: MELOD_MIN,
-        rootColor: R_PINK,
+        matiz: 'pink',
         specials: [
-            { interval: 9, color: SPECIAL },
-            { interval: 11, color: SPECIAL },
+            { interval: 9, estilo: SPECIAL },
+            { interval: 11, estilo: SPECIAL },
         ],
         shapeOffsets: [
             { label: 'Shape 1', offset: -1, span: 5 },
@@ -284,11 +235,8 @@ const templates: Record<string, ScaleTemplate> = {
     diminished: {
         name: 'Diminuta (Tom-Semitom)',
         desc: 'Escala simétrica de 8 notas alternando Tom e Semitom. Gera altíssima tensão. Repete-se a cada 3 casas!',
-        btnActive: 'bg-orange-500 text-white shadow-[0_0_15px_rgba(249,115,22,0.5)]',
-        btnInactive: 'bg-zinc-950 text-zinc-400 hover:text-white',
-        glowClass: 'bg-orange-600',
         intervals: DIMINISHED,
-        rootColor: R_ORAN,
+        matiz: 'orange',
         shapeOffsets: [
             { label: 'Shape 1', offset: -1, span: 5 },
             { label: 'Shape 2', offset: 2, span: 4 },
@@ -298,11 +246,8 @@ const templates: Record<string, ScaleTemplate> = {
     whole_tone: {
         name: 'Tons Inteiros (Hexafônica)',
         desc: 'Cada nota separada por 1 tom inteiro — sem semitons! Cria aquele efeito "sonho" usado em trilhas de cinema e jazz impressionista.',
-        btnActive: 'bg-teal-500 text-white shadow-[0_0_15px_rgba(20,184,166,0.5)]',
-        btnInactive: 'bg-zinc-950 text-zinc-400 hover:text-white',
-        glowClass: 'bg-teal-600',
         intervals: WHOLE_TONE,
-        rootColor: R_TEAL,
+        matiz: 'teal',
         shapeOffsets: [
             { label: 'Shape 1', offset: -4, span: 6 },
             { label: 'Shape 2', offset: 2, span: 6 },
@@ -331,7 +276,14 @@ export function buildScalesForRoot(root: number): Record<string, ScaleDef> {
 
                 return {
                     name: `${so.label} (Casa ${startFret})`,
-                    notes: gen(root, tpl.intervals, [startFret, endFret], tpl.rootColor, G, tpl.specials),
+                    notes: gen(
+                        root,
+                        tpl.intervals,
+                        [startFret, endFret],
+                        { matiz: tpl.matiz, enfase: 'raiz' },
+                        G,
+                        tpl.specials,
+                    ),
                 }
             })
             .filter((s) => s.notes.length >= 4)
@@ -339,9 +291,7 @@ export function buildScalesForRoot(root: number): Record<string, ScaleDef> {
         result[key] = {
             name: tpl.name,
             desc: tpl.desc,
-            btnActive: tpl.btnActive,
-            btnInactive: tpl.btnInactive,
-            glowClass: tpl.glowClass,
+            matiz: tpl.matiz,
             shapes,
         }
     }

@@ -1,3 +1,4 @@
+import type { Matiz } from '../../../compartilhado/tema/matizes'
 // Chord progressions — referenced by id from chord-dictionary.ts.
 // msPerChord controls playback tempo. 1000ms ≈ 60 BPM, 600ms ≈ 100 BPM.
 
@@ -15,35 +16,35 @@ export interface Progression {
     chordIds: string[]
 }
 
-export const CATEGORY_META: Record<ProgressionCategory, { label: string; color: string; blurb: string }> = {
+export const CATEGORY_META: Record<ProgressionCategory, { label: string; matiz: Matiz; blurb: string }> = {
     pop: {
         label: 'Pop / Rock / Folk',
-        color: 'sky',
+        matiz: 'sky',
         blurb: 'Sequências cíclicas que sustentam milhares de músicas populares.',
     },
-    blues: { label: 'Blues', color: 'amber', blurb: 'O terreno do I-IV-V e do shuffle — base do rock e do jazz.' },
-    jazz: { label: 'Jazz', color: 'violet', blurb: 'ii-V-I, turnarounds e voice-leading cromático.' },
-    brazilian: { label: 'Brasileira', color: 'emerald', blurb: 'Bossa, MPB e samba — harmonia rica com tensões.' },
+    blues: { label: 'Blues', matiz: 'amber', blurb: 'O terreno do I-IV-V e do shuffle — base do rock e do jazz.' },
+    jazz: { label: 'Jazz', matiz: 'violet', blurb: 'ii-V-I, turnarounds e voice-leading cromático.' },
+    brazilian: { label: 'Brasileira', matiz: 'emerald', blurb: 'Bossa, MPB e samba — harmonia rica com tensões.' },
     dissonant: {
         label: 'Dissonantes / Cromáticas',
-        color: 'pink',
+        matiz: 'pink',
         blurb: 'Sons cromáticos, alterados — tensão e cor incomum.',
     },
     worship: {
         label: 'Worship / Moderna',
-        color: 'indigo',
+        matiz: 'indigo',
         blurb: 'Arpejos abertos e add9 — o som das guitarras contemporâneas.',
     },
     funk: {
         label: 'Funk / R&B / Soul',
-        color: 'orange',
+        matiz: 'orange',
         blurb: 'Vamps de 7ª e ciclos curtos que sustentam groove e solos.',
     },
-    modal: { label: 'Modal', color: 'teal', blurb: 'Cor modal pura — dórico, mixolídio, lídio, frígio.' },
-    reggae: { label: 'Reggae / Ska', color: 'lime', blurb: 'I-IV-V em off-beat — balanço tropical.' },
+    modal: { label: 'Modal', matiz: 'teal', blurb: 'Cor modal pura — dórico, mixolídio, lídio, frígio.' },
+    reggae: { label: 'Reggae / Ska', matiz: 'lime', blurb: 'I-IV-V em off-beat — balanço tropical.' },
     diatonic: {
         label: 'Diatônica / Escala',
-        color: 'cyan',
+        matiz: 'cyan',
         blurb: 'Cadências e ciclos que nascem da própria escala — o esqueleto da harmonia tonal.',
     },
 }

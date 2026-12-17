@@ -1,8 +1,9 @@
-import { colorTones, tonesInRange, type FretNote, type Intervals } from '../../../compartilhado/teoria'
+import { tonesInRange, type Intervals } from '../../../compartilhado/teoria'
+import { pintarTons, type EstiloNota, type NotaBraco } from '../../../componentes/BracoGuitarra.tipos'
 
 // #region Tipos do modelo de acordes das lições
 
-export type ChordNote = FretNote
+export type ChordNote = NotaBraco
 export interface ChordShape {
     name: string
     desc: string
@@ -16,21 +17,21 @@ export interface ChordDef {
 
 // #endregion
 
-/** Tons do acorde dentro da faixa, coloridos por função (raiz, terça, demais). */
+/** Tons do acorde dentro da faixa, estilizados por função (raiz, terça, demais). */
 function gen(
     root: number,
     intervals: Intervals,
     range: [number, number],
-    rootClr: string,
-    thirdClr: string,
-    noteClr: string,
-    specials?: { interval: number; color: string }[],
+    rootClr: EstiloNota,
+    thirdClr: EstiloNota,
+    noteClr: EstiloNota,
+    specials?: { interval: number; estilo: EstiloNota }[],
 ): ChordNote[] {
-    return colorTones(tonesInRange(root, intervals, range), {
-        root: rootClr,
-        third: thirdClr,
-        other: noteClr,
-        specials,
+    return pintarTons(tonesInRange(root, intervals, range), {
+        raiz: rootClr,
+        terca: thirdClr,
+        outras: noteClr,
+        especiais: specials,
     })
 }
 
@@ -51,10 +52,10 @@ const MIN7 = [0, 3, 7, 10] // 1 b3 5 b7
 const DOM7 = [0, 4, 7, 10] // 1 3 5 b7
 
 // ── Color tokens ─────────────────────────────────────────
-const R = 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/30'
-const T3 = 'bg-sky-400 text-white'
-const N5 = 'bg-zinc-600 text-white'
-const S7 = 'bg-amber-400 text-black font-bold ring-2 ring-amber-300'
+const R: EstiloNota = { matiz: 'indigo', enfase: 'raiz' }
+const T3: EstiloNota = { matiz: 'sky', enfase: 'normal' }
+const N5: EstiloNota = { matiz: 'zinc', enfase: 'normal' }
+const S7: EstiloNota = { matiz: 'amber', enfase: 'especial' }
 
 // CAGED shape ranges for each root:
 // The idea: for a given root, each CAGED shape occupies a region of frets.
@@ -62,10 +63,10 @@ const S7 = 'bg-amber-400 text-black font-bold ring-2 ring-amber-300'
 function cagedShapes(
     root: number,
     intervals: Intervals,
-    rootClr: string,
-    thirdClr: string,
-    noteClr: string,
-    specials?: { interval: number; color: string }[],
+    rootClr: EstiloNota,
+    thirdClr: EstiloNota,
+    noteClr: EstiloNota,
+    specials?: { interval: number; estilo: EstiloNota }[],
 ): ChordShape[] {
     // Find root positions on 6th string
     const rootFret6 = root >= 4 ? root - 4 : root - 4 + 12
@@ -128,12 +129,12 @@ export const openChordDefinitions: Record<string, OpenChordDef> = {
         desc: 'Um dos primeiros acordes de todo guitarrista. Tônica na 6ª corda, todas as cordas soam.',
         tip: 'Dedo 1 na 1ª casa da 3ª corda (G#), dedo 2 na 2ª casa da 5ª corda (B), dedo 3 na 2ª casa da 4ª corda (E). Todas as 6 cordas soam!',
         notes: [
-            { string: 6, fret: 0, label: 'E', color: R },
-            { string: 5, fret: 2, label: 'B', color: N5 },
-            { string: 4, fret: 2, label: 'E', color: R },
-            { string: 3, fret: 1, label: 'G#', color: T3 },
-            { string: 2, fret: 0, label: 'B', color: N5 },
-            { string: 1, fret: 0, label: 'E', color: R },
+            { string: 6, fret: 0, label: 'E', ...R },
+            { string: 5, fret: 2, label: 'B', ...N5 },
+            { string: 4, fret: 2, label: 'E', ...R },
+            { string: 3, fret: 1, label: 'G#', ...T3 },
+            { string: 2, fret: 0, label: 'B', ...N5 },
+            { string: 1, fret: 0, label: 'E', ...R },
         ],
     },
     Em_open: {
@@ -141,12 +142,12 @@ export const openChordDefinitions: Record<string, OpenChordDef> = {
         desc: 'O mais fácil de todos — apenas 2 dedos. Som melancólico e rico.',
         tip: 'Dedo 1 na 2ª casa da 5ª corda (B), dedo 2 na 2ª casa da 4ª corda (E). Simples assim!',
         notes: [
-            { string: 6, fret: 0, label: 'E', color: R },
-            { string: 5, fret: 2, label: 'B', color: N5 },
-            { string: 4, fret: 2, label: 'E', color: R },
-            { string: 3, fret: 0, label: 'G', color: T3 },
-            { string: 2, fret: 0, label: 'B', color: N5 },
-            { string: 1, fret: 0, label: 'E', color: R },
+            { string: 6, fret: 0, label: 'E', ...R },
+            { string: 5, fret: 2, label: 'B', ...N5 },
+            { string: 4, fret: 2, label: 'E', ...R },
+            { string: 3, fret: 0, label: 'G', ...T3 },
+            { string: 2, fret: 0, label: 'B', ...N5 },
+            { string: 1, fret: 0, label: 'E', ...R },
         ],
     },
     Am_open: {
@@ -154,11 +155,11 @@ export const openChordDefinitions: Record<string, OpenChordDef> = {
         desc: 'O acorde triste por excelência. Tônica na 5ª corda, 5 cordas soam.',
         tip: 'Dedo 1 na 1ª casa da 2ª corda (C), dedo 2 na 2ª casa da 4ª corda (E), dedo 3 na 2ª casa da 3ª corda (A). Corde 6ª (E grave) não toca.',
         notes: [
-            { string: 5, fret: 0, label: 'A', color: R },
-            { string: 4, fret: 2, label: 'E', color: N5 },
-            { string: 3, fret: 2, label: 'A', color: R },
-            { string: 2, fret: 1, label: 'C', color: T3 },
-            { string: 1, fret: 0, label: 'E', color: N5 },
+            { string: 5, fret: 0, label: 'A', ...R },
+            { string: 4, fret: 2, label: 'E', ...N5 },
+            { string: 3, fret: 2, label: 'A', ...R },
+            { string: 2, fret: 1, label: 'C', ...T3 },
+            { string: 1, fret: 0, label: 'E', ...N5 },
         ],
     },
     C_open: {
@@ -166,11 +167,11 @@ export const openChordDefinitions: Record<string, OpenChordDef> = {
         desc: 'Um dos acordes mais usados em toda música popular. Base do sistema CAGED.',
         tip: 'Dedo 1 na 1ª casa da 2ª corda (C), dedo 2 na 2ª casa da 4ª corda (E), dedo 3 na 3ª casa da 5ª corda (C). Cordes 6ª não toca. 1ª corda (E) soa solta.',
         notes: [
-            { string: 5, fret: 3, label: 'C', color: R },
-            { string: 4, fret: 2, label: 'E', color: T3 },
-            { string: 3, fret: 0, label: 'G', color: N5 },
-            { string: 2, fret: 1, label: 'C', color: R },
-            { string: 1, fret: 0, label: 'E', color: T3 },
+            { string: 5, fret: 3, label: 'C', ...R },
+            { string: 4, fret: 2, label: 'E', ...T3 },
+            { string: 3, fret: 0, label: 'G', ...N5 },
+            { string: 2, fret: 1, label: 'C', ...R },
+            { string: 1, fret: 0, label: 'E', ...T3 },
         ],
     },
     G_open: {
@@ -178,12 +179,12 @@ export const openChordDefinitions: Record<string, OpenChordDef> = {
         desc: 'Som aberto e cheio — todas as 6 cordas soam. Muito versátil.',
         tip: 'Dedo 1 na 2ª casa da 5ª corda (B), dedo 2 na 3ª casa da 6ª corda (G), dedo 3 na 3ª casa da 1ª corda (G). Cordas 4ª, 3ª e 2ª soam abertas.',
         notes: [
-            { string: 6, fret: 3, label: 'G', color: R },
-            { string: 5, fret: 2, label: 'B', color: T3 },
-            { string: 4, fret: 0, label: 'D', color: N5 },
-            { string: 3, fret: 0, label: 'G', color: R },
-            { string: 2, fret: 0, label: 'B', color: T3 },
-            { string: 1, fret: 3, label: 'G', color: R },
+            { string: 6, fret: 3, label: 'G', ...R },
+            { string: 5, fret: 2, label: 'B', ...T3 },
+            { string: 4, fret: 0, label: 'D', ...N5 },
+            { string: 3, fret: 0, label: 'G', ...R },
+            { string: 2, fret: 0, label: 'B', ...T3 },
+            { string: 1, fret: 3, label: 'G', ...R },
         ],
     },
     D_open: {
@@ -191,10 +192,10 @@ export const openChordDefinitions: Record<string, OpenChordDef> = {
         desc: 'Posição compacta e brilhante na região das casas 2-3. Muito comum em pop e rock.',
         tip: 'Dedo 1 na 2ª casa da 3ª corda (F#), dedo 2 na 2ª casa da 1ª corda (E), dedo 3 na 3ª casa da 2ª corda (D). Apenas as 4 cordas agudas soam.',
         notes: [
-            { string: 4, fret: 0, label: 'D', color: R },
-            { string: 3, fret: 2, label: 'F#', color: T3 },
-            { string: 2, fret: 3, label: 'D', color: R },
-            { string: 1, fret: 2, label: 'A', color: N5 },
+            { string: 4, fret: 0, label: 'D', ...R },
+            { string: 3, fret: 2, label: 'F#', ...T3 },
+            { string: 2, fret: 3, label: 'D', ...R },
+            { string: 1, fret: 2, label: 'A', ...N5 },
         ],
     },
 }
@@ -215,17 +216,17 @@ export const chordDefinitions: Record<string, ChordDef> = {
     C_maj7: {
         name: 'Dó Maior com 7ª (Cmaj7)',
         desc: 'Acorde jazz elegante: Dó + Mi + Sol + Si (1 + 3 + 5 + 7M).',
-        shapes: cagedShapes(C, MAJ7, R, T3, N5, [{ interval: 11, color: S7 }]),
+        shapes: cagedShapes(C, MAJ7, R, T3, N5, [{ interval: 11, estilo: S7 }]),
     },
     C_min7: {
         name: 'Dó Menor com 7ª (Cm7)',
         desc: 'Menor com sétima menor: Dó + Mi♭ + Sol + Si♭.',
-        shapes: cagedShapes(C, MIN7, R, T3, N5, [{ interval: 10, color: S7 }]),
+        shapes: cagedShapes(C, MIN7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
     },
     C_dom7: {
         name: 'Dó com 7ª Dominante (C7)',
         desc: 'O dominante: Dó + Mi + Sol + Si♭ — resolve para Fá Maior.',
-        shapes: cagedShapes(C, DOM7, R, T3, N5, [{ interval: 10, color: S7 }]),
+        shapes: cagedShapes(C, DOM7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
     },
 
     // ── Ré (D) ──
@@ -242,7 +243,7 @@ export const chordDefinitions: Record<string, ChordDef> = {
     D_dom7: {
         name: 'Ré com 7ª Dominante (D7)',
         desc: 'O dominante: Ré + Fá# + Lá + Dó.',
-        shapes: cagedShapes(D, DOM7, R, T3, N5, [{ interval: 10, color: S7 }]),
+        shapes: cagedShapes(D, DOM7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
     },
 
     // ── Mi (E) ──
@@ -259,7 +260,7 @@ export const chordDefinitions: Record<string, ChordDef> = {
     E_dom7: {
         name: 'Mi com 7ª Dominante (E7)',
         desc: 'O dominante: Mi + Sol# + Si + Ré.',
-        shapes: cagedShapes(E, DOM7, R, T3, N5, [{ interval: 10, color: S7 }]),
+        shapes: cagedShapes(E, DOM7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
     },
 
     // ── Fá (F) ──
@@ -288,7 +289,7 @@ export const chordDefinitions: Record<string, ChordDef> = {
     G_dom7: {
         name: 'Sol com 7ª Dominante (G7)',
         desc: 'O dominante: Sol + Si + Ré + Fá.',
-        shapes: cagedShapes(G, DOM7, R, T3, N5, [{ interval: 10, color: S7 }]),
+        shapes: cagedShapes(G, DOM7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
     },
 
     // ── Lá (A) ──
@@ -305,12 +306,12 @@ export const chordDefinitions: Record<string, ChordDef> = {
     A_maj7: {
         name: 'Lá Maior com 7ª (Amaj7)',
         desc: 'Acorde jazz: Lá + Dó# + Mi + Sol#.',
-        shapes: cagedShapes(A, MAJ7, R, T3, N5, [{ interval: 11, color: S7 }]),
+        shapes: cagedShapes(A, MAJ7, R, T3, N5, [{ interval: 11, estilo: S7 }]),
     },
     A_min7: {
         name: 'Lá Menor com 7ª (Am7)',
         desc: 'Menor com sétima menor: Lá + Dó + Mi + Sol.',
-        shapes: cagedShapes(A, MIN7, R, T3, N5, [{ interval: 10, color: S7 }]),
+        shapes: cagedShapes(A, MIN7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
     },
 
     // ── Si (B) ──
@@ -327,7 +328,7 @@ export const chordDefinitions: Record<string, ChordDef> = {
     B_dom7: {
         name: 'Si com 7ª Dominante (B7)',
         desc: 'O dominante: Si + Ré# + Fá# + Lá.',
-        shapes: cagedShapes(B, DOM7, R, T3, N5, [{ interval: 10, color: S7 }]),
+        shapes: cagedShapes(B, DOM7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
     },
 
     // ══════════════════════════════════════════════
@@ -348,7 +349,7 @@ export const chordDefinitions: Record<string, ChordDef> = {
     Cs_dom7: {
         name: 'Dó# com 7ª Dom. (C#7/D♭7)',
         desc: 'Dominante: Dó# + Mi# + Sol# + Si.',
-        shapes: cagedShapes(1, DOM7, R, T3, N5, [{ interval: 10, color: S7 }]),
+        shapes: cagedShapes(1, DOM7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
     },
 
     // ── Ré# / Mi♭ ──
@@ -365,7 +366,7 @@ export const chordDefinitions: Record<string, ChordDef> = {
     Eb_dom7: {
         name: 'Mi♭ com 7ª Dom. (E♭7/D#7)',
         desc: 'Dominante: Mi♭ + Sol + Si♭ + Ré♭.',
-        shapes: cagedShapes(3, DOM7, R, T3, N5, [{ interval: 10, color: S7 }]),
+        shapes: cagedShapes(3, DOM7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
     },
 
     // ── Fá# / Sol♭ ──
@@ -382,7 +383,7 @@ export const chordDefinitions: Record<string, ChordDef> = {
     Fs_dom7: {
         name: 'Fá# com 7ª Dom. (F#7/G♭7)',
         desc: 'Dominante: Fá# + Lá# + Dó# + Mi.',
-        shapes: cagedShapes(6, DOM7, R, T3, N5, [{ interval: 10, color: S7 }]),
+        shapes: cagedShapes(6, DOM7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
     },
 
     // ── Sol# / Lá♭ ──
@@ -399,7 +400,7 @@ export const chordDefinitions: Record<string, ChordDef> = {
     Ab_dom7: {
         name: 'Lá♭ com 7ª Dom. (A♭7/G#7)',
         desc: 'Dominante: Lá♭ + Dó + Mi♭ + Sol♭.',
-        shapes: cagedShapes(8, DOM7, R, T3, N5, [{ interval: 10, color: S7 }]),
+        shapes: cagedShapes(8, DOM7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
     },
 
     // ── Lá# / Si♭ ──
@@ -416,6 +417,6 @@ export const chordDefinitions: Record<string, ChordDef> = {
     Bb_dom7: {
         name: 'Si♭ com 7ª Dom. (B♭7/A#7)',
         desc: 'Dominante: Si♭ + Ré + Fá + Lá♭.',
-        shapes: cagedShapes(10, DOM7, R, T3, N5, [{ interval: 10, color: S7 }]),
+        shapes: cagedShapes(10, DOM7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
     },
 }

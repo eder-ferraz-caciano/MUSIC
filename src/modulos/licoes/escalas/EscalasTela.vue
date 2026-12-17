@@ -6,6 +6,8 @@ import { useProgressStore } from '../../../compartilhado/progresso.estado'
 import { CheckCircle, Play } from 'lucide-vue-next'
 import TopNav from '../../../componentes/MenuTopo.vue'
 import { audio } from '../../../compartilhado/audio'
+import { useSequenciaNotas } from '../licoes.reproducao'
+import { estiloMatiz } from '../../../compartilhado/tema/matizes'
 import { buildScalesForRoot, ROOT_NOTES, scaleTemplateKeys } from './escalas.dados'
 
 audio.setPreset('steel')
@@ -16,8 +18,8 @@ const store = useProgressStore()
 const rootNote = ref(9) // Default A (Lá)
 const scaleType = ref<string>(scaleTemplateKeys[0]!)
 const shapeIdx = ref(0)
-const playingNote = ref<{ string: number; fret: number } | null>(null)
 const playSpeedMs = ref(300)
+const { notaTocando: playingNote, tocar } = useSequenciaNotas(playSpeedMs)
 
 // Regenerate scales when root changes
 const scales = computed(() => buildScalesForRoot(rootNote.value))
@@ -42,26 +44,10 @@ const maxFret = computed(() => {
     return Math.max(m + 2, 12)
 })
 
-const playScaleSequence = async () => {
-    await audio.init()
+/** Toca as notas do shape em sequência (da corda grave para a aguda). */
+const playScaleSequence = () => {
     if (!activeShape.value) return
-    const notes = [...activeShape.value.notes].sort((a, b) =>
-        b.string !== a.string ? b.string - a.string : a.fret - b.fret,
-    )
-    let t = 0
-    for (const n of notes) {
-        setTimeout(() => {
-            playingNote.value = { string: n.string, fret: n.fret }
-            const toneNote = audio.getFretNote(n.string, n.fret)
-            audio.playNote(toneNote)
-            setTimeout(() => {
-                if (playingNote.value?.string === n.string && playingNote.value?.fret === n.fret) {
-                    playingNote.value = null
-                }
-            }, playSpeedMs.value - 20)
-        }, t * playSpeedMs.value)
-        t++
-    }
+    tocar([...activeShape.value.notes].sort((a, b) => (b.string !== a.string ? b.string - a.string : a.fret - b.fret)))
 }
 
 const completeLesson = () => {
@@ -210,8 +196,9 @@ const activeTheory = computed(() => THEORY[scaleType.value] ?? null)
                     <button
                         v-for="key in scaleTemplateKeys"
                         :key="key"
-                        class="px-4 py-2 rounded-xl text-xs font-bold transition-all"
-                        :class="scaleType === key ? scales[key]?.btnActive : scales[key]?.btnInactive"
+                        class="botao-matiz"
+                        :class="{ 'botao-matiz--ativo': scaleType === key }"
+                        :style="estiloMatiz(scales[key]!.matiz)"
                         @click="selectScale(key)"
                     >
                         {{ scales[key]?.name }}
@@ -229,8 +216,9 @@ const activeTheory = computed(() => THEORY[scaleType.value] ?? null)
                     <button
                         v-for="(shape, idx) in activeDef.shapes"
                         :key="idx"
-                        class="px-4 py-2 rounded-xl text-xs font-bold transition-all"
-                        :class="shapeIdx === idx ? activeDef.btnActive : activeDef.btnInactive"
+                        class="botao-matiz"
+                        :class="{ 'botao-matiz--ativo': shapeIdx === idx }"
+                        :style="estiloMatiz(activeDef.matiz)"
                         @click="shapeIdx = idx"
                     >
                         {{ shape.name }}
@@ -245,7 +233,7 @@ const activeTheory = computed(() => THEORY[scaleType.value] ?? null)
             >
                 <div
                     class="absolute -inset-14 opacity-20 blur-3xl pointer-events-none transition-colors duration-1000"
-                    :class="activeDef.glowClass"
+                    :style="{ backgroundColor: `var(--color-${activeDef.matiz}-600)` }"
                 ></div>
 
                 <div class="relative z-10">
@@ -346,3 +334,18 @@ const activeTheory = computed(() => THEORY[scaleType.value] ?? null)
         </div>
     </div>
 </template>
+
+<style scoped>
+@reference "../../../estilos/principal.css";
+
+/* #region Botão de escala/shape colorido pelo matiz da escala */
+.botao-matiz {
+    @apply rounded-xl bg-zinc-950 px-4 py-2 text-xs font-bold text-zinc-400 transition-all hover:text-white;
+}
+.botao-matiz--ativo {
+    @apply text-white;
+    background-color: var(--matiz-500);
+    box-shadow: 0 0 15px color-mix(in oklab, var(--matiz-500) 50%, transparent);
+}
+/* #endregion */
+</style>

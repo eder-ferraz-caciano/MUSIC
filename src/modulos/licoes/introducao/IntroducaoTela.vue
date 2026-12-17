@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { NotaBraco } from '../../../componentes/BracoGuitarra.tipos'
 import Fretboard from '../../../componentes/BracoGuitarra.vue'
 import { useRouter } from 'vue-router'
 import { useProgressStore } from '../../../compartilhado/progresso.estado'
@@ -17,15 +18,15 @@ const completeLesson = () => {
 }
 
 // C D E F G A B scale to highlight in string 5 for example
-const cMajorNotes = [
-    { string: 5, fret: 3, label: 'C', color: 'bg-indigo-500 text-white' }, // C
-    { string: 5, fret: 5, label: 'D', color: 'bg-indigo-500 text-white' }, // D
-    { string: 5, fret: 7, label: 'E', color: 'bg-indigo-500 text-white' }, // E
-    { string: 5, fret: 8, label: 'F', color: 'bg-indigo-500 text-white' }, // F
-    { string: 5, fret: 10, label: 'G', color: 'bg-indigo-500 text-white' }, // G
-    { string: 5, fret: 12, label: 'A', color: 'bg-indigo-500 text-white' }, // A
-    { string: 5, fret: 14, label: 'B', color: 'bg-indigo-500 text-white' }, // B
-    { string: 5, fret: 15, label: 'C', color: 'bg-blue-500 text-white' }, // C (oitava)
+const cMajorNotes: NotaBraco[] = [
+    { string: 5, fret: 3, label: 'C', matiz: 'indigo', enfase: 'normal' }, // C
+    { string: 5, fret: 5, label: 'D', matiz: 'indigo', enfase: 'normal' }, // D
+    { string: 5, fret: 7, label: 'E', matiz: 'indigo', enfase: 'normal' }, // E
+    { string: 5, fret: 8, label: 'F', matiz: 'indigo', enfase: 'normal' }, // F
+    { string: 5, fret: 10, label: 'G', matiz: 'indigo', enfase: 'normal' }, // G
+    { string: 5, fret: 12, label: 'A', matiz: 'indigo', enfase: 'normal' }, // A
+    { string: 5, fret: 14, label: 'B', matiz: 'indigo', enfase: 'normal' }, // B
+    { string: 5, fret: 15, label: 'C', matiz: 'blue', enfase: 'normal' }, // C (oitava)
 ]
 </script>
 

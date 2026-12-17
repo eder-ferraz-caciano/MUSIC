@@ -9,12 +9,6 @@ export interface FretPosition {
     fret: number
 }
 
-/** Posição com rótulo e classe de cor — o que Fretboard.vue desenha. */
-export interface FretNote extends FretPosition {
-    label: string
-    color: string
-}
-
 /** Tom de acorde/escala encontrado no braço, com o intervalo em semitons a partir da raiz. */
 export interface FretTone extends FretPosition {
     pitchClass: PitchClass
@@ -45,22 +39,5 @@ export function tonesInRange(root: PitchClass, intervals: Intervals, range: read
     }
     return out
 }
-
-/** Regra de coloração: sobrescritas por intervalo, raiz, terça e demais. */
-export interface ToneColors {
-    root: string
-    other: string
-    third?: string
-    specials?: readonly { interval: number; color: string }[]
-}
-
-/** Converte tons em notas desenháveis, aplicando a regra de cor. */
-export const colorTones = (tones: FretTone[], c: ToneColors): FretNote[] =>
-    tones.map((t) => {
-        const special = c.specials?.find((s) => s.interval === t.interval)
-        const isThird = t.interval === 3 || t.interval === 4
-        const color = special ? special.color : t.interval === 0 ? c.root : isThird && c.third ? c.third : c.other
-        return { string: t.string, fret: t.fret, label: t.name, color }
-    })
 
 // #endregion

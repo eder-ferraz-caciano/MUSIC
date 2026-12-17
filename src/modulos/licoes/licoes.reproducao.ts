@@ -1,0 +1,44 @@
+import { ref, type Ref } from 'vue'
+import { audio } from '../../compartilhado/audio'
+import { useAgendador } from '../../compartilhado/agendador'
+import type { FretPosition } from '../../compartilhado/teoria'
+
+// #region Reprodução sequencial de notas com destaque no braço
+
+/** Folga para apagar o destaque um pouco antes da próxima nota. */
+const FOLGA_DESTAQUE_MS = 20
+
+/**
+ * Toca notas uma a uma, destacando a nota atual.
+ * Um novo `tocar` cancela a sequência anterior (sem reproduções empilhadas).
+ */
+export function useSequenciaNotas(intervaloMs: Ref<number>) {
+    const agendador = useAgendador()
+    const notaTocando = ref<FretPosition | null>(null)
+
+    const mesmaNota = (n: FretPosition) => notaTocando.value?.string === n.string && notaTocando.value?.fret === n.fret
+
+    const parar = () => {
+        agendador.cancelarTudo()
+        notaTocando.value = null
+    }
+
+    const tocar = async (notas: readonly FretPosition[]) => {
+        await audio.init()
+        parar()
+        const passo = intervaloMs.value
+        notas.forEach((n, i) => {
+            agendador.agendar(() => {
+                notaTocando.value = { string: n.string, fret: n.fret }
+                audio.playNote(audio.getFretNote(n.string, n.fret))
+                agendador.agendar(() => {
+                    if (mesmaNota(n)) notaTocando.value = null
+                }, passo - FOLGA_DESTAQUE_MS)
+            }, i * passo)
+        })
+    }
+
+    return { notaTocando, tocar, parar }
+}
+
+// #endregion

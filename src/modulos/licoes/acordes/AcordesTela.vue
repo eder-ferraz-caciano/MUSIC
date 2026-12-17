@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { useProgressStore } from '../../../compartilhado/progresso.estado'
 import { Play, Music, CheckCircle } from 'lucide-vue-next'
 import { audio } from '../../../compartilhado/audio'
+import { useSequenciaNotas } from '../licoes.reproducao'
 import { chordDefinitions, openChordDefinitions } from './acordes.dados'
 import TopNav from '../../../componentes/MenuTopo.vue'
 
@@ -18,8 +19,8 @@ const selectedOpenChord = ref<string>(openChordKeys[0]!)
 const chordKeys = Object.keys(chordDefinitions)
 const currentChord = ref<string>(chordKeys[0]!)
 const shapeIdx = ref(0)
-const playingNote = ref<{ string: number; fret: number } | null>(null)
 const playSpeedMs = ref(250)
+const { notaTocando: playingNote, tocar } = useSequenciaNotas(playSpeedMs)
 
 const activeDef = computed(() => chordDefinitions[currentChord.value]!)
 const activeShape = computed(() => activeDef.value?.shapes[shapeIdx.value])
@@ -35,24 +36,10 @@ const maxFret = computed(() => {
     return Math.max(m + 2, 12)
 })
 
-const playCurrentChord = async () => {
-    await audio.init()
+/** Toca as notas do shape em sequência (da corda grave para a aguda). */
+const playCurrentChord = () => {
     if (!activeShape.value) return
-    const notes = [...activeShape.value.notes].sort((a, b) => b.string - a.string)
-    let t = 0
-    for (const n of notes) {
-        setTimeout(() => {
-            playingNote.value = { string: n.string, fret: n.fret }
-            const toneNote = audio.getFretNote(n.string, n.fret)
-            audio.playNote(toneNote)
-            setTimeout(() => {
-                if (playingNote.value?.string === n.string && playingNote.value?.fret === n.fret) {
-                    playingNote.value = null
-                }
-            }, playSpeedMs.value - 20)
-        }, t * playSpeedMs.value)
-        t++
-    }
+    tocar([...activeShape.value.notes].sort((a, b) => b.string - a.string))
 }
 
 const completeLesson = () => {

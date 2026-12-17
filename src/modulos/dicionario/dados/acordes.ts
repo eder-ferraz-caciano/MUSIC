@@ -1,4 +1,5 @@
 import type { FretPosition, StringNumber } from '../../../compartilhado/teoria'
+import type { Matiz } from '../../../compartilhado/tema/matizes'
 
 // Compact chord dictionary — one playable shape per chord, sized for mini-diagram cards.
 // Roles drive the dot color in ChordDiagram.vue.
@@ -56,52 +57,52 @@ const p = (string: StringNumber, fret: number, role: NoteRole, finger?: number):
     finger,
 })
 
-export const CATEGORY_META: Record<ChordCategory, { label: string; color: string; blurb: string }> = {
+export const CATEGORY_META: Record<ChordCategory, { label: string; matiz: Matiz; blurb: string }> = {
     triad_open: {
         label: 'Tríades Abertas',
-        color: 'emerald',
+        matiz: 'emerald',
         blurb: 'Cordas soltas e ressonância natural — a base de toda guitarra.',
     },
     triad_barre: {
         label: 'Tríades com Pestana',
-        color: 'lime',
+        matiz: 'lime',
         blurb: 'Shapes móveis que reutilizam a mesma forma ao longo do braço.',
     },
     slash: {
         label: 'Inversões (slash)',
-        color: 'blue',
+        matiz: 'blue',
         blurb: 'Acorde com uma nota específica no baixo — bordaduras e linhas de baixo.',
     },
-    power: { label: 'Power Chords (5)', color: 'red', blurb: 'Apenas fundamental e 5ª — a alma do rock e do metal.' },
-    dom7: { label: '7ª Dominante', color: 'amber', blurb: 'Tensão que pede resolução — o motor do blues e do funk.' },
-    maj7: { label: '7ª Maior', color: 'sky', blurb: 'Cor suave e sonhadora — pilar do jazz e bossa nova.' },
-    min7: { label: '7ª Menor', color: 'indigo', blurb: 'Melancólico e fluido — presente em soul, jazz e R&B.' },
+    power: { label: 'Power Chords (5)', matiz: 'red', blurb: 'Apenas fundamental e 5ª — a alma do rock e do metal.' },
+    dom7: { label: '7ª Dominante', matiz: 'amber', blurb: 'Tensão que pede resolução — o motor do blues e do funk.' },
+    maj7: { label: '7ª Maior', matiz: 'sky', blurb: 'Cor suave e sonhadora — pilar do jazz e bossa nova.' },
+    min7: { label: '7ª Menor', matiz: 'indigo', blurb: 'Melancólico e fluido — presente em soul, jazz e R&B.' },
     six: {
         label: '6ª (add6)',
-        color: 'yellow',
+        matiz: 'yellow',
         blurb: '6ª maior no topo — cor vintage do jazz e da bossa dos anos 60.',
     },
     sus: {
         label: 'Suspensos (sus2/4)',
-        color: 'teal',
+        matiz: 'teal',
         blurb: 'Sem a terça — ambíguos, etéreos, com tensão não resolvida.',
     },
-    add9: { label: 'Add9', color: 'cyan', blurb: 'Maior com um brilho extra na 9ª — som moderno e arejado.' },
-    dim: { label: 'Diminutos', color: 'rose', blurb: 'Simétricos e instáveis — transições cromáticas e mistério.' },
-    aug: { label: 'Aumentados', color: 'orange', blurb: 'Quinta aumentada — suspense, cinema, inquietude.' },
+    add9: { label: 'Add9', matiz: 'cyan', blurb: 'Maior com um brilho extra na 9ª — som moderno e arejado.' },
+    dim: { label: 'Diminutos', matiz: 'rose', blurb: 'Simétricos e instáveis — transições cromáticas e mistério.' },
+    aug: { label: 'Aumentados', matiz: 'orange', blurb: 'Quinta aumentada — suspense, cinema, inquietude.' },
     half_dim: {
         label: 'Meio-diminuto (m7b5)',
-        color: 'fuchsia',
+        matiz: 'fuchsia',
         blurb: 'O ii° do menor — porta de entrada para progressões jazzísticas.',
     },
     extended: {
         label: 'Tensões 9 / 11 / 13',
-        color: 'violet',
+        matiz: 'violet',
         blurb: 'Tensões coloridas empilhadas — linguagem jazz moderna.',
     },
     altered: {
         label: 'Dissonantes / Alt',
-        color: 'pink',
+        matiz: 'pink',
         blurb: 'Dominantes alterados, minor-major, augmented — sonoridades fora do comum.',
     },
 }

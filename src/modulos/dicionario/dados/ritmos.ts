@@ -1,8 +1,10 @@
+import type { StringNumber } from '../../../compartilhado/teoria'
+
 // Rhythm patterns for the progression player.
 // Each pattern decides how a chord's notes are distributed across the time slot.
 
 export interface StringedNote {
-    string: number // 6 = low E, 1 = high E
+    string: StringNumber // 6 = Mi grave, 1 = Mi agudo
     note: string // "E2", "C4" etc.
 }
 

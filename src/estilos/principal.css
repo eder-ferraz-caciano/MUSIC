@@ -1,9 +1,36 @@
-@import 'tailwindcss';
+/* #region Tailwind: theme(static) emite todas as cores como variáveis CSS (usadas pelos matizes) */
+@import 'tailwindcss' theme(static);
+/* #endregion */
 
+/* #region Tema: tokens globais de superfície, texto e acento */
+:root {
+    --superficie-fundo: var(--color-zinc-950);
+    --superficie-cartao: var(--color-zinc-900);
+    --superficie-elevada: var(--color-zinc-800);
+    --borda-suave: var(--color-zinc-800);
+    --borda-forte: var(--color-zinc-600);
+    --texto-principal: var(--color-zinc-50);
+    --texto-secundario: var(--color-zinc-400);
+    --texto-apagado: var(--color-zinc-500);
+    --acento: var(--color-purple-500);
+    --acento-claro: var(--color-purple-400);
+    --foco: var(--color-purple-400);
+}
+/* #endregion */
+
+/* #region Base do documento */
 body {
-    @apply bg-zinc-950 text-zinc-50 font-sans;
+    @apply bg-zinc-950 font-sans text-zinc-50;
 }
 
+/* Foco visível e consistente para navegação por teclado */
+:focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: 2px;
+}
+/* #endregion */
+
+/* #region Utilitários próprios */
 @utility scrollbar-none {
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -11,3 +38,4 @@ body {
         display: none;
     }
 }
+/* #endregion */

@@ -1,0 +1,41 @@
+import type { FretPosition, FretTone } from '../compartilhado/teoria'
+import type { Matiz } from '../compartilhado/tema/matizes'
+
+// #region Contrato das notas desenhadas no braço
+
+/** Peso visual da nota: raiz em destaque, especial com anel, normal sem efeito. */
+export type Enfase = 'raiz' | 'normal' | 'especial'
+
+/** Aparência de uma nota: matiz do tema + ênfase. */
+export interface EstiloNota {
+    matiz: Matiz
+    enfase: Enfase
+}
+
+/** Nota a desenhar no BracoGuitarra. */
+export interface NotaBraco extends FretPosition, EstiloNota {
+    label: string
+}
+
+// #endregion
+
+// #region Pintura de tons por função harmônica
+
+/** Regra de estilo: sobrescritas por intervalo, raiz, terça (opcional) e demais. */
+export interface RegraEstilo {
+    raiz: EstiloNota
+    outras: EstiloNota
+    terca?: EstiloNota
+    especiais?: readonly { interval: number; estilo: EstiloNota }[]
+}
+
+/** Converte tons gerados pela teoria em notas desenháveis. */
+export const pintarTons = (tons: FretTone[], r: RegraEstilo): NotaBraco[] =>
+    tons.map((t) => {
+        const especial = r.especiais?.find((e) => e.interval === t.interval)
+        const terca = t.interval === 3 || t.interval === 4
+        const estilo = especial ? especial.estilo : t.interval === 0 ? r.raiz : terca && r.terca ? r.terca : r.outras
+        return { string: t.string, fret: t.fret, label: t.name, ...estilo }
+    })
+
+// #endregion
