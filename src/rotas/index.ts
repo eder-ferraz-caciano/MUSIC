@@ -1,4 +1,5 @@
 import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router'
+import { useProgressStore } from '../compartilhado/progresso.estado'
 
 // #region Rotas: cada caminho espelha a pasta da tela em src/modulos
 
@@ -6,7 +7,7 @@ const rotas: RouteRecordRaw[] = [
     { path: '/', redirect: '/dicionario' },
     { path: '/dicionario', component: () => import('../modulos/dicionario/DicionarioTela.vue') },
     { path: '/boas-vindas', component: () => import('../modulos/boas-vindas/BoasVindasTela.vue') },
-    { path: '/painel', component: () => import('../modulos/painel/PainelTela.vue') },
+    { path: '/painel', component: () => import('../modulos/painel/PainelTela.vue'), meta: { exigeNome: true } },
     { path: '/licoes/introducao', component: () => import('../modulos/licoes/introducao/IntroducaoTela.vue') },
     { path: '/licoes/acordes', component: () => import('../modulos/licoes/acordes/AcordesTela.vue') },
     { path: '/licoes/escalas', component: () => import('../modulos/licoes/escalas/EscalasTela.vue') },
@@ -32,5 +33,19 @@ const router = createRouter({
     history: createWebHashHistory(),
     routes: [...rotas, ...caminhosAntigos],
 })
+
+// #region Guarda: telas que exigem nome redirecionam antes de renderizar (sem "flash")
+
+declare module 'vue-router' {
+    interface RouteMeta {
+        exigeNome?: boolean
+    }
+}
+
+router.beforeEach((destino) => {
+    if (destino.meta.exigeNome && !useProgressStore().userName) return '/boas-vindas'
+})
+
+// #endregion
 
 export default router

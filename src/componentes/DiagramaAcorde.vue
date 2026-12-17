@@ -9,6 +9,7 @@ const props = defineProps<{
     size?: 'sm' | 'md'
 }>()
 
+// #region Geometria do diagrama (unidades do viewBox)
 const FRETS = 4
 const W = 112
 const H = 172
@@ -17,17 +18,30 @@ const PAD_TOP = 34
 const PAD_BOT = 14
 const GRID_H = H - PAD_TOP - PAD_BOT
 
+// #endregion
+
+// #region Conversão corda/casa -> coordenadas
+// X de uma corda (1 = mi agudo, à direita)
 const stringX = (s: number) => PAD_X + ((6 - s) / 5) * (W - 2 * PAD_X)
+// Y de um traste
 const fretY = (f: number) => PAD_TOP + (f / FRETS) * GRID_H
+// Y do centro de uma bolinha dentro da casa
 const dotY = (f: number) => PAD_TOP + ((f - 0.5) / FRETS) * GRID_H
 
+// Casa absoluta -> casa relativa à baseFret
 const relFret = (abs: number) => abs - props.chord.baseFret + 1
 
+// #endregion
+
+// #region Notas do acorde
+// Notas pressionadas (casa > 0)
 const fingeredNotes = computed(() => props.chord.positions.filter((p) => p.fret > 0))
+// Cordas soltas (casa 0)
 const openStrings = computed(
     () => new Set<number>(props.chord.positions.filter((p) => p.fret === 0).map((p) => p.string)),
 )
 
+// Cor de cada função harmônica
 const roleFill: Record<NoteRole, string> = {
     root: '#6366f1', // indigo-500
     third: '#38bdf8', // sky-400
@@ -37,24 +51,30 @@ const roleFill: Record<NoteRole, string> = {
     ninth: '#a78bfa', // violet-400
 }
 
-const cardSize = computed(() => (props.size === 'md' ? 'w-40' : 'w-32'))
+// #endregion
 </script>
 
 <template>
-    <div
-        class="flex flex-col items-center gap-1 p-2 rounded-xl border bg-zinc-900/60 cursor-pointer transition-all select-none"
-        :class="[
-            cardSize,
-            playing
-                ? 'border-purple-500 ring-2 ring-purple-500/60 shadow-[0_0_18px_rgba(168,85,247,0.5)] scale-105'
-                : selected
-                  ? 'border-amber-500/60 ring-1 ring-amber-500/40'
-                  : 'border-zinc-800 hover:border-purple-500/50 hover:bg-zinc-900',
-        ]"
+    <!-- #region Cartão clicável do acorde -->
+    <button
+        type="button"
+        class="diagrama-acorde"
+        :class="{
+            'diagrama-acorde--md': size === 'md',
+            'diagrama-acorde--tocando': playing,
+            'diagrama-acorde--selecionado': selected && !playing,
+        }"
+        :aria-label="`Acorde ${chord.name}`"
+        :aria-pressed="selected"
     >
-        <div class="text-sm font-black text-zinc-100 text-center leading-tight truncate w-full">{{ chord.name }}</div>
+        <div class="diagrama-acorde__nome">{{ chord.name }}</div>
 
-        <svg :viewBox="`0 0 ${W} ${H}`" class="w-full text-zinc-500" xmlns="http://www.w3.org/2000/svg">
+        <svg
+            :viewBox="`0 0 ${W} ${H}`"
+            class="diagrama-acorde__svg"
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+        >
             <!-- String numbers (1 = high E, 6 = low E) — sit just above the nut line -->
             <g>
                 <text
@@ -66,7 +86,7 @@ const cardSize = computed(() => (props.size === 'md' ? 'w-40' : 'w-32'))
                     font-size="7"
                     font-weight="700"
                     fill="currentColor"
-                    class="text-zinc-500"
+                    class="diagrama-acorde__numero-corda"
                 >
                     {{ s }}
                 </text>
@@ -83,7 +103,7 @@ const cardSize = computed(() => (props.size === 'md' ? 'w-40' : 'w-32'))
                         font-size="11"
                         font-weight="700"
                         fill="currentColor"
-                        class="text-zinc-600"
+                        class="diagrama-acorde__abafada"
                     >
                         ×
                     </text>
@@ -95,7 +115,7 @@ const cardSize = computed(() => (props.size === 'md' ? 'w-40' : 'w-32'))
                         fill="none"
                         stroke="currentColor"
                         stroke-width="1.3"
-                        class="text-zinc-500"
+                        class="diagrama-acorde__solta"
                     />
                 </template>
             </g>
@@ -108,7 +128,7 @@ const cardSize = computed(() => (props.size === 'md' ? 'w-40' : 'w-32'))
                 :y2="PAD_TOP"
                 :stroke-width="chord.baseFret === 1 ? 3.5 : 1.2"
                 stroke="currentColor"
-                class="text-zinc-400"
+                class="diagrama-acorde__capotraste"
             />
 
             <!-- Frets -->
@@ -121,7 +141,7 @@ const cardSize = computed(() => (props.size === 'md' ? 'w-40' : 'w-32'))
                 :y2="fretY(f)"
                 stroke-width="1"
                 stroke="currentColor"
-                class="text-zinc-700"
+                class="diagrama-acorde__traste"
             />
 
             <!-- Strings -->
@@ -134,7 +154,7 @@ const cardSize = computed(() => (props.size === 'md' ? 'w-40' : 'w-32'))
                 :y2="fretY(FRETS)"
                 stroke-width="1"
                 stroke="currentColor"
-                class="text-zinc-600"
+                class="diagrama-acorde__corda"
             />
 
             <!-- Barre indicator -->
@@ -158,7 +178,7 @@ const cardSize = computed(() => (props.size === 'md' ? 'w-40' : 'w-32'))
                 font-size="10"
                 font-weight="700"
                 fill="currentColor"
-                class="text-amber-500"
+                class="diagrama-acorde__casa-base"
             >
                 {{ chord.baseFret }}fr
             </text>
@@ -186,5 +206,54 @@ const cardSize = computed(() => (props.size === 'md' ? 'w-40' : 'w-32'))
                 </text>
             </g>
         </svg>
-    </div>
+    </button>
+    <!-- #endregion -->
 </template>
+
+<style scoped>
+@reference "../estilos/principal.css";
+
+/* #region Cartão (estados: tocando > selecionado > normal) */
+.diagrama-acorde {
+    @apply flex w-32 cursor-pointer flex-col items-center gap-1 rounded-xl border border-zinc-800 bg-zinc-900/60 p-2 transition-all select-none hover:border-purple-500/50 hover:bg-zinc-900;
+}
+.diagrama-acorde--md {
+    @apply w-40;
+}
+.diagrama-acorde--selecionado,
+.diagrama-acorde--selecionado:hover {
+    @apply border-amber-500/60 bg-zinc-900/60 ring-1 ring-amber-500/40;
+}
+.diagrama-acorde--tocando,
+.diagrama-acorde--tocando:hover {
+    @apply scale-105 border-purple-500 bg-zinc-900/60 shadow-[0_0_18px_rgba(168,85,247,0.5)] ring-2 ring-purple-500/60;
+}
+.diagrama-acorde__nome {
+    @apply w-full truncate text-center text-sm leading-tight font-black text-zinc-100;
+}
+/* #endregion */
+
+/* #region Cores do desenho (via currentColor) */
+.diagrama-acorde__svg,
+.diagrama-acorde__numero-corda,
+.diagrama-acorde__solta {
+    @apply text-zinc-500;
+}
+.diagrama-acorde__svg {
+    @apply w-full;
+}
+.diagrama-acorde__abafada,
+.diagrama-acorde__corda {
+    @apply text-zinc-600;
+}
+.diagrama-acorde__capotraste {
+    @apply text-zinc-400;
+}
+.diagrama-acorde__traste {
+    @apply text-zinc-700;
+}
+.diagrama-acorde__casa-base {
+    @apply text-amber-500;
+}
+/* #endregion */
+</style>

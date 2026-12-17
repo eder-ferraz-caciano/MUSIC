@@ -3,62 +3,109 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useProgressStore } from '../../compartilhado/progresso.estado'
 
-const router = useRouter()
-const store = useProgressStore()
+const roteador = useRouter()
+const progresso = useProgressStore()
 
-const name = ref(store.userName)
+// #region Formulário de nome
+const nome = ref(progresso.userName)
 
-const enterSite = () => {
-    if (name.value.trim()) {
-        store.setUserName(name.value.trim())
-        router.push('/dicionario')
-    }
+// Salva o nome e entra no dicionário
+const entrar = () => {
+    const nomeLimpo = nome.value.trim()
+    if (!nomeLimpo) return
+    progresso.setUserName(nomeLimpo)
+    roteador.push('/dicionario')
 }
+// #endregion
 </script>
 
 <template>
-    <div class="min-h-screen flex items-center justify-center relative overflow-hidden">
-        <!-- Background Elements -->
-        <div class="absolute inset-0 z-0 bg-zinc-950">
-            <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-[128px]"></div>
-            <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-600/20 rounded-full blur-[128px]"></div>
+    <div class="boas-vindas">
+        <!-- #region Fundo decorativo -->
+        <div class="boas-vindas__fundo" aria-hidden="true">
+            <div class="boas-vindas__brilho boas-vindas__brilho--roxo"></div>
+            <div class="boas-vindas__brilho boas-vindas__brilho--azul"></div>
         </div>
+        <!-- #endregion -->
 
-        <!-- Content -->
-        <div
-            class="z-10 bg-zinc-900/40 backdrop-blur-xl border border-zinc-800 p-10 rounded-3xl max-w-md w-full shadow-2xl"
-        >
-            <div class="text-center mb-10">
-                <h1
-                    class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400 mb-2"
-                >
-                    Master Strings
-                </h1>
-                <p class="text-zinc-400">Entre na jornada para dominar o braço da sua guitarra.</p>
+        <!-- #region Cartão de entrada -->
+        <div class="boas-vindas__cartao">
+            <div class="boas-vindas__cabecalho">
+                <h1 class="boas-vindas__titulo">Master Strings</h1>
+                <p class="boas-vindas__subtitulo">Entre na jornada para dominar o braço da sua guitarra.</p>
             </div>
 
-            <form class="space-y-6" @submit.prevent="enterSite">
+            <form class="boas-vindas__form" @submit.prevent="entrar">
                 <div>
-                    <label for="name" class="block text-sm font-medium text-zinc-300 mb-2"
-                        >Qual seu nome ou apelido?</label
-                    >
+                    <label for="boas-vindas-nome" class="boas-vindas__rotulo">Qual seu nome ou apelido?</label>
                     <input
-                        id="name"
-                        v-model="name"
+                        id="boas-vindas-nome"
+                        v-model="nome"
                         type="text"
                         placeholder="Ex: João Silva"
-                        class="w-full bg-zinc-950/50 border border-zinc-700/50 rounded-xl px-4 py-3 text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition-all duration-300"
+                        class="boas-vindas__campo"
+                        autocomplete="nickname"
                         required
                     />
                 </div>
 
-                <button
-                    type="submit"
-                    class="w-full bg-gradient-to-r from-purple-500 to-blue-500 text-white font-bold py-3 px-4 rounded-xl shadow-lg hover:shadow-purple-500/25 transform hover:-translate-y-0.5 transition-all duration-300"
-                >
-                    {{ store.userName ? 'Continuar Jornada' : 'Começar Agora' }}
+                <button type="submit" class="boas-vindas__botao">
+                    {{ progresso.userName ? 'Continuar Jornada' : 'Começar Agora' }}
                 </button>
             </form>
         </div>
+        <!-- #endregion -->
     </div>
 </template>
+
+<style scoped>
+@reference "../../estilos/principal.css";
+
+/* #region Tela e fundo */
+.boas-vindas {
+    @apply relative flex min-h-screen items-center justify-center overflow-hidden;
+}
+.boas-vindas__fundo {
+    @apply absolute inset-0 z-0 bg-zinc-950;
+}
+.boas-vindas__brilho {
+    @apply absolute h-96 w-96 rounded-full blur-[128px];
+}
+.boas-vindas__brilho--roxo {
+    @apply top-1/4 left-1/4 bg-purple-600/20;
+}
+.boas-vindas__brilho--azul {
+    @apply right-1/4 bottom-1/4 bg-blue-600/20;
+}
+/* #endregion */
+
+/* #region Cartão e textos */
+.boas-vindas__cartao {
+    @apply z-10 w-full max-w-md rounded-3xl border border-zinc-800 bg-zinc-900/40 p-10 shadow-2xl backdrop-blur-xl;
+}
+.boas-vindas__cabecalho {
+    @apply mb-10 text-center;
+}
+.boas-vindas__titulo {
+    @apply mb-2 bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-4xl font-black text-transparent;
+}
+.boas-vindas__subtitulo {
+    @apply text-zinc-400;
+}
+/* #endregion */
+
+/* #region Formulário */
+.boas-vindas__form {
+    @apply space-y-6;
+}
+.boas-vindas__rotulo {
+    @apply mb-2 block text-sm font-medium text-zinc-300;
+}
+.boas-vindas__campo {
+    @apply w-full rounded-xl border border-zinc-700/50 bg-zinc-950/50 px-4 py-3 text-zinc-100 transition-all duration-300 placeholder:text-zinc-600 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/50 focus:outline-none;
+}
+.boas-vindas__botao {
+    @apply w-full transform rounded-xl bg-gradient-to-r from-purple-500 to-blue-500 px-4 py-3 font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-purple-500/25;
+}
+/* #endregion */
+</style>

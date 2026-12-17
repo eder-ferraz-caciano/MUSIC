@@ -1,247 +1,138 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import Fretboard from '../../../componentes/BracoGuitarra.vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useProgressStore } from '../../../compartilhado/progresso.estado'
-import { Play, Music, CheckCircle } from 'lucide-vue-next'
+import { Music } from 'lucide-vue-next'
+import MenuTopo from '../../../componentes/MenuTopo.vue'
 import { audio } from '../../../compartilhado/audio'
+import { useProgressStore } from '../../../compartilhado/progresso.estado'
+import BotaoConcluirModulo from '../componentes/BotaoConcluirModulo.vue'
 import { useSequenciaNotas } from '../licoes.reproducao'
-import { chordDefinitions, openChordDefinitions } from './acordes.dados'
-import TopNav from '../../../componentes/MenuTopo.vue'
+import { chordDefinitions } from './acordes.dados'
+import AcordesAbertos from './componentes/AcordesAbertos.vue'
+import BibliotecaCaged from './componentes/BibliotecaCaged.vue'
+import PainelShape from './componentes/PainelShape.vue'
+
+// #region Estado
 
 audio.setPreset('steel')
 
-const router = useRouter()
-const store = useProgressStore()
+const roteador = useRouter()
+const progresso = useProgressStore()
 
-const openChordKeys = Object.keys(openChordDefinitions)
-const selectedOpenChord = ref<string>(openChordKeys[0]!)
-const chordKeys = Object.keys(chordDefinitions)
-const currentChord = ref<string>(chordKeys[0]!)
-const shapeIdx = ref(0)
-const playSpeedMs = ref(250)
-const { notaTocando: playingNote, tocar } = useSequenciaNotas(playSpeedMs)
+const acordeAtual = ref<string>(Object.keys(chordDefinitions)[0]!)
+const indiceShape = ref(0)
+const velocidadeMs = ref(250)
+const { notaTocando, tocar } = useSequenciaNotas(velocidadeMs)
 
-const activeDef = computed(() => chordDefinitions[currentChord.value]!)
-const activeShape = computed(() => activeDef.value?.shapes[shapeIdx.value])
+/** Definição do acorde CAGED selecionado. */
+const definicaoAtiva = computed(() => chordDefinitions[acordeAtual.value])
 
-const selectChord = (key: string) => {
-    currentChord.value = key
-    shapeIdx.value = 0
+// #endregion
+
+// #region Ações
+
+/** Troca o acorde e volta ao primeiro shape. */
+const selecionarAcorde = (chave: string) => {
+    acordeAtual.value = chave
+    indiceShape.value = 0
 }
-
-const maxFret = computed(() => {
-    if (!activeShape.value) return 15
-    const m = Math.max(...activeShape.value.notes.map((n) => n.fret))
-    return Math.max(m + 2, 12)
-})
 
 /** Toca as notas do shape em sequência (da corda grave para a aguda). */
-const playCurrentChord = () => {
-    if (!activeShape.value) return
-    tocar([...activeShape.value.notes].sort((a, b) => b.string - a.string))
+const tocarAcordeAtual = () => {
+    const shape = definicaoAtiva.value?.shapes[indiceShape.value]
+    if (!shape) return
+    tocar([...shape.notes].sort((a, b) => b.string - a.string))
 }
 
-const completeLesson = () => {
-    store.markLessonComplete('chords')
-    router.push('/painel')
+/** Marca a lição como concluída e volta ao painel. */
+const concluirLicao = () => {
+    progresso.markLessonComplete('chords')
+    roteador.push('/painel')
 }
+
+// #endregion
 </script>
 
 <template>
-    <div class="min-h-screen bg-zinc-950 text-zinc-50 font-sans">
-        <TopNav />
-        <div class="w-[85%] mx-auto p-4 sm:p-12 pb-24">
-            <h1 class="text-3xl sm:text-4xl font-black mb-4 flex items-center gap-3">
-                <Music class="w-8 h-8 text-amber-500" /> Formação de Acordes e Variações
+    <div class="tela-acordes">
+        <MenuTopo />
+        <main class="tela-acordes__conteudo">
+            <!-- #region Introdução -->
+            <h1 class="tela-acordes__titulo">
+                <Music class="tela-acordes__icone" aria-hidden="true" /> Formação de Acordes e Variações
             </h1>
-            <p class="text-zinc-400 max-w-3xl mb-10">
+            <p class="tela-acordes__intro">
                 Um acorde é a execução de três ou mais notas simultâneas (Tônica + Terça + Quinta). Cada acorde pode ser
                 tocado em <strong>múltiplos shapes (CAGED)</strong> ao longo do braço inteiro! Selecione o acorde e
                 navegue pelos shapes.
             </p>
+            <!-- #endregion -->
 
-            <!-- ── Seção de Acordes Abertos ── -->
-            <div class="mb-14">
-                <div class="flex items-center gap-3 mb-2">
-                    <span class="w-1.5 h-8 bg-green-500 rounded-full block"></span>
-                    <h2 class="text-xl font-bold text-zinc-100">Acordes Abertos — O Ponto de Partida</h2>
-                </div>
-                <p class="text-zinc-400 text-sm mb-6 ml-5">
-                    Antes do sistema CAGED, todo guitarrista aprende os acordes abertos. São os shapes mais fáceis e
-                    soam incríveis porque usam as cordas soltas como ressonância natural.
-                </p>
+            <AcordesAbertos />
 
-                <!-- Seletores dos acordes abertos -->
-                <div class="flex flex-wrap gap-2 mb-6">
-                    <button
-                        v-for="key in openChordKeys"
-                        :key="key"
-                        class="px-4 py-2 rounded-xl text-sm font-bold transition-all border"
-                        :class="
-                            selectedOpenChord === key
-                                ? 'bg-green-500/20 border-green-500 text-green-400 shadow-[0_0_12px_rgba(34,197,94,0.3)]'
-                                : 'border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-white'
-                        "
-                        @click="selectedOpenChord = key"
-                    >
-                        {{ openChordDefinitions[key]?.name.split(' — ')[0] }}
-                    </button>
-                </div>
-
-                <!-- Card do acorde selecionado -->
-                <div
-                    v-if="openChordDefinitions[selectedOpenChord]"
-                    class="bg-zinc-900/60 border border-zinc-800 rounded-3xl p-6 relative overflow-hidden"
-                >
-                    <div
-                        class="absolute -top-32 -right-32 w-64 h-64 bg-green-500/10 rounded-full blur-3xl pointer-events-none"
-                    ></div>
-                    <div class="relative z-10">
-                        <h3 class="text-lg font-black mb-1">{{ openChordDefinitions[selectedOpenChord]!.name }}</h3>
-                        <p class="text-zinc-400 text-sm mb-1 border-l-2 border-green-500 pl-3">
-                            {{ openChordDefinitions[selectedOpenChord]!.desc }}
-                        </p>
-                        <p class="text-zinc-500 text-xs mb-5 pl-3 italic">
-                            💡 {{ openChordDefinitions[selectedOpenChord]!.tip }}
-                        </p>
-                        <Fretboard
-                            :active-notes="openChordDefinitions[selectedOpenChord]!.notes"
-                            :frets="5"
-                            :interactive-notes="true"
-                        />
-                        <p class="mt-4 text-zinc-500 text-xs">
-                            🟣 Tônica | 🔵 Terça | ⚫ Quinta — Clique nas notas para ouvir cada uma!
-                        </p>
-                    </div>
-                </div>
+            <!-- #region Sistema CAGED -->
+            <div class="secao-caged">
+                <span class="secao-caged__barra" aria-hidden="true"></span>
+                <h2 class="secao-caged__titulo">Sistema CAGED — Todo o Braço</h2>
             </div>
-
-            <div class="flex items-center gap-3 mb-6">
-                <span class="w-1.5 h-8 bg-amber-500 rounded-full block"></span>
-                <h2 class="text-xl font-bold text-zinc-100">Sistema CAGED — Todo o Braço</h2>
+            <div class="grade-caged">
+                <BibliotecaCaged :selecionado="acordeAtual" @selecionar="selecionarAcorde" />
+                <PainelShape
+                    v-if="definicaoAtiva"
+                    v-model:indice-shape="indiceShape"
+                    v-model:velocidade-ms="velocidadeMs"
+                    :definicao="definicaoAtiva"
+                    :nota-tocando="notaTocando"
+                    @tocar="tocarAcordeAtual"
+                />
             </div>
+            <!-- #endregion -->
 
-            <div class="grid lg:grid-cols-4 gap-6 mb-12">
-                <!-- Chord Selector Sidebar -->
-                <div class="lg:col-span-1 bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
-                    <h3 class="font-bold text-amber-500 mb-3 tracking-wide uppercase text-xs">Biblioteca CAGED</h3>
-                    <div
-                        class="flex flex-col gap-1 max-h-[65vh] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-zinc-700"
-                    >
-                        <button
-                            v-for="(data, key) in chordDefinitions"
-                            :key="key"
-                            class="text-left px-3 py-2.5 rounded-lg border transition-all text-xs font-bold"
-                            :class="
-                                currentChord === key
-                                    ? 'border-amber-500 bg-amber-500/10 text-amber-400'
-                                    : 'border-transparent text-zinc-500 hover:bg-zinc-800/50 hover:text-white'
-                            "
-                            @click="selectChord(key as string)"
-                        >
-                            {{ data.name }}
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Main Display -->
-                <div
-                    v-if="activeDef"
-                    class="lg:col-span-3 bg-zinc-900/40 backdrop-blur-sm border border-zinc-800 rounded-3xl p-6 relative overflow-hidden"
-                >
-                    <div
-                        class="absolute -top-40 -right-40 w-96 h-96 bg-amber-600/10 rounded-full blur-[100px] pointer-events-none"
-                    ></div>
-
-                    <div class="relative z-10">
-                        <!-- Header -->
-                        <h2 class="text-2xl font-black mb-2">{{ activeDef.name }}</h2>
-                        <p
-                            class="text-zinc-400 mb-4 border-l-2 border-amber-500 pl-4 py-1 bg-zinc-950/30 text-sm font-medium"
-                        >
-                            {{ activeDef.desc }}
-                        </p>
-
-                        <!-- Shape Selector -->
-                        <div class="mb-6">
-                            <div class="flex items-center gap-3 mb-2">
-                                <span class="text-xs font-bold text-zinc-500 uppercase">Shapes no braço</span>
-                                <span class="text-xs text-zinc-600">({{ activeDef.shapes.length }} posições)</span>
-                            </div>
-                            <div class="flex flex-wrap gap-2">
-                                <button
-                                    v-for="(shape, idx) in activeDef.shapes"
-                                    :key="idx"
-                                    class="px-4 py-2 rounded-xl text-xs font-bold transition-all"
-                                    :class="
-                                        shapeIdx === idx
-                                            ? 'bg-amber-500 text-black shadow-[0_0_12px_rgba(245,158,11,0.4)]'
-                                            : 'bg-zinc-950 text-zinc-400 hover:text-white'
-                                    "
-                                    @click="shapeIdx = idx"
-                                >
-                                    {{ shape.name }}
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Controls -->
-                        <div class="flex flex-wrap items-center gap-3 mb-6">
-                            <div
-                                class="flex items-center gap-2 bg-zinc-800/50 rounded-full px-4 py-2 border border-zinc-700"
-                            >
-                                <span class="text-xs text-zinc-400 font-bold uppercase hidden sm:inline"
-                                    >Velocidade</span
-                                >
-                                <select
-                                    v-model="playSpeedMs"
-                                    class="bg-transparent text-sm font-bold text-amber-500 outline-none cursor-pointer"
-                                >
-                                    <option :value="50">Rápido (Strum)</option>
-                                    <option :value="250">Normal</option>
-                                    <option :value="600">Lento (Didático)</option>
-                                </select>
-                            </div>
-                            <button
-                                class="flex items-center gap-2 text-sm text-yellow-950 bg-amber-500 hover:bg-amber-400 px-6 py-2.5 rounded-full font-bold shadow-[0_0_15px_rgba(245,158,11,0.5)] transition-all transform hover:scale-105"
-                                @click="playCurrentChord"
-                            >
-                                <Play fill="currentColor" class="w-4 h-4" />
-                                Ouvir e Ver
-                            </button>
-                        </div>
-
-                        <!-- Shape description -->
-                        <p v-if="activeShape" class="text-xs text-zinc-500 mb-4 italic">{{ activeShape.desc }}</p>
-
-                        <!-- Fretboard -->
-                        <Fretboard
-                            v-if="activeShape"
-                            :active-notes="activeShape.notes"
-                            :frets="maxFret"
-                            :playing-note="playingNote"
-                            :interactive-notes="true"
-                        />
-
-                        <p class="mt-6 text-zinc-500 text-xs">
-                            🟣 Tônica (Raiz) | 🔵 Terça | ⚫ Quinta | 🟡 Sétima. Clique em qualquer casa para ouvir a
-                            nota individualmente!
-                        </p>
-                    </div>
-                </div>
+            <!-- #region Conclusão -->
+            <div class="tela-acordes__rodape">
+                <BotaoConcluirModulo rotulo="Concluir Acordes" @concluir="concluirLicao" />
             </div>
-
-            <!-- Conclusion Button -->
-            <div class="flex justify-end">
-                <button
-                    class="flex items-center gap-2 bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 px-8 rounded-xl shadow-[0_0_20px_rgba(217,119,6,0.2)] transition-all"
-                    @click="completeLesson"
-                >
-                    <CheckCircle class="w-5 h-5" />
-                    Concluir Acordes
-                </button>
-            </div>
-        </div>
+            <!-- #endregion -->
+        </main>
     </div>
 </template>
+
+<style scoped>
+@reference "../../../estilos/principal.css";
+
+/* #region Tela */
+.tela-acordes {
+    @apply min-h-screen bg-zinc-950 font-sans text-zinc-50;
+}
+.tela-acordes__conteudo {
+    @apply mx-auto w-[85%] p-4 pb-24 sm:p-12;
+}
+.tela-acordes__titulo {
+    @apply mb-4 flex items-center gap-3 text-3xl font-black sm:text-4xl;
+}
+.tela-acordes__icone {
+    @apply h-8 w-8 text-amber-500;
+}
+.tela-acordes__intro {
+    @apply mb-10 max-w-3xl text-zinc-400;
+}
+.tela-acordes__rodape {
+    @apply flex justify-end;
+}
+/* #endregion */
+
+/* #region Seção CAGED */
+.secao-caged {
+    @apply mb-6 flex items-center gap-3;
+}
+.secao-caged__barra {
+    @apply block h-8 w-1.5 rounded-full bg-amber-500;
+}
+.secao-caged__titulo {
+    @apply text-xl font-bold text-zinc-100;
+}
+.grade-caged {
+    @apply mb-12 grid gap-6 lg:grid-cols-4;
+}
+/* #endregion */
+</style>
