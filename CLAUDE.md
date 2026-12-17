@@ -20,8 +20,6 @@ Deploy: GitHub Pages via `.github/workflows/deploy.yml` (hash router, `base: './
 - `src/compartilhado/audio.ts` — único ponto de acesso ao Tone.js.
 - `src/data/` — conteúdo musical estático; sem cores/classes de UI.
 - Rota espelha o caminho da tela: `modulos/licoes/escalas/` → `/licoes/escalas`.
-- Estado atual (em migração, fase 4): telas ainda em `src/views/`, componentes em `src/components/`,
-  áudio em `src/utils/audio.ts`. Código novo já segue o padrão acima.
 
 ## Estilo
 
