@@ -52,21 +52,22 @@ const itens = computed(() =>
 
 /* #region Faixa de pílulas: rolagem horizontal no celular, quebra no desktop */
 .filtro {
-    @apply scrollbar-none -mx-4 mb-8 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0;
+    @apply scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0;
 }
 /* #endregion */
 
 /* #region Pílula de categoria */
 .pilula {
-    @apply shrink-0 rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs font-bold whitespace-nowrap text-zinc-400 transition-all hover:border-zinc-600 hover:text-white sm:px-4;
+    @apply transicao h-9 shrink-0 rounded-full border border-borda bg-superficie-1 px-4 text-legenda font-semibold whitespace-nowrap text-texto-2 hover:border-borda-forte hover:text-texto;
 }
 
 /* Ativa: fundo translúcido e borda no matiz da categoria */
 .pilula--ativa,
 .pilula--ativa:hover {
     border-color: var(--matiz-500);
-    background-color: color-mix(in oklab, var(--matiz-500) 20%, transparent);
+    background-color: color-mix(in oklab, var(--matiz-500) 18%, transparent);
     color: var(--matiz-300);
+    box-shadow: 0 0 16px -4px color-mix(in oklab, var(--matiz-500) 60%, transparent);
 }
 /* #endregion */
 </style>

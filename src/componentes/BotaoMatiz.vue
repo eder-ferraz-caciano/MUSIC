@@ -21,14 +21,16 @@ defineProps<{ matiz: Matiz; ativo: boolean }>()
 <style scoped>
 @reference "../estilos/principal.css";
 
-/* #region Botão neutro; ativo ganha fundo e brilho no matiz */
+/* #region Botão neutro; ativo ganha borda, fundo translúcido e texto no matiz */
 .botao-matiz {
-    @apply rounded-xl bg-zinc-950 px-4 py-2 text-xs font-bold text-zinc-400 transition-all hover:text-white;
+    @apply transicao h-9 rounded-full border border-borda bg-superficie-2 px-4 text-legenda font-semibold text-texto-2 hover:border-borda-forte hover:text-texto active:scale-[0.98];
 }
-.botao-matiz--ativo {
-    @apply text-white;
-    background-color: var(--matiz-500);
-    box-shadow: 0 0 15px color-mix(in oklab, var(--matiz-500) 50%, transparent);
+.botao-matiz--ativo,
+.botao-matiz--ativo:hover {
+    border-color: var(--matiz-400);
+    background-color: color-mix(in oklab, var(--matiz-500) 18%, transparent);
+    color: var(--matiz-300);
+    box-shadow: 0 0 16px -4px color-mix(in oklab, var(--matiz-500) 60%, transparent);
 }
 /* #endregion */
 </style>

@@ -50,7 +50,6 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
                     class="menu-topo__link"
                     :class="{ 'menu-topo__link--ativo': estaAtivo(item.rota) }"
                     :aria-current="estaAtivo(item.rota) ? 'page' : undefined"
-                    :aria-label="item.rotulo"
                     @click="navegar(item.rota)"
                 >
                     <component :is="item.icone" class="menu-topo__link-icone" aria-hidden="true" />
@@ -73,55 +72,58 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
 <style scoped>
 @reference "../estilos/principal.css";
 
-/* #region Barra e marca */
+/* #region Barra superior translúcida */
 .menu-topo {
-    @apply sticky top-0 z-40 border-b border-zinc-800 bg-zinc-950/90 backdrop-blur-md;
+    @apply sticky top-0 z-40 border-b border-borda bg-fundo/80 backdrop-blur-xl;
 }
 .menu-topo__conteudo {
-    @apply mx-auto flex max-w-[1600px] flex-wrap items-center gap-3 px-4 py-3 sm:px-8;
-}
-.menu-topo__marca {
-    @apply flex shrink-0 items-center gap-2;
-}
-.menu-topo__marca-icone {
-    @apply h-6 w-6 text-purple-400;
-}
-.menu-topo__titulo {
-    @apply bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-lg font-black text-transparent sm:text-xl;
+    @apply mx-auto flex h-14 w-full max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8;
 }
 /* #endregion */
 
-/* #region Links de navegação */
+/* #region Marca: selo com gradiente + nome */
+.menu-topo__marca {
+    @apply transicao flex shrink-0 items-center gap-2.5 rounded-controle;
+}
+.menu-topo__marca-icone {
+    @apply h-8 w-8 rounded-[0.625rem] bg-gradient-to-br from-violet-500 to-fuchsia-500 p-1.5 text-white shadow-marca;
+}
+.menu-topo__titulo {
+    @apply text-subtitulo font-bold tracking-tight text-texto;
+}
+/* #endregion */
+
+/* #region Navegação: em linha no desktop, barra inferior no celular */
 .menu-topo__nav {
-    @apply flex flex-wrap items-center gap-1;
+    @apply fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-borda bg-fundo/90 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl md:static md:flex md:gap-1 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none;
 }
 .menu-topo__link {
-    @apply flex items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1.5 text-xs font-semibold text-zinc-400 transition-all hover:bg-zinc-900 hover:text-white sm:px-3;
+    @apply transicao flex flex-col items-center gap-1 rounded-controle px-1 py-1.5 text-legenda font-medium text-texto-3 hover:text-texto md:h-9 md:flex-row md:gap-2 md:px-3 md:py-0 md:text-sm md:hover:bg-superficie-2;
 }
 .menu-topo__link--ativo,
 .menu-topo__link--ativo:hover {
-    @apply border-purple-500/40 bg-purple-500/20 text-purple-300;
+    @apply text-marca-clara md:bg-marca/15;
 }
 .menu-topo__link-icone {
-    @apply h-4 w-4;
+    @apply h-5 w-5 md:h-4 md:w-4;
 }
 .menu-topo__link-rotulo {
-    @apply hidden md:inline;
+    @apply leading-none;
 }
 /* #endregion */
 
 /* #region Usuário / entrar */
 .menu-topo__usuario {
-    @apply ml-auto flex shrink-0 items-center gap-2;
+    @apply ml-auto flex shrink-0 items-center gap-2.5;
 }
 .menu-topo__usuario-nome {
-    @apply hidden text-xs text-zinc-400 sm:block;
+    @apply hidden text-sm text-texto-2 sm:block;
 }
 .menu-topo__avatar {
-    @apply flex h-8 w-8 items-center justify-center rounded-full bg-zinc-800 text-sm font-bold text-zinc-300;
+    @apply flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-violet-500/30 to-fuchsia-500/30 text-sm font-bold text-texto ring-1 ring-borda-forte;
 }
 .menu-topo__entrar {
-    @apply ml-auto rounded-lg bg-purple-500 px-3 py-1.5 text-xs font-bold text-white transition-all hover:bg-purple-400;
+    @apply transicao ml-auto h-9 rounded-controle bg-marca-escura px-4 text-sm font-semibold text-white shadow-marca hover:bg-marca;
 }
 /* #endregion */
 </style>

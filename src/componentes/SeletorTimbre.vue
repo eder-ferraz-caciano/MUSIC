@@ -93,7 +93,7 @@ const escolher = (timbre: SoundPreset) => {
 
 /* #region Container fixo no canto */
 .seletor-timbre {
-    @apply fixed right-5 bottom-5 z-50 flex flex-col items-end gap-2;
+    @apply fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-end gap-2 md:right-6 md:bottom-6;
 }
 .seletor-timbre__opcoes {
     @apply mb-1 flex flex-col gap-1.5;
@@ -119,11 +119,11 @@ const escolher = (timbre: SoundPreset) => {
 
 /* #region Opções de timbre */
 .seletor-timbre__opcao {
-    @apply flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800 py-2 pr-4 pl-3 text-xs font-bold whitespace-nowrap text-zinc-300 shadow-xl transition-all hover:bg-zinc-700 hover:text-white;
+    @apply transicao flex h-9 items-center gap-2 rounded-controle border border-borda bg-superficie-2 pr-4 pl-3 text-legenda font-semibold whitespace-nowrap text-texto-2 shadow-elevada hover:bg-superficie-3 hover:text-texto;
 }
 .seletor-timbre__opcao--ativa,
 .seletor-timbre__opcao--ativa:hover {
-    @apply border-0 bg-purple-500 text-white shadow-purple-500/40 ring-1 ring-purple-400;
+    @apply border-marca/60 bg-marca/15 text-marca-clara;
 }
 .seletor-timbre__icone {
     @apply text-sm;
@@ -132,14 +132,14 @@ const escolher = (timbre: SoundPreset) => {
 
 /* #region Botão principal */
 .seletor-timbre__botao {
-    @apply flex items-center gap-2 rounded-2xl border border-zinc-700 bg-zinc-800 py-2.5 pr-4 pl-3 text-xs font-bold text-zinc-300 shadow-2xl transition-all hover:bg-zinc-700 hover:text-white;
+    @apply transicao flex h-10 items-center gap-2 rounded-full border border-borda-forte bg-superficie-2/90 pr-4 pl-3 text-legenda font-semibold text-texto-2 shadow-elevada backdrop-blur-xl hover:bg-superficie-3 hover:text-texto;
 }
 .seletor-timbre__botao--aberto,
 .seletor-timbre__botao--aberto:hover {
-    @apply border-0 bg-purple-500 text-white shadow-purple-500/40 ring-1 ring-purple-400;
+    @apply border-marca/60 bg-marca-escura text-white shadow-marca;
 }
 .seletor-timbre__spinner {
-    @apply h-3.5 w-3.5 animate-spin text-purple-400;
+    @apply h-3.5 w-3.5 animate-spin text-marca-clara;
 }
 .seletor-timbre__spinner-trilha {
     @apply opacity-25;

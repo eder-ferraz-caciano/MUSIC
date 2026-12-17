@@ -147,12 +147,14 @@ const tocarCasa = async (s: number, f: number) => {
 /* #region Moldura e madeira do braço */
 /* Área rolável que contém o braço */
 .braco {
-    @apply relative w-full overflow-x-auto overflow-y-hidden rounded-xl px-4 pt-8 pb-12;
+    @apply scrollbar-fina relative w-full overflow-x-auto overflow-y-hidden rounded-cartao px-10 pt-8 pb-10;
 }
 
 /* Madeira com pestana clara à esquerda */
 .braco__madeira {
-    @apply relative my-2 flex h-56 flex-col justify-between rounded-r-md border-l-[12px] border-zinc-200 bg-amber-900 py-2 shadow-[inset_0_4px_10px_rgba(0,0,0,0.5)];
+    @apply relative my-2 flex h-56 flex-col justify-between rounded-r-lg border-l-[10px] border-stone-200 py-2 shadow-[inset_0_6px_14px_rgba(0,0,0,0.6),0_12px_32px_-12px_rgba(0,0,0,0.8)];
+    /* Escala de jacarandá: madeira escura com veio sutil */
+    background: linear-gradient(180deg, #2b1d15 0%, #3a271b 50%, #2b1d15 100%);
 }
 /* #endregion */
 
@@ -162,12 +164,12 @@ const tocarCasa = async (s: number, f: number) => {
 }
 
 .braco__casa {
-    @apply relative flex-1 border-r-2 border-zinc-400 bg-gradient-to-r from-amber-900 to-amber-800 opacity-90;
+    @apply relative flex-1 border-r-[3px] border-stone-400/80 shadow-[1px_0_0_rgba(255,255,255,0.25)];
 }
 
 /* Bolinha de marcação (3, 5, 7… e dupla na 12) */
 .braco__marca {
-    @apply absolute left-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-zinc-200/50;
+    @apply absolute left-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-stone-100/40 shadow-[inset_0_1px_2px_rgba(0,0,0,0.4)];
 }
 .braco__marca--centro {
     @apply top-1/2;
@@ -181,7 +183,7 @@ const tocarCasa = async (s: number, f: number) => {
 
 /* Número da casa abaixo do braço */
 .braco__numero {
-    @apply absolute -bottom-6 left-1/2 -translate-x-1/2 text-xs font-bold text-zinc-500;
+    @apply absolute -bottom-6 left-1/2 -translate-x-1/2 text-legenda font-semibold text-texto-3 tabular-nums;
 }
 /* #endregion */
 
@@ -191,7 +193,7 @@ const tocarCasa = async (s: number, f: number) => {
 }
 
 .corda__linha {
-    @apply absolute h-[2px] w-full bg-gradient-to-r from-zinc-300 via-zinc-400 to-zinc-500 shadow-[0_2px_4px_rgba(0,0,0,0.8)];
+    @apply absolute h-[2px] w-full bg-gradient-to-r from-stone-200 via-stone-300 to-stone-400 shadow-[0_2px_4px_rgba(0,0,0,0.8)];
 }
 
 .corda__casas {
@@ -233,12 +235,12 @@ const tocarCasa = async (s: number, f: number) => {
 
 /* Nota tocando agora: amplia e brilha */
 .nota--tocando {
-    @apply z-40 scale-150 shadow-[0_0_20px_rgba(250,204,21,0.8)] ring-4 ring-yellow-400;
+    @apply z-40 scale-150 shadow-destaque ring-4 ring-destaque;
 }
 
 /* Número da casa sobre a nota */
 .nota__casa {
-    @apply pointer-events-none absolute -top-2.5 rounded-sm bg-zinc-950/85 px-1 text-[9px] leading-none font-extrabold text-amber-300 ring-1 ring-amber-400/40;
+    @apply pointer-events-none absolute -top-2.5 rounded-sm bg-fundo/90 px-1 text-[0.625rem] leading-none font-bold text-destaque ring-1 ring-destaque/40;
 }
 /* #endregion */
 
@@ -250,7 +252,7 @@ const tocarCasa = async (s: number, f: number) => {
     @apply pointer-events-auto;
 }
 .corda-solta--rotulo {
-    @apply bg-zinc-800 text-zinc-300;
+    @apply bg-superficie-3 text-texto-2;
 }
 .corda-solta--oculta {
     @apply pointer-events-none opacity-0;

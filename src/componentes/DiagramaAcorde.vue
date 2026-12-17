@@ -43,7 +43,7 @@ const openStrings = computed(
 
 // Cor de cada função harmônica
 const roleFill: Record<NoteRole, string> = {
-    root: '#6366f1', // indigo-500
+    root: '#8b5cf6', // marca (violet-500)
     third: '#38bdf8', // sky-400
     fifth: '#71717a', // zinc-500
     seventh: '#fbbf24', // amber-400
@@ -215,21 +215,23 @@ const roleFill: Record<NoteRole, string> = {
 
 /* #region Cartão (estados: tocando > selecionado > normal) */
 .diagrama-acorde {
-    @apply flex w-32 cursor-pointer flex-col items-center gap-1 rounded-xl border border-zinc-800 bg-zinc-900/60 p-2 transition-all select-none hover:border-purple-500/50 hover:bg-zinc-900;
+    @apply transicao flex w-32 cursor-pointer flex-col items-center gap-1 rounded-cartao border border-borda bg-superficie-1 p-2 select-none hover:-translate-y-0.5 hover:border-borda-forte hover:bg-superficie-2 active:translate-y-0;
 }
 .diagrama-acorde--md {
     @apply w-40;
 }
+/* Selecionado: realce da marca */
 .diagrama-acorde--selecionado,
 .diagrama-acorde--selecionado:hover {
-    @apply border-amber-500/60 bg-zinc-900/60 ring-1 ring-amber-500/40;
+    @apply border-marca/70 bg-superficie-2 shadow-marca;
 }
+/* Tocando: holofote âmbar pulsante */
 .diagrama-acorde--tocando,
 .diagrama-acorde--tocando:hover {
-    @apply scale-105 border-purple-500 bg-zinc-900/60 shadow-[0_0_18px_rgba(168,85,247,0.5)] ring-2 ring-purple-500/60;
+    @apply -translate-y-0.5 animate-pulso border-destaque bg-superficie-2;
 }
 .diagrama-acorde__nome {
-    @apply w-full truncate text-center text-sm leading-tight font-black text-zinc-100;
+    @apply w-full truncate text-center text-sm leading-tight font-extrabold tracking-tight text-texto;
 }
 /* #endregion */
 
@@ -237,7 +239,7 @@ const roleFill: Record<NoteRole, string> = {
 .diagrama-acorde__svg,
 .diagrama-acorde__numero-corda,
 .diagrama-acorde__solta {
-    @apply text-zinc-500;
+    @apply text-texto-3;
 }
 .diagrama-acorde__svg {
     @apply w-full;
@@ -247,13 +249,13 @@ const roleFill: Record<NoteRole, string> = {
     @apply text-zinc-600;
 }
 .diagrama-acorde__capotraste {
-    @apply text-zinc-400;
+    @apply text-texto-2;
 }
 .diagrama-acorde__traste {
     @apply text-zinc-700;
 }
 .diagrama-acorde__casa-base {
-    @apply text-amber-500;
+    @apply text-destaque;
 }
 /* #endregion */
 </style>

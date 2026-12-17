@@ -1,0 +1,46 @@
+<script setup lang="ts" generic="Id extends string">
+import type { Component } from 'vue'
+
+// #region Abas em pílula (v-model = id da aba ativa)
+defineProps<{ itens: readonly { id: Id; rotulo: string; icone?: Component }[]; rotuloGrupo: string }>()
+const ativa = defineModel<Id>({ required: true })
+// #endregion
+</script>
+
+<template>
+    <div class="abas" role="tablist" :aria-label="rotuloGrupo">
+        <button
+            v-for="item in itens"
+            :key="item.id"
+            type="button"
+            role="tab"
+            class="abas__aba"
+            :class="{ 'abas__aba--ativa': ativa === item.id }"
+            :aria-selected="ativa === item.id"
+            @click="ativa = item.id"
+        >
+            <component :is="item.icone" v-if="item.icone" class="abas__icone" aria-hidden="true" />
+            <span>{{ item.rotulo }}</span>
+        </button>
+    </div>
+</template>
+
+<style scoped>
+@reference "../estilos/principal.css";
+
+/* #region Trilho e abas */
+.abas {
+    @apply inline-flex gap-1 rounded-full border border-borda bg-superficie-1 p-1;
+}
+.abas__aba {
+    @apply transicao flex h-8 items-center gap-2 rounded-full px-4 text-legenda font-semibold text-texto-2 hover:text-texto;
+}
+.abas__aba--ativa,
+.abas__aba--ativa:hover {
+    @apply bg-marca-escura text-white shadow-marca;
+}
+.abas__icone {
+    @apply h-3.5 w-3.5;
+}
+/* #endregion */
+</style>
