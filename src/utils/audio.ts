@@ -1,5 +1,5 @@
 import * as Tone from 'tone'
-import { scientificNoteAt } from '../theory'
+import { scientificNoteAt } from '../compartilhado/teoria'
 import { ref } from 'vue'
 
 export type SoundPreset = 'nylon' | 'steel' | 'electric' | 'dist'

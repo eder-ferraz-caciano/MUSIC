@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { midiToNote, mod12, noteName, NOTE_NAMES } from '../../src/theory'
+import { midiToNote, mod12, noteName, NOTE_NAMES } from '../../../src/compartilhado/teoria'
 
 // #region Notas e classes de altura
 describe('notas', () => {

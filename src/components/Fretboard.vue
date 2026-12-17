@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { audio } from '../utils/audio'
-import { noteNameAt } from '../theory'
+import { noteNameAt } from '../compartilhado/teoria'
 
 const props = defineProps<{
     strings?: number[]

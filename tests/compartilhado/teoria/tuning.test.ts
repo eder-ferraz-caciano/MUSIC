@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fretOf, midiAt, noteNameAt, pitchClassAt, scientificNoteAt } from '../../src/theory'
+import { fretOf, midiAt, noteNameAt, pitchClassAt, scientificNoteAt } from '../../../src/compartilhado/teoria'
 
 // #region Afinação padrão e consultas de posição
 describe('afinação padrão', () => {

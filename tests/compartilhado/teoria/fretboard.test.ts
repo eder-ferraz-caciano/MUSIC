@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { colorTones, tonesInRange } from '../../src/theory'
+import { colorTones, tonesInRange } from '../../../src/compartilhado/teoria'
 
 // #region Geração e coloração de tons no braço
 describe('tonesInRange', () => {

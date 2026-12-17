@@ -1,4 +1,4 @@
-import { colorTones, tonesInRange, type FretNote, type Intervals } from '../theory'
+import { colorTones, tonesInRange, type FretNote, type Intervals } from '../compartilhado/teoria'
 
 // #region Tipos do modelo de escalas
 
