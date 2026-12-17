@@ -1,14 +1,8 @@
-// Chromatic note names
-const N = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
-// Open string chromatic values: strings 6→1 = E A D G B E
-const OPEN = [4, 9, 2, 7, 11, 4]
+import { colorTones, tonesInRange, type FretNote, type Intervals } from '../theory'
 
-export interface ChordNote {
-    string: number
-    fret: number
-    label: string
-    color: string
-}
+// #region Tipos do modelo de acordes das lições
+
+export type ChordNote = FretNote
 export interface ChordShape {
     name: string
     desc: string
@@ -20,36 +14,24 @@ export interface ChordDef {
     shapes: ChordShape[]
 }
 
+// #endregion
+
+/** Tons do acorde dentro da faixa, coloridos por função (raiz, terça, demais). */
 function gen(
     root: number,
-    intervals: number[],
+    intervals: Intervals,
     range: [number, number],
     rootClr: string,
     thirdClr: string,
     noteClr: string,
     specials?: { interval: number; color: string }[],
 ): ChordNote[] {
-    const res: ChordNote[] = []
-    const chordChrom = intervals.map((i) => (root + i) % 12)
-    for (let si = 0; si < 6; si++) {
-        const str = 6 - si
-        for (let f = range[0]; f <= range[1]; f++) {
-            const nc = (OPEN[si]! + f) % 12
-            const idx = chordChrom.indexOf(nc)
-            if (idx !== -1) {
-                const sp = specials?.find((s) => s.interval === intervals[idx])
-                const isRoot = intervals[idx] === 0
-                const isThird = intervals[idx] === 3 || intervals[idx] === 4
-                res.push({
-                    string: str,
-                    fret: f,
-                    label: N[nc]!,
-                    color: sp ? sp.color : isRoot ? rootClr : isThird ? thirdClr : noteClr,
-                })
-            }
-        }
-    }
-    return res
+    return colorTones(tonesInRange(root, intervals, range), {
+        root: rootClr,
+        third: thirdClr,
+        other: noteClr,
+        specials,
+    })
 }
 
 // ── Chromatic roots ──────────────────────────────────────
@@ -79,7 +61,7 @@ const S7 = 'bg-amber-400 text-black font-bold ring-2 ring-amber-300'
 // We generate chord tones within that region across all 6 strings.
 function cagedShapes(
     root: number,
-    intervals: number[],
+    intervals: Intervals,
     rootClr: string,
     thirdClr: string,
     noteClr: string,

@@ -24,7 +24,9 @@ const dotY = (f: number) => PAD_TOP + ((f - 0.5) / FRETS) * GRID_H
 const relFret = (abs: number) => abs - props.chord.baseFret + 1
 
 const fingeredNotes = computed(() => props.chord.positions.filter((p) => p.fret > 0))
-const openStrings = computed(() => new Set(props.chord.positions.filter((p) => p.fret === 0).map((p) => p.string)))
+const openStrings = computed(
+    () => new Set<number>(props.chord.positions.filter((p) => p.fret === 0).map((p) => p.string)),
+)
 
 const roleFill: Record<NoteRole, string> = {
     root: '#6366f1', // indigo-500

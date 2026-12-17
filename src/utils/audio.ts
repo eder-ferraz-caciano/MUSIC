@@ -1,4 +1,5 @@
 import * as Tone from 'tone'
+import { scientificNoteAt } from '../theory'
 import { ref } from 'vue'
 
 export type SoundPreset = 'nylon' | 'steel' | 'electric' | 'dist'
@@ -126,12 +127,9 @@ class AudioManager {
         notes.forEach((n) => s.triggerAttack(n))
     }
 
-    // Guitar standard tuning: string 1 = high e (E4) … string 6 = low E (E2)
+    // Nota científica da corda/casa (afinação padrão, via núcleo de teoria)
     getFretNote(stringIdx: number, fret: number): string {
-        const openNotes = ['E4', 'B3', 'G3', 'D3', 'A2', 'E2']
-        const root = openNotes[stringIdx - 1]
-        if (!root) return ''
-        return Tone.Frequency(root).transpose(fret).toNote()
+        return scientificNoteAt(stringIdx, fret)
     }
 }
 

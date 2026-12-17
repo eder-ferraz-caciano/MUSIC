@@ -1,14 +1,8 @@
-// Chromatic note names
-const N = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
-// Open string chromatic values: strings 6→1 = E A D G B E
-const OPEN = [4, 9, 2, 7, 11, 4]
+import { colorTones, tonesInRange, type FretNote, type Intervals } from '../theory'
 
-export interface ScaleNote {
-    string: number
-    fret: number
-    label: string
-    color: string
-}
+// #region Tipos do modelo de escalas
+
+export type ScaleNote = FretNote
 export interface ScaleShape {
     name: string
     notes: ScaleNote[]
@@ -21,6 +15,8 @@ export interface ScaleDef {
     glowClass: string
     shapes: ScaleShape[]
 }
+
+// #endregion
 
 // All 12 chromatic roots for the selector
 export const ROOT_NOTES = [
@@ -38,29 +34,16 @@ export const ROOT_NOTES = [
     { value: 11, label: 'B (Si)' },
 ]
 
+/** Tons da escala dentro da faixa: raiz destacada, demais neutras (sem cor de terça). */
 function gen(
     root: number,
-    intervals: number[],
+    intervals: Intervals,
     range: [number, number],
     rootClr: string,
     noteClr: string,
     specials?: { interval: number; color: string }[],
 ): ScaleNote[] {
-    const res: ScaleNote[] = []
-    const scaleChrom = intervals.map((i) => (root + i) % 12)
-    for (let si = 0; si < 6; si++) {
-        const str = 6 - si
-        for (let f = range[0]; f <= range[1]; f++) {
-            const nc = (OPEN[si]! + f) % 12
-            const idx = scaleChrom.indexOf(nc)
-            if (idx !== -1) {
-                const sp = specials?.find((s) => s.interval === intervals[idx])
-                const isRoot = intervals[idx] === 0
-                res.push({ string: str, fret: f, label: N[nc]!, color: sp ? sp.color : isRoot ? rootClr : noteClr })
-            }
-        }
-    }
-    return res
+    return colorTones(tonesInRange(root, intervals, range), { root: rootClr, other: noteClr, specials })
 }
 
 const G = 'bg-zinc-600 text-white'

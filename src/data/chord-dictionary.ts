@@ -1,13 +1,14 @@
+import type { FretPosition, StringNumber } from '../theory'
+
 // Compact chord dictionary — one playable shape per chord, sized for mini-diagram cards.
 // Roles drive the dot color in ChordDiagram.vue.
 
 export type NoteRole = 'root' | 'third' | 'fifth' | 'seventh' | 'tension' | 'ninth'
 
-export interface Position {
-    string: number // 1 (high E) – 6 (low E)
-    fret: number // 0 = open, >=1 = fretted
+/** Posição do diagrama: posição no braço + função harmônica (e dedo sugerido). */
+export interface Position extends FretPosition {
     role: NoteRole
-    finger?: number // 1–4 (index–pinky), optional hint
+    finger?: number // 1–4 (indicador–mínimo), opcional
 }
 
 export interface Barre {
@@ -48,7 +49,12 @@ export interface DictChord {
 }
 
 // Short position builder
-const p = (string: number, fret: number, role: NoteRole, finger?: number): Position => ({ string, fret, role, finger })
+const p = (string: StringNumber, fret: number, role: NoteRole, finger?: number): Position => ({
+    string,
+    fret,
+    role,
+    finger,
+})
 
 export const CATEGORY_META: Record<ChordCategory, { label: string; color: string; blurb: string }> = {
     triad_open: {

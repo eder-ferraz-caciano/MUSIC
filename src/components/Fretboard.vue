@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { audio } from '../utils/audio'
+import { noteNameAt } from '../theory'
 
 const props = defineProps<{
     strings?: number[]
@@ -14,16 +15,8 @@ const props = defineProps<{
 const numFrets = computed(() => props.frets || 22)
 const numStrings = computed(() => props.strings || [1, 2, 3, 4, 5, 6]) // e, B, G, D, A, E
 
-// Pre-calculate standard notes for caching labels if showAllNotes is true
-const standardRoots = ['E', 'B', 'G', 'D', 'A', 'E']
-const notesScale = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
-
-const getNoteLabel = (s: number, f: number) => {
-    const rootNote = standardRoots[s - 1]
-    if (!rootNote) return ''
-    const rootIndex = notesScale.indexOf(rootNote)
-    return notesScale[(rootIndex + f) % 12]
-}
+// Rótulo da nota em cada casa (usado com showAllNotes)
+const getNoteLabel = (s: number, f: number) => noteNameAt(s, f)
 
 const isNoteActive = (s: number, f: number) => {
     return props.activeNotes?.find((n) => n.string === s && n.fret === f)
