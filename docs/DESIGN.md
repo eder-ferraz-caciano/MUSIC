@@ -90,3 +90,10 @@ Fonte do sistema (sem download externo). Números com `tabular-nums`. Escala:
 2. Cor de dado (matiz) só em marcas, etiquetas e seleção — o resto usa tokens neutros.
 3. Toda tela começa com `CabecalhoPagina` dentro de `Pagina`.
 4. Nada de valores soltos (`text-[10px]`, `bg-zinc-900`) em código novo: use os tokens.
+
+## 5. Resultado
+
+- Screenshots depois: `docs/screenshots/depois/` (mesmas telas e tamanhos do diagnóstico).
+- Auditoria automática de contraste (472 textos visíveis nas 6 telas): nenhum abaixo do AA.
+- Mobile 375px: nenhuma tela com rolagem horizontal fora das áreas roláveis (braço, chips).
+- No celular a navegação principal vira barra inferior; o seletor de timbre fica acima dela.
