@@ -10,14 +10,24 @@ Deploy: GitHub Pages via `.github/workflows/deploy.yml` (hash router, `base: './
 - `npm run build` — typecheck (vue-tsc) + build
 - `npm run lint` / `npm run test` — devem passar antes de qualquer commit
 
-## Organização (por assunto)
+## Organização (por assunto) — padrão da skill `padrao-frontend`
 
-- `src/theory/` — teoria musical pura (notas, afinação, transposição). Sem Vue.
-- `src/data/` — conteúdo musical estático (acordes, progressões, ritmos). Sem cores/classes de UI.
-- `src/ui/` — tema de categorias, mapas de classes Tailwind.
-- `src/composables/`— lógica reativa reutilizável (playback, filtros).
-- `src/components/` — componentes visuais pequenos; `src/views/` só compõe.
-- `src/utils/audio.ts` — único ponto de acesso ao Tone.js.
+- `src/modulos/<assunto>/` — telas, `componentes/` locais, `<assunto>.estado.ts`, `<assunto>.tipos.ts`.
+  Assuntos previstos: `dicionario`, `licoes`, `painel`, `boas-vindas`.
+- `src/componentes/` — componentes globais reutilizáveis (Fretboard, DiagramaAcorde, MenuTopo, botões, cartões).
+  Usado em 2+ assuntos → sobe para cá. Reutilizar antes de criar.
+- `src/compartilhado/teoria/` — teoria musical pura (notas, afinação, tons no braço). Sem Vue.
+- `src/compartilhado/audio.ts` — único ponto de acesso ao Tone.js.
+- `src/data/` — conteúdo musical estático; sem cores/classes de UI.
+- Rota espelha o caminho da tela: `modulos/licoes/escalas/` → `/licoes/escalas`.
+- Estado atual (em migração, fase 4): telas ainda em `src/views/`, componentes em `src/components/`,
+  áudio em `src/utils/audio.ts`. Código novo já segue o padrão acima.
+
+## Estilo
+
+- Template limpo: uma classe semântica por elemento (`class="cartao-acorde"`, BEM leve), sem listas de utilitários.
+- Estilo no `<style scoped>` com `@apply` do Tailwind, dentro de `/* #region */` e com comentário curto de utilidade.
+- Nome descreve o que é, não a aparência. Cores/espaçamentos de tema em CSS custom properties globais.
 
 ## Convenções
 
@@ -28,5 +38,5 @@ Deploy: GitHub Pages via `.github/workflows/deploy.yml` (hash router, `base: './
 - Sem `any`; tipos de domínio (`NoteName`, `ChordId`…) em vez de `string` solto.
 - Componentes acima de ~200 linhas devem ser divididos.
 - Sem back-end; se surgir, só consultas, sem camada de models.
-- Lógica nova em `theory/` ou `composables/` vem com teste Vitest.
+- Lógica nova em `compartilhado/` ou nos estados dos módulos vem com teste Vitest (em `tests/`, espelhando `src/`).
 - Não commitar `dist/`, logs ou lockfiles de outro gerenciador (usar npm).
