@@ -1,5 +1,27 @@
-# Vue 3 + TypeScript + Vite
+# Master Strings
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+App web estático para estudo de violão/guitarra, em português.
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+- **Dicionário de acordes** com diagramas, busca, categorias e áudio.
+- **Progressões harmônicas** (pop, blues, jazz, brasileira, modal…) com padrões de ritmo e tempo.
+- **Lições**: notas no braço, acordes CAGED e escalas transponíveis, com fretboard animado.
+- Progresso salvo no navegador (`localStorage`).
+
+## Stack
+
+Vue 3 · TypeScript · Vite · Tailwind CSS 4 · Pinia · Vue Router · Tone.js
+
+## Uso
+
+```bash
+npm install
+npm run dev      # desenvolvimento
+npm run build    # typecheck + build de produção em dist/
+npm run preview  # serve o build
+```
+
+## Deploy
+
+Cada push na `main` publica no GitHub Pages via `.github/workflows/deploy.yml`.
+
+Convenções de código: ver [`CLAUDE.md`](CLAUDE.md).
