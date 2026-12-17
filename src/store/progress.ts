@@ -4,9 +4,7 @@ import { ref } from 'vue'
 export const useProgressStore = defineStore('progress', () => {
     const userName = ref(localStorage.getItem('music-site-username') || '')
 
-    const lessonsProgress = ref(
-        JSON.parse(localStorage.getItem('music-site-progress') || '{}')
-    )
+    const lessonsProgress = ref(JSON.parse(localStorage.getItem('music-site-progress') || '{}'))
 
     const setUserName = (name: string) => {
         userName.value = name

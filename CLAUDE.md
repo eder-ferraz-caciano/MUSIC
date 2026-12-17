@@ -5,19 +5,22 @@ App estático Vue 3 + TypeScript + Vite + Tailwind 4 para estudo de violão
 Deploy: GitHub Pages via `.github/workflows/deploy.yml` (hash router, `base: './'`).
 
 ## Comandos
+
 - `npm run dev` — servidor de desenvolvimento
 - `npm run build` — typecheck (vue-tsc) + build
 - `npm run lint` / `npm run test` — devem passar antes de qualquer commit
 
 ## Organização (por assunto)
-- `src/theory/`     — teoria musical pura (notas, afinação, transposição). Sem Vue.
-- `src/data/`       — conteúdo musical estático (acordes, progressões, ritmos). Sem cores/classes de UI.
-- `src/ui/`         — tema de categorias, mapas de classes Tailwind.
+
+- `src/theory/` — teoria musical pura (notas, afinação, transposição). Sem Vue.
+- `src/data/` — conteúdo musical estático (acordes, progressões, ritmos). Sem cores/classes de UI.
+- `src/ui/` — tema de categorias, mapas de classes Tailwind.
 - `src/composables/`— lógica reativa reutilizável (playback, filtros).
 - `src/components/` — componentes visuais pequenos; `src/views/` só compõe.
 - `src/utils/audio.ts` — único ponto de acesso ao Tone.js.
 
 ## Convenções
+
 - Uma fonte única para notas/afinação: nunca redeclarar `['C','C#',…]` ou afinação.
 - Blocos agrupados em regions: `// #region Nome` … `// #endregion` (no template: `<!-- #region -->`).
 - Comentários curtos, em português, dizendo a utilidade do bloco — não o óbvio.

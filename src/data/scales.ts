@@ -3,8 +3,16 @@ const N = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 // Open string chromatic values: strings 6→1 = E A D G B E
 const OPEN = [4, 9, 2, 7, 11, 4]
 
-export interface ScaleNote { string: number; fret: number; label: string; color: string }
-export interface ScaleShape { name: string; notes: ScaleNote[] }
+export interface ScaleNote {
+    string: number
+    fret: number
+    label: string
+    color: string
+}
+export interface ScaleShape {
+    name: string
+    notes: ScaleNote[]
+}
 export interface ScaleDef {
     name: string
     desc: string
@@ -36,19 +44,19 @@ function gen(
     range: [number, number],
     rootClr: string,
     noteClr: string,
-    specials?: { interval: number; color: string }[]
+    specials?: { interval: number; color: string }[],
 ): ScaleNote[] {
     const res: ScaleNote[] = []
-    const scaleChrom = intervals.map(i => (root + i) % 12)
+    const scaleChrom = intervals.map((i) => (root + i) % 12)
     for (let si = 0; si < 6; si++) {
         const str = 6 - si
         for (let f = range[0]; f <= range[1]; f++) {
             const nc = (OPEN[si]! + f) % 12
             const idx = scaleChrom.indexOf(nc)
             if (idx !== -1) {
-                const sp = specials?.find(s => s.interval === intervals[idx])
+                const sp = specials?.find((s) => s.interval === intervals[idx])
                 const isRoot = intervals[idx] === 0
-                res.push({ string: str, fret: f, label: N[nc]!, color: sp ? sp.color : (isRoot ? rootClr : noteClr) })
+                res.push({ string: str, fret: f, label: N[nc]!, color: sp ? sp.color : isRoot ? rootClr : noteClr })
             }
         }
     }
@@ -121,7 +129,7 @@ const templates: Record<string, ScaleTemplate> = {
             { label: 'Shape 3', offset: 2, span: 4 },
             { label: 'Shape 4', offset: 5, span: 3 },
             { label: 'Shape 5', offset: -5, span: 3 },
-        ]
+        ],
     },
     minor_pentatonic: {
         name: 'Pentatônica Menor',
@@ -137,7 +145,7 @@ const templates: Record<string, ScaleTemplate> = {
             { label: 'Shape 3', offset: 4, span: 4 },
             { label: 'Shape 4', offset: 7, span: 3 },
             { label: 'Shape 5', offset: -5, span: 3 },
-        ]
+        ],
     },
     blues: {
         name: 'Pentatônica Blues',
@@ -154,7 +162,7 @@ const templates: Record<string, ScaleTemplate> = {
             { label: 'Shape 3', offset: 4, span: 4 },
             { label: 'Shape 4', offset: 7, span: 4 },
             { label: 'Shape 5', offset: -5, span: 4 },
-        ]
+        ],
     },
     major: {
         name: 'Maior Natural (Diatônica)',
@@ -170,7 +178,7 @@ const templates: Record<string, ScaleTemplate> = {
             { label: 'Shape 3', offset: 0, span: 5 },
             { label: 'Shape 4', offset: 3, span: 3 },
             { label: 'Shape 5', offset: 5, span: 4 },
-        ]
+        ],
     },
     dorian: {
         name: 'Dórico (2º Modo)',
@@ -186,7 +194,7 @@ const templates: Record<string, ScaleTemplate> = {
             { label: 'Shape 3', offset: 4, span: 4 },
             { label: 'Shape 4', offset: 7, span: 3 },
             { label: 'Shape 5', offset: -5, span: 4 },
-        ]
+        ],
     },
     mixolydian: {
         name: 'Mixolídio (5º Modo)',
@@ -202,7 +210,7 @@ const templates: Record<string, ScaleTemplate> = {
             { label: 'Shape 3', offset: 0, span: 5 },
             { label: 'Shape 4', offset: 3, span: 3 },
             { label: 'Shape 5', offset: 5, span: 4 },
-        ]
+        ],
     },
     phrygian: {
         name: 'Frígio (3º Modo)',
@@ -218,7 +226,7 @@ const templates: Record<string, ScaleTemplate> = {
             { label: 'Shape 3', offset: 5, span: 4 },
             { label: 'Shape 4', offset: 8, span: 4 },
             { label: 'Shape 5', offset: -4, span: 3 },
-        ]
+        ],
     },
     lydian: {
         name: 'Lídio (4º Modo)',
@@ -235,7 +243,7 @@ const templates: Record<string, ScaleTemplate> = {
             { label: 'Shape 3', offset: 1, span: 4 },
             { label: 'Shape 4', offset: 3, span: 3 },
             { label: 'Shape 5', offset: 5, span: 5 },
-        ]
+        ],
     },
     minor: {
         name: 'Menor Natural (Eólia)',
@@ -251,7 +259,7 @@ const templates: Record<string, ScaleTemplate> = {
             { label: 'Shape 3', offset: 4, span: 4 },
             { label: 'Shape 4', offset: 7, span: 3 },
             { label: 'Shape 5', offset: -5, span: 4 },
-        ]
+        ],
     },
     harmonic_minor: {
         name: 'Menor Harmônica',
@@ -268,7 +276,7 @@ const templates: Record<string, ScaleTemplate> = {
             { label: 'Shape 3', offset: 4, span: 4 },
             { label: 'Shape 4', offset: 7, span: 4 },
             { label: 'Shape 5', offset: -5, span: 4 },
-        ]
+        ],
     },
     melodic_minor: {
         name: 'Menor Melódica',
@@ -278,14 +286,17 @@ const templates: Record<string, ScaleTemplate> = {
         glowClass: 'bg-pink-600',
         intervals: MELOD_MIN,
         rootColor: R_PINK,
-        specials: [{ interval: 9, color: SPECIAL }, { interval: 11, color: SPECIAL }],
+        specials: [
+            { interval: 9, color: SPECIAL },
+            { interval: 11, color: SPECIAL },
+        ],
         shapeOffsets: [
             { label: 'Shape 1', offset: -1, span: 5 },
             { label: 'Shape 2', offset: 2, span: 4 },
             { label: 'Shape 3', offset: 4, span: 4 },
             { label: 'Shape 4', offset: 7, span: 4 },
             { label: 'Shape 5', offset: -5, span: 4 },
-        ]
+        ],
     },
     diminished: {
         name: 'Diminuta (Tom-Semitom)',
@@ -299,7 +310,7 @@ const templates: Record<string, ScaleTemplate> = {
             { label: 'Shape 1', offset: -1, span: 5 },
             { label: 'Shape 2', offset: 2, span: 4 },
             { label: 'Shape 3', offset: 5, span: 4 },
-        ]
+        ],
     },
     whole_tone: {
         name: 'Tons Inteiros (Hexafônica)',
@@ -312,7 +323,7 @@ const templates: Record<string, ScaleTemplate> = {
         shapeOffsets: [
             { label: 'Shape 1', offset: -4, span: 6 },
             { label: 'Shape 2', offset: 2, span: 6 },
-        ]
+        ],
     },
 }
 
@@ -322,23 +333,25 @@ const templates: Record<string, ScaleTemplate> = {
  */
 export function buildScalesForRoot(root: number): Record<string, ScaleDef> {
     // Root fret on 6th string (E = chromatic 4)
-    const rootFret6 = ((root - 4) + 120) % 12 // +120 to avoid negative modulo
+    const rootFret6 = (root - 4 + 120) % 12 // +120 to avoid negative modulo
 
     const result: Record<string, ScaleDef> = {}
 
     for (const [key, tpl] of Object.entries(templates)) {
-        const shapes: ScaleShape[] = tpl.shapeOffsets.map(so => {
-            let startFret = rootFret6 + so.offset
-            // Wrap to valid range, prefer frets 0-15
-            if (startFret < 0) startFret += 12
-            if (startFret > 15) startFret -= 12
-            const endFret = startFret + so.span
+        const shapes: ScaleShape[] = tpl.shapeOffsets
+            .map((so) => {
+                let startFret = rootFret6 + so.offset
+                // Wrap to valid range, prefer frets 0-15
+                if (startFret < 0) startFret += 12
+                if (startFret > 15) startFret -= 12
+                const endFret = startFret + so.span
 
-            return {
-                name: `${so.label} (Casa ${startFret})`,
-                notes: gen(root, tpl.intervals, [startFret, endFret], tpl.rootColor, G, tpl.specials)
-            }
-        }).filter(s => s.notes.length >= 4)
+                return {
+                    name: `${so.label} (Casa ${startFret})`,
+                    notes: gen(root, tpl.intervals, [startFret, endFret], tpl.rootColor, G, tpl.specials),
+                }
+            })
+            .filter((s) => s.notes.length >= 4)
 
         result[key] = {
             name: tpl.name,
@@ -346,7 +359,7 @@ export function buildScalesForRoot(root: number): Record<string, ScaleDef> {
             btnActive: tpl.btnActive,
             btnInactive: tpl.btnInactive,
             glowClass: tpl.glowClass,
-            shapes
+            shapes,
         }
     }
 

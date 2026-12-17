@@ -1,4 +1,5 @@
 # Auditoria Técnica e Pedagógica — Master Strings
+
 > Data: 2026-04-23 | Auditor: Claude Sonnet 4.6
 
 ---
@@ -7,65 +8,65 @@
 
 ### Ponto de Entrada
 
-| Arquivo | O que faz |
-|---------|-----------|
-| `src/main.ts` | Cria a app Vue, registra Pinia e o Router, monta em `#app`. Limpo e correto. |
-| `src/App.vue` | Raiz da SPA — só envolve `<RouterView>` num `div` dark. Correto. |
-| `src/style.css` | Importa Tailwind CSS e duplica estilos do `body` (redundância menor). |
+| Arquivo         | O que faz                                                                    |
+| --------------- | ---------------------------------------------------------------------------- |
+| `src/main.ts`   | Cria a app Vue, registra Pinia e o Router, monta em `#app`. Limpo e correto. |
+| `src/App.vue`   | Raiz da SPA — só envolve `<RouterView>` num `div` dark. Correto.             |
+| `src/style.css` | Importa Tailwind CSS e duplica estilos do `body` (redundância menor).        |
 
 ### Router
 
-| Arquivo | O que faz |
-|---------|-----------|
+| Arquivo               | O que faz                                                                                                                                                                    |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/router/index.ts` | 5 rotas lazy-loaded. Usa `createWebHistory()` — requer configuração server-side para funcionar em deploy estático (SPA fallback). **Sem guards de autenticação/progressão**. |
 
 ### Store (Pinia)
 
-| Arquivo | O que faz |
-|---------|-----------|
+| Arquivo                 | O que faz                                                                                                                                                                               |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/store/progress.ts` | Armazena `userName` e `lessonsProgress` em `localStorage`. Expõe `setUserName`, `markLessonComplete`, `isLessonComplete`. Sem watcher reativo — persiste apenas em chamadas explícitas. |
 
 ### Views (Páginas)
 
-| Arquivo | Rota | O que faz | Estado |
-|---------|------|-----------|--------|
-| `src/views/Home.vue` | `/` | Formulário de entrada com nome do usuário. Botão muda de "Começar Agora" para "Continuar Jornada" se já há nome salvo. | ✅ Funcional |
-| `src/views/Dashboard.vue` | `/dashboard` | Lista os 3 módulos com estado de conclusão. Tem guard básico (redireciona para `/` se sem nome), mas não reativo. | ⚠️ Pequenos problemas |
-| `src/views/lessons/Intro.vue` | `/lesson/intro` | Módulo 1: explica as 12 notas cromáticas e a escala natural. Fretboard completo interativo + destaque da escala de Dó na 5ª corda. | ⚠️ Bug de Markdown |
-| `src/views/lessons/Chords.vue` | `/lesson/chords` | Módulo 2: biblioteca de 36 acordes com shapes CAGED, arpejo animado e seletor de velocidade. | ⚠️ Bug de click |
-| `src/views/lessons/Scales.vue` | `/lesson/scales` | Módulo 3: 8 escalas com shapes dinâmicos por tom, playback sequencial animado. | ⚠️ Bug de click |
+| Arquivo                        | Rota             | O que faz                                                                                                                          | Estado                |
+| ------------------------------ | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `src/views/Home.vue`           | `/`              | Formulário de entrada com nome do usuário. Botão muda de "Começar Agora" para "Continuar Jornada" se já há nome salvo.             | ✅ Funcional          |
+| `src/views/Dashboard.vue`      | `/dashboard`     | Lista os 3 módulos com estado de conclusão. Tem guard básico (redireciona para `/` se sem nome), mas não reativo.                  | ⚠️ Pequenos problemas |
+| `src/views/lessons/Intro.vue`  | `/lesson/intro`  | Módulo 1: explica as 12 notas cromáticas e a escala natural. Fretboard completo interativo + destaque da escala de Dó na 5ª corda. | ⚠️ Bug de Markdown    |
+| `src/views/lessons/Chords.vue` | `/lesson/chords` | Módulo 2: biblioteca de 36 acordes com shapes CAGED, arpejo animado e seletor de velocidade.                                       | ⚠️ Bug de click       |
+| `src/views/lessons/Scales.vue` | `/lesson/scales` | Módulo 3: 8 escalas com shapes dinâmicos por tom, playback sequencial animado.                                                     | ⚠️ Bug de click       |
 
 ### Componentes
 
-| Arquivo | O que faz | Estado |
-|---------|-----------|--------|
-| `src/components/Fretboard.vue` | O coração visual do projeto. Renderiza o braço da guitarra com cordas, trastes, marcadores, notas ativas e animação de nota tocando. Props: `strings`, `frets`, `activeNotes`, `playingNote`, `showAllNotes`, `interactiveNotes`. | ⚠️ Bug de corda solta |
-| `src/components/HelloWorld.vue` | **Arquivo morto** — scaffold padrão do Vite, nunca importado em lugar algum. | ❌ Deletar |
+| Arquivo                         | O que faz                                                                                                                                                                                                                         | Estado                |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `src/components/Fretboard.vue`  | O coração visual do projeto. Renderiza o braço da guitarra com cordas, trastes, marcadores, notas ativas e animação de nota tocando. Props: `strings`, `frets`, `activeNotes`, `playingNote`, `showAllNotes`, `interactiveNotes`. | ⚠️ Bug de corda solta |
+| `src/components/HelloWorld.vue` | **Arquivo morto** — scaffold padrão do Vite, nunca importado em lugar algum.                                                                                                                                                      | ❌ Deletar            |
 
 ### Dados
 
-| Arquivo | O que faz |
-|---------|-----------|
+| Arquivo              | O que faz                                                                                                                                                                                                            |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/data/chords.ts` | Define 36 acordes gerados algoritmicamente com a função `cagedShapes()`. Cobre 12 raízes cromáticas × tipos (maior, menor, dom7, maj7, min7). Usa OPEN = `[4, 9, 2, 7, 11, 4]` para calcular notas por corda/traste. |
-| `src/data/scales.ts` | 8 templates de escalas. `buildScalesForRoot(root)` recalcula todos os shapes para qualquer das 12 notas raiz. Exporta `ROOT_NOTES` e `scaleTemplateKeys`. |
+| `src/data/scales.ts` | 8 templates de escalas. `buildScalesForRoot(root)` recalcula todos os shapes para qualquer das 12 notas raiz. Exporta `ROOT_NOTES` e `scaleTemplateKeys`.                                                            |
 
 ### Utilitários
 
-| Arquivo | O que faz |
-|---------|-----------|
+| Arquivo              | O que faz                                                                                                                                                                                |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/utils/audio.ts` | `AudioManager` singleton. `PolySynth(FMSynth)` simulando violão acústico. Efeitos: Reverb (1.5s) + Compressor. `getFretNote(stringIdx, fret)` converte posição do braço em nota Tone.js. |
 
 ### Assets / Configuração
 
-| Arquivo | Status |
-|---------|--------|
-| `src/assets/vue.svg` | ❌ Não usado — deletar |
-| `vite.config.ts` | Mínimo: plugins `vue()` + `tailwindcss()`. Sem alias de paths, sem base URL configurada para deploy. |
-| `tsconfig.*.json` | Configuração TypeScript padrão do Vite. Sem path aliases. |
-| `package.json` | Versão `0.0.0`. Scripts: `dev`, `build`, `preview`. Sem `test`. |
-| `README.md` | ❌ Conteúdo genérico do scaffold Vite — não descreve o projeto. |
-| `yarn-error.log` | ❌ Arquivo de erro de instalação — não deveria estar no repositório. |
-| `dist/` | Build de produção gerado. Presente no repositório — **não deveria** (deveria estar no `.gitignore`). |
+| Arquivo              | Status                                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------------------- |
+| `src/assets/vue.svg` | ❌ Não usado — deletar                                                                               |
+| `vite.config.ts`     | Mínimo: plugins `vue()` + `tailwindcss()`. Sem alias de paths, sem base URL configurada para deploy. |
+| `tsconfig.*.json`    | Configuração TypeScript padrão do Vite. Sem path aliases.                                            |
+| `package.json`       | Versão `0.0.0`. Scripts: `dev`, `build`, `preview`. Sem `test`.                                      |
+| `README.md`          | ❌ Conteúdo genérico do scaffold Vite — não descreve o projeto.                                      |
+| `yarn-error.log`     | ❌ Arquivo de erro de instalação — não deveria estar no repositório.                                 |
+| `dist/`              | Build de produção gerado. Presente no repositório — **não deveria** (deveria estar no `.gitignore`). |
 
 ---
 
@@ -80,11 +81,13 @@
 ```
 
 **Pontos positivos:**
+
 - Fluxo linear e intuitivo para um iniciante.
 - A Home pede o nome antes de entrar, criando senso de personalização.
 - O botão "Voltar para o Painel" em todas as lições é consistente.
 
 **Problemas identificados:**
+
 - **Sem progressão bloqueada**: O usuário pode acessar Escalas sem ter feito a Introdução. Pedagogicamente isso é problemático — Escalas pressupõe conhecimento do Módulo 1.
 - **Guard não reativo no Dashboard**: `const user = store.userName` captura uma string estática, não um `ref`. Se o store mudar após o setup, a variável não atualiza. O redirecionamento usa `router.push('/')` sem `await` dentro de `<script setup>`, causando flash da página antes do redirect.
 - **Sem "continuar de onde parou"**: O Dashboard mostra quais módulos foram concluídos, mas não direciona o usuário para o próximo módulo não concluído.
@@ -94,12 +97,14 @@
 ### 2.2 Consistência Visual
 
 **Pontos positivos:**
+
 - Design dark mode coeso em todo o site (zinc-950, zinc-900, gradientes purple/blue).
 - Glassmorphism na Home (backdrop-blur + bordas semitransparentes) está bem executado.
 - Hierarquia tipográfica consistente: títulos `font-black`, subtítulos `font-bold`, body em zinc-300/400.
 - Sistema de cores das notas é consistente entre Chords e Scales (indigo = raiz, sky = terça, etc.).
 
 **Inconsistências:**
+
 - O botão "Concluir Módulo" tem estilos diferentes em cada lição: verde em Intro, âmbar em Chords, cinza em Scales. Deveria ser sempre o mesmo estilo para ação primária.
 - O título "Módulo Escalas & Solos" usa `&amp;` literalmente no HTML (deveria usar `&amp;amp;` ou simplesmente "e" ou "—"). Na prática isso aparece como `&` correto no navegador, mas é inconsistente com os outros títulos.
 - A legenda das escalas diz "Notas com borda = Notas especiais" mas usa um emoji de alvo (🎯) que não condiz visualmente com o marcador real no braço.
@@ -108,12 +113,14 @@
 ### 2.3 Feedback ao Usuário
 
 **O que existe:**
+
 - Animação da nota tocando (círculo aumenta + borda amarela brilhante) — muito boa.
 - Badge "Concluído" com CheckCircle no Dashboard.
 - Botão muda de "Iniciar Módulo" para "Revisar Módulo" após conclusão.
 - Texto `animate-pulse` no Módulo 1 chamando atenção para a interatividade.
 
 **O que falta:**
+
 - **Nenhum estado de loading**: O Tone.js pode demorar para inicializar. Na primeira vez que o usuário clica, pode haver um atraso silencioso. Sem spinner ou mensagem "Carregando áudio...".
 - **Nenhum feedback de erro**: Se o áudio falhar (ex.: política autoplay bloqueada pelo browser), nada informa o usuário.
 - **Nenhuma confirmação de ação**: Clicar "Concluir Módulo" redireciona imediatamente sem confirmação — fácil de acionar por acidente.
@@ -122,6 +129,7 @@
 ### 2.4 Acessibilidade
 
 **Problemas sérios:**
+
 - **Sem `aria-label` nos botões de notas/acordes/escalas**: O Fretboard não tem atributos ARIA. Um leitor de tela não consegue descrever o conteúdo.
 - **Contraste de cor**: Texto `text-zinc-500` sobre fundo `zinc-900` tem contraste insuficiente (< 3:1 em vários pontos).
 - **Sem foco visível padronizado**: Os botões têm `focus:ring` apenas no input de nome. Os botões de acordes/escalas não têm estado de foco acessível.
@@ -130,11 +138,13 @@
 ### 2.5 Responsividade Mobile
 
 **O que funciona:**
+
 - Padding responsivo com `p-4 sm:p-12`.
 - O sidebar de acordes e conteúdo principal empilham verticalmente em mobile (`lg:grid-cols-4`).
 - O nome do usuário some em telas pequenas (`hidden sm:block`).
 
 **Problemas:**
+
 - **O Fretboard tem scroll horizontal** (`overflow-x-auto`) com `minWidth: max(800, numFrets*60)px`. Em um celular de 390px, o braço fica com 1320px de largura (22 trastes × 60px), exigindo muito scroll. Isso torna os módulos quase inutilizáveis em mobile sem interação por zoom/scroll.
 - **Botão de velocidade some o label em mobile** (`hidden sm:inline`) mas o `<select>` fica sem contexto visual.
 - **A largura fixa `w-[85%]`** nas lições cria margens simétricas mas em telas muito pequenas (<375px) pode cortar conteúdo.
@@ -158,6 +168,7 @@
 ### 3.2 Fretboard Interativo
 
 **Como funciona:** O componente renderiza 6 cordas × N trastes em loops `v-for` aninhados. Para cada célula `(string, fret)`:
+
 - Se `showAllNotes=true`: mostra a nota calculada por `getNoteLabel(s, f)` = `(openNote[s-1] + f) % 12`.
 - Se `activeNotes` contém `{string: s, fret: f}`: renderiza o marcador colorido com label customizado.
 - Se `interactiveNotes=true`: hover highlight + click dispara `audio.playNote(getFretNote(s, f))`.
@@ -186,6 +197,7 @@
 ### 3.6 Playback Animado (Arpejo/Escala)
 
 **Como funciona:** Itera as notas em ordem (graves→agudas), para cada nota agenda um `setTimeout(t * speedMs)` que:
+
 1. Seta `playingNote.value` para a posição atual.
 2. Toca a nota via `audio.playNote()`.
 3. Após `speedMs - 20ms`, limpa `playingNote` (se ainda for a mesma nota).
@@ -203,6 +215,7 @@
 ## 4. Funcionalidades Quebradas ou Incompletas
 
 ### Bug 1 — Texto Markdown Renderizado Literalmente (Intro.vue:89-90)
+
 **Severidade: Média**
 
 O template usa sintaxe Markdown (`**texto**`) dentro de tags HTML `<p>`:
@@ -218,6 +231,7 @@ Vue não processa Markdown — os asteriscos aparecem literalmente no browser. O
 ---
 
 ### Bug 2 — Corda Solta (Fret 0) Não Funciona no Playback Animado (Fretboard.vue:103-110)
+
 **Severidade: Alta**
 
 O marcador visual de fret=0 (corda solta) é renderizado dentro da célula do fret=1, posicionado em `-left-10`. Isso causa dois problemas:
@@ -230,6 +244,7 @@ O marcador visual de fret=0 (corda solta) é renderizado dentro da célula do fr
 ---
 
 ### Bug 3 — Clique Individual nas Notas Desativado em Chords e Scales (sem aviso)
+
 **Severidade: Média**
 
 Os componentes `Chords.vue` e `Scales.vue` renderizam o Fretboard **sem** passar `:interactiveNotes="true"`:
@@ -240,6 +255,7 @@ Os componentes `Chords.vue` e `Scales.vue` renderizam o Fretboard **sem** passar
 ```
 
 Isso desativa o click-to-play individual. Porém, a legenda em `Chords.vue:149` diz:
+
 > "Clique em qualquer casa para ouvir a nota individualmente!"
 
 Essa instrução está incorreta — o clique não funciona. Scales.vue tem o mesmo problema (legenda similar implícita na interface).
@@ -249,6 +265,7 @@ Essa instrução está incorreta — o clique não funciona. Scales.vue tem o me
 ---
 
 ### Bug 4 — Múltiplos Cliques em "Ouvir e Ver" Empilham Playbacks
+
 **Severidade: Baixa-Média**
 
 Clicar no botão "Ouvir e Ver" enquanto um arpejo/escala está tocando inicia um novo `setTimeout` chain sem cancelar o anterior. O resultado é múltiplos arpejos sobrepostos tocando simultaneamente, com animações conflitando.
@@ -258,6 +275,7 @@ Clicar no botão "Ouvir e Ver" enquanto um arpejo/escala está tocando inicia um
 ---
 
 ### Bug 5 — Guard do Dashboard Produz Flash Visual
+
 **Severidade: Baixa**
 
 ```typescript
@@ -275,6 +293,7 @@ if (!user) {
 ---
 
 ### Bug 6 — `const user = store.userName` Não é Reativo
+
 **Severidade: Baixa**
 
 ```typescript
@@ -299,6 +318,7 @@ A geração algorítmica de shapes preenche TODAS as notas do acorde dentro de u
 ### Incompleto 2 — Módulo de Introdução Não Ensina Nada de Técnica
 
 O Módulo 1 cobre teoria de notas cromáticas muito bem, mas não aborda:
+
 - Como se segurar na guitarra.
 - Nomes das cordas (E-A-D-G-B-e ou Mi-Lá-Ré-Sol-Si-Mi).
 - O que é um semitom/tom (fisicamente nas casas).
@@ -311,6 +331,7 @@ Para um site que se propõe a ser o "início da jornada", a ausência de conteú
 ### Incompleto 3 — Nenhum Exercício ou Interatividade Didática
 
 Todas as lições são de **consumo passivo** — o usuário lê e ouve. Não há:
+
 - Quiz de identificação de notas ("Qual nota está na casa 5 da 3ª corda?").
 - Exercício de montar um acorde.
 - Teste de identificação de escala.
@@ -324,6 +345,7 @@ O botão "Concluir Módulo" pode ser clicado imediatamente sem o usuário ter in
 ### 5.1 Módulo 1 — Introdução às Notas
 
 **Correção musical:** ✅ Impecável.
+
 - As 12 notas cromáticas estão corretas.
 - A observação sobre E-F e B-C não terem sustenido é didaticamente importante e está correta.
 - A escala de Dó na 5ª corda: frets 3(C), 5(D), 7(E), 8(F), 10(G), 12(A), 14(B), 15(C) — todos verificados e corretos.
@@ -331,6 +353,7 @@ O botão "Concluir Módulo" pode ser clicado imediatamente sem o usuário ter in
 **Profundidade:** ⚠️ Superficial para uma lição introdutória completa.
 
 **Faltam:**
+
 - Nomes das cordas em aberto (E-A-D-G-B-e) e como memorizá-los.
 - Explicação de oitavas (por que a casa 12 é a mesma nota uma oitava acima).
 - O conceito de tom vs. semitom aplicado às casas.
@@ -339,6 +362,7 @@ O botão "Concluir Módulo" pode ser clicado imediatamente sem o usuário ter in
 ### 5.2 Módulo 2 — Acordes
 
 **Correção musical:** ✅ Impecável.
+
 - Todas as definições de intervalos estão corretas: MAJ=[0,4,7], MIN=[0,3,7], MAJ7=[0,4,7,11], MIN7=[0,3,7,10], DOM7=[0,4,7,10].
 - Todas as 36 combinações (12 raízes × tipos) estão harmonicamente corretas.
 - A descrição "resolve para Fá Maior" no C7 é um detalhe de teoria funcional correto e relevante.
@@ -346,6 +370,7 @@ O botão "Concluir Módulo" pode ser clicado imediatamente sem o usuário ter in
 **Profundidade:** ⚠️ Boa cobertura de variedade, mas falta progressão pedagógica.
 
 **Problemas:**
+
 - **Nenhum acorde "aberto" (open chord)**: C, Am, Em, G abertos são os primeiros acordes que qualquer guitarrista aprende. A biblioteca começa pelos shapes CAGED que pressupõem conhecimento intermediário.
 - **Faltam acordes fundamentais:**
   - Power chords / quintas (5) — base do rock
@@ -358,6 +383,7 @@ O botão "Concluir Módulo" pode ser clicado imediatamente sem o usuário ter in
 ### 5.3 Módulo 3 — Escalas
 
 **Correção musical:** ✅ Impecável.
+
 - Todos os 8 intervalos estão corretos e verificados.
 - A denominação "Menor Natural (Eólia)" está tecnicamente correta — é o 6º modo da escala maior.
 - A descrição da Menor Melódica como "jazz version, ascending" está implicitamente correta.
@@ -370,20 +396,21 @@ O botão "Concluir Módulo" pode ser clicado imediatamente sem o usuário ter in
 A Pentatônica Maior ([0,2,4,7,9]) está completamente ausente. É a escala fundamental para solos em pop, country e blues melódico — em muitos contextos é ensinada antes da pentatônica menor. Um guitarrista iniciante notará essa ausência rapidamente.
 
 **Faltam também:**
+
 - **Modos da escala maior**: Dórico (rock/jazz), Mixolídio (blues/rock), Frígio (metal/flamenco), Lídio (rock progressivo) são os modos mais usados na guitarra. Qualquer guitarrista que explore solos vai querer esses modos.
 - **Como usar a escala sobre acordes**: nenhuma explicação de "use pentatônica menor sobre progressão de blues em A" ou "use Dórico sobre Am7".
 - **Relação entre escala e tom da música**: nenhuma explicação de tonalidade.
 
 ### 5.4 Avaliação Geral do Conteúdo
 
-| Aspecto | Nota | Comentário |
-|---------|------|------------|
-| Correção musical | 10/10 | Nenhum erro encontrado |
-| Cobertura — Notas | 7/10 | Falta técnica e mnemônico de cordas |
-| Cobertura — Acordes | 6/10 | Falta abertos, power chords, sus, dim |
-| Cobertura — Escalas | 7/10 | Falta pentatônica maior e modos |
-| Progressão pedagógica | 5/10 | Sem bloqueio, sem exercícios, sem conexão entre módulos |
-| Aplicabilidade prática | 4/10 | Teoria bem apresentada, sem tradução para prática |
+| Aspecto                | Nota  | Comentário                                              |
+| ---------------------- | ----- | ------------------------------------------------------- |
+| Correção musical       | 10/10 | Nenhum erro encontrado                                  |
+| Cobertura — Notas      | 7/10  | Falta técnica e mnemônico de cordas                     |
+| Cobertura — Acordes    | 6/10  | Falta abertos, power chords, sus, dim                   |
+| Cobertura — Escalas    | 7/10  | Falta pentatônica maior e modos                         |
+| Progressão pedagógica  | 5/10  | Sem bloqueio, sem exercícios, sem conexão entre módulos |
+| Aplicabilidade prática | 4/10  | Teoria bem apresentada, sem tradução para prática       |
 
 ---
 
@@ -400,11 +427,13 @@ A proposta é clara: **"entender o braço da guitarra"** através de visualizaç
 ### 6.2 Onboarding
 
 O onboarding atual:
+
 1. Digita o nome → entra no Dashboard.
 2. Vê 3 módulos → clica para iniciar.
 3. Lê o conteúdo → clica "Concluir".
 
 **Problemas:**
+
 - **Barreira zero**: qualquer clique no botão conclui o módulo, mesmo sem ler/interagir. O progresso não reflete aprendizado real.
 - **Sem orientação sequencial**: os módulos não são numerados visivelmente e não há um "próximo módulo sugerido" após concluir um.
 - **Sem contexto de duração**: o usuário não sabe quanto tempo cada módulo leva.
@@ -468,6 +497,7 @@ Incluir na seção introdutória os nomes E-A-D-G-B-e com um mnemônico popular 
 Usar o mesmo estilo (verde com CheckCircle) nos três módulos para consistência visual.
 
 **P12 — Corrigir guard do Dashboard para ser reativo**
+
 ```typescript
 // Substituir:
 const user = store.userName
@@ -486,6 +516,7 @@ Na primeira interação, mostrar um toast "🎵 Iniciando áudio..." enquanto `T
 Atualmente todas as páginas têm o mesmo título genérico do Vite. Usar `useHead` ou `document.title` para dar títulos únicos como "Módulo 1 — Master Strings".
 
 **P16 — Remover arquivos mortos**
+
 - `src/components/HelloWorld.vue`
 - `src/assets/vue.svg`
 - `yarn-error.log`
@@ -507,13 +538,13 @@ Uma nota como "Estes shapes mostram as posições teóricas das notas. Para dedi
 
 **Correções urgentes** (P1-P4) são rápidas e alto impacto. **Adições de conteúdo** (P5-P10) são o maior gap para o produto cumprir sua proposta de trilha completa para guitarristas iniciantes a intermediários.
 
-| Dimensão | Nota |
-|----------|------|
-| Qualidade do código | 8/10 |
-| Design visual | 8/10 |
-| Correção musical do conteúdo | 10/10 |
-| Completude do conteúdo | 5/10 |
-| Experiência do usuário | 6/10 |
-| Acessibilidade | 3/10 |
-| Responsividade mobile | 5/10 |
-| **Média geral** | **6.4/10** |
+| Dimensão                     | Nota       |
+| ---------------------------- | ---------- |
+| Qualidade do código          | 8/10       |
+| Design visual                | 8/10       |
+| Correção musical do conteúdo | 10/10      |
+| Completude do conteúdo       | 5/10       |
+| Experiência do usuário       | 6/10       |
+| Acessibilidade               | 3/10       |
+| Responsividade mobile        | 5/10       |
+| **Média geral**              | **6.4/10** |
