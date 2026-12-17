@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { NotaBraco } from '../../../../componentes/BracoGuitarra.tipos'
 import BracoGuitarra from '../../../../componentes/BracoGuitarra.vue'
+import Cartao from '../../../../componentes/Cartao.vue'
 
 // #region Dados
 
@@ -20,42 +21,24 @@ const notasDoMaior: NotaBraco[] = [
 </script>
 
 <template>
-    <section class="cartao-escala">
-        <div class="cartao-escala__brilho" aria-hidden="true"></div>
-
-        <h3 class="cartao-escala__titulo">
-            <span class="cartao-escala__barra" aria-hidden="true"></span>
-            A Escala Natural: Dó Ré Mi Fá Sol Lá Si
-        </h3>
+    <Cartao titulo="A escala natural" subtitulo="Dó · Ré · Mi · Fá · Sol · Lá · Si">
         <p class="cartao-escala__texto">
             Vamos visualizar apenas as notas <strong>naturais</strong> (sem o sustenido) ocorrendo em sequência na
-            <strong>5ª corda (A)</strong>.<br />
-            Clique para ouvir: <strong>C</strong> (Dó, casa 3) → <strong>D</strong> (Ré, casa 5) →
-            <strong>E</strong> (Mi, casa 7)... até chegar no <strong>C</strong> novamente (uma Oitava acima, casa 15).
+            <strong>5ª corda (A)</strong>. Clique para ouvir: <strong>C</strong> (Dó, casa 3) → <strong>D</strong> (Ré,
+            casa 5) → <strong>E</strong> (Mi, casa 7)... até chegar no <strong>C</strong> novamente (uma oitava acima,
+            casa 15).
         </p>
 
         <BracoGuitarra :active-notes="notasDoMaior" :frets="17" :show-all-notes="false" :interactive-notes="true" />
-    </section>
+    </Cartao>
 </template>
 
 <style scoped>
 @reference "../../../../estilos/principal.css";
 
-/* #region Cartão da escala natural */
-.cartao-escala {
-    @apply relative mb-12 overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900/50 p-6;
-}
-.cartao-escala__brilho {
-    @apply absolute top-0 right-0 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl;
-}
-.cartao-escala__titulo {
-    @apply mb-4 flex items-center gap-2 text-xl font-bold;
-}
-.cartao-escala__barra {
-    @apply block h-8 w-2 rounded-full bg-blue-500;
-}
+/* #region Texto explicativo */
 .cartao-escala__texto {
-    @apply mb-6 text-sm text-zinc-400;
+    @apply text-corpo text-texto-2;
 }
 /* #endregion */
 </style>

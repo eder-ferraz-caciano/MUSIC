@@ -2,7 +2,9 @@
 import BotaoConcluirModulo from '../componentes/BotaoConcluirModulo.vue'
 import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import MenuTopo from '../../../componentes/MenuTopo.vue'
+import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
+import Cartao from '../../../componentes/Cartao.vue'
+import Pagina from '../../../componentes/Pagina.vue'
 import { useProgressStore } from '../../../compartilhado/progresso.estado'
 import { audio } from '../../../compartilhado/audio'
 import { useSequenciaNotas } from '../licoes.reproducao'
@@ -76,64 +78,38 @@ const concluirLicao = () => {
 </script>
 
 <template>
-    <div class="tela-escalas">
-        <MenuTopo />
-        <div class="tela-escalas__conteudo">
-            <!-- #region Introdução -->
-            <h1 class="tela-escalas__titulo">Módulo Escalas &amp; Solos</h1>
-            <p class="tela-escalas__intro">
+    <Pagina largura="ampla">
+        <!-- #region Cabeçalho -->
+        <CabecalhoPagina sobretitulo="Módulo 3 · Escalas" titulo="Escalas e solos">
+            <template #descricao>
                 Cada escala possui vários <strong>Shapes</strong> que cobrem regiões diferentes do braço. Escolha o
                 <strong>tom</strong> e a escala para ver os shapes automaticamente recalculados!
-            </p>
-            <!-- #endregion -->
+            </template>
+        </CabecalhoPagina>
+        <!-- #endregion -->
 
-            <!-- #region Seletores -->
+        <!-- #region Seletores -->
+        <Cartao titulo="Tom, escala e shape">
             <SeletorTom v-model="tom" :rotulo-tom="rotuloTom" />
             <SeletorEscala v-model="chaveEscala" :escalas="escalas" />
             <SeletorShape v-if="escalaAtiva" v-model="indiceShape" :escala="escalaAtiva" />
-            <!-- #endregion -->
+        </Cartao>
+        <!-- #endregion -->
 
-            <!-- #region Braço com shape ativo -->
-            <PainelBraco
-                v-if="shapeAtivo"
-                v-model:velocidade="velocidadeMs"
-                :escala="escalaAtiva"
-                :shape="shapeAtivo"
-                :rotulo-tom="rotuloTom"
-                :casas="casasBraco"
-                :nota-tocando="notaTocando"
-                :teoria="teoriaAtiva"
-                @tocar="tocarEscala"
-            />
-            <!-- #endregion -->
+        <!-- #region Braço com shape ativo -->
+        <PainelBraco
+            v-if="shapeAtivo"
+            v-model:velocidade="velocidadeMs"
+            :escala="escalaAtiva"
+            :shape="shapeAtivo"
+            :rotulo-tom="rotuloTom"
+            :casas="casasBraco"
+            :nota-tocando="notaTocando"
+            :teoria="teoriaAtiva"
+            @tocar="tocarEscala"
+        />
+        <!-- #endregion -->
 
-            <!-- #region Conclusão do módulo -->
-            <div class="tela-escalas__rodape">
-                <BotaoConcluirModulo rotulo="Dominado! Concluir." @concluir="concluirLicao" />
-            </div>
-            <!-- #endregion -->
-        </div>
-    </div>
+        <BotaoConcluirModulo rotulo="Dominado! Concluir." @concluir="concluirLicao" />
+    </Pagina>
 </template>
-
-<style scoped>
-@reference "../../../estilos/principal.css";
-
-/* #region Estrutura da tela */
-.tela-escalas {
-    @apply min-h-screen bg-zinc-950 font-sans text-zinc-50;
-}
-.tela-escalas__conteudo {
-    @apply mx-auto w-[85%] p-4 pb-24 sm:p-12;
-}
-/* #endregion */
-
-/* #region Introdução */
-.tela-escalas__titulo {
-    @apply mb-4 text-4xl font-black;
-}
-.tela-escalas__intro {
-    @apply mb-10 max-w-3xl text-lg leading-relaxed text-zinc-300;
-}
-/* #endregion */
-</style>

@@ -11,50 +11,27 @@ const { ritmoId, andamento, ritmoAtual, previaRitmo } = useEstadoDicionario()
 <template>
     <div class="barra-ritmo">
         <div class="barra-ritmo__conteudo">
-            <!-- #region Linha de ritmo -->
-            <div class="linha">
-                <div class="linha__rotulo">
-                    <span class="linha__marca linha__marca--ritmo"></span>
-                    Ritmo
-                </div>
-                <span class="linha__marca-movel linha__marca--ritmo" aria-hidden="true"></span>
-
-                <div class="ritmos" role="group" aria-label="Ritmo">
-                    <button
-                        v-for="r in RHYTHMS"
-                        :key="r.id"
-                        type="button"
-                        :title="r.desc"
-                        class="ritmo"
-                        :class="{ 'ritmo--ativo': ritmoId === r.id }"
-                        :aria-pressed="ritmoId === r.id"
-                        @click="ritmoId = r.id"
-                    >
-                        <span class="ritmo__icone" aria-hidden="true">{{ r.icon }}</span>
-                        {{ r.name }}
-                    </button>
-                </div>
-
+            <!-- #region Ritmos (rolagem horizontal no celular) -->
+            <div class="ritmos" role="group" aria-label="Ritmo">
+                <span class="barra-ritmo__rotulo" aria-hidden="true">Ritmo</span>
                 <button
+                    v-for="r in RHYTHMS"
+                    :key="r.id"
                     type="button"
-                    class="botao-previa"
-                    :aria-label="'Ouvir prévia do ritmo ' + ritmoAtual.name"
-                    @click="previaRitmo"
+                    :title="r.desc"
+                    class="ritmo"
+                    :class="{ 'ritmo--ativo': ritmoId === r.id }"
+                    :aria-pressed="ritmoId === r.id"
+                    @click="ritmoId = r.id"
                 >
-                    <Play fill="currentColor" class="botao-previa__icone" aria-hidden="true" />
-                    <span class="botao-previa__rotulo">Preview</span>
+                    <span class="ritmo__icone" aria-hidden="true">{{ r.icon }}</span>
+                    {{ r.name }}
                 </button>
             </div>
             <!-- #endregion -->
 
-            <!-- #region Linha de andamento -->
-            <div class="linha linha--tempo">
-                <div class="linha__rotulo">
-                    <span class="linha__marca linha__marca--tempo"></span>
-                    Tempo
-                </div>
-                <span class="linha__marca-movel linha__marca--tempo" aria-hidden="true"></span>
-
+            <!-- #region Andamento + prévia -->
+            <div class="barra-ritmo__lado">
                 <div class="andamentos" role="group" aria-label="Andamento">
                     <button
                         v-for="t in OPCOES_TEMPO"
@@ -68,7 +45,16 @@ const { ritmoId, andamento, ritmoAtual, previaRitmo } = useEstadoDicionario()
                         {{ t.rotulo }}
                     </button>
                 </div>
-                <p class="linha__descricao">{{ ritmoAtual.desc }}</p>
+                <p class="barra-ritmo__descricao">{{ ritmoAtual.desc }}</p>
+                <button
+                    type="button"
+                    class="botao-previa"
+                    :aria-label="'Ouvir prévia do ritmo ' + ritmoAtual.name"
+                    @click="previaRitmo"
+                >
+                    <Play fill="currentColor" class="botao-previa__icone" aria-hidden="true" />
+                    Prévia
+                </button>
             </div>
             <!-- #endregion -->
         </div>
@@ -78,80 +64,60 @@ const { ritmoId, andamento, ritmoAtual, previaRitmo } = useEstadoDicionario()
 <style scoped>
 @reference "../../../estilos/principal.css";
 
-/* #region Barra fixa de ritmo e andamento */
+/* #region Barra fixa translúcida logo abaixo do menu (h-14) */
 .barra-ritmo {
-    @apply sticky top-[120px] z-20 border-b border-zinc-800/60 bg-zinc-950/85 backdrop-blur-md;
+    @apply sticky top-14 z-30 border-b border-borda bg-fundo/80 backdrop-blur-xl;
 }
+/* Celular: duas linhas curtas; desktop: uma linha só */
 .barra-ritmo__conteudo {
-    @apply mx-auto max-w-[1600px] space-y-2 px-3 py-2 sm:px-8 sm:py-3;
+    @apply conteiner flex max-w-7xl flex-col gap-1.5 py-2 lg:flex-row lg:items-center lg:gap-4;
+}
+.barra-ritmo__rotulo {
+    @apply hidden shrink-0 self-center pr-1 text-sobretitulo text-texto-3 uppercase sm:inline;
+}
+.barra-ritmo__lado {
+    @apply flex min-w-0 items-center gap-2 lg:shrink-0;
+}
+.barra-ritmo__descricao {
+    @apply hidden min-w-0 flex-1 truncate text-legenda text-texto-3 sm:block lg:max-w-56;
 }
 /* #endregion */
 
-/* #region Linha com rótulo (desktop) ou só marca colorida (celular) */
-.linha {
-    @apply flex items-center gap-2 sm:gap-3;
-}
-.linha--tempo {
-    @apply min-w-0 gap-2 sm:gap-2;
-}
-.linha__rotulo {
-    @apply hidden shrink-0 items-center gap-2 text-xs font-bold tracking-wider text-zinc-400 uppercase sm:flex;
-}
-.linha__marca {
-    @apply h-4 w-1 rounded-full;
-}
-.linha__marca-movel {
-    @apply h-5 w-1 shrink-0 rounded-full sm:hidden;
-}
-.linha__marca--ritmo {
-    @apply bg-purple-500;
-}
-.linha__marca--tempo {
-    @apply bg-amber-500;
-}
-.linha__descricao {
-    @apply ml-2 hidden truncate text-[11px] text-zinc-500 italic sm:block;
-}
-/* #endregion */
-
-/* #region Botões de ritmo */
+/* #region Chips de ritmo */
 .ritmos {
-    @apply scrollbar-none -mx-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-1 sm:flex-wrap;
+    @apply scrollbar-none -mx-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-1;
 }
 .ritmo {
-    @apply flex shrink-0 items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs font-bold text-zinc-400 transition-all hover:border-zinc-600 hover:text-white sm:px-3;
+    @apply transicao flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-borda bg-superficie-1 px-3 text-legenda font-semibold whitespace-nowrap text-texto-2 hover:border-borda-forte hover:text-texto;
 }
 .ritmo--ativo,
 .ritmo--ativo:hover {
-    @apply border-purple-400 bg-purple-500 text-white shadow-lg shadow-purple-500/30;
+    @apply border-transparent bg-marca-escura text-white shadow-marca;
 }
 .ritmo__icone {
-    @apply text-sm;
+    @apply text-legenda;
+}
+/* #endregion */
+
+/* #region Andamento (controle segmentado) */
+.andamentos {
+    @apply flex shrink-0 gap-0.5 rounded-full border border-borda bg-superficie-1 p-0.5;
+}
+.andamento {
+    @apply transicao h-7 rounded-full px-2.5 text-legenda font-semibold text-texto-2 tabular-nums hover:text-texto;
+}
+.andamento--ativo,
+.andamento--ativo:hover {
+    @apply bg-marca-escura text-white shadow-marca;
 }
 /* #endregion */
 
 /* #region Prévia */
 .botao-previa {
-    @apply flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-2 py-1.5 text-xs font-bold whitespace-nowrap text-zinc-200 transition-all hover:bg-zinc-700 sm:px-3;
+    @apply transicao ml-auto flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-borda bg-superficie-2 px-3 text-legenda font-semibold text-texto hover:border-borda-forte hover:bg-superficie-3;
 }
 .botao-previa__icone {
     @apply h-3.5 w-3.5;
-}
-.botao-previa__rotulo {
-    @apply hidden sm:inline;
-}
-/* #endregion */
-
-/* #region Andamento */
-.andamentos {
-    @apply flex shrink-0 gap-1 rounded-full border border-zinc-800 bg-zinc-900 p-1;
-}
-.andamento {
-    @apply rounded-full px-2.5 py-1 text-[11px] font-bold text-zinc-400 transition-all hover:text-white sm:px-3;
-}
-.andamento--ativo,
-.andamento--ativo:hover {
-    @apply bg-amber-500 text-zinc-950 shadow;
 }
 /* #endregion */
 </style>

@@ -17,7 +17,7 @@ import SeletorTimbre from './componentes/SeletorTimbre.vue'
 
 /* #region Fundo e tipografia globais */
 .app {
-    @apply min-h-screen bg-zinc-950 font-sans text-zinc-50 selection:bg-purple-500/30;
+    @apply min-h-screen;
 }
 /* #endregion */
 </style>

@@ -246,13 +246,13 @@ const roleFill: Record<NoteRole, string> = {
 }
 .diagrama-acorde__abafada,
 .diagrama-acorde__corda {
-    @apply text-zinc-600;
+    @apply text-texto-3/60;
 }
 .diagrama-acorde__capotraste {
     @apply text-texto-2;
 }
 .diagrama-acorde__traste {
-    @apply text-zinc-700;
+    @apply text-borda-forte;
 }
 .diagrama-acorde__casa-base {
     @apply text-destaque;

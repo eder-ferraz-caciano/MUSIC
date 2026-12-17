@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Music } from 'lucide-vue-next'
-import MenuTopo from '../../../componentes/MenuTopo.vue'
+import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
+import Pagina from '../../../componentes/Pagina.vue'
 import { audio } from '../../../compartilhado/audio'
 import { useProgressStore } from '../../../compartilhado/progresso.estado'
 import BotaoConcluirModulo from '../componentes/BotaoConcluirModulo.vue'
@@ -54,28 +54,23 @@ const concluirLicao = () => {
 </script>
 
 <template>
-    <div class="tela-acordes">
-        <MenuTopo />
-        <main class="tela-acordes__conteudo">
-            <!-- #region Introdução -->
-            <h1 class="tela-acordes__titulo">
-                <Music class="tela-acordes__icone" aria-hidden="true" /> Formação de Acordes e Variações
-            </h1>
-            <p class="tela-acordes__intro">
+    <Pagina largura="ampla">
+        <!-- #region Cabeçalho -->
+        <CabecalhoPagina sobretitulo="Módulo 2 · Acordes" titulo="Formação de acordes e variações">
+            <template #descricao>
                 Um acorde é a execução de três ou mais notas simultâneas (Tônica + Terça + Quinta). Cada acorde pode ser
                 tocado em <strong>múltiplos shapes (CAGED)</strong> ao longo do braço inteiro! Selecione o acorde e
                 navegue pelos shapes.
-            </p>
-            <!-- #endregion -->
+            </template>
+        </CabecalhoPagina>
+        <!-- #endregion -->
 
-            <AcordesAbertos />
+        <AcordesAbertos />
 
-            <!-- #region Sistema CAGED -->
-            <div class="secao-caged">
-                <span class="secao-caged__barra" aria-hidden="true"></span>
-                <h2 class="secao-caged__titulo">Sistema CAGED — Todo o Braço</h2>
-            </div>
-            <div class="grade-caged">
+        <!-- #region Sistema CAGED: biblioteca + painel -->
+        <section class="secao-caged" aria-labelledby="titulo-caged">
+            <h2 id="titulo-caged" class="secao-caged__titulo">Sistema CAGED — todo o braço</h2>
+            <div class="secao-caged__grade">
                 <BibliotecaCaged :selecionado="acordeAtual" @selecionar="selecionarAcorde" />
                 <PainelShape
                     v-if="definicaoAtiva"
@@ -86,53 +81,25 @@ const concluirLicao = () => {
                     @tocar="tocarAcordeAtual"
                 />
             </div>
-            <!-- #endregion -->
+        </section>
+        <!-- #endregion -->
 
-            <!-- #region Conclusão -->
-            <div class="tela-acordes__rodape">
-                <BotaoConcluirModulo rotulo="Concluir Acordes" @concluir="concluirLicao" />
-            </div>
-            <!-- #endregion -->
-        </main>
-    </div>
+        <BotaoConcluirModulo rotulo="Concluir Acordes" @concluir="concluirLicao" />
+    </Pagina>
 </template>
 
 <style scoped>
 @reference "../../../estilos/principal.css";
 
-/* #region Tela */
-.tela-acordes {
-    @apply min-h-screen bg-zinc-950 font-sans text-zinc-50;
-}
-.tela-acordes__conteudo {
-    @apply mx-auto w-[85%] p-4 pb-24 sm:p-12;
-}
-.tela-acordes__titulo {
-    @apply mb-4 flex items-center gap-3 text-3xl font-black sm:text-4xl;
-}
-.tela-acordes__icone {
-    @apply h-8 w-8 text-amber-500;
-}
-.tela-acordes__intro {
-    @apply mb-10 max-w-3xl text-zinc-400;
-}
-.tela-acordes__rodape {
-    @apply flex justify-end;
-}
-/* #endregion */
-
-/* #region Seção CAGED */
+/* #region Seção CAGED: lista lateral no desktop, chips acima no celular */
 .secao-caged {
-    @apply mb-6 flex items-center gap-3;
-}
-.secao-caged__barra {
-    @apply block h-8 w-1.5 rounded-full bg-amber-500;
+    @apply flex flex-col gap-4;
 }
 .secao-caged__titulo {
-    @apply text-xl font-bold text-zinc-100;
+    @apply text-titulo text-texto;
 }
-.grade-caged {
-    @apply mb-12 grid gap-6 lg:grid-cols-4;
+.secao-caged__grade {
+    @apply grid min-w-0 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-6;
 }
 /* #endregion */
 </style>

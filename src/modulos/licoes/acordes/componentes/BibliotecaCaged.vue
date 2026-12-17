@@ -11,7 +11,7 @@ defineEmits<{ selecionar: [chave: string] }>()
 
 <template>
     <nav class="biblioteca-caged" aria-label="Biblioteca CAGED">
-        <h3 class="biblioteca-caged__titulo">Biblioteca CAGED</h3>
+        <p class="biblioteca-caged__titulo">Biblioteca CAGED</p>
         <div class="biblioteca-caged__lista" role="group" aria-label="Acordes CAGED">
             <button
                 v-for="(dados, chave) in chordDefinitions"
@@ -31,25 +31,25 @@ defineEmits<{ selecionar: [chave: string] }>()
 <style scoped>
 @reference "../../../../estilos/principal.css";
 
-/* #region Barra lateral */
+/* #region Celular: faixa de chips rolável; desktop: lista lateral */
 .biblioteca-caged {
-    @apply rounded-2xl border border-zinc-800 bg-zinc-900 p-4 lg:col-span-1;
+    @apply flex min-w-0 flex-col gap-2 lg:self-start lg:rounded-cartao lg:border lg:border-borda lg:bg-superficie-1 lg:p-3;
 }
 .biblioteca-caged__titulo {
-    @apply mb-3 text-xs font-bold tracking-wide text-amber-500 uppercase;
+    @apply text-sobretitulo text-texto-3 uppercase lg:px-2 lg:pt-1;
 }
 .biblioteca-caged__lista {
-    @apply flex max-h-[65vh] flex-col gap-1 overflow-y-auto pr-1;
+    @apply scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:scrollbar-fina lg:mx-0 lg:max-h-[65vh] lg:flex-col lg:gap-1 lg:overflow-x-visible lg:overflow-y-auto lg:px-0;
 }
 /* #endregion */
 
 /* #region Itens (acorde) */
 .biblioteca-caged__item {
-    @apply rounded-lg border border-transparent px-3 py-2.5 text-left text-xs font-bold text-zinc-500 transition-all hover:bg-zinc-800/50 hover:text-white;
+    @apply transicao h-9 shrink-0 rounded-full border border-borda bg-superficie-2 px-4 text-legenda font-semibold whitespace-nowrap text-texto-2 hover:border-borda-forte hover:text-texto lg:h-auto lg:rounded-controle lg:border-transparent lg:bg-transparent lg:px-3 lg:py-2.5 lg:text-left lg:whitespace-normal lg:hover:bg-superficie-2;
 }
 .biblioteca-caged__item--ativo,
 .biblioteca-caged__item--ativo:hover {
-    @apply border-amber-500 bg-amber-500/10 text-amber-400;
+    @apply border-marca/60 bg-marca/15 text-marca-clara lg:border-marca/40 lg:bg-marca/15;
 }
 /* #endregion */
 </style>

@@ -44,9 +44,9 @@ withDefaults(
     @apply border-marca/30;
     background-image: linear-gradient(180deg, rgb(139 92 246 / 0.1), transparent 60%);
 }
-/* Interativo: sobe 2px e realça a borda no hover */
+/* Interativo: sobe 2px e realça a borda no hover (o clique fica no botão interno) */
 .cartao--interativo {
-    @apply transicao cursor-pointer text-left hover:-translate-y-0.5 hover:border-borda-forte hover:bg-superficie-2 active:translate-y-0;
+    @apply transicao text-left hover:-translate-y-0.5 hover:border-borda-forte hover:bg-superficie-2 active:translate-y-0;
 }
 /* #endregion */
 
@@ -63,8 +63,9 @@ withDefaults(
 .cartao__subtitulo {
     @apply text-legenda text-texto-3;
 }
+/* Ações: quebram linha e ocupam a largura no celular */
 .cartao__acoes {
-    @apply flex shrink-0 items-center gap-2;
+    @apply flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto;
 }
 /* #endregion */
 </style>

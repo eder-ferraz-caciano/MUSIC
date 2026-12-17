@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { Music } from 'lucide-vue-next'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import Botao from '../../componentes/Botao.vue'
 import { useProgressStore } from '../../compartilhado/progresso.estado'
 
 const roteador = useRouter()
@@ -20,92 +22,82 @@ const entrar = () => {
 </script>
 
 <template>
-    <div class="boas-vindas">
-        <!-- #region Fundo decorativo -->
-        <div class="boas-vindas__fundo" aria-hidden="true">
-            <div class="boas-vindas__brilho boas-vindas__brilho--roxo"></div>
-            <div class="boas-vindas__brilho boas-vindas__brilho--azul"></div>
+    <main class="boas-vindas">
+        <!-- #region Marca e título -->
+        <div class="boas-vindas__heroi">
+            <div class="boas-vindas__marca" aria-hidden="true">
+                <Music class="boas-vindas__icone" />
+            </div>
+            <h1 class="boas-vindas__titulo">Master Strings</h1>
+            <p class="boas-vindas__subtitulo">Entre na jornada para dominar o braço da sua guitarra.</p>
         </div>
         <!-- #endregion -->
 
-        <!-- #region Cartão de entrada -->
-        <div class="boas-vindas__cartao">
-            <div class="boas-vindas__cabecalho">
-                <h1 class="boas-vindas__titulo">Master Strings</h1>
-                <p class="boas-vindas__subtitulo">Entre na jornada para dominar o braço da sua guitarra.</p>
+        <!-- #region Formulário de entrada -->
+        <form class="boas-vindas__painel" @submit.prevent="entrar">
+            <div class="boas-vindas__grupo">
+                <label for="boas-vindas-nome" class="boas-vindas__rotulo">Qual seu nome ou apelido?</label>
+                <input
+                    id="boas-vindas-nome"
+                    v-model="nome"
+                    type="text"
+                    placeholder="Ex: João Silva"
+                    class="boas-vindas__campo"
+                    autocomplete="nickname"
+                    required
+                />
             </div>
 
-            <form class="boas-vindas__form" @submit.prevent="entrar">
-                <div>
-                    <label for="boas-vindas-nome" class="boas-vindas__rotulo">Qual seu nome ou apelido?</label>
-                    <input
-                        id="boas-vindas-nome"
-                        v-model="nome"
-                        type="text"
-                        placeholder="Ex: João Silva"
-                        class="boas-vindas__campo"
-                        autocomplete="nickname"
-                        required
-                    />
-                </div>
-
-                <button type="submit" class="boas-vindas__botao">
-                    {{ progresso.userName ? 'Continuar Jornada' : 'Começar Agora' }}
-                </button>
-            </form>
-        </div>
+            <Botao tipo="submit" variante="primario" class="boas-vindas__botao">
+                {{ progresso.userName ? 'Continuar jornada' : 'Começar agora' }}
+            </Botao>
+        </form>
         <!-- #endregion -->
-    </div>
+    </main>
 </template>
 
 <style scoped>
 @reference "../../estilos/principal.css";
 
-/* #region Tela e fundo */
+/* #region Tela (fundo vem da luz de palco do body) */
 .boas-vindas {
-    @apply relative flex min-h-screen items-center justify-center overflow-hidden;
-}
-.boas-vindas__fundo {
-    @apply absolute inset-0 z-0 bg-zinc-950;
-}
-.boas-vindas__brilho {
-    @apply absolute h-96 w-96 rounded-full blur-[128px];
-}
-.boas-vindas__brilho--roxo {
-    @apply top-1/4 left-1/4 bg-purple-600/20;
-}
-.boas-vindas__brilho--azul {
-    @apply right-1/4 bottom-1/4 bg-blue-600/20;
+    @apply flex min-h-screen flex-col items-center justify-center gap-8 px-4 py-12;
 }
 /* #endregion */
 
-/* #region Cartão e textos */
-.boas-vindas__cartao {
-    @apply z-10 w-full max-w-md rounded-3xl border border-zinc-800 bg-zinc-900/40 p-10 shadow-2xl backdrop-blur-xl;
+/* #region Marca e textos */
+.boas-vindas__heroi {
+    @apply flex max-w-md flex-col items-center gap-3 text-center;
 }
-.boas-vindas__cabecalho {
-    @apply mb-10 text-center;
+.boas-vindas__marca {
+    @apply mb-2 flex h-14 w-14 items-center justify-center rounded-cartao fundo-marca shadow-marca;
+}
+.boas-vindas__icone {
+    @apply h-7 w-7 text-white;
 }
 .boas-vindas__titulo {
-    @apply mb-2 bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-4xl font-black text-transparent;
+    @apply text-display text-texto;
 }
 .boas-vindas__subtitulo {
-    @apply text-zinc-400;
+    @apply text-corpo text-texto-2;
 }
 /* #endregion */
 
-/* #region Formulário */
-.boas-vindas__form {
-    @apply space-y-6;
+/* #region Painel do formulário */
+.boas-vindas__painel {
+    @apply flex w-full max-w-md flex-col gap-6 rounded-painel border border-borda bg-superficie-1 p-6 shadow-elevada sm:p-8;
+}
+.boas-vindas__grupo {
+    @apply flex flex-col gap-2;
 }
 .boas-vindas__rotulo {
-    @apply mb-2 block text-sm font-medium text-zinc-300;
+    @apply text-sm font-medium text-texto-2;
 }
 .boas-vindas__campo {
-    @apply w-full rounded-xl border border-zinc-700/50 bg-zinc-950/50 px-4 py-3 text-zinc-100 transition-all duration-300 placeholder:text-zinc-600 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/50 focus:outline-none;
+    @apply transicao h-11 w-full rounded-controle border border-borda bg-superficie-2 px-4 text-texto placeholder:text-texto-3 hover:border-borda-forte focus:border-marca focus:ring-2 focus:ring-marca/40 focus:outline-none;
 }
 .boas-vindas__botao {
-    @apply w-full transform rounded-xl bg-gradient-to-r from-purple-500 to-blue-500 px-4 py-3 font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-purple-500/25;
+    @apply h-11 w-full;
 }
 /* #endregion */
 </style>

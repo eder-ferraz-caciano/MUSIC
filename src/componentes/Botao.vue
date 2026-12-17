@@ -5,14 +5,20 @@ withDefaults(
         variante?: 'primario' | 'secundario' | 'fantasma'
         tamanho?: 'sm' | 'md'
         ativo?: boolean
+        tipo?: 'button' | 'submit'
+        forma?: 'controle' | 'pilula'
     }>(),
-    { variante: 'secundario', tamanho: 'md', ativo: false },
+    { variante: 'secundario', tamanho: 'md', ativo: false, tipo: 'button', forma: 'controle' },
 )
 // #endregion
 </script>
 
 <template>
-    <button type="button" class="botao" :class="[`botao--${variante}`, `botao--${tamanho}`, { 'botao--ativo': ativo }]">
+    <button
+        type="button"
+        class="botao"
+        :class="[`botao--${variante}`, `botao--${tamanho}`, `botao--${forma}`, { 'botao--ativo': ativo }]"
+    >
         <slot />
     </button>
 </template>
@@ -22,7 +28,7 @@ withDefaults(
 
 /* #region Base: ícone + texto, encolhe ao pressionar */
 .botao {
-    @apply transicao inline-flex shrink-0 items-center justify-center gap-2 rounded-controle font-semibold whitespace-nowrap select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+    @apply transicao inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-controle font-semibold whitespace-nowrap select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
 }
 .botao :deep(svg) {
     @apply h-4 w-4 shrink-0;
@@ -32,6 +38,10 @@ withDefaults(
 }
 .botao--md {
     @apply h-10 px-4 text-sm;
+}
+/* Forma de pílula para chips de seleção */
+.botao--pilula {
+    @apply rounded-full;
 }
 /* #endregion */
 

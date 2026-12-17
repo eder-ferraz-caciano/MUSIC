@@ -14,7 +14,7 @@ const filtradas = computed(() =>
 </script>
 
 <template>
-    <main class="aba-conteudo">
+    <section class="aba-conteudo" aria-label="Progressões">
         <FiltroCategorias
             v-model="categoria"
             :categorias="CATEGORY_META"
@@ -24,7 +24,7 @@ const filtradas = computed(() =>
         <div class="grade-progressoes">
             <CartaoProgressao v-for="p in filtradas" :key="p.id" :progressao="p" />
         </div>
-    </main>
+    </section>
 </template>
 
 <style scoped>
@@ -32,7 +32,7 @@ const filtradas = computed(() =>
 
 /* #region Layout da aba */
 .aba-conteudo {
-    @apply mx-auto max-w-[1600px] px-4 py-6 sm:px-8;
+    @apply flex flex-col gap-6;
 }
 .grade-progressoes {
     @apply grid gap-5 md:grid-cols-2;

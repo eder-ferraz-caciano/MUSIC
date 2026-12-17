@@ -11,8 +11,8 @@ defineProps<{ escalas: Record<string, ScaleDef> }>()
 <template>
     <!-- #region Botões de tipo de escala -->
     <div class="seletor-escala">
-        <h3 class="seletor-escala__titulo">Escolha a Escala</h3>
-        <div class="seletor-escala__lista" role="group" aria-label="Escala">
+        <p id="rotulo-seletor-escala" class="seletor-escala__rotulo">Escala</p>
+        <div class="seletor-escala__lista" role="group" aria-labelledby="rotulo-seletor-escala">
             <BotaoMatiz
                 v-for="chave in scaleTemplateKeys"
                 :key="chave"
@@ -30,12 +30,12 @@ defineProps<{ escalas: Record<string, ScaleDef> }>()
 <style scoped>
 @reference "../../../../estilos/principal.css";
 
-/* #region Caixa do seletor de escala */
+/* #region Grupo de escalas */
 .seletor-escala {
-    @apply mb-6 rounded-2xl border border-zinc-800 bg-zinc-900 p-4;
+    @apply flex flex-col gap-2;
 }
-.seletor-escala__titulo {
-    @apply mb-3 text-xs font-bold tracking-wider text-zinc-500 uppercase;
+.seletor-escala__rotulo {
+    @apply text-sobretitulo text-texto-3 uppercase;
 }
 .seletor-escala__lista {
     @apply flex flex-wrap gap-2;

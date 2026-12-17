@@ -1,7 +1,11 @@
 <script setup lang="ts">
-import { BookOpen, CheckCircle, PlayCircle } from 'lucide-vue-next'
+import { BookOpen, CheckCircle, Circle, PlayCircle } from 'lucide-vue-next'
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import MenuTopo from '../../componentes/MenuTopo.vue'
+import Botao from '../../componentes/Botao.vue'
+import CabecalhoPagina from '../../componentes/CabecalhoPagina.vue'
+import Cartao from '../../componentes/Cartao.vue'
+import Pagina from '../../componentes/Pagina.vue'
 import { LICOES, useProgressStore, type IdLicao } from '../../compartilhado/progresso.estado'
 import { CATEGORY_META, chordDictionary } from '../dicionario/dados/acordes'
 import { CATEGORY_META as CATEGORIAS_PROGRESSAO, progressions } from '../dicionario/dados/progressoes'
@@ -28,9 +32,35 @@ const MODULOS: readonly Modulo[] = [
     { id: 'scales', titulo: 'Escalas Musicais', descricao: 'Mapeando o braço da Guitarra', rota: '/licoes/escalas' },
 ]
 
+// Próximo módulo = primeiro ainda não concluído
+const idProximo = computed<IdLicao | undefined>(() => MODULOS.find((m) => !store.isLessonComplete(m.id))?.id)
+
+type Situacao = 'concluido' | 'proximo' | 'pendente'
+
+const situacao = (id: IdLicao): Situacao =>
+    store.isLessonComplete(id) ? 'concluido' : id === idProximo.value ? 'proximo' : 'pendente'
+
+const ROTULO_SITUACAO: Record<Situacao, string> = {
+    concluido: 'Concluído',
+    proximo: 'Próximo',
+    pendente: 'Não iniciado',
+}
+
+const ROTULO_ACAO: Record<Situacao, string> = {
+    concluido: 'Revisar',
+    proximo: 'Começar',
+    pendente: 'Iniciar',
+}
+
+// Número do módulo com dois dígitos ("01")
+const numero = (indice: number): string => String(indice + 1).padStart(2, '0')
+
+// Percentual concluído para a barra de progresso
+const percentual = computed(() => Math.round((store.totalConcluidas / LICOES.length) * 100))
+
 // #endregion
 
-// #region Números do dicionário, calculados dos dados (antes eram fixos no texto)
+// #region Números do dicionário, calculados dos dados
 
 const totalAcordes = chordDictionary.length
 const totalCategoriasAcordes = Object.keys(CATEGORY_META).length
@@ -41,170 +71,159 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
 </script>
 
 <template>
-    <div class="tela-painel">
-        <MenuTopo />
+    <Pagina largura="ampla">
+        <!-- #region Cabeçalho e progresso -->
+        <CabecalhoPagina
+            :sobretitulo="`Olá, ${store.userName}`"
+            titulo="Sua trilha"
+            descricao="Siga os módulos em ordem ou revise o que já aprendeu."
+        />
 
-        <main class="painel">
-            <!-- #region Trilha -->
-            <div class="painel__cabecalho">
-                <h2 class="painel__titulo">Sua Trilha de Aprendizado</h2>
-                <p class="painel__progresso" aria-live="polite">
-                    {{ store.totalConcluidas }} de {{ LICOES.length }} módulos concluídos
-                </p>
+        <section class="progresso" aria-label="Progresso da trilha">
+            <p class="progresso__texto" aria-live="polite">
+                {{ store.totalConcluidas }} de {{ LICOES.length }} módulos concluídos
+            </p>
+            <div
+                class="progresso__trilho"
+                role="progressbar"
+                aria-label="Módulos concluídos"
+                :aria-valuenow="store.totalConcluidas"
+                aria-valuemin="0"
+                :aria-valuemax="LICOES.length"
+            >
+                <div class="progresso__barra" :style="{ width: `${percentual}%` }"></div>
             </div>
+        </section>
+        <!-- #endregion -->
 
-            <div class="grade-modulos">
-                <article v-for="m in MODULOS" :key="m.id" class="cartao-modulo">
-                    <div v-if="store.isLessonComplete(m.id)" class="cartao-modulo__concluido">
-                        <CheckCircle class="cartao-modulo__icone-concluido" aria-hidden="true" />
-                        <span>Concluído</span>
-                    </div>
+        <!-- #region Módulos -->
+        <div class="grade-modulos">
+            <Cartao v-for="(m, i) in MODULOS" :key="m.id" tag="article" variante="interativo">
+                <div class="modulo__topo">
+                    <span class="modulo__numero" aria-hidden="true">{{ numero(i) }}</span>
+                    <span class="modulo__situacao" :class="`modulo__situacao--${situacao(m.id)}`">
+                        <CheckCircle v-if="situacao(m.id) === 'concluido'" class="modulo__icone" aria-hidden="true" />
+                        <Circle v-else class="modulo__icone" aria-hidden="true" />
+                        {{ ROTULO_SITUACAO[situacao(m.id)] }}
+                    </span>
+                </div>
+                <div class="modulo__textos">
+                    <h2 class="modulo__titulo">{{ m.titulo }}</h2>
+                    <p class="modulo__descricao">{{ m.descricao }}</p>
+                </div>
+                <!-- Único botão real do cartão -->
+                <Botao
+                    class="modulo__acao"
+                    :variante="situacao(m.id) === 'proximo' ? 'primario' : 'secundario'"
+                    :aria-label="`${ROTULO_ACAO[situacao(m.id)]} ${m.titulo}`"
+                    @click="router.push(m.rota)"
+                >
+                    <PlayCircle aria-hidden="true" />
+                    {{ ROTULO_ACAO[situacao(m.id)] }}
+                </Botao>
+            </Cartao>
+        </div>
+        <!-- #endregion -->
 
-                    <div class="cartao-modulo__corpo">
-                        <h3 class="cartao-modulo__titulo">{{ m.titulo }}</h3>
-                        <p class="cartao-modulo__descricao">{{ m.descricao }}</p>
-
-                        <button type="button" class="cartao-modulo__acao" @click="router.push(m.rota)">
-                            {{ store.isLessonComplete(m.id) ? 'Revisar Módulo' : 'Iniciar Módulo' }}
-                            <PlayCircle class="cartao-modulo__icone-acao" aria-hidden="true" />
-                        </button>
-                    </div>
-                </article>
+        <!-- #region Referência: atalho para o dicionário -->
+        <Cartao variante="destaque">
+            <div class="dicionario">
+                <div class="dicionario__selo" aria-hidden="true">
+                    <BookOpen class="dicionario__icone" />
+                </div>
+                <div class="dicionario__textos">
+                    <h2 class="dicionario__titulo">Dicionário de acordes</h2>
+                    <p class="dicionario__texto">
+                        {{ totalAcordes }} acordes em {{ totalCategoriasAcordes }} categorias e
+                        {{ totalProgressoes }} progressões em {{ totalCategoriasProgressoes }} categorias — pop, blues,
+                        jazz, brasileira, funk, modal, reggae e mais.
+                    </p>
+                </div>
+                <Botao variante="primario" class="dicionario__acao" @click="router.push('/dicionario')">
+                    <BookOpen aria-hidden="true" />
+                    Abrir dicionário
+                </Botao>
             </div>
-            <!-- #endregion -->
-
-            <!-- #region Referência: atalho para o dicionário -->
-            <h2 class="painel__titulo painel__titulo--secao">Referência</h2>
-            <div class="grade-referencia">
-                <button type="button" class="cartao-dicionario" @click="router.push('/dicionario')">
-                    <div class="cartao-dicionario__brilho" aria-hidden="true"></div>
-                    <div class="cartao-dicionario__conteudo">
-                        <div class="cartao-dicionario__cabecalho">
-                            <div class="cartao-dicionario__selo">
-                                <BookOpen class="cartao-dicionario__icone" aria-hidden="true" />
-                            </div>
-                            <div>
-                                <h3 class="cartao-dicionario__titulo">Dicionário de Acordes</h3>
-                                <p class="cartao-dicionario__subtitulo">Consulte a qualquer momento</p>
-                            </div>
-                        </div>
-                        <p class="cartao-dicionario__texto">
-                            {{ totalAcordes }} acordes em {{ totalCategoriasAcordes }} categorias (tríades, slash,
-                            power, 7ª, jazz, dissonantes) e {{ totalProgressoes }} progressões em
-                            {{ totalCategoriasProgressoes }} categorias — pop, blues, jazz, brasileira, funk, modal,
-                            reggae e mais.
-                        </p>
-                        <span class="cartao-dicionario__acao">
-                            Abrir Dicionário
-                            <PlayCircle class="cartao-modulo__icone-acao" aria-hidden="true" />
-                        </span>
-                    </div>
-                </button>
-            </div>
-            <!-- #endregion -->
-        </main>
-    </div>
+        </Cartao>
+        <!-- #endregion -->
+    </Pagina>
 </template>
 
 <style scoped>
 @reference "../../estilos/principal.css";
 
-/* #region Tela e cabeçalho */
-.tela-painel {
-    @apply relative min-h-screen bg-zinc-950 font-sans text-zinc-50;
+/* #region Progresso */
+.progresso {
+    @apply flex flex-col gap-2;
 }
-.painel {
-    @apply mx-auto w-[85%] px-4 py-12 sm:px-0;
+.progresso__texto {
+    @apply text-legenda text-texto-2;
 }
-.painel__cabecalho {
-    @apply mb-8 flex flex-wrap items-baseline justify-between gap-2;
+.progresso__trilho {
+    @apply h-1.5 w-full max-w-md overflow-hidden rounded-full bg-superficie-3;
 }
-.painel__titulo {
-    @apply text-2xl font-bold text-zinc-200;
-}
-.painel__titulo--secao {
-    @apply mt-16 mb-8;
-}
-/* Contador "x de 3 módulos concluídos" */
-.painel__progresso {
-    @apply text-sm text-zinc-400;
+.progresso__barra {
+    @apply h-full rounded-full bg-marca transition-[width] duration-500;
 }
 /* #endregion */
 
-/* #region Cartões de módulo (3 colunas no desktop, sem cartão órfão) */
+/* #region Cartões de módulo (1/2/3 colunas) */
 .grade-modulos {
-    @apply grid gap-6 md:grid-cols-2 lg:grid-cols-3;
+    @apply grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3;
 }
-.cartao-modulo {
-    @apply relative overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 p-6 transition-all duration-300 hover:border-purple-500/50 hover:shadow-[0_0_30px_-5px_rgba(168,85,247,0.2)];
+.modulo__topo {
+    @apply flex items-center justify-between gap-3;
 }
-.cartao-modulo__concluido {
-    @apply absolute top-4 right-4 flex items-center gap-1 rounded-full bg-green-400/10 px-3 py-1 text-sm font-medium text-green-400;
+.modulo__numero {
+    @apply font-mono text-subtitulo text-marca-clara;
 }
-.cartao-modulo__icone-concluido {
-    @apply h-4 w-4;
+.modulo__situacao {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-borda px-2.5 py-1 text-legenda font-medium text-texto-3;
 }
-.cartao-modulo__corpo {
-    @apply mt-4;
+.modulo__situacao--concluido {
+    @apply border-sucesso/30 bg-sucesso/10 text-sucesso;
 }
-.cartao-modulo__titulo {
-    @apply text-xl font-bold text-zinc-100 transition-colors;
+.modulo__situacao--proximo {
+    @apply border-marca/40 bg-marca/10 text-marca-clara;
 }
-.cartao-modulo__descricao {
-    @apply mt-2 min-h-12 text-zinc-400;
+.modulo__icone {
+    @apply h-3.5 w-3.5;
 }
-.cartao-modulo__acao {
-    @apply mt-6 flex items-center gap-2 text-sm font-semibold text-zinc-300 transition-all hover:text-white;
+.modulo__textos {
+    @apply flex flex-1 flex-col gap-1;
 }
-.cartao-modulo__icone-acao {
-    @apply h-5 w-5 text-purple-500;
+.modulo__titulo {
+    @apply text-titulo text-texto;
 }
-/* Destaque do título ao passar o mouse no cartão */
-.cartao-modulo:hover .cartao-modulo__titulo {
-    @apply text-purple-400;
+.modulo__descricao {
+    @apply text-corpo text-texto-2;
+}
+.modulo__acao {
+    @apply self-start;
 }
 /* #endregion */
 
 /* #region Cartão do dicionário */
-.grade-referencia {
-    @apply grid gap-6 md:grid-cols-2;
+.dicionario {
+    @apply flex flex-col gap-4 sm:flex-row sm:items-center;
 }
-.cartao-dicionario {
-    @apply relative cursor-pointer overflow-hidden rounded-2xl border border-purple-500/30 bg-gradient-to-br from-purple-600/10 via-zinc-900 to-zinc-900 p-6 text-left transition-all duration-300 hover:border-purple-500/70 hover:shadow-[0_0_30px_-5px_rgba(168,85,247,0.4)];
+.dicionario__selo {
+    @apply flex h-12 w-12 shrink-0 items-center justify-center rounded-controle border border-marca/40 bg-marca/15;
 }
-.cartao-dicionario__brilho {
-    @apply pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-purple-500/10 blur-3xl;
+.dicionario__icone {
+    @apply h-6 w-6 text-marca-clara;
 }
-.cartao-dicionario__conteudo {
-    @apply relative;
+.dicionario__textos {
+    @apply flex flex-1 flex-col gap-1;
 }
-.cartao-dicionario__cabecalho {
-    @apply mb-3 flex items-center gap-3;
+.dicionario__titulo {
+    @apply text-titulo text-texto;
 }
-.cartao-dicionario__selo {
-    @apply flex h-12 w-12 items-center justify-center rounded-xl border border-purple-500/40 bg-purple-500/20;
+.dicionario__texto {
+    @apply text-corpo text-texto-2;
 }
-.cartao-dicionario__icone {
-    @apply h-6 w-6 text-purple-400;
-}
-.cartao-dicionario__titulo {
-    @apply text-xl font-bold text-zinc-100 transition-colors;
-}
-.cartao-dicionario__subtitulo {
-    @apply text-xs text-zinc-400;
-}
-.cartao-dicionario__texto {
-    @apply mb-4 text-sm text-zinc-400;
-}
-.cartao-dicionario__acao {
-    @apply flex items-center gap-2 text-sm font-semibold text-purple-400 transition-colors;
-}
-/* Destaque do título e da ação ao passar o mouse no cartão */
-.cartao-dicionario:hover .cartao-dicionario__titulo {
-    @apply text-purple-400;
-}
-.cartao-dicionario:hover .cartao-dicionario__acao {
-    @apply text-purple-300;
+.dicionario__acao {
+    @apply self-start sm:self-center;
 }
 /* #endregion */
 </style>

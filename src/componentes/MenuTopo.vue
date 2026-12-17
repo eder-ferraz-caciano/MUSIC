@@ -74,7 +74,13 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
 
 /* #region Barra superior translúcida */
 .menu-topo {
-    @apply sticky top-0 z-40 border-b border-borda bg-fundo/80 backdrop-blur-xl;
+    @apply sticky top-0 z-40 border-b border-borda;
+}
+/* Fundo translúcido num pseudo-elemento: backdrop-filter no próprio header
+   prenderia a navegação fixa (barra inferior do celular) dentro dele */
+.menu-topo::before {
+    @apply pointer-events-none absolute inset-0 -z-10 bg-fundo/80 backdrop-blur-xl;
+    content: '';
 }
 .menu-topo__conteudo {
     @apply mx-auto flex h-14 w-full max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8;
@@ -86,7 +92,7 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
     @apply transicao flex shrink-0 items-center gap-2.5 rounded-controle;
 }
 .menu-topo__marca-icone {
-    @apply h-8 w-8 rounded-[0.625rem] bg-gradient-to-br from-violet-500 to-fuchsia-500 p-1.5 text-white shadow-marca;
+    @apply fundo-marca h-8 w-8 rounded-[0.625rem] p-1.5 text-white shadow-marca;
 }
 .menu-topo__titulo {
     @apply text-subtitulo font-bold tracking-tight text-texto;

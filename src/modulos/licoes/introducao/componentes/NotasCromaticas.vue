@@ -21,8 +21,8 @@ const NOTAS: { rotulo: string; natural: boolean; destaque?: boolean }[] = [
 </script>
 
 <template>
-    <div class="notas-cromaticas">
-        <span
+    <ul class="notas-cromaticas" aria-label="As 12 notas">
+        <li
             v-for="nota in NOTAS"
             :key="nota.rotulo"
             class="nota-cromatica"
@@ -32,26 +32,27 @@ const NOTAS: { rotulo: string; natural: boolean; destaque?: boolean }[] = [
             }"
         >
             {{ nota.rotulo }}
-        </span>
-    </div>
+        </li>
+    </ul>
 </template>
 
 <style scoped>
 @reference "../../../../estilos/principal.css";
 
-/* #region Lista das 12 notas */
+/* #region Lista das 12 notas (chips mono) */
 .notas-cromaticas {
-    @apply flex flex-wrap gap-2 rounded-2xl border border-zinc-700 bg-zinc-900 p-6 font-mono text-sm shadow-inner;
+    @apply flex flex-wrap gap-2;
 }
-/* Sustenidos em cinza; naturais em branco */
+/* Sustenidos discretos; naturais em superfície elevada */
 .nota-cromatica {
-    @apply rounded bg-zinc-800 px-3 py-1 text-zinc-400;
+    @apply flex h-9 items-center rounded-full border border-borda px-3 font-mono text-legenda text-texto-3;
 }
 .nota-cromatica--natural {
-    @apply text-white;
+    @apply bg-superficie-2 font-semibold text-texto;
 }
+/* Meio-tom E→F realçado com a marca */
 .nota-cromatica--destaque {
-    @apply border-l-2 border-purple-500;
+    @apply border-marca/60 text-marca-clara;
 }
 /* #endregion */
 </style>

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Pause, Play } from 'lucide-vue-next'
+import Botao from '../../../componentes/Botao.vue'
+import Cartao from '../../../componentes/Cartao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
 import EtiquetaCategoria from '../../../componentes/EtiquetaCategoria.vue'
 import { chordById } from '../dados/acordes'
@@ -22,7 +24,7 @@ const bpm = computed(() => Math.round((60000 * andamento.value) / props.progress
 </script>
 
 <template>
-    <article class="cartao-progressao">
+    <Cartao tag="article" espacamento="md" class="cartao-progressao">
         <!-- #region Cabeçalho -->
         <div class="cartao-progressao__meta">
             <EtiquetaCategoria :rotulo="meta.label" :matiz="meta.matiz" />
@@ -49,72 +51,62 @@ const bpm = computed(() => Math.round((60000 * andamento.value) / props.progress
 
         <!-- #region Reprodução -->
         <div class="cartao-progressao__rodape">
-            <button
-                type="button"
-                class="botao-progressao"
-                :class="{ 'botao-progressao--tocando': tocando }"
+            <Botao
+                variante="primario"
+                tamanho="sm"
+                :ativo="tocando"
                 :aria-pressed="tocando"
                 @click="alternarProgressao(progressao)"
             >
-                <Pause v-if="tocando" fill="currentColor" class="botao-progressao__icone" aria-hidden="true" />
-                <Play v-else fill="currentColor" class="botao-progressao__icone" aria-hidden="true" />
+                <Pause v-if="tocando" fill="currentColor" aria-hidden="true" />
+                <Play v-else fill="currentColor" aria-hidden="true" />
                 {{ tocando ? 'Parar' : 'Tocar progressão' }}
-            </button>
+            </Botao>
             <span class="cartao-progressao__bpm">{{ bpm }} bpm (1 acorde/tempo)</span>
         </div>
         <!-- #endregion -->
-    </article>
+    </Cartao>
 </template>
 
 <style scoped>
 @reference "../../../estilos/principal.css";
 
-/* #region Cartão */
+/* #region Cartão (base visual vem do Cartao global) */
 .cartao-progressao {
-    @apply rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 transition-all hover:border-zinc-700;
+    @apply gap-3;
 }
 .cartao-progressao__meta {
-    @apply mb-2 flex items-center gap-2;
+    @apply flex flex-wrap items-center gap-2;
 }
 .cartao-progressao__graus {
-    @apply font-mono text-[10px] text-zinc-500;
+    @apply font-mono text-legenda text-texto-3;
 }
 .cartao-progressao__nome {
-    @apply mb-1 text-base font-black text-zinc-100;
+    @apply text-titulo text-texto;
 }
 .cartao-progressao__descricao {
-    @apply mb-1 text-xs text-zinc-400;
+    @apply -mt-2 text-corpo text-texto-2;
 }
 .cartao-progressao__exemplo {
-    @apply mb-4 text-[11px] text-zinc-500 italic;
+    @apply text-legenda text-texto-3;
 }
 /* #endregion */
 
 /* #region Sequência */
 .sequencia {
-    @apply mb-4 flex flex-wrap items-center gap-2;
+    @apply flex flex-wrap items-center gap-2;
 }
 .sequencia__seta {
-    @apply self-center text-xl font-light text-zinc-600;
+    @apply self-center text-texto-3;
 }
 /* #endregion */
 
 /* #region Rodapé com botão de tocar */
 .cartao-progressao__rodape {
-    @apply flex items-center gap-3 border-t border-zinc-800 pt-3;
+    @apply mt-auto flex flex-wrap items-center gap-3 border-t border-borda pt-3;
 }
 .cartao-progressao__bpm {
-    @apply text-[11px] text-zinc-500;
-}
-.botao-progressao {
-    @apply flex items-center gap-2 rounded-xl bg-zinc-800 px-4 py-2 text-xs font-bold text-zinc-200 transition-all hover:bg-zinc-700;
-}
-.botao-progressao--tocando,
-.botao-progressao--tocando:hover {
-    @apply bg-purple-500 text-white shadow-lg shadow-purple-500/30;
-}
-.botao-progressao__icone {
-    @apply h-3.5 w-3.5;
+    @apply text-legenda text-texto-3 tabular-nums;
 }
 /* #endregion */
 </style>

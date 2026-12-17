@@ -10,20 +10,18 @@ defineProps<{ rotuloTom: string }>()
 <template>
     <!-- #region Seletor de tom (nota raiz) -->
     <div class="seletor-tom">
-        <div class="seletor-tom__linha">
-            <div class="seletor-tom__campo">
-                <label for="escalas-seletor-tom" class="seletor-tom__rotulo">Tom / Root</label>
-                <select id="escalas-seletor-tom" v-model="tom" class="seletor-tom__select">
-                    <option v-for="nota in ROOT_NOTES" :key="nota.value" :value="nota.value">
-                        {{ nota.label }}
-                    </option>
-                </select>
-            </div>
-            <div class="seletor-tom__ajuda">
-                Escala de <strong class="seletor-tom__destaque">{{ rotuloTom }}</strong> — todos os shapes recalculam
-                automaticamente!
-            </div>
+        <div class="seletor-tom__campo">
+            <label for="escalas-seletor-tom" class="seletor-tom__rotulo">Tom (raiz)</label>
+            <select id="escalas-seletor-tom" v-model="tom" class="seletor-tom__select">
+                <option v-for="nota in ROOT_NOTES" :key="nota.value" :value="nota.value">
+                    {{ nota.label }}
+                </option>
+            </select>
         </div>
+        <p class="seletor-tom__ajuda">
+            Escala de <strong class="seletor-tom__destaque">{{ rotuloTom }}</strong> — todos os shapes recalculam
+            automaticamente.
+        </p>
     </div>
     <!-- #endregion -->
 </template>
@@ -31,30 +29,24 @@ defineProps<{ rotuloTom: string }>()
 <style scoped>
 @reference "../../../../estilos/principal.css";
 
-/* #region Caixa do seletor de tom */
+/* #region Campo de tom + texto de apoio */
 .seletor-tom {
-    @apply mb-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-4;
-}
-.seletor-tom__linha {
-    @apply flex flex-wrap items-center gap-4;
+    @apply flex flex-wrap items-end gap-x-4 gap-y-2;
 }
 .seletor-tom__campo {
-    @apply flex items-center gap-2;
+    @apply flex flex-col gap-1.5;
 }
 .seletor-tom__rotulo {
-    @apply text-xs font-bold tracking-wider text-zinc-500 uppercase;
+    @apply text-sobretitulo text-texto-3 uppercase;
 }
 .seletor-tom__select {
-    @apply cursor-pointer rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-2 text-sm font-bold text-white focus:border-purple-500 focus:outline-none;
+    @apply transicao h-10 min-w-40 cursor-pointer rounded-controle border border-borda bg-superficie-2 px-3 text-sm font-semibold text-texto hover:border-borda-forte focus:border-marca focus:outline-none;
 }
-/* #endregion */
-
-/* #region Texto de apoio */
 .seletor-tom__ajuda {
-    @apply text-sm text-zinc-500;
+    @apply pb-2.5 text-legenda text-texto-3;
 }
 .seletor-tom__destaque {
-    @apply text-white;
+    @apply text-texto;
 }
 /* #endregion */
 </style>

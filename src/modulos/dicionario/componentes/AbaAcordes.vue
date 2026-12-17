@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Search } from 'lucide-vue-next'
+import EstadoVazio from '../../../componentes/EstadoVazio.vue'
 import { estiloMatiz } from '../../../compartilhado/tema/matizes'
 import FiltroCategorias from '../../../componentes/FiltroCategorias.vue'
 import { chordDictionary, CATEGORY_META, type ChordCategory, type DictChord } from '../dados/acordes'
@@ -34,7 +35,7 @@ const grupos = computed(() => {
 </script>
 
 <template>
-    <main class="aba-conteudo">
+    <section class="aba-conteudo" aria-label="Acordes">
         <!-- #region Busca e contagem -->
         <div class="controles">
             <label class="busca">
@@ -61,7 +62,7 @@ const grupos = computed(() => {
         />
 
         <!-- #region Resultado: agrupado, filtrado ou vazio -->
-        <div v-if="grupos" class="grupos">
+        <div v-if="grupos && grupos.length > 0" class="grupos">
             <section v-for="g in grupos" :key="g.cat" class="grupo" :aria-labelledby="`grupo-${g.cat}`">
                 <div class="grupo__cabecalho">
                     <span class="grupo__marca" :style="estiloMatiz(g.meta.matiz)" aria-hidden="true"></span>
@@ -73,13 +74,18 @@ const grupos = computed(() => {
             </section>
         </div>
 
-        <GradeAcordes v-else-if="filtrados.length > 0" :acordes="filtrados" />
+        <GradeAcordes v-else-if="!grupos && filtrados.length > 0" :acordes="filtrados" />
 
-        <div v-else class="vazio">Nenhum acorde encontrado.</div>
+        <EstadoVazio
+            v-else
+            :icone="Search"
+            titulo="Nenhum acorde encontrado"
+            texto="Tente outro termo, como um nome (Am7), um apelido (Hendrix) ou escolha outra categoria."
+        />
         <!-- #endregion -->
 
         <PainelAcordeSelecionado />
-    </main>
+    </section>
 </template>
 
 <style scoped>
@@ -87,54 +93,50 @@ const grupos = computed(() => {
 
 /* #region Contêiner da aba */
 .aba-conteudo {
-    @apply mx-auto max-w-[1600px] px-4 py-6 sm:px-8;
+    @apply flex flex-col gap-6;
 }
 /* #endregion */
 
 /* #region Busca */
 .controles {
-    @apply mb-6 flex flex-wrap items-center gap-3;
+    @apply flex flex-wrap items-center gap-3;
 }
 .controles__contagem {
-    @apply text-xs text-zinc-500;
+    @apply text-legenda text-texto-3 tabular-nums;
 }
 .busca {
     @apply relative max-w-md min-w-[200px] flex-1;
 }
 .busca__icone {
-    @apply absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-500;
+    @apply pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-texto-3;
 }
 .busca__campo {
-    @apply w-full rounded-xl border border-zinc-800 bg-zinc-900 py-2.5 pr-4 pl-10 text-sm text-zinc-200 placeholder:text-zinc-500 focus:border-purple-500/60 focus:outline-none;
+    @apply transicao h-10 w-full rounded-controle border border-borda bg-superficie-1 pr-4 pl-10 text-sm text-texto placeholder:text-texto-3 focus:border-marca focus:outline-none;
 }
 /* #endregion */
 
-/* #region Grupos por categoria */
+/* #region Grupos por categoria (matiz só na marca lateral) */
 .grupos {
-    @apply space-y-10;
+    @apply flex flex-col gap-10;
 }
 .grupo__cabecalho {
-    @apply mb-1 flex items-baseline gap-3;
+    @apply mb-1 flex items-center gap-3;
 }
 .grupo__marca {
-    @apply block h-6 w-1.5 rounded-full;
+    @apply block h-5 w-1 rounded-full;
     background-color: var(--matiz-500);
 }
 .grupo__titulo {
-    @apply text-lg font-black text-zinc-100;
+    @apply text-titulo text-texto;
 }
 .grupo__contagem {
-    @apply text-xs text-zinc-500;
+    @apply text-legenda text-texto-3 tabular-nums;
 }
 .grupo__resumo {
-    @apply mb-4 pl-5 text-xs text-zinc-500 italic;
+    @apply mb-4 pl-4 text-legenda text-texto-3;
 }
 .grupo__grade {
-    @apply pl-5;
+    @apply pl-4;
 }
 /* #endregion */
-
-.vazio {
-    @apply py-20 text-center text-zinc-500;
-}
 </style>
