@@ -61,7 +61,7 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
             <div class="menu-topo__lado">
                 <MenuAjustes />
                 <div v-if="progresso.userName" class="menu-topo__usuario">
-                    <span class="menu-topo__usuario-nome">{{ progresso.userName }}</span>
+                    <span class="menu-topo__usuario-nome" :title="progresso.userName">{{ progresso.userName }}</span>
                     <span class="menu-topo__avatar" aria-hidden="true">{{ inicialUsuario }}</span>
                 </div>
                 <button v-else type="button" class="menu-topo__entrar" @click="roteador.push('/boas-vindas')">
@@ -124,13 +124,14 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
 
 /* #region Lado direito: timbre + usuário / entrar */
 .menu-topo__lado {
-    @apply ml-auto flex shrink-0 items-center gap-2;
+    @apply ml-auto flex min-w-0 items-center gap-2;
 }
 .menu-topo__usuario {
-    @apply flex shrink-0 items-center gap-2.5;
+    @apply flex min-w-0 shrink items-center gap-2.5;
 }
+/* Nome truncado com reticências para nunca alargar o topo */
 .menu-topo__usuario-nome {
-    @apply hidden text-sm text-texto-2 sm:block;
+    @apply hidden max-w-[10rem] min-w-0 truncate text-sm text-texto-2 sm:block;
 }
 .menu-topo__avatar {
     @apply flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-violet-500/30 to-fuchsia-500/30 text-sm font-bold text-texto ring-1 ring-borda-forte;

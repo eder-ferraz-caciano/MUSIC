@@ -28,7 +28,9 @@ const caminhosAntigos: RouteRecordRaw[] = [
     { path: '/lesson/intro', redirect: '/licoes/introducao' },
     { path: '/lesson/chords', redirect: '/licoes/acordes' },
     { path: '/lesson/scales', redirect: '/licoes/escalas' },
-    { path: '/:qualquer(.*)*', redirect: '/dicionario' },
+    // Desconhecidas: dentro de /licoes vão à primeira lição; o resto ao Painel
+    { path: '/licoes/:resto(.*)*', redirect: '/licoes/introducao' },
+    { path: '/:qualquer(.*)*', redirect: '/painel' },
 ]
 
 // #endregion

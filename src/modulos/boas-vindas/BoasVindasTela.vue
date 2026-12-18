@@ -3,7 +3,7 @@ import { Music } from 'lucide-vue-next'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import Botao from '../../componentes/Botao.vue'
-import { useProgressStore } from '../../compartilhado/progresso.estado'
+import { TAMANHO_MAX_NOME, normalizarNome, useProgressStore } from '../../compartilhado/progresso.estado'
 
 const roteador = useRouter()
 const progresso = useProgressStore()
@@ -13,7 +13,7 @@ const nome = ref(progresso.userName)
 
 // Salva o nome e entra no dicionário
 const entrar = () => {
-    const nomeLimpo = nome.value.trim()
+    const nomeLimpo = normalizarNome(nome.value)
     if (!nomeLimpo) return
     progresso.setUserName(nomeLimpo)
     roteador.push('/painel')
@@ -44,6 +44,7 @@ const entrar = () => {
                     placeholder="Ex: João Silva"
                     class="boas-vindas__campo"
                     autocomplete="nickname"
+                    :maxlength="TAMANHO_MAX_NOME"
                     required
                 />
             </div>

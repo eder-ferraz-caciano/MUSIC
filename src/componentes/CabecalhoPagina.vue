@@ -27,10 +27,11 @@ defineProps<{ titulo: string; sobretitulo?: string; descricao?: string }>()
     @apply flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between;
 }
 .cabecalho-pagina__textos {
-    @apply flex max-w-3xl flex-col gap-2;
+    @apply flex max-w-3xl min-w-0 flex-col gap-2;
 }
+/* Sobretítulo em uma linha, com reticências (ex.: "Olá, <nome longo>") */
 .cabecalho-pagina__sobretitulo {
-    @apply text-sobretitulo text-marca-clara uppercase;
+    @apply truncate text-sobretitulo text-marca-clara uppercase;
 }
 /* Título display: menor no celular para não quebrar em muitas linhas */
 .cabecalho-pagina__titulo {
