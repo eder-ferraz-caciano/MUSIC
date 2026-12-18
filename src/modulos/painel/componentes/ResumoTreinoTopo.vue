@@ -1,0 +1,44 @@
+<script setup lang="ts">
+import { Flame, RotateCcw, Target } from 'lucide-vue-next'
+import { useEstatisticasTreino } from '../../../compartilhado/treino/estatisticas.estado'
+
+// #region Resumo do treino no topo do Painel: visível sem rolar no celular
+const estatisticas = useEstatisticasTreino()
+// #endregion
+</script>
+
+<template>
+    <RouterLink to="/praticar/treino" class="resumo-topo" aria-label="Seu treino de hoje: abrir o treino">
+        <span class="resumo-topo__item resumo-topo__item--sequencia">
+            <Flame class="resumo-topo__icone" aria-hidden="true" />
+            {{ estatisticas.diasSeguidos }} {{ estatisticas.diasSeguidos === 1 ? 'dia' : 'dias' }}
+        </span>
+        <span class="resumo-topo__item">
+            <Target class="resumo-topo__icone" aria-hidden="true" />
+            Meta {{ estatisticas.respostasHoje }}/{{ estatisticas.dados.meta }}
+        </span>
+        <span v-if="estatisticas.revisaoHoje.length" class="resumo-topo__item">
+            <RotateCcw class="resumo-topo__icone" aria-hidden="true" />
+            {{ estatisticas.revisaoHoje.length }} para revisar
+        </span>
+    </RouterLink>
+</template>
+
+<style scoped>
+@reference "../../../estilos/principal.css";
+
+/* #region Faixa de chips clicável */
+.resumo-topo {
+    @apply transicao flex flex-wrap items-center gap-2 self-start rounded-full border border-borda bg-superficie-1 px-3 py-1.5 hover:border-borda-forte;
+}
+.resumo-topo__item {
+    @apply flex items-center gap-1.5 text-legenda font-semibold text-texto-2;
+}
+.resumo-topo__item--sequencia {
+    @apply text-destaque;
+}
+.resumo-topo__icone {
+    @apply h-3.5 w-3.5;
+}
+/* #endregion */
+</style>

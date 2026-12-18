@@ -44,8 +44,11 @@ const descricao = (f: number) =>
         ? `Corda ${props.corda}, casa ${f}`
         : `${preferencias.rotulo(noteNameAt(props.corda, f) ?? '')} — corda ${props.corda}, ${f === 0 ? 'corda solta' : `casa ${f}`}`
 
+/** Sem nota ativa, a casa 0 mostra o nome da corda solta (referência para iniciantes). */
+const rotuloSolta = () => rotulo(0) || preferencias.rotulo(noteNameAt(props.corda, 0))
+
 const classeSolta = () => [
-    notaEm(0) ? ['nota', ...classesNota(0)] : props.showAllNotes ? 'corda-solta--rotulo' : 'corda-solta--oculta',
+    notaEm(0) ? ['nota', ...classesNota(0)] : props.showAllNotes ? 'corda-solta--rotulo' : 'corda-solta--nome',
     { 'corda-solta--interativa': clicavel(0), 'corda-solta--alvo': props.selecionavel && !notaEm(0) },
 ]
 // #endregion
@@ -95,10 +98,10 @@ const classeSolta = () => [
             :data-corda="corda"
             :data-casa="0"
             :disabled="selecionavel && desabilitado ? true : undefined"
-            :aria-label="clicavel(0) || notaEm(0) || showAllNotes ? descricao(0) : undefined"
+            :aria-label="descricao(0)"
             @click.stop="emit('casa', 0)"
         >
-            {{ rotulo(0) }}
+            {{ rotuloSolta() }}
         </component>
         <!-- #endregion -->
     </div>
@@ -163,8 +166,8 @@ const classeSolta = () => [
 .corda-solta--rotulo {
     @apply bg-superficie-3 text-texto-2;
 }
-.corda-solta--oculta {
-    @apply pointer-events-none opacity-0;
+.corda-solta--nome {
+    @apply text-texto-3;
 }
 /* Alvo vazio da corda solta no modo seleção */
 .corda-solta--alvo {

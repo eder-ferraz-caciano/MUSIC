@@ -16,7 +16,7 @@ const entrar = () => {
     const nomeLimpo = nome.value.trim()
     if (!nomeLimpo) return
     progresso.setUserName(nomeLimpo)
-    roteador.push('/dicionario')
+    roteador.push('/painel')
 }
 // #endregion
 </script>

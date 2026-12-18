@@ -47,7 +47,7 @@ watch(acordeSelecionado, () => (adicionado.value = false))
                 <!-- #region Diagrama com o shape original + capo -->
                 <div class="painel-acorde__diagrama">
                     <DiagramaAcorde :chord="acordeSelecionado" size="md" />
-                    <p v-if="capo > 0" class="painel-acorde__capo">Capo na casa {{ capo }}</p>
+                    <p v-if="capo > 0" class="painel-acorde__capo">Capo · Casa {{ capo }}</p>
                 </div>
                 <!-- #endregion -->
 
@@ -72,14 +72,15 @@ watch(acordeSelecionado, () => (adicionado.value = false))
 
             <!-- #region Transposição e ações (linha inteira) -->
             <div class="painel-acorde__controles">
-                <div class="transpor" role="group" aria-label="Transpor (capotraste)">
-                    <Botao tamanho="sm" aria-label="Meio tom abaixo" @click="transpor(-1)">
+                <div class="transpor" role="group" aria-label="Capotraste">
+                    <span class="transpor__rotulo">Capo</span>
+                    <Botao tamanho="sm" aria-label="Capo uma casa abaixo" @click="transpor(-1)">
                         <Minus aria-hidden="true" />
                     </Botao>
                     <span class="transpor__valor" aria-live="polite">
-                        {{ capo === 0 ? 'Sem capo' : `+${capo} ${capo === 1 ? 'semitom' : 'semitons'}` }}
+                        {{ capo === 0 ? 'Sem capo' : `Casa ${capo}` }}
                     </span>
-                    <Botao tamanho="sm" aria-label="Meio tom acima" @click="transpor(1)">
+                    <Botao tamanho="sm" aria-label="Capo uma casa acima" @click="transpor(1)">
                         <Plus aria-hidden="true" />
                     </Botao>
                 </div>
@@ -107,10 +108,10 @@ watch(acordeSelecionado, () => (adicionado.value = false))
 @reference "../../../estilos/principal.css";
 
 /* #region Caixa flutuante
-   Celular: largura total acima da navegação inferior e do seletor de timbre (~40px).
-   Desktop: faixa inferior larga para caber o braço, longe do seletor de timbre (direita). */
+   Celular: folha acima da navegação inferior.
+   Desktop: painel lateral à direita, deixando a grade de acordes visível. */
 .painel-acorde {
-    @apply fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom)+3.25rem)] left-4 z-40 flex max-h-[60vh] flex-col gap-4 overflow-y-auto rounded-painel border border-borda-forte bg-superficie-2 p-4 shadow-elevada sm:p-5 md:right-24 md:bottom-6 md:left-6 md:max-w-5xl;
+    @apply fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-4 z-40 flex max-h-[60vh] flex-col gap-4 overflow-y-auto rounded-painel border border-borda-forte bg-superficie-2 p-4 shadow-elevada sm:p-5 lg:top-20 lg:bottom-4 lg:left-auto lg:max-h-none lg:w-[30rem];
 }
 .painel-acorde__corpo {
     @apply flex items-start gap-4;
@@ -148,8 +149,12 @@ watch(acordeSelecionado, () => (adicionado.value = false))
 .transpor {
     @apply flex items-center gap-2;
 }
+.transpor__rotulo {
+    @apply text-sobretitulo text-texto-3 uppercase;
+}
+/* Largura fixa: os botões −/+ não mudam de lugar ao trocar o texto */
 .transpor__valor {
-    @apply min-w-24 text-center text-legenda text-texto-2 tabular-nums;
+    @apply w-20 shrink-0 text-center text-legenda whitespace-nowrap text-texto-2 tabular-nums;
 }
 .painel-acorde__acoes {
     @apply flex flex-wrap gap-2;

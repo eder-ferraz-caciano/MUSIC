@@ -6,6 +6,7 @@ import Botao from '../../componentes/Botao.vue'
 import CabecalhoPagina from '../../componentes/CabecalhoPagina.vue'
 import Pagina from '../../componentes/Pagina.vue'
 import CartaoAtalho from './componentes/CartaoAtalho.vue'
+import ResumoTreinoTopo from './componentes/ResumoTreinoTopo.vue'
 import CartaoSeuTreino from './componentes/CartaoSeuTreino.vue'
 import CartaoModulo, { type Situacao } from './componentes/CartaoModulo.vue'
 import { LICOES, useProgressStore, type IdLicao } from '../../compartilhado/progresso.estado'
@@ -92,6 +93,7 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
                 <div class="progresso__barra" :style="{ width: `${percentual}%` }"></div>
             </div>
         </section>
+        <ResumoTreinoTopo />
         <!-- #endregion -->
 
         <!-- #region Módulos -->

@@ -4,7 +4,7 @@ import { useProgressStore } from '../compartilhado/progresso.estado'
 // #region Rotas: cada caminho espelha a pasta da tela em src/modulos
 
 const rotas: RouteRecordRaw[] = [
-    { path: '/', redirect: '/dicionario' },
+    { path: '/', redirect: '/painel' },
     { path: '/dicionario', component: () => import('../modulos/dicionario/DicionarioTela.vue') },
     { path: '/boas-vindas', component: () => import('../modulos/boas-vindas/BoasVindasTela.vue') },
     { path: '/painel', component: () => import('../modulos/painel/PainelTela.vue'), meta: { exigeNome: true } },
