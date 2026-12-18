@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import BracoGuitarra from '../../../componentes/BracoGuitarra.vue'
 import { pintarTons } from '../../../componentes/BracoGuitarra.tipos'
 import { mod12, tonesInRange } from '../../../compartilhado/teoria'
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import type { DictChord } from '../dados/acordes'
 import { intervalosDoAcorde, notasDoDiagrama, tonicaDoAcorde } from '../dicionario.acordes'
 
@@ -10,6 +11,7 @@ import { intervalosDoAcorde, notasDoDiagrama, tonicaDoAcorde } from '../dicionar
 const props = defineProps<{ acorde: DictChord; semitons: number }>()
 
 const CASAS = 15
+const preferencias = usePreferencias()
 
 const notas = computed(() => notasDoDiagrama(props.acorde, props.semitons))
 
@@ -36,7 +38,7 @@ const notasBraco = computed(() =>
                 class="acorde-braco__nota"
                 :class="{ 'acorde-braco__nota--tonica': i === 0 }"
             >
-                {{ n }}
+                {{ preferencias.rotulo(n) }}
             </span>
         </p>
         <!-- #endregion -->

@@ -2,7 +2,7 @@
 // #region Uma pergunta de ouvido (intervalo ou maior/menor) com opções grandes
 import { computed, onMounted, ref } from 'vue'
 import { audio } from '../../../compartilhado/audio'
-import { opcoesOuvido, type PerguntaOuvido } from '../../../compartilhado/treino/perguntas'
+import { opcoesOuvido, rotuloResposta, type PerguntaOuvido } from '../../../compartilhado/treino/perguntas'
 import { estiloMatiz } from '../../../compartilhado/tema/matizes'
 import Botao from '../../../componentes/Botao.vue'
 
@@ -12,6 +12,13 @@ const emit = defineEmits<{ responder: [acerto: boolean] }>()
 const escolhida = ref<string | null>(null)
 const opcoes = computed(() => opcoesOuvido(props.pergunta.modo, 'iniciante'))
 const erro = estiloMatiz('rose')
+
+/** Retorno em texto (não só pela cor), lido por leitores de tela. */
+const retorno = computed(() => {
+    if (!escolhida.value) return ''
+    const certa = rotuloResposta(props.pergunta, 'iniciante')
+    return escolhida.value === props.pergunta.resposta ? `Certo! Era ${certa}.` : `Não foi dessa vez: era ${certa}.`
+})
 
 /** Toca a pergunta: notas em sequência (intervalo) ou juntas (tríade). */
 async function ouvir() {
@@ -60,6 +67,7 @@ onMounted(() => void ouvir().catch(() => undefined))
                 {{ o.rotulo }}
             </button>
         </div>
+        <p class="exercicio-ouvido__retorno" role="status" aria-live="polite">{{ retorno }}</p>
     </div>
 </template>
 
@@ -72,6 +80,9 @@ onMounted(() => void ouvir().catch(() => undefined))
 }
 .exercicio-ouvido__pergunta {
     @apply text-subtitulo text-texto;
+}
+.exercicio-ouvido__retorno {
+    @apply min-h-6 text-corpo text-texto-2;
 }
 .exercicio-ouvido__opcoes {
     @apply grid w-full grid-cols-2 gap-3 sm:grid-cols-4;

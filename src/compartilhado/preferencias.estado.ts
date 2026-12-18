@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
+import { formatarAcidentes } from './teoria/grafia'
 import { CHAVE_PREFERENCIAS, lerPreferencias, rotuloNota, type Preferencias } from './preferencias'
 
 export { rotuloNota, type Notacao, type Preferencias } from './preferencias'
@@ -33,8 +34,8 @@ export const usePreferencias = defineStore('preferencias', () => {
 
     watch([canhoto, notacao], () => gravar({ canhoto: canhoto.value, notacao: notacao.value }))
 
-    /** Rótulo da nota na notação atual. */
-    const rotulo = (nome: string) => rotuloNota(nome, notacao.value)
+    /** Rótulo da nota (ou cifra) na notação atual, com acidentes em ♯/♭. */
+    const rotulo = (nome: string) => rotuloNota(formatarAcidentes(nome), notacao.value)
 
     return { canhoto, notacao, rotulo }
 })

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // #region Uma pergunta "ache a nota no braço" (nível iniciante: naturais nas cordas 6 e 5)
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { audio } from '../../../compartilhado/audio'
 import { noteNameAt } from '../../../compartilhado/teoria'
 import {
@@ -19,6 +19,17 @@ const emit = defineEmits<{ responder: [acerto: boolean] }>()
 
 const marcas = ref<NotaBraco[]>([])
 const respondida = ref(false)
+const acertou = ref(false)
+
+/** Retorno em texto (não só pela cor), lido por leitores de tela. */
+const retorno = computed(() => {
+    if (!respondida.value) return ''
+    const casas = posicoesCorretas(props.pergunta).join(' ou ')
+    const nome = nomeCompleto(props.pergunta.nota)
+    return acertou.value
+        ? `Certo! ${nome} na casa ${casas}.`
+        : `Não foi dessa vez: o ${nome} fica na casa ${casas} (em verde).`
+})
 
 const marca = (casa: number, certo: boolean, corda = props.pergunta.corda): NotaBraco => ({
     string: corda,
@@ -34,6 +45,7 @@ async function escolher({ string: corda, fret: casa }: SelecaoCasa) {
     const p = props.pergunta
     const acerto = corda === p.corda && verificarNota(p, casa)
     respondida.value = true
+    acertou.value = acerto
     const certas = posicoesCorretas(p)
     marcas.value = acerto ? [marca(casa, true)] : [marca(casa, false, corda), ...certas.map((c) => marca(c, true))]
     await audio.init()
@@ -55,6 +67,7 @@ async function escolher({ string: corda, fret: casa }: SelecaoCasa) {
             :desabilitado="respondida"
             @selecionar="escolher"
         />
+        <p class="exercicio-nota__retorno" role="status" aria-live="polite">{{ retorno }}</p>
     </div>
 </template>
 
@@ -67,6 +80,9 @@ async function escolher({ string: corda, fret: casa }: SelecaoCasa) {
 }
 .exercicio-nota__pergunta {
     @apply text-subtitulo text-texto;
+}
+.exercicio-nota__retorno {
+    @apply min-h-6 text-corpo text-texto-2;
 }
 /* #endregion */
 </style>

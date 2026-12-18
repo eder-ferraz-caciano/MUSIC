@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { Search } from 'lucide-vue-next'
 import EstadoVazio from '../../../componentes/EstadoVazio.vue'
-import { parseListaNotas } from '../../../compartilhado/teoria'
+import { chaveBusca, parseListaNotas } from '../../../compartilhado/teoria'
 import { estiloMatiz } from '../../../compartilhado/tema/matizes'
 import FiltroCategorias from '../../../componentes/FiltroCategorias.vue'
 import { chordDictionary, CATEGORY_META, type ChordCategory, type DictChord } from '../dados/acordes'
@@ -20,12 +20,13 @@ const notasBuscadas = computed(() => parseListaNotas(busca.value))
 
 /** Acordes que passam na categoria e na busca (por notas, ou por nome/nome completo/id). */
 const filtrados = computed<DictChord[]>(() => {
-    const q = busca.value.trim().toLowerCase()
+    const q = chaveBusca(busca.value)
     const base = notasBuscadas.value ? acordesComNotas(chordDictionary, notasBuscadas.value) : chordDictionary
     return base.filter((c) => {
         if (categoria.value !== 'todas' && c.category !== categoria.value) return false
         if (!q || notasBuscadas.value) return true
-        return [c.name, c.fullName, c.id].some((t) => t.toLowerCase().includes(q))
+        // Chave normaliza # ↔ ♯, b ↔ ♭ e enarmônicos (Gb = F♯) dos dois lados
+        return [c.name, c.fullName, c.id].some((t) => chaveBusca(t).includes(q))
     })
 })
 

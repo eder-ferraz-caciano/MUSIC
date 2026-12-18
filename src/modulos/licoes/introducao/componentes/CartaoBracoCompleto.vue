@@ -11,8 +11,8 @@ import Cartao from '../../../../componentes/Cartao.vue'
         <BracoGuitarra :frets="22" :show-all-notes="true" :interactive-notes="true" />
 
         <p class="cartao-braco__nota">
-            Esta é a afinação clássica (Standard). Corda 6 (mais em cima, grave) afinada em E, até a corda 1 afinada em
-            e (mesma nota E porém mais aguda).
+            Esta é a afinação clássica (Standard). No desenho, a corda 6 (embaixo, a mais grave) é afinada em E, e a
+            corda 1 (em cima) também em E, porém duas oitavas mais aguda.
         </p>
     </Cartao>
 </template>

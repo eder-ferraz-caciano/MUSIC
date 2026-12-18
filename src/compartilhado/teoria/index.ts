@@ -3,4 +3,5 @@ export * from './notas'
 export * from './afinacao'
 export * from './braco'
 export * from './transposicao'
+export * from './grafia'
 // #endregion

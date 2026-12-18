@@ -19,21 +19,29 @@ export type PerguntaExercicio = { tipo: 'nota'; pergunta: PerguntaNota } | { tip
 export const TOTAL_EXERCICIO = 5
 export const MINIMO_APROVACAO = 3
 
-/** Gera N perguntas de nível iniciante, sem repetir a anterior. */
+/** Tentativas para achar uma pergunta inédita antes de aceitar repetição. */
+const TENTATIVAS_INEDITA = 30
+
+/** Gera N perguntas de nível iniciante, sem repetir a anterior e evitando repetir na sessão. */
 export function gerarExercicio(tipo: TipoExercicio, rng: Rng, total = TOTAL_EXERCICIO): PerguntaExercicio[] {
     const lista: PerguntaExercicio[] = []
-    for (let i = 0; i < total; i++) {
-        const ant = lista[i - 1]
+    const vistas = new Set<string>()
+    const gerar = (ant: PerguntaExercicio | undefined): PerguntaExercicio => {
         if (tipo === 'notas')
-            lista.push({
+            return {
                 tipo: 'nota',
                 pergunta: gerarPerguntaNota('iniciante', rng, ant?.tipo === 'nota' ? ant.pergunta : undefined),
-            })
-        else {
-            const modo = tipo === 'acordes' ? 'maior-menor' : 'intervalos'
-            const anterior = ant?.tipo === 'ouvido' ? ant.pergunta : undefined
-            lista.push({ tipo: 'ouvido', pergunta: gerarPerguntaOuvido(modo, 'iniciante', rng, anterior) })
-        }
+            }
+        const modo = tipo === 'acordes' ? 'maior-menor' : 'intervalos'
+        const anterior = ant?.tipo === 'ouvido' ? ant.pergunta : undefined
+        return { tipo: 'ouvido', pergunta: gerarPerguntaOuvido(modo, 'iniciante', rng, anterior) }
+    }
+    for (let i = 0; i < total; i++) {
+        // Poucas opções (ex.: maior/menor) esgotam as inéditas: aceita a última tentativa
+        let p = gerar(lista[i - 1])
+        for (let t = 0; t < TENTATIVAS_INEDITA && vistas.has(registroDe(p).item); t++) p = gerar(lista[i - 1])
+        vistas.add(registroDe(p).item)
+        lista.push(p)
     }
     return lista
 }

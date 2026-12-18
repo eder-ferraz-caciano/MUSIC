@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { ChevronLeft, ChevronRight, ListPlus, Pause, Play, Trash2, X } from 'lucide-vue-next'
 import Botao from '../../../componentes/Botao.vue'
 import Cartao from '../../../componentes/Cartao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
 import EstadoVazio from '../../../componentes/EstadoVazio.vue'
 import { transporNomeAcorde } from '../../../compartilhado/teoria'
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { chordById } from '../dados/acordes'
 import { aplicarCapo } from '../dicionario.acordes'
 import { ID_MINHA_PROGRESSAO, useEstadoDicionario } from '../dicionario.estado'
@@ -15,13 +16,17 @@ const { minhaProgressao, progressaoTocando, indiceTocando, tocarAcorde, alternar
     useEstadoDicionario()
 const { itens, mover, remover, limpar } = minhaProgressao
 
+const preferencias = usePreferencias()
+
 const tocando = computed(() => progressaoTocando.value === ID_MINHA_PROGRESSAO)
 
 /** Itens resolvidos: acorde do dicionário + nome já transposto. */
 const acordes = computed(() =>
     itens.value.flatMap((it, i) => {
         const c = chordById[it.id]
-        return c ? [{ i, c, semitons: it.semitons, nome: transporNomeAcorde(c.name, it.semitons) }] : []
+        return c
+            ? [{ i, c, semitons: it.semitons, nome: preferencias.rotulo(transporNomeAcorde(c.name, it.semitons)) }]
+            : []
     }),
 )
 
@@ -30,6 +35,21 @@ const editar = (acao: () => void) => {
     parar()
     acao()
 }
+
+/** "Limpar" pede um segundo clique em até 3 s antes de apagar a lista. */
+const confirmandoLimpar = ref(false)
+let prazoLimpar: ReturnType<typeof setTimeout> | undefined
+const pedirLimpar = () => {
+    clearTimeout(prazoLimpar)
+    if (confirmandoLimpar.value) {
+        confirmandoLimpar.value = false
+        editar(limpar)
+        return
+    }
+    confirmandoLimpar.value = true
+    prazoLimpar = setTimeout(() => (confirmandoLimpar.value = false), 3000)
+}
+onBeforeUnmount(() => clearTimeout(prazoLimpar))
 // #endregion
 </script>
 
@@ -98,9 +118,14 @@ const editar = (acao: () => void) => {
                     <Play v-else fill="currentColor" aria-hidden="true" />
                     {{ tocando ? 'Parar' : 'Tocar progressão' }}
                 </Botao>
-                <Botao variante="fantasma" tamanho="sm" @click="editar(limpar)">
+                <Botao
+                    :variante="confirmandoLimpar ? 'secundario' : 'fantasma'"
+                    tamanho="sm"
+                    aria-live="polite"
+                    @click="pedirLimpar"
+                >
                     <Trash2 aria-hidden="true" />
-                    Limpar
+                    {{ confirmandoLimpar ? 'Confirmar limpar' : 'Limpar' }}
                 </Botao>
                 <span class="minha__legenda">Usa o ataque e o andamento de “Como tocar”.</span>
             </div>

@@ -20,6 +20,13 @@ describe('exercício da lição', () => {
         }
     })
 
+    it('notas: não repete pergunta na sessão de 5', () => {
+        for (let k = 0; k < 50; k++) {
+            const itens = gerarExercicio('notas', rng).map((p) => registroDe(p).item)
+            expect(new Set(itens).size).toBe(itens.length)
+        }
+    })
+
     it('acordes: maior/menor; escalas: 3M, 4J, 5J e 8ª', () => {
         for (const p of gerarExercicio('acordes', rng)) expect(registroDe(p).modo).toBe('maior-menor')
         for (const p of gerarExercicio('intervalos', rng, 20)) {
