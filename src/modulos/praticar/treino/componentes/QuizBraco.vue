@@ -1,0 +1,106 @@
+<script setup lang="ts">
+// #region Quiz "Notas no braço": encontre a nota pedida na corda indicada
+import { onBeforeUnmount, ref, watch } from 'vue'
+import { audio } from '../../../../compartilhado/audio'
+import { noteNameAt, type StringNumber } from '../../../../compartilhado/teoria'
+import {
+    gerarPerguntaNota,
+    nomeCompleto,
+    notaCientifica,
+    posicoesCorretas,
+    verificarNota,
+    type Nivel,
+    type PerguntaNota,
+} from '../../../../compartilhado/treino/perguntas'
+import Cartao from '../../../../componentes/Cartao.vue'
+import Botao from '../../../../componentes/Botao.vue'
+import SeletorNivel from './SeletorNivel.vue'
+import PlacarTreino from './PlacarTreino.vue'
+import BracoClicavel, { type MarcaCasa } from './BracoClicavel.vue'
+import { usarPlacar } from '../usarPlacar'
+
+const nivel = ref<Nivel>('iniciante')
+const pergunta = ref<PerguntaNota>(gerarPerguntaNota(nivel.value, Math.random))
+const marcas = ref<MarcaCasa[]>([])
+const feedback = ref('')
+const resolvida = ref(false)
+const placar = usarPlacar(() => 'notas')
+let espera: ReturnType<typeof setTimeout> | undefined
+
+/** Passa para a próxima pergunta, sem repetir a atual. */
+function proxima() {
+    clearTimeout(espera)
+    pergunta.value = gerarPerguntaNota(nivel.value, Math.random, pergunta.value)
+    marcas.value = []
+    feedback.value = ''
+    resolvida.value = false
+}
+
+async function escolher(corda: StringNumber, casa: number) {
+    if (resolvida.value) return
+    const p = pergunta.value
+    const acerto = corda === p.corda && verificarNota(p, casa)
+    resolvida.value = true
+    placar.responder(acerto)
+    await audio.init()
+    if (acerto) {
+        audio.playNote(notaCientifica(corda, casa))
+        marcas.value = [{ corda, casa, tipo: 'certo' }]
+        feedback.value = `Isso! ${nomeCompleto(p.nota)} na casa ${casa}.`
+        espera = setTimeout(proxima, 900)
+        return
+    }
+    const certas = posicoesCorretas(p)
+    audio.playNote(notaCientifica(p.corda, certas[0]!))
+    marcas.value = [
+        { corda, casa, tipo: 'errado' },
+        ...certas.map((c) => ({ corda: p.corda, casa: c, tipo: 'revelado' as const })),
+    ]
+    const clicada = noteNameAt(corda, casa)
+    feedback.value = `Você clicou em ${clicada ? nomeCompleto(clicada) : '?'} (corda ${corda}). O ${nomeCompleto(p.nota)} fica na casa ${certas.join(' e ')}.`
+}
+
+watch(nivel, proxima)
+onBeforeUnmount(() => clearTimeout(espera))
+// #endregion
+</script>
+
+<template>
+    <Cartao class="quiz-braco">
+        <SeletorNivel v-model="nivel" />
+        <p class="quiz-braco__pergunta" aria-live="polite">
+            Encontre o {{ nomeCompleto(pergunta.nota) }} na {{ pergunta.corda }}ª corda
+        </p>
+        <BracoClicavel :marcas="marcas" :destaque="pergunta.corda" :bloqueado="resolvida" @escolher="escolher" />
+        <div class="quiz-braco__rodape">
+            <p class="quiz-braco__feedback" role="status">{{ feedback }}</p>
+            <Botao v-if="resolvida" variante="primario" @click="proxima">Próxima</Botao>
+        </div>
+        <PlacarTreino
+            :acertos="placar.acertos.value"
+            :tentativas="placar.tentativas.value"
+            :sequencia="placar.sequencia.value"
+            :melhor="placar.estatisticas.dados.melhorSequencia"
+            :dias-seguidos="placar.estatisticas.diasSeguidos"
+        />
+    </Cartao>
+</template>
+
+<style scoped>
+@reference "../../../../estilos/principal.css";
+
+/* #region Pergunta em destaque e feedback */
+.quiz-braco {
+    @apply flex flex-col gap-4;
+}
+.quiz-braco__pergunta {
+    @apply text-titulo text-texto;
+}
+.quiz-braco__rodape {
+    @apply flex min-h-10 flex-wrap items-center justify-between gap-3;
+}
+.quiz-braco__feedback {
+    @apply text-corpo text-texto-2;
+}
+/* #endregion */
+</style>

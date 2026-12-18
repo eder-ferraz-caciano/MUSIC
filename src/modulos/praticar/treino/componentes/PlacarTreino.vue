@@ -1,0 +1,56 @@
+<script setup lang="ts">
+// #region Placar: acertos, sequência e dias seguidos
+import { Flame } from 'lucide-vue-next'
+
+defineProps<{ acertos: number; tentativas: number; sequencia: number; melhor: number; diasSeguidos: number }>()
+// #endregion
+</script>
+
+<template>
+    <dl class="placar">
+        <div class="placar__item">
+            <dt class="placar__rotulo">Acertos</dt>
+            <dd class="placar__valor">{{ acertos }}/{{ tentativas }}</dd>
+        </div>
+        <div class="placar__item">
+            <dt class="placar__rotulo">Sequência</dt>
+            <dd class="placar__valor">{{ sequencia }}</dd>
+        </div>
+        <div class="placar__item">
+            <dt class="placar__rotulo">Melhor</dt>
+            <dd class="placar__valor">{{ melhor }}</dd>
+        </div>
+        <div class="placar__item">
+            <dt class="placar__rotulo">Prática diária</dt>
+            <dd class="placar__valor placar__valor--fogo">
+                <Flame class="placar__icone" aria-hidden="true" />
+                {{ diasSeguidos }} {{ diasSeguidos === 1 ? 'dia' : 'dias' }}
+            </dd>
+        </div>
+    </dl>
+</template>
+
+<style scoped>
+@reference "../../../../estilos/principal.css";
+
+/* #region Grade de 4 números (2 colunas no celular) */
+.placar {
+    @apply grid grid-cols-2 gap-3 sm:grid-cols-4;
+}
+.placar__item {
+    @apply rounded-controle border border-borda bg-superficie-2 px-3 py-2;
+}
+.placar__rotulo {
+    @apply text-legenda text-texto-3;
+}
+.placar__valor {
+    @apply text-titulo text-texto tabular-nums;
+}
+.placar__valor--fogo {
+    @apply flex items-center gap-1 text-destaque;
+}
+.placar__icone {
+    @apply size-5;
+}
+/* #endregion */
+</style>
