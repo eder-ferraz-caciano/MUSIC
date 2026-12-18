@@ -19,6 +19,8 @@ const PAD_X = 12
 const PAD_TOP = 34
 const PAD_BOT = 14
 const GRID_H = H - PAD_TOP - PAD_BOT
+/** Folga lateral do viewBox: cabe o número da casa-base ("12fr") à esquerda da grade. */
+const MARGEM = 16
 
 // #endregion
 
@@ -75,7 +77,7 @@ const roleFill: Record<NoteRole, string> = {
         <div class="diagrama-acorde__nome">{{ nome }}</div>
 
         <svg
-            :viewBox="`0 0 ${W} ${H}`"
+            :viewBox="`${-MARGEM} 0 ${W + 2 * MARGEM} ${H}`"
             class="diagrama-acorde__svg"
             aria-hidden="true"
             xmlns="http://www.w3.org/2000/svg"

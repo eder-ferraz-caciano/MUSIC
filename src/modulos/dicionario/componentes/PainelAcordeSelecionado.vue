@@ -5,20 +5,22 @@ import Botao from '../../../componentes/Botao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
 import EtiquetaCategoria from '../../../componentes/EtiquetaCategoria.vue'
 import { transporNomeAcorde } from '../../../compartilhado/teoria'
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { CATEGORY_META } from '../dados/acordes'
-import { aplicarCapo, casaDoCapo } from '../dicionario.acordes'
+import { aplicarCapo, CAPO_MAX, casaDoCapo } from '../dicionario.acordes'
 import { useEstadoDicionario } from '../dicionario.estado'
 import AcordeNoBraco from './AcordeNoBraco.vue'
 
 // #region Painel flutuante: diagrama, capo/transposição, braço inteiro e ações
 const { acordeSelecionado, transposicao, minhaProgressao, tocarAcorde } = useEstadoDicionario()
 
+const preferencias = usePreferencias()
 const capo = computed(() => casaDoCapo(transposicao.value))
 const nome = computed(() =>
-    acordeSelecionado.value ? transporNomeAcorde(acordeSelecionado.value.name, capo.value) : '',
+    acordeSelecionado.value ? preferencias.rotulo(transporNomeAcorde(acordeSelecionado.value.name, capo.value)) : '',
 )
 
-/** Transposição sempre para cima (capotraste), de 0 a 11. */
+/** Transposição sempre para cima (capotraste), parando em 0 e 11. */
 const transpor = (passo: number) => (transposicao.value = casaDoCapo(transposicao.value + passo))
 
 const tocar = () => {
@@ -47,7 +49,10 @@ watch(acordeSelecionado, () => (adicionado.value = false))
                 <!-- #region Diagrama com o shape original + capo -->
                 <div class="painel-acorde__diagrama">
                     <DiagramaAcorde :chord="acordeSelecionado" size="md" />
-                    <p v-if="capo > 0" class="painel-acorde__capo">Capo · Casa {{ capo }}</p>
+                    <!-- Linha sempre presente (só some visualmente) para os controles não pularem -->
+                    <p class="painel-acorde__capo" :class="{ 'painel-acorde__capo--oculto': capo === 0 }">
+                        Capo · Casa {{ capo || 1 }}
+                    </p>
                 </div>
                 <!-- #endregion -->
 
@@ -59,7 +64,7 @@ watch(acordeSelecionado, () => (adicionado.value = false))
                     />
                     <h3 class="painel-acorde__nome">{{ nome }}</h3>
                     <p v-if="capo > 0" class="painel-acorde__descricao">
-                        Shape de {{ acordeSelecionado.name }} com capotraste
+                        Shape de {{ preferencias.rotulo(acordeSelecionado.name) }} com capotraste
                     </p>
                     <p v-else class="painel-acorde__descricao">{{ acordeSelecionado.desc }}</p>
                     <p v-if="acordeSelecionado.tip && capo === 0" class="painel-acorde__dica">
@@ -74,13 +79,18 @@ watch(acordeSelecionado, () => (adicionado.value = false))
             <div class="painel-acorde__controles">
                 <div class="transpor" role="group" aria-label="Capotraste">
                     <span class="transpor__rotulo">Capo</span>
-                    <Botao tamanho="sm" aria-label="Capo uma casa abaixo" @click="transpor(-1)">
+                    <Botao tamanho="sm" aria-label="Capo uma casa abaixo" :disabled="capo === 0" @click="transpor(-1)">
                         <Minus aria-hidden="true" />
                     </Botao>
                     <span class="transpor__valor" aria-live="polite">
                         {{ capo === 0 ? 'Sem capo' : `Casa ${capo}` }}
                     </span>
-                    <Botao tamanho="sm" aria-label="Capo uma casa acima" @click="transpor(1)">
+                    <Botao
+                        tamanho="sm"
+                        aria-label="Capo uma casa acima"
+                        :disabled="capo === CAPO_MAX"
+                        @click="transpor(1)"
+                    >
                         <Plus aria-hidden="true" />
                     </Botao>
                 </div>
@@ -133,6 +143,10 @@ watch(acordeSelecionado, () => (adicionado.value = false))
 }
 .painel-acorde__capo {
     @apply text-legenda font-semibold text-marca-clara;
+}
+/* Reserva a altura da linha sem mostrá-la */
+.painel-acorde__capo--oculto {
+    @apply invisible;
 }
 .painel-acorde__dica {
     @apply mt-1 flex gap-1.5 border-l-2 border-marca/60 pl-2 text-legenda text-texto-2;

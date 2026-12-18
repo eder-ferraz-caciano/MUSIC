@@ -47,6 +47,9 @@ const descricao = (f: number) =>
 /** Sem nota ativa, a casa 0 mostra o nome da corda solta (referência para iniciantes). */
 const rotuloSolta = () => rotulo(0) || preferencias.rotulo(noteNameAt(props.corda, 0))
 
+/** Identidade da casa 0: tipo de elemento + nota exibida + matiz. */
+const chaveSolta = () => `${clicavel(0) ? 'b' : 'd'}-${notaEm(0)?.label ?? ''}-${notaEm(0)?.matiz ?? ''}`
+
 const classeSolta = () => [
     notaEm(0) ? ['nota', ...classesNota(0)] : props.showAllNotes ? 'corda-solta--rotulo' : 'corda-solta--nome',
     { 'corda-solta--interativa': clicavel(0), 'corda-solta--alvo': props.selecionavel && !notaEm(0) },
@@ -89,12 +92,14 @@ const classeSolta = () => [
         <!-- #endregion -->
 
         <!-- #region Corda solta (casa 0): fora da faixa de trastes -->
+        <!-- :key muda com a nota/tipo: recria o elemento em vez de remendar cor e rótulo antigos -->
         <component
             :is="clicavel(0) ? 'button' : 'div'"
+            :key="chaveSolta()"
             :type="clicavel(0) ? 'button' : undefined"
             class="corda-solta"
             :class="classeSolta()"
-            :style="notaEm(0) ? estiloNota(0) : undefined"
+            :style="estiloNota(0)"
             :data-corda="corda"
             :data-casa="0"
             :disabled="selecionavel && desabilitado ? true : undefined"

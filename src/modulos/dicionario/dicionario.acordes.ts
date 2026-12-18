@@ -57,8 +57,11 @@ export const acordesComNotas = (acordes: readonly DictChord[], notas: readonly N
         return notas.every((n) => conjunto.has(n))
     })
 
-/** Casa do capotraste para uma transposição (sempre 0–11, para cima). */
-export const casaDoCapo = (semitons: number): number => mod12(semitons)
+/** Última casa aceita para o capotraste. */
+export const CAPO_MAX = 11
+
+/** Casa do capotraste: limitada a 0–11 (não dá a volta). */
+export const casaDoCapo = (semitons: number): number => Math.min(CAPO_MAX, Math.max(0, Math.round(semitons)))
 
 /** Mesmo shape com capotraste: casas deslocadas e nome transposto (usado para tocar). */
 export function aplicarCapo(c: DictChord, semitons: number): DictChord {
