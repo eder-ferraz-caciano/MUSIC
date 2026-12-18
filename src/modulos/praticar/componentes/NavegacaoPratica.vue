@@ -1,17 +1,23 @@
 <script setup lang="ts">
-import { Activity, Gauge, Target } from 'lucide-vue-next'
+import { onMounted, ref } from 'vue'
+import { Activity, AudioLines, Gauge, Target } from 'lucide-vue-next'
 
 // #region Ferramentas do módulo Praticar (links entre as telas irmãs)
 const ferramentas = [
     { rotulo: 'Treino', rota: '/praticar/treino', icone: Target },
     { rotulo: 'Afinador', rota: '/praticar/afinador', icone: Gauge },
     { rotulo: 'Metrônomo', rota: '/praticar/metronomo', icone: Activity },
+    { rotulo: 'Acordes (beta)', rota: '/praticar/reconhecer', icone: AudioLines },
 ] as const
+
+// No celular o trilho rola: traz o link ativo para a vista
+const trilho = ref<HTMLElement>()
+onMounted(() => trilho.value?.querySelector('[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' }))
 // #endregion
 </script>
 
 <template>
-    <nav class="navegacao-pratica" aria-label="Ferramentas de prática">
+    <nav ref="trilho" class="navegacao-pratica" aria-label="Ferramentas de prática">
         <RouterLink
             v-for="f in ferramentas"
             :key="f.rota"
@@ -30,10 +36,10 @@ const ferramentas = [
 
 /* #region Trilho de links em pílula (mesmo visual de Abas) */
 .navegacao-pratica {
-    @apply inline-flex gap-1 self-start rounded-full border border-borda bg-superficie-1 p-1;
+    @apply inline-flex max-w-full scrollbar-none gap-1 self-start overflow-x-auto rounded-full border border-borda bg-superficie-1 p-1;
 }
 .navegacao-pratica__link {
-    @apply transicao flex h-8 items-center gap-2 rounded-full px-4 text-legenda font-semibold text-texto-2 hover:text-texto;
+    @apply transicao flex h-8 shrink-0 items-center whitespace-nowrap gap-2 rounded-full px-4 text-legenda font-semibold text-texto-2 hover:text-texto;
 }
 .navegacao-pratica__link--ativo,
 .navegacao-pratica__link--ativo:hover {
