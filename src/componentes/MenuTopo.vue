@@ -78,7 +78,7 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
 
 /* #region Barra superior translúcida */
 .menu-topo {
-    @apply sticky top-0 z-40 border-b border-borda;
+    @apply sticky top-0 z-50 border-b border-borda;
 }
 /* Fundo translúcido num pseudo-elemento: backdrop-filter no próprio header
    prenderia a navegação fixa (barra inferior do celular) dentro dele */
