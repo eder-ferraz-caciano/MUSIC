@@ -1,10 +1,12 @@
-import { computed, inject, provide, ref, type InjectionKey } from 'vue'
+import { computed, inject, provide, ref, watch, type InjectionKey } from 'vue'
 import { audio } from '../../compartilhado/audio'
 import { useAgendador } from '../../compartilhado/agendador'
 import { chordById, chordDictionary, type DictChord } from './dados/acordes'
 import type { Progression } from './dados/progressoes'
 import { RHYTHMS, type StringedNote } from './dados/ritmos'
+import { aplicarCapo } from './dicionario.acordes'
 import type { OpcaoTempo } from './dicionario.tipos'
+import { criarMinhaProgressao } from './minha-progressao.estado'
 
 // #region Constantes de reprodução
 
@@ -19,6 +21,10 @@ const SLOT_ACORDE_MS = 1800
 const SLOT_PREVIA_MS = 2000
 /** Folga após o último acorde antes de limpar o destaque. */
 const FOLGA_FIM_MS = 400
+/** Tempo por acorde na progressão montada pelo usuário. */
+const SLOT_MINHA_MS = 2000
+/** Id de reprodução da progressão do usuário (não colide com as prontas). */
+export const ID_MINHA_PROGRESSAO = 'minha-progressao'
 
 // #endregion
 
@@ -45,6 +51,13 @@ export function criarEstadoDicionario() {
     const acordeSelecionado = ref<DictChord | null>(null)
     const progressaoTocando = ref<string | null>(null)
     const indiceTocando = ref(-1)
+    /** Transposição (capo) do acorde selecionado; volta a 0 ao trocar de acorde. */
+    const transposicao = ref(0)
+    const minhaProgressao = criarMinhaProgressao()
+    watch(
+        () => acordeSelecionado.value?.id,
+        () => (transposicao.value = 0),
+    )
 
     const ritmoAtual = computed(() => RHYTHMS.find((r) => r.id === ritmoId.value) ?? RHYTHMS[0]!)
 
@@ -61,31 +74,49 @@ export function criarEstadoDicionario() {
             agendador.agendar(() => audio.playNote(nota), inicioMs + atraso),
         )
 
-    /** Toca um acorde isolado e o seleciona. */
-    const tocarAcorde = async (c: DictChord) => {
+    /** Toca um acorde isolado e, por padrão, o seleciona. */
+    const tocarAcorde = async (c: DictChord, selecionar = true) => {
         await audio.init()
-        acordeSelecionado.value = c
+        if (selecionar) acordeSelecionado.value = c
         parar()
         agendarAcorde(c, SLOT_ACORDE_MS / andamento.value)
     }
 
-    /** Toca a progressão inteira; se já estiver tocando, para. */
-    const alternarProgressao = async (p: Progression) => {
+    /** Toca uma sequência de acordes; se a mesma já estiver tocando, para. */
+    const alternarSequencia = async (id: string, acordes: readonly DictChord[], msPorAcorde: number) => {
         await audio.init()
-        const jaTocando = progressaoTocando.value === p.id
+        const jaTocando = progressaoTocando.value === id
         parar()
-        if (jaTocando) return
+        if (jaTocando || acordes.length === 0) return
 
-        progressaoTocando.value = p.id
-        const slotMs = p.msPerChord / andamento.value
-        p.chordIds.forEach((id, i) => {
+        progressaoTocando.value = id
+        const slotMs = msPorAcorde / andamento.value
+        acordes.forEach((c, i) => {
             const inicio = i * slotMs
             agendador.agendar(() => (indiceTocando.value = i), inicio)
-            const c = chordById[id]
-            if (c) agendarAcorde(c, slotMs, inicio)
+            agendarAcorde(c, slotMs, inicio)
         })
-        agendador.agendar(parar, p.chordIds.length * slotMs + FOLGA_FIM_MS)
+        agendador.agendar(parar, acordes.length * slotMs + FOLGA_FIM_MS)
     }
+
+    /** Toca uma progressão pronta. */
+    const alternarProgressao = (p: Progression) =>
+        alternarSequencia(
+            p.id,
+            p.chordIds.flatMap((id) => chordById[id] ?? []),
+            p.msPerChord,
+        )
+
+    /** Toca a progressão montada pelo usuário, já com o capo de cada acorde. */
+    const alternarMinhaProgressao = () =>
+        alternarSequencia(
+            ID_MINHA_PROGRESSAO,
+            minhaProgressao.itens.value.flatMap((it) => {
+                const c = chordById[it.id]
+                return c ? [aplicarCapo(c, it.semitons)] : []
+            }),
+            SLOT_MINHA_MS,
+        )
 
     /** Demonstra o ritmo atual com o acorde de Sol. */
     const previaRitmo = async () => {
@@ -102,10 +133,13 @@ export function criarEstadoDicionario() {
         acordeSelecionado,
         progressaoTocando,
         indiceTocando,
+        transposicao,
+        minhaProgressao,
         ritmoAtual,
         parar,
         tocarAcorde,
         alternarProgressao,
+        alternarMinhaProgressao,
         previaRitmo,
     }
 }

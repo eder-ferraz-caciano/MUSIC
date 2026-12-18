@@ -2,9 +2,11 @@
 import { computed, ref } from 'vue'
 import { Search } from 'lucide-vue-next'
 import EstadoVazio from '../../../componentes/EstadoVazio.vue'
+import { parseListaNotas } from '../../../compartilhado/teoria'
 import { estiloMatiz } from '../../../compartilhado/tema/matizes'
 import FiltroCategorias from '../../../componentes/FiltroCategorias.vue'
 import { chordDictionary, CATEGORY_META, type ChordCategory, type DictChord } from '../dados/acordes'
+import { acordesComNotas } from '../dicionario.acordes'
 import GradeAcordes from './GradeAcordes.vue'
 import PainelAcordeSelecionado from './PainelAcordeSelecionado.vue'
 
@@ -13,12 +15,16 @@ import PainelAcordeSelecionado from './PainelAcordeSelecionado.vue'
 const categoria = ref<ChordCategory | 'todas'>('todas')
 const busca = ref('')
 
-/** Acordes que passam no filtro de categoria e na busca (nome, nome completo ou id). */
+/** Notas buscadas, quando o texto é uma lista ("C E G", "c,e,g"). */
+const notasBuscadas = computed(() => parseListaNotas(busca.value))
+
+/** Acordes que passam na categoria e na busca (por notas, ou por nome/nome completo/id). */
 const filtrados = computed<DictChord[]>(() => {
     const q = busca.value.trim().toLowerCase()
-    return chordDictionary.filter((c) => {
+    const base = notasBuscadas.value ? acordesComNotas(chordDictionary, notasBuscadas.value) : chordDictionary
+    return base.filter((c) => {
         if (categoria.value !== 'todas' && c.category !== categoria.value) return false
-        if (!q) return true
+        if (!q || notasBuscadas.value) return true
         return [c.name, c.fullName, c.id].some((t) => t.toLowerCase().includes(q))
     })
 })
@@ -44,13 +50,21 @@ const grupos = computed(() => {
                 <input
                     v-model="busca"
                     type="search"
-                    placeholder="Buscar acorde (ex: Cmaj7, Hendrix, sus…)"
+                    placeholder="Buscar acorde (ex: Cmaj7, Hendrix, C E G…)"
+                    aria-describedby="busca-dica"
                     class="busca__campo"
                 />
             </label>
             <div class="controles__contagem" aria-live="polite">
                 {{ filtrados.length }} acorde{{ filtrados.length === 1 ? '' : 's' }}
             </div>
+            <p id="busca-dica" class="controles__dica">
+                {{
+                    notasBuscadas
+                        ? `Acordes que contêm ${notasBuscadas.join(' ')}`
+                        : 'Busque por nome (Cmaj7) ou por notas (C E G)'
+                }}
+            </p>
         </div>
         <!-- #endregion -->
 
@@ -100,6 +114,9 @@ const grupos = computed(() => {
 /* #region Busca */
 .controles {
     @apply flex flex-wrap items-center gap-3;
+}
+.controles__dica {
+    @apply w-full text-legenda text-texto-3;
 }
 .controles__contagem {
     @apply text-legenda text-texto-3 tabular-nums;

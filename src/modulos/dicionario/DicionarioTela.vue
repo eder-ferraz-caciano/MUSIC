@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { BookOpen, ListMusic } from 'lucide-vue-next'
+import { BookOpen, ListMusic, ListPlus } from 'lucide-vue-next'
 import Abas from '../../componentes/Abas.vue'
 import CabecalhoPagina from '../../componentes/CabecalhoPagina.vue'
 import Pagina from '../../componentes/Pagina.vue'
 import AbaAcordes from './componentes/AbaAcordes.vue'
+import AbaMinhaProgressao from './componentes/AbaMinhaProgressao.vue'
 import AbaProgressoes from './componentes/AbaProgressoes.vue'
 import ComoTocar from './componentes/ComoTocar.vue'
 import { proverEstadoDicionario } from './dicionario.estado'
@@ -17,6 +18,7 @@ const { parar } = proverEstadoDicionario()
 const ABAS = [
     { id: 'acordes', rotulo: 'Acordes', icone: BookOpen },
     { id: 'progressoes', rotulo: 'Progressões', icone: ListMusic },
+    { id: 'minha', rotulo: 'Minha', icone: ListPlus },
 ] as const
 
 /** Trocar de aba interrompe a reprodução em andamento. */
@@ -38,6 +40,7 @@ watch(aba, parar)
         </CabecalhoPagina>
 
         <AbaAcordes v-if="aba === 'acordes'" />
-        <AbaProgressoes v-else />
+        <AbaProgressoes v-else-if="aba === 'progressoes'" />
+        <AbaMinhaProgressao v-else />
     </Pagina>
 </template>

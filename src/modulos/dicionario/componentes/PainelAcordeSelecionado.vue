@@ -1,13 +1,38 @@
 <script setup lang="ts">
-import { Lightbulb, Play } from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
+import { Lightbulb, ListPlus, Minus, Play, Plus } from 'lucide-vue-next'
 import Botao from '../../../componentes/Botao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
 import EtiquetaCategoria from '../../../componentes/EtiquetaCategoria.vue'
+import { transporNomeAcorde } from '../../../compartilhado/teoria'
 import { CATEGORY_META } from '../dados/acordes'
+import { aplicarCapo, casaDoCapo } from '../dicionario.acordes'
 import { useEstadoDicionario } from '../dicionario.estado'
+import AcordeNoBraco from './AcordeNoBraco.vue'
 
-// #region Painel flutuante com detalhes do acorde selecionado
-const { acordeSelecionado, tocarAcorde } = useEstadoDicionario()
+// #region Painel flutuante: diagrama, capo/transposição, braço inteiro e ações
+const { acordeSelecionado, transposicao, minhaProgressao, tocarAcorde } = useEstadoDicionario()
+
+const capo = computed(() => casaDoCapo(transposicao.value))
+const nome = computed(() =>
+    acordeSelecionado.value ? transporNomeAcorde(acordeSelecionado.value.name, capo.value) : '',
+)
+
+/** Transposição sempre para cima (capotraste), de 0 a 11. */
+const transpor = (passo: number) => (transposicao.value = casaDoCapo(transposicao.value + passo))
+
+const tocar = () => {
+    if (acordeSelecionado.value) tocarAcorde(aplicarCapo(acordeSelecionado.value, capo.value), false)
+}
+
+/** Confirmação curta após adicionar à progressão. */
+const adicionado = ref(false)
+const adicionar = () => {
+    if (!acordeSelecionado.value) return
+    minhaProgressao.adicionar(acordeSelecionado.value.id, capo.value)
+    adicionado.value = true
+}
+watch(acordeSelecionado, () => (adicionado.value = false))
 // #endregion
 </script>
 
@@ -19,27 +44,61 @@ const { acordeSelecionado, tocarAcorde } = useEstadoDicionario()
     >
         <aside v-if="acordeSelecionado" class="painel-acorde" aria-label="Acorde selecionado">
             <div class="painel-acorde__corpo">
-                <DiagramaAcorde :chord="acordeSelecionado" size="md" />
+                <!-- #region Diagrama com o shape original + capo -->
+                <div class="painel-acorde__diagrama">
+                    <DiagramaAcorde :chord="acordeSelecionado" size="md" />
+                    <p v-if="capo > 0" class="painel-acorde__capo">Capo na casa {{ capo }}</p>
+                </div>
+                <!-- #endregion -->
+
+                <!-- #region Textos -->
                 <div class="painel-acorde__textos">
                     <EtiquetaCategoria
                         :rotulo="CATEGORY_META[acordeSelecionado.category].label"
                         :matiz="CATEGORY_META[acordeSelecionado.category].matiz"
                     />
-                    <h3 class="painel-acorde__nome">{{ acordeSelecionado.fullName }}</h3>
-                    <p class="painel-acorde__descricao">{{ acordeSelecionado.desc }}</p>
-                    <p v-if="acordeSelecionado.tip" class="painel-acorde__dica">
+                    <h3 class="painel-acorde__nome">{{ nome }}</h3>
+                    <p v-if="capo > 0" class="painel-acorde__descricao">
+                        Shape de {{ acordeSelecionado.name }} com capotraste
+                    </p>
+                    <p v-else class="painel-acorde__descricao">{{ acordeSelecionado.desc }}</p>
+                    <p v-if="acordeSelecionado.tip && capo === 0" class="painel-acorde__dica">
                         <Lightbulb class="painel-acorde__dica-icone" aria-hidden="true" />
                         {{ acordeSelecionado.tip }}
                     </p>
-                    <div class="painel-acorde__acoes">
-                        <Botao variante="primario" tamanho="sm" @click="tocarAcorde(acordeSelecionado)">
-                            <Play fill="currentColor" aria-hidden="true" />
-                            Tocar
-                        </Botao>
-                        <Botao variante="fantasma" tamanho="sm" @click="acordeSelecionado = null">Fechar</Botao>
-                    </div>
+                </div>
+                <!-- #endregion -->
+            </div>
+
+            <!-- #region Transposição e ações (linha inteira) -->
+            <div class="painel-acorde__controles">
+                <div class="transpor" role="group" aria-label="Transpor (capotraste)">
+                    <Botao tamanho="sm" aria-label="Meio tom abaixo" @click="transpor(-1)">
+                        <Minus aria-hidden="true" />
+                    </Botao>
+                    <span class="transpor__valor" aria-live="polite">
+                        {{ capo === 0 ? 'Sem capo' : `+${capo} ${capo === 1 ? 'semitom' : 'semitons'}` }}
+                    </span>
+                    <Botao tamanho="sm" aria-label="Meio tom acima" @click="transpor(1)">
+                        <Plus aria-hidden="true" />
+                    </Botao>
+                </div>
+
+                <div class="painel-acorde__acoes">
+                    <Botao variante="primario" tamanho="sm" @click="tocar">
+                        <Play fill="currentColor" aria-hidden="true" />
+                        Tocar
+                    </Botao>
+                    <Botao tamanho="sm" @click="adicionar">
+                        <ListPlus aria-hidden="true" />
+                        {{ adicionado ? 'Adicionado!' : 'Adicionar à minha progressão' }}
+                    </Botao>
+                    <Botao variante="fantasma" tamanho="sm" @click="acordeSelecionado = null">Fechar</Botao>
                 </div>
             </div>
+            <!-- #endregion -->
+
+            <AcordeNoBraco :acorde="acordeSelecionado" :semitons="capo" />
         </aside>
     </transition>
 </template>
@@ -49,12 +108,15 @@ const { acordeSelecionado, tocarAcorde } = useEstadoDicionario()
 
 /* #region Caixa flutuante
    Celular: largura total acima da navegação inferior e do seletor de timbre (~40px).
-   Desktop: canto inferior esquerdo, longe do seletor de timbre (direita). */
+   Desktop: faixa inferior larga para caber o braço, longe do seletor de timbre (direita). */
 .painel-acorde {
-    @apply fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom)+3.25rem)] left-4 z-40 max-h-[60vh] overflow-y-auto rounded-painel border border-borda-forte bg-superficie-2 p-4 shadow-elevada sm:p-5 md:right-auto md:bottom-6 md:left-6 md:w-96;
+    @apply fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom)+3.25rem)] left-4 z-40 flex max-h-[60vh] flex-col gap-4 overflow-y-auto rounded-painel border border-borda-forte bg-superficie-2 p-4 shadow-elevada sm:p-5 md:right-24 md:bottom-6 md:left-6 md:max-w-5xl;
 }
 .painel-acorde__corpo {
     @apply flex items-start gap-4;
+}
+.painel-acorde__diagrama {
+    @apply flex shrink-0 flex-col items-center gap-1;
 }
 .painel-acorde__textos {
     @apply flex min-w-0 flex-1 flex-col items-start gap-1;
@@ -68,6 +130,9 @@ const { acordeSelecionado, tocarAcorde } = useEstadoDicionario()
 .painel-acorde__descricao {
     @apply text-legenda text-texto-2;
 }
+.painel-acorde__capo {
+    @apply text-legenda font-semibold text-marca-clara;
+}
 .painel-acorde__dica {
     @apply mt-1 flex gap-1.5 border-l-2 border-marca/60 pl-2 text-legenda text-texto-2;
 }
@@ -76,9 +141,18 @@ const { acordeSelecionado, tocarAcorde } = useEstadoDicionario()
 }
 /* #endregion */
 
-/* #region Ações */
+/* #region Transposição e ações */
+.painel-acorde__controles {
+    @apply flex flex-wrap items-center gap-x-4 gap-y-2;
+}
+.transpor {
+    @apply flex items-center gap-2;
+}
+.transpor__valor {
+    @apply min-w-24 text-center text-legenda text-texto-2 tabular-nums;
+}
 .painel-acorde__acoes {
-    @apply mt-2 flex gap-2;
+    @apply flex flex-wrap gap-2;
 }
 /* #endregion */
 </style>

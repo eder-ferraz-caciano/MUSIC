@@ -1,0 +1,76 @@
+import {
+    mod12,
+    noteName,
+    pitchClassAt,
+    isStringNumber,
+    type NoteName,
+    type PitchClass,
+} from '../../compartilhado/teoria'
+import { transporNomeAcorde } from '../../compartilhado/teoria/transposicao'
+import type { DictChord, Position } from './dados/acordes'
+
+// #region Notas do acorde a partir do diagrama (corda/casa → nota)
+
+/** Posições soando: diagrama + cordas cobertas só pela pestana, sem as abafadas. */
+export function posicoesSoando(c: DictChord): Position[] {
+    const out = c.positions.filter((p) => !c.mutedStrings.includes(p.string))
+    const b = c.barre
+    if (b) {
+        for (let s = b.toString; s <= b.fromString; s++) {
+            if (!isStringNumber(s) || c.mutedStrings.includes(s) || out.some((p) => p.string === s)) continue
+            out.push({ string: s, fret: b.fret, role: b.role ?? 'root' })
+        }
+    }
+    return out
+}
+
+/** Classe de altura da tônica: posição "root" mais grave; senão, a nota mais grave. */
+export function tonicaDoAcorde(c: DictChord): PitchClass {
+    const soando = posicoesSoando(c).sort((a, b) => b.string - a.string)
+    const raiz = soando.find((p) => p.role === 'root') ?? soando[0]
+    return raiz ? pitchClassAt(raiz.string, raiz.fret) : 0
+}
+
+/** Notas distintas do acorde, ordenadas a partir da tônica (ex.: C → C E G). */
+export function notasDoDiagrama(c: DictChord, semitons = 0): NoteName[] {
+    const raiz = tonicaDoAcorde(c)
+    const pcs = new Set(posicoesSoando(c).map((p) => pitchClassAt(p.string, p.fret)))
+    return [...pcs].sort((a, b) => mod12(a - raiz) - mod12(b - raiz)).map((pc) => noteName(pc + semitons))
+}
+
+/** Intervalos (semitons a partir da tônica) presentes no acorde. */
+export const intervalosDoAcorde = (c: DictChord): number[] => {
+    const raiz = tonicaDoAcorde(c)
+    return [...new Set(posicoesSoando(c).map((p) => mod12(pitchClassAt(p.string, p.fret) - raiz)))].sort(
+        (a, b) => a - b,
+    )
+}
+
+// #endregion
+
+// #region Busca por notas e transposição com capotraste
+
+/** Acordes cujo conjunto de notas contém todas as notas pedidas. */
+export const acordesComNotas = (acordes: readonly DictChord[], notas: readonly NoteName[]): DictChord[] =>
+    acordes.filter((c) => {
+        const conjunto = new Set(notasDoDiagrama(c))
+        return notas.every((n) => conjunto.has(n))
+    })
+
+/** Casa do capotraste para uma transposição (sempre 0–11, para cima). */
+export const casaDoCapo = (semitons: number): number => mod12(semitons)
+
+/** Mesmo shape com capotraste: casas deslocadas e nome transposto (usado para tocar). */
+export function aplicarCapo(c: DictChord, semitons: number): DictChord {
+    const capo = casaDoCapo(semitons)
+    if (capo === 0) return c
+    return {
+        ...c,
+        name: transporNomeAcorde(c.name, capo),
+        baseFret: c.baseFret + capo,
+        positions: c.positions.map((p) => ({ ...p, fret: p.fret + capo })),
+        barre: c.barre ? { ...c.barre, fret: c.barre.fret + capo } : undefined,
+    }
+}
+
+// #endregion
