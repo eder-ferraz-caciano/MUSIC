@@ -45,15 +45,22 @@ function terminar() {
     recorde.value = jornada.registrarTroca(props.de, props.para, trocasPorMinuto(trocas.value, DURACAO))
 }
 
+// Uma troca real leva tempo: ignora toques mais rápidos que isto (evita recorde falso)
+const INTERVALO_MIN_MS = 250
+let ultimaTroca = 0
 const troquei = () => {
-    if (fase.value === 'valendo') trocas.value++
+    const agora = performance.now()
+    if (fase.value !== 'valendo' || agora - ultimaTroca < INTERVALO_MIN_MS) return
+    ultimaTroca = agora
+    trocas.value++
 }
 
 // Barra de espaço conta troca enquanto vale
 function tecla(e: KeyboardEvent) {
     if (e.code !== 'Space' || fase.value !== 'valendo') return
     e.preventDefault()
-    troquei()
+    // Tecla segurada não conta
+    if (!e.repeat) troquei()
 }
 onMounted(() => window.addEventListener('keydown', tecla))
 onBeforeUnmount(() => {

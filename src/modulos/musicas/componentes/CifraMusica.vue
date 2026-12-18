@@ -54,6 +54,7 @@ watch(
                     }"
                     :data-indice="inicioDaLinha(si, li) + ci"
                     :aria-current="inicioDaLinha(si, li) + ci === indiceAtual ? 'step' : undefined"
+                    :aria-label="`Compasso ${inicioDaLinha(si, li) + ci + 1}: ${preferencias.rotulo(cp.acorde)}${cp.letra ? `, ${cp.letra}` : ''}`"
                     @click="emit('escolher', inicioDaLinha(si, li) + ci)"
                 >
                     <span class="compasso__acorde">{{ preferencias.rotulo(cp.acorde) }}</span>

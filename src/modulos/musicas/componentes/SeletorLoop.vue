@@ -18,6 +18,8 @@ function aplicar() {
     if (modo.value === 'c') {
         const a = Math.min(Math.max(1, inicio.value), total.value)
         const b = Math.min(Math.max(a, fim.value), total.value)
+        // Mostra nos campos o trecho realmente usado (ex.: fim antes do início)
+        if (inicio.value !== a || fim.value !== b) [inicio.value, fim.value] = [a, b]
         return p.definirLoop({ inicio: a - 1, fim: b - 1 })
     }
     const trecho = trechoDaSecao(p.plano, Number(modo.value.slice(1)))

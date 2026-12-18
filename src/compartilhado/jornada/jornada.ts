@@ -106,7 +106,7 @@ export interface Conquista {
 }
 
 export const CONQUISTAS: readonly Conquista[] = [
-    { id: 'afinou', titulo: 'Afinou o violão', descricao: 'Usou o afinador', teste: (c) => c.afinou },
+    { id: 'afinou', titulo: 'Afinou o violão', descricao: 'Afinou o violão antes de tocar', teste: (c) => c.afinou },
     { id: 'acorde-1', titulo: 'Primeiro acorde', descricao: 'Aprendeu um acorde', teste: (c) => c.acordes >= 1 },
     { id: 'acordes-5', titulo: '5 acordes', descricao: 'Sabe 5 acordes', teste: (c) => c.acordes >= 5 },
     {

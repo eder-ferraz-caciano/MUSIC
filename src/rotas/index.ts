@@ -42,6 +42,8 @@ const caminhosAntigos: RouteRecordRaw[] = [
 const router = createRouter({
     history: createWebHashHistory(),
     routes: [...rotas, ...caminhosAntigos],
+    // Tela nova começa no topo; voltar restaura a posição
+    scrollBehavior: (_para, _de, salva) => salva ?? { top: 0 },
 })
 
 // #region Guarda: telas que exigem nome redirecionam antes de renderizar (sem "flash")

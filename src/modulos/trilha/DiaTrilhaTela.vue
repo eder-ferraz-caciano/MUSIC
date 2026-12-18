@@ -20,7 +20,8 @@ import { diaDaTrilha, idPasso } from './trilha.dados'
 const props = defineProps<{ dia: string }>()
 const jornada = useJornada()
 
-const numero = computed(() => Number.parseInt(props.dia, 10))
+// Só número inteiro puro ("2abc" não é dia)
+const numero = computed(() => (/^\d+$/.test(props.dia) ? Number(props.dia) : NaN))
 const info = computed(() => diaDaTrilha(numero.value))
 const passo = computed(() => info.value?.passos[atual.value])
 const liberado = computed(() => diaLiberado(numero.value, jornada.dados.diasConcluidos))
@@ -52,9 +53,15 @@ watch(
 // #endregion
 
 // #region Conclusão de passo e de dia
+// Clique duplo não conclui o passo seguinte sem o aluno vê-lo
+const PAUSA_ENTRE_PASSOS_MS = 600
+let ultimoPasso = 0
+
 function concluirPasso() {
     const d = info.value
-    if (!d) return
+    const agora = performance.now()
+    if (!d || agora - ultimoPasso < PAUSA_ENTRE_PASSOS_MS) return
+    ultimoPasso = agora
     const p = d.passos[atual.value]
     if (p?.tipo === 'musica') jornada.registrarMusicaTocada(p.rota.split('/').pop() ?? p.rota)
     xpGanho.value += jornada.concluirPasso(idPasso(d.dia, atual.value), p?.xp ?? 0)
@@ -75,7 +82,9 @@ function concluirPasso() {
 
 <template>
     <Pagina largura="leitura">
-        <EstadoVazio v-if="!info" titulo="Dia não encontrado" texto="A trilha tem 7 dias." />
+        <EstadoVazio v-if="!info" titulo="Dia não encontrado" texto="A trilha tem 7 dias.">
+            <RouterLink to="/painel" class="dia-trilha__voltar">Voltar à jornada</RouterLink>
+        </EstadoVazio>
         <template v-else>
             <CabecalhoPagina
                 :sobretitulo="`Dia ${info.dia} de ${TOTAL_DIAS_TRILHA}`"
@@ -144,6 +153,10 @@ function concluirPasso() {
 @reference "../../estilos/principal.css";
 
 /* #region Aviso, XP do passo e texto */
+/* Saída quando o dia não existe */
+.dia-trilha__voltar {
+    @apply font-medium text-destaque hover:underline;
+}
 .dia-trilha__aviso {
     @apply flex items-center gap-2 text-legenda text-texto-3;
 }
