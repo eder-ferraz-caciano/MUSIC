@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { Activity, BookOpen, CheckCircle, Circle, Dumbbell, Gauge, PlayCircle, Target } from 'lucide-vue-next'
+import { Activity, BookOpen, Dumbbell, Gauge, Target } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import Botao from '../../componentes/Botao.vue'
 import CabecalhoPagina from '../../componentes/CabecalhoPagina.vue'
-import Cartao from '../../componentes/Cartao.vue'
 import Pagina from '../../componentes/Pagina.vue'
 import CartaoAtalho from './componentes/CartaoAtalho.vue'
+import CartaoModulo, { type Situacao } from './componentes/CartaoModulo.vue'
 import { LICOES, useProgressStore, type IdLicao } from '../../compartilhado/progresso.estado'
 import { CATEGORY_META, chordDictionary } from '../dicionario/dados/acordes'
 import { CATEGORY_META as CATEGORIAS_PROGRESSAO, progressions } from '../dicionario/dados/progressoes'
@@ -36,22 +36,8 @@ const MODULOS: readonly Modulo[] = [
 // Próximo módulo = primeiro ainda não concluído
 const idProximo = computed<IdLicao | undefined>(() => MODULOS.find((m) => !store.isLessonComplete(m.id))?.id)
 
-type Situacao = 'concluido' | 'proximo' | 'pendente'
-
 const situacao = (id: IdLicao): Situacao =>
     store.isLessonComplete(id) ? 'concluido' : id === idProximo.value ? 'proximo' : 'pendente'
-
-const ROTULO_SITUACAO: Record<Situacao, string> = {
-    concluido: 'Concluído',
-    proximo: 'Próximo',
-    pendente: 'Não iniciado',
-}
-
-const ROTULO_ACAO: Record<Situacao, string> = {
-    concluido: 'Revisar',
-    proximo: 'Começar',
-    pendente: 'Iniciar',
-}
 
 // Número do módulo com dois dígitos ("01")
 const numero = (indice: number): string => String(indice + 1).padStart(2, '0')
@@ -109,30 +95,15 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
 
         <!-- #region Módulos -->
         <div class="grade-modulos">
-            <Cartao v-for="(m, i) in MODULOS" :key="m.id" tag="article" variante="interativo">
-                <div class="modulo__topo">
-                    <span class="modulo__numero" aria-hidden="true">{{ numero(i) }}</span>
-                    <span class="modulo__situacao" :class="`modulo__situacao--${situacao(m.id)}`">
-                        <CheckCircle v-if="situacao(m.id) === 'concluido'" class="modulo__icone" aria-hidden="true" />
-                        <Circle v-else class="modulo__icone" aria-hidden="true" />
-                        {{ ROTULO_SITUACAO[situacao(m.id)] }}
-                    </span>
-                </div>
-                <div class="modulo__textos">
-                    <h2 class="modulo__titulo">{{ m.titulo }}</h2>
-                    <p class="modulo__descricao">{{ m.descricao }}</p>
-                </div>
-                <!-- Único botão real do cartão -->
-                <Botao
-                    class="modulo__acao"
-                    :variante="situacao(m.id) === 'proximo' ? 'primario' : 'secundario'"
-                    :aria-label="`${ROTULO_ACAO[situacao(m.id)]} ${m.titulo}`"
-                    @click="router.push(m.rota)"
-                >
-                    <PlayCircle aria-hidden="true" />
-                    {{ ROTULO_ACAO[situacao(m.id)] }}
-                </Botao>
-            </Cartao>
+            <CartaoModulo
+                v-for="(m, i) in MODULOS"
+                :key="m.id"
+                :numero="numero(i)"
+                :titulo="m.titulo"
+                :descricao="m.descricao"
+                :situacao="situacao(m.id)"
+                @abrir="router.push(m.rota)"
+            />
         </div>
         <!-- #endregion -->
 
@@ -188,39 +159,9 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
 }
 /* #endregion */
 
-/* #region Cartões de módulo (1/2/3 colunas) */
+/* #region Grade de módulos (1/2/3 colunas) */
 .grade-modulos {
     @apply grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3;
-}
-.modulo__topo {
-    @apply flex items-center justify-between gap-3;
-}
-.modulo__numero {
-    @apply font-mono text-subtitulo text-marca-clara;
-}
-.modulo__situacao {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-borda px-2.5 py-1 text-legenda font-medium text-texto-3;
-}
-.modulo__situacao--concluido {
-    @apply border-sucesso/30 bg-sucesso/10 text-sucesso;
-}
-.modulo__situacao--proximo {
-    @apply border-marca/40 bg-marca/10 text-marca-clara;
-}
-.modulo__icone {
-    @apply h-3.5 w-3.5;
-}
-.modulo__textos {
-    @apply flex flex-1 flex-col gap-1;
-}
-.modulo__titulo {
-    @apply text-titulo text-texto;
-}
-.modulo__descricao {
-    @apply text-corpo text-texto-2;
-}
-.modulo__acao {
-    @apply self-start;
 }
 /* #endregion */
 </style>
