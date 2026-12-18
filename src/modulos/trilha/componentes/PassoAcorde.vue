@@ -1,0 +1,90 @@
+<script setup lang="ts">
+import { Check, Mic, Volume2 } from 'lucide-vue-next'
+import { computed } from 'vue'
+import Botao from '../../../componentes/Botao.vue'
+import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
+import { audio } from '../../../compartilhado/audio'
+import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
+import { chordById } from '../../dicionario/dados/acordes'
+
+// #region Passo de acorde: diagrama, som, dicas e autoavaliação
+const props = defineProps<{ acorde: string; dicas: string[] }>()
+const emit = defineEmits<{ concluir: [] }>()
+const jornada = useJornada()
+const chord = computed(() => chordById[props.acorde])
+
+// Toca as cordas soltas/pressionadas (sem as abafadas)
+async function ouvir() {
+    const c = chord.value
+    if (!c) return
+    await audio.init()
+    const notas = c.positions
+        .filter((p) => !c.mutedStrings.includes(p.string))
+        .map((p) => audio.getFretNote(p.string, p.fret))
+    audio.playChord(notas)
+}
+
+function consigo() {
+    jornada.registrarAcordeAprendido(props.acorde)
+    emit('concluir')
+}
+// #endregion
+</script>
+
+<template>
+    <div class="passo-acorde">
+        <div v-if="chord" class="passo-acorde__diagrama">
+            <DiagramaAcorde :chord="chord" size="md" animar-dedos :chave="acorde" />
+        </div>
+        <div class="passo-acorde__lado">
+            <ul class="passo-acorde__dicas">
+                <li v-for="(d, i) in dicas" :key="i" class="passo-acorde__dica">{{ d }}</li>
+            </ul>
+            <div class="passo-acorde__acoes">
+                <Botao :aria-label="`Ouvir o acorde ${acorde}`" @click="ouvir">
+                    <Volume2 aria-hidden="true" />
+                    Ouvir
+                </Botao>
+                <RouterLink :to="`/praticar/reconhecer?acorde=${acorde}`" class="passo-acorde__link">
+                    <Mic aria-hidden="true" class="passo-acorde__icone" />
+                    Verificar no microfone (beta)
+                </RouterLink>
+            </div>
+            <Botao variante="primario" @click="consigo">
+                <Check aria-hidden="true" />
+                Consigo tocar limpo
+            </Botao>
+        </div>
+    </div>
+</template>
+
+<style scoped>
+@reference "../../../estilos/principal.css";
+
+/* #region Diagrama ao lado das dicas (empilha no celular) */
+.passo-acorde {
+    @apply flex flex-col gap-5 sm:flex-row sm:items-start;
+}
+.passo-acorde__diagrama {
+    @apply mx-auto w-40 shrink-0 sm:mx-0;
+}
+.passo-acorde__lado {
+    @apply flex flex-col items-start gap-4;
+}
+.passo-acorde__dicas {
+    @apply flex list-disc flex-col gap-2 pl-5 text-corpo text-texto-2;
+}
+.passo-acorde__dica {
+    @apply leading-relaxed;
+}
+.passo-acorde__acoes {
+    @apply flex flex-wrap items-center gap-3;
+}
+.passo-acorde__link {
+    @apply inline-flex items-center gap-1.5 text-legenda font-semibold text-marca-clara hover:underline;
+}
+.passo-acorde__icone {
+    @apply h-4 w-4;
+}
+/* #endregion */
+</style>

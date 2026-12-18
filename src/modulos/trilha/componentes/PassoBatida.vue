@@ -1,0 +1,100 @@
+<script setup lang="ts">
+import { Check, Play, Square } from 'lucide-vue-next'
+import { computed, onBeforeUnmount, ref } from 'vue'
+import BatidaAnimada from '../../../componentes/BatidaAnimada.vue'
+import Botao from '../../../componentes/Botao.vue'
+import { BATIDAS, golpeNoInstante, type IdBatida } from '../../../compartilhado/batidas'
+import { metronomo } from '../../../compartilhado/metronomo'
+
+// #region Batida guiada: metrônomo + animação do golpe atual
+const props = defineProps<{ batida: IdBatida; bpm: number; acordes: string[] }>()
+const emit = defineEmits<{ concluir: [] }>()
+
+const META_COMPASSOS = 4
+const padrao = computed(() => BATIDAS[props.batida])
+const tocando = ref(false)
+const segundos = ref(0)
+let inicio = 0
+let relogio: ReturnType<typeof setInterval> | undefined
+
+const golpe = computed(() => (tocando.value ? golpeNoInstante(padrao.value, props.bpm, segundos.value) : -1))
+const compassos = computed(() => Math.floor((segundos.value * props.bpm) / 60 / padrao.value.tempos))
+const acordeAtual = computed(() => props.acordes[compassos.value % props.acordes.length] ?? '')
+const cumpriu = ref(false)
+
+// Relógio visual (a cada 30 ms) sincronizado com o início do metrônomo
+function marcar() {
+    segundos.value = Math.max(0, (performance.now() - inicio) / 1000)
+    if (compassos.value >= META_COMPASSOS) cumpriu.value = true
+}
+
+async function alternar() {
+    if (tocando.value) return parar()
+    metronomo.definirBpm(props.bpm)
+    metronomo.definirCompasso(padrao.value.tempos === 3 ? '3/4' : '4/4')
+    metronomo.definirSubdivisao(false)
+    await metronomo.iniciar()
+    inicio = performance.now() + 50
+    tocando.value = true
+    relogio = setInterval(marcar, 30)
+}
+
+function parar() {
+    clearInterval(relogio)
+    metronomo.parar()
+    tocando.value = false
+    segundos.value = 0
+}
+onBeforeUnmount(parar)
+// #endregion
+</script>
+
+<template>
+    <div class="passo-batida">
+        <p class="passo-batida__info">
+            {{ padrao.nome }} · {{ bpm }} BPM · Acorde: <strong class="passo-batida__acorde">{{ acordeAtual }}</strong>
+        </p>
+        <BatidaAnimada :padrao="padrao" :bpm="bpm" :tocando="tocando" :golpe-atual="golpe" />
+        <p class="passo-batida__meta" aria-live="polite">
+            {{
+                cumpriu
+                    ? 'Boa! Você acompanhou 4 compassos.'
+                    : tocando
+                      ? `Compasso ${compassos + 1} de ${META_COMPASSOS}`
+                      : 'Tente acompanhar por 4 compassos.'
+            }}
+        </p>
+        <div class="passo-batida__acoes">
+            <Botao :variante="tocando ? 'secundario' : 'primario'" @click="alternar">
+                <component :is="tocando ? Square : Play" aria-hidden="true" />
+                {{ tocando ? 'Parar' : 'Tocar com metrônomo' }}
+            </Botao>
+            <Botao :variante="cumpriu ? 'primario' : 'fantasma'" @click="(parar(), emit('concluir'))">
+                <Check aria-hidden="true" />
+                Consegui acompanhar
+            </Botao>
+        </div>
+    </div>
+</template>
+
+<style scoped>
+@reference "../../../estilos/principal.css";
+
+/* #region Informações, animação e ações */
+.passo-batida {
+    @apply flex flex-col gap-4;
+}
+.passo-batida__info {
+    @apply text-corpo text-texto-2;
+}
+.passo-batida__acorde {
+    @apply text-titulo text-destaque;
+}
+.passo-batida__meta {
+    @apply text-legenda font-semibold text-texto-2;
+}
+.passo-batida__acoes {
+    @apply flex flex-wrap items-center gap-3;
+}
+/* #endregion */
+</style>

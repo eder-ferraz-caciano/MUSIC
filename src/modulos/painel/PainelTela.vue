@@ -8,6 +8,7 @@ import Pagina from '../../componentes/Pagina.vue'
 import CartaoAtalho from './componentes/CartaoAtalho.vue'
 import ResumoTreinoTopo from './componentes/ResumoTreinoTopo.vue'
 import CartaoSeuTreino from './componentes/CartaoSeuTreino.vue'
+import CartaoJornada from './componentes/CartaoJornada.vue'
 import CartaoModulo, { type Situacao } from './componentes/CartaoModulo.vue'
 import { LICOES, useProgressStore, type IdLicao } from '../../compartilhado/progresso.estado'
 import { CATEGORY_META, chordDictionary } from '../dicionario/dados/acordes'
@@ -74,11 +75,14 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
         <!-- #region Cabeçalho e progresso -->
         <CabecalhoPagina
             :sobretitulo="`Olá, ${store.userName}`"
-            titulo="Sua trilha"
-            descricao="Siga os módulos em ordem ou revise o que já aprendeu."
+            titulo="Seu painel"
+            descricao="Comece pela jornada de 7 dias; lições e ferramentas ficam logo abaixo."
         />
+        <ResumoTreinoTopo />
+        <CartaoJornada />
 
-        <section class="progresso" aria-label="Progresso da trilha">
+        <section class="progresso" aria-label="Progresso das lições">
+            <h2 class="progresso__titulo">Lições</h2>
             <p class="progresso__texto" aria-live="polite">
                 {{ store.totalConcluidas }} de {{ LICOES.length }} módulos concluídos
             </p>
@@ -93,7 +97,6 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
                 <div class="progresso__barra" :style="{ width: `${percentual}%` }"></div>
             </div>
         </section>
-        <ResumoTreinoTopo />
         <!-- #endregion -->
 
         <!-- #region Módulos -->
@@ -153,6 +156,9 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
 .progresso {
     @apply flex flex-col gap-2;
 }
+.progresso__titulo {
+    @apply text-subtitulo text-texto;
+}
 .progresso__texto {
     @apply text-legenda text-texto-2;
 }
@@ -166,7 +172,7 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
 
 /* #region Grade de módulos (1/2/3 colunas) */
 .grade-modulos {
-    @apply grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3;
+    @apply grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3;
 }
 /* #endregion */
 </style>

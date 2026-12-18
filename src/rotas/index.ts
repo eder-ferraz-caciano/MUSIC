@@ -16,6 +16,7 @@ const rotas: RouteRecordRaw[] = [
     { path: '/praticar/afinador', component: () => import('../modulos/praticar/afinador/AfinadorTela.vue') },
     { path: '/praticar/metronomo', component: () => import('../modulos/praticar/metronomo/MetronomoTela.vue') },
     { path: '/praticar/reconhecer', component: () => import('../modulos/praticar/reconhecer/ReconhecerTela.vue') },
+    { path: '/trilha/dia/:dia', component: () => import('../modulos/trilha/DiaTrilhaTela.vue'), props: true },
 ]
 
 // #endregion

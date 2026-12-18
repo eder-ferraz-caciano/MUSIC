@@ -1,0 +1,139 @@
+<script setup lang="ts">
+import { Check, Flame, Lock, Play } from 'lucide-vue-next'
+import { computed } from 'vue'
+import Cartao from '../../../componentes/Cartao.vue'
+import { diaLiberado } from '../../../compartilhado/jornada/jornada'
+import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
+import { TRILHA } from '../../trilha/trilha.dados'
+import ConquistasJornada from './ConquistasJornada.vue'
+
+// #region Jornada de 7 dias: dias, continuar, nível/XP, sequência e conquistas
+const jornada = useJornada()
+
+type SituacaoDia = 'concluido' | 'hoje' | 'liberado' | 'bloqueado'
+const situacao = (dia: number): SituacaoDia => {
+    const feitos = jornada.dados.diasConcluidos
+    if (feitos.includes(dia)) return 'concluido'
+    if (dia === jornada.proximoDia) return 'hoje'
+    return diaLiberado(dia, feitos) ? 'liberado' : 'bloqueado'
+}
+const ROTULO: Record<SituacaoDia, string> = {
+    concluido: 'concluído',
+    hoje: 'próximo',
+    liberado: 'liberado',
+    bloqueado: 'bloqueado',
+}
+
+const percentualXp = computed(() => Math.round((jornada.nivel.atual / jornada.nivel.necessario) * 100))
+// #endregion
+</script>
+
+<template>
+    <Cartao variante="destaque" titulo="Sua jornada: toque sua primeira música em 7 dias" :subtitulo="jornada.frase">
+        <template #acoes>
+            <RouterLink :to="`/trilha/dia/${jornada.proximoDia}`" class="jornada__continuar">
+                <Play class="jornada__icone" aria-hidden="true" />
+                Continuar: Dia {{ jornada.proximoDia }}
+            </RouterLink>
+        </template>
+
+        <!-- #region Os 7 dias -->
+        <ol class="jornada__dias" aria-label="Dias da trilha">
+            <li v-for="d in TRILHA" :key="d.dia" class="jornada__dia-item">
+                <RouterLink
+                    :to="`/trilha/dia/${d.dia}`"
+                    class="jornada__dia"
+                    :class="`jornada__dia--${situacao(d.dia)}`"
+                    :aria-label="`Dia ${d.dia}: ${d.titulo} (${ROTULO[situacao(d.dia)]})`"
+                    :title="d.titulo"
+                >
+                    <Check v-if="situacao(d.dia) === 'concluido'" class="jornada__icone" aria-hidden="true" />
+                    <Lock v-else-if="situacao(d.dia) === 'bloqueado'" class="jornada__icone" aria-hidden="true" />
+                    <span v-else>{{ d.dia }}</span>
+                </RouterLink>
+            </li>
+        </ol>
+        <!-- #endregion -->
+
+        <!-- #region Nível, XP e sequência -->
+        <div class="jornada__status">
+            <span class="jornada__nivel">Nível {{ jornada.nivel.nivel }}</span>
+            <div
+                class="jornada__trilho"
+                role="progressbar"
+                :aria-label="`XP do nível: ${jornada.nivel.atual} de ${jornada.nivel.necessario}`"
+                :aria-valuenow="jornada.nivel.atual"
+                aria-valuemin="0"
+                :aria-valuemax="jornada.nivel.necessario"
+            >
+                <div class="jornada__barra" :style="{ width: `${percentualXp}%` }"></div>
+            </div>
+            <span class="jornada__xp">{{ jornada.nivel.atual }}/{{ jornada.nivel.necessario }} XP</span>
+            <span class="jornada__sequencia">
+                <Flame class="jornada__icone" aria-hidden="true" />
+                {{ jornada.diasSeguidos }} {{ jornada.diasSeguidos === 1 ? 'dia seguido' : 'dias seguidos' }}
+            </span>
+        </div>
+        <!-- #endregion -->
+
+        <ConquistasJornada />
+    </Cartao>
+</template>
+
+<style scoped>
+@reference "../../../estilos/principal.css";
+
+/* #region Botão continuar */
+.jornada__continuar {
+    @apply transicao inline-flex h-10 items-center gap-2 rounded-controle bg-marca-escura px-4 text-sm font-semibold text-white shadow-marca hover:bg-marca;
+}
+.jornada__icone {
+    @apply h-4 w-4 shrink-0;
+}
+/* #endregion */
+
+/* #region Dias (7 bolinhas, cabem em 375px) */
+.jornada__dias {
+    @apply grid grid-cols-7 gap-1.5 sm:max-w-md sm:gap-2;
+}
+.jornada__dia-item {
+    @apply flex;
+}
+.jornada__dia {
+    @apply transicao flex aspect-square w-full items-center justify-center rounded-full border text-sm font-bold;
+}
+.jornada__dia--concluido {
+    @apply border-sucesso/50 bg-sucesso/15 text-sucesso;
+}
+.jornada__dia--hoje {
+    @apply border-marca bg-marca/25 text-texto;
+}
+.jornada__dia--liberado {
+    @apply border-borda-forte text-texto-2;
+}
+.jornada__dia--bloqueado {
+    @apply border-borda text-texto-3;
+}
+/* #endregion */
+
+/* #region Linha de status */
+.jornada__status {
+    @apply flex flex-wrap items-center gap-x-3 gap-y-2;
+}
+.jornada__nivel {
+    @apply text-subtitulo text-texto;
+}
+.jornada__trilho {
+    @apply h-2 w-32 overflow-hidden rounded-full bg-superficie-3 sm:w-48;
+}
+.jornada__barra {
+    @apply h-full rounded-full bg-marca transition-[width] duration-500 motion-reduce:transition-none;
+}
+.jornada__xp {
+    @apply text-legenda text-texto-3;
+}
+.jornada__sequencia {
+    @apply flex items-center gap-1 text-legenda font-semibold text-destaque;
+}
+/* #endregion */
+</style>

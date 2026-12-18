@@ -1,0 +1,160 @@
+<script setup lang="ts">
+import { Lock, Star } from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
+import CabecalhoPagina from '../../componentes/CabecalhoPagina.vue'
+import Cartao from '../../componentes/Cartao.vue'
+import EstadoVazio from '../../componentes/EstadoVazio.vue'
+import Pagina from '../../componentes/Pagina.vue'
+import { conquistaPorId, diaLiberado, TOTAL_DIAS_TRILHA, type Conquista } from '../../compartilhado/jornada/jornada'
+import { useJornada } from '../../compartilhado/jornada/jornada.estado'
+import CelebracaoDia from './componentes/CelebracaoDia.vue'
+import PassoAcorde from './componentes/PassoAcorde.vue'
+import PassoBatida from './componentes/PassoBatida.vue'
+import PassoLeitura from './componentes/PassoLeitura.vue'
+import PassoMusica from './componentes/PassoMusica.vue'
+import PassosDia from './componentes/PassosDia.vue'
+import PassoTroca from './componentes/PassoTroca.vue'
+import { diaDaTrilha, idPasso } from './trilha.dados'
+
+// #region Dia da rota e estado
+const props = defineProps<{ dia: string }>()
+const jornada = useJornada()
+
+const numero = computed(() => Number.parseInt(props.dia, 10))
+const info = computed(() => diaDaTrilha(numero.value))
+const passo = computed(() => info.value?.passos[atual.value])
+const liberado = computed(() => diaLiberado(numero.value, jornada.dados.diasConcluidos))
+
+const atual = ref(0)
+const xpGanho = ref(0)
+const novas = ref<Conquista[]>([])
+const celebrando = ref(false)
+// Conquistas já existentes ao abrir o dia (para mostrar as novas no fim)
+let antes = new Set<string>()
+
+const feitos = computed(
+    () => info.value?.passos.map((_, i) => jornada.dados.passosConcluidos.includes(idPasso(numero.value, i))) ?? [],
+)
+
+// Ao trocar de dia: começa no primeiro passo pendente
+watch(
+    numero,
+    () => {
+        const i = feitos.value.indexOf(false)
+        atual.value = i < 0 ? 0 : i
+        xpGanho.value = 0
+        novas.value = []
+        celebrando.value = false
+        antes = new Set(Object.keys(jornada.dados.conquistas))
+    },
+    { immediate: true },
+)
+// #endregion
+
+// #region Conclusão de passo e de dia
+function concluirPasso() {
+    const d = info.value
+    if (!d) return
+    const p = d.passos[atual.value]
+    if (p?.tipo === 'musica') jornada.registrarMusicaTocada(p.rota.split('/').pop() ?? p.rota)
+    xpGanho.value += jornada.concluirPasso(idPasso(d.dia, atual.value), p?.xp ?? 0)
+    if (feitos.value.every(Boolean)) {
+        jornada.concluirDia(d.dia)
+        novas.value = Object.keys(jornada.dados.conquistas)
+            .filter((id) => !antes.has(id))
+            .map(conquistaPorId)
+            .filter((c): c is Conquista => !!c)
+        celebrando.value = true
+    } else {
+        const prox = feitos.value.findIndex((f, i) => !f && i > atual.value)
+        atual.value = prox < 0 ? feitos.value.indexOf(false) : prox
+    }
+}
+// #endregion
+</script>
+
+<template>
+    <Pagina largura="leitura">
+        <EstadoVazio v-if="!info" titulo="Dia não encontrado" texto="A trilha tem 7 dias." />
+        <template v-else>
+            <CabecalhoPagina
+                :sobretitulo="`Dia ${info.dia} de ${TOTAL_DIAS_TRILHA}`"
+                :titulo="info.titulo"
+                :descricao="`Cerca de ${info.minutos} minutos`"
+            />
+            <p v-if="!liberado" class="dia-trilha__aviso">
+                <Lock class="dia-trilha__icone" aria-hidden="true" />
+                Recomendado concluir o Dia {{ info.dia - 1 }} antes — mas fique à vontade para espiar.
+            </p>
+
+            <CelebracaoDia
+                v-if="celebrando"
+                :dia="info.dia"
+                :xp="xpGanho"
+                :conquistas="novas"
+                :ultimo="info.dia === TOTAL_DIAS_TRILHA"
+            />
+            <template v-else>
+                <PassosDia :passos="info.passos" :atual="atual" :feitos="feitos" @ir="atual = $event" />
+                <Cartao v-if="passo" :key="`${info.dia}-${atual}`" :titulo="passo.titulo">
+                    <template #acoes>
+                        <span class="dia-trilha__xp"
+                            ><Star class="dia-trilha__icone" aria-hidden="true" />+{{ passo.xp }} XP</span
+                        >
+                    </template>
+                    <p
+                        v-if="passo.tipo !== 'leitura' && passo.tipo !== 'afinar' && passo.tipo !== 'musica'"
+                        class="dia-trilha__texto"
+                    >
+                        {{ passo.texto.join(' ') }}
+                    </p>
+                    <PassoLeitura
+                        v-if="passo.tipo === 'leitura' || passo.tipo === 'afinar'"
+                        :texto="passo.texto"
+                        :afinar="passo.tipo === 'afinar'"
+                        @concluir="concluirPasso"
+                    />
+                    <PassoAcorde
+                        v-else-if="passo.tipo === 'acorde'"
+                        :acorde="passo.acorde"
+                        :dicas="passo.dicas"
+                        @concluir="concluirPasso"
+                    />
+                    <PassoTroca
+                        v-else-if="passo.tipo === 'troca'"
+                        :de="passo.de"
+                        :para="passo.para"
+                        @concluir="concluirPasso"
+                    />
+                    <PassoBatida
+                        v-else-if="passo.tipo === 'batida'"
+                        :batida="passo.batida"
+                        :bpm="passo.bpm"
+                        :acordes="passo.acordes"
+                        @concluir="concluirPasso"
+                    />
+                    <PassoMusica v-else :texto="passo.texto" :rota="passo.rota" @concluir="concluirPasso" />
+                </Cartao>
+            </template>
+        </template>
+    </Pagina>
+</template>
+
+<style scoped>
+@reference "../../estilos/principal.css";
+
+/* #region Aviso, XP do passo e texto */
+.dia-trilha__aviso {
+    @apply flex items-center gap-2 text-legenda text-texto-3;
+}
+.dia-trilha__icone {
+    @apply h-4 w-4 shrink-0;
+}
+.dia-trilha__xp {
+    @apply flex items-center gap-1 text-legenda font-semibold text-destaque;
+}
+.dia-trilha__texto {
+    @apply text-corpo text-texto-2;
+}
+/* #endregion */
+</style>
