@@ -1,0 +1,105 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { Mic, MicOff, Square } from 'lucide-vue-next'
+import Pagina from '../../../componentes/Pagina.vue'
+import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
+import Cartao from '../../../componentes/Cartao.vue'
+import Botao from '../../../componentes/Botao.vue'
+import EstadoVazio from '../../../componentes/EstadoVazio.vue'
+import NavegacaoPratica from '../componentes/NavegacaoPratica.vue'
+import MedidorCents from './componentes/MedidorCents.vue'
+import CordasReferencia from './componentes/CordasReferencia.vue'
+import { useAfinador } from './useAfinador'
+import { cordaMaisProxima, sentidoAfinacao } from '../../../compartilhado/afinacao-mic'
+
+// #region Estado e textos derivados
+const { estado, leitura, iniciar, parar } = useAfinador()
+
+const ROTULO = { afinado: 'Afinado', aperte: 'Aperte', afrouxe: 'Afrouxe' } as const
+const sentido = computed(() => (leitura.value ? sentidoAfinacao(leitura.value.cents) : null))
+const corda = computed(() => (leitura.value ? cordaMaisProxima(leitura.value.midi) : null))
+
+// Mensagens amigáveis para os estados de erro
+const ERROS = {
+    negado: {
+        titulo: 'Microfone bloqueado',
+        texto: 'Permita o acesso ao microfone nas configurações do navegador e tente de novo.',
+    },
+    'sem-suporte': {
+        titulo: 'Navegador sem suporte',
+        texto: 'Este navegador não permite captar áudio. Use um navegador atual em HTTPS.',
+    },
+    'sem-microfone': { titulo: 'Nenhum microfone encontrado', texto: 'Conecte um microfone e tente novamente.' },
+} as const
+const erro = computed(() => (estado.value in ERROS ? ERROS[estado.value as keyof typeof ERROS] : null))
+// #endregion
+</script>
+
+<template>
+    <Pagina largura="ampla">
+        <CabecalhoPagina sobretitulo="Praticar" titulo="Afinador" />
+        <NavegacaoPratica />
+
+        <!-- #region Erros de microfone -->
+        <EstadoVazio v-if="erro" :titulo="erro.titulo" :texto="erro.texto" :icone="MicOff">
+            <Botao variante="primario" @click="iniciar">Tentar de novo</Botao>
+        </EstadoVazio>
+        <!-- #endregion -->
+
+        <!-- #region Painel do afinador -->
+        <Cartao v-else variante="destaque">
+            <div class="afinador">
+                <p class="afinador__nota" :class="{ 'afinador__nota--afinada': sentido === 'afinado' }">
+                    {{ leitura?.nota ?? '—' }}<span class="afinador__oitava">{{ leitura?.oitava }}</span>
+                </p>
+                <p class="afinador__sentido" aria-live="polite">
+                    <template v-if="estado === 'ouvindo'">{{
+                        sentido ? ROTULO[sentido] : 'Toque uma corda…'
+                    }}</template>
+                    <template v-else-if="estado === 'pedindo'">Aguardando permissão do microfone…</template>
+                    <template v-else>Ative o microfone para afinar</template>
+                </p>
+                <MedidorCents :cents="leitura?.cents ?? null" />
+                <p class="afinador__detalhe">
+                    {{
+                        leitura
+                            ? `${leitura.frequencia.toFixed(1)} Hz · ${leitura.cents > 0 ? '+' : ''}${leitura.cents} cents`
+                            : '— Hz'
+                    }}
+                </p>
+                <CordasReferencia :destaque="corda" />
+                <Botao v-if="estado === 'ouvindo'" variante="secundario" @click="parar"><Square />Parar</Botao>
+                <Botao v-else variante="primario" :disabled="estado === 'pedindo'" @click="iniciar"
+                    ><Mic />Ativar microfone</Botao
+                >
+            </div>
+        </Cartao>
+        <!-- #endregion -->
+    </Pagina>
+</template>
+
+<style scoped>
+@reference "../../../estilos/principal.css";
+
+/* #region Painel centrado */
+.afinador {
+    @apply flex flex-col items-center gap-5 py-4 text-center;
+}
+/* Nome da nota em destaque */
+.afinador__nota {
+    @apply text-[5rem] leading-none font-extrabold text-texto transition-colors;
+}
+.afinador__nota--afinada {
+    @apply text-sucesso;
+}
+.afinador__oitava {
+    @apply ml-1 text-titulo text-texto-3;
+}
+.afinador__sentido {
+    @apply text-subtitulo text-texto-2;
+}
+.afinador__detalhe {
+    @apply text-legenda text-texto-3 tabular-nums;
+}
+/* #endregion */
+</style>

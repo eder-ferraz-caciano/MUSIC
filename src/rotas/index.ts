@@ -11,6 +11,8 @@ const rotas: RouteRecordRaw[] = [
     { path: '/licoes/introducao', component: () => import('../modulos/licoes/introducao/IntroducaoTela.vue') },
     { path: '/licoes/acordes', component: () => import('../modulos/licoes/acordes/AcordesTela.vue') },
     { path: '/licoes/escalas', component: () => import('../modulos/licoes/escalas/EscalasTela.vue') },
+    { path: '/praticar/afinador', component: () => import('../modulos/praticar/afinador/AfinadorTela.vue') },
+    { path: '/praticar/metronomo', component: () => import('../modulos/praticar/metronomo/MetronomoTela.vue') },
 ]
 
 // #endregion
