@@ -6,7 +6,7 @@ import NavegacaoLicoes from '../componentes/NavegacaoLicoes.vue'
 import Pagina from '../../../componentes/Pagina.vue'
 import { audio } from '../../../compartilhado/audio'
 import { useProgressStore } from '../../../compartilhado/progresso.estado'
-import BotaoConcluirModulo from '../componentes/BotaoConcluirModulo.vue'
+import FechamentoLicao from '../componentes/FechamentoLicao.vue'
 import { useSequenciaNotas } from '../licoes.reproducao'
 import { chordDefinitions } from './acordes.dados'
 import AcordesAbertos from './componentes/AcordesAbertos.vue'
@@ -86,7 +86,12 @@ const concluirLicao = () => {
         </section>
         <!-- #endregion -->
 
-        <BotaoConcluirModulo rotulo="Concluir Acordes" @concluir="concluirLicao" />
+        <FechamentoLicao
+            exercicio="acordes"
+            titulo-exercicio="maior ou menor?"
+            rotulo="Concluir Acordes"
+            @concluir="concluirLicao"
+        />
     </Pagina>
 </template>
 

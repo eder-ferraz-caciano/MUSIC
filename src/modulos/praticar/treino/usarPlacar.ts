@@ -9,12 +9,12 @@ export function usarPlacar(modo: () => ModoTreino) {
     const tentativas = ref(0)
     const sequencia = ref(0)
 
-    /** Conta a resposta; erro zera a sequência. */
-    function responder(acerto: boolean) {
+    /** Conta a resposta (e o item de revisão, se houver); erro zera a sequência. */
+    function responder(acerto: boolean, item?: string) {
         tentativas.value++
         if (acerto) acertos.value++
         sequencia.value = acerto ? sequencia.value + 1 : 0
-        estatisticas.registrar(modo(), acerto, sequencia.value)
+        estatisticas.registrar(modo(), acerto, sequencia.value, item)
     }
 
     return { acertos, tentativas, sequencia, estatisticas, responder }

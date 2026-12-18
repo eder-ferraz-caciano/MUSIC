@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import BotaoConcluirModulo from '../componentes/BotaoConcluirModulo.vue'
+import FechamentoLicao from '../componentes/FechamentoLicao.vue'
 import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
@@ -112,7 +112,12 @@ const concluirLicao = () => {
         />
         <!-- #endregion -->
 
-        <BotaoConcluirModulo rotulo="Dominado! Concluir." @concluir="concluirLicao" />
+        <FechamentoLicao
+            exercicio="intervalos"
+            titulo-exercicio="intervalos pelo ouvido"
+            rotulo="Dominado! Concluir."
+            @concluir="concluirLicao"
+        />
     </Pagina>
 </template>
 

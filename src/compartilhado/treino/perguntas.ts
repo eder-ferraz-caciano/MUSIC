@@ -52,9 +52,34 @@ export const CONFIG_NIVEL_NOTAS: Record<Nivel, { notas: readonly NoteName[]; cor
 
 const mesmaNota = (a: PerguntaNota, b?: PerguntaNota) => !!b && a.corda === b.corda && a.nota === b.nota
 
-/** Gera uma pergunta diferente da anterior. */
-export function gerarPerguntaNota(nivel: Nivel, rng: Rng, anterior?: PerguntaNota): PerguntaNota {
+/** Chave de revisão do item (ex. "nota:C:5"). */
+export const chaveNota = (p: PerguntaNota): string => `nota:${p.nota}:${p.corda}`
+
+/** Converte a chave de volta em pergunta, se ela couber no nível. */
+export function perguntaDaChave(chave: string, nivel: Nivel): PerguntaNota | undefined {
+    const [tipo, nota, corda] = chave.split(':')
     const { notas, cordas } = CONFIG_NIVEL_NOTAS[nivel]
+    const p = { nota: nota as NoteName, corda: Number(corda) as StringNumber }
+    return tipo === 'nota' && notas.includes(p.nota) && cordas.includes(p.corda) ? p : undefined
+}
+
+/** Metade das vezes, devolve um item de revisão vencido (≠ anterior), se houver. */
+function escolherRevisao<T>(candidatos: readonly T[], rng: Rng, igual: (p: T) => boolean): T | undefined {
+    const livres = candidatos.filter((p) => !igual(p))
+    return livres.length && rng() < 0.5 ? sortear(livres, rng) : undefined
+}
+
+/** Gera uma pergunta diferente da anterior; `revisao` (chaves vencidas) é priorizada em ~50%. */
+export function gerarPerguntaNota(
+    nivel: Nivel,
+    rng: Rng,
+    anterior?: PerguntaNota,
+    revisao: readonly string[] = [],
+): PerguntaNota {
+    const { notas, cordas } = CONFIG_NIVEL_NOTAS[nivel]
+    const candidatos = revisao.map((c) => perguntaDaChave(c, nivel)).filter((p) => p !== undefined)
+    const revisar = escolherRevisao(candidatos, rng, (p) => mesmaNota(p, anterior))
+    if (revisar) return revisar
     for (let i = 0; i < 50; i++) {
         const p = { corda: sortear(cordas, rng), nota: sortear(notas, rng) }
         if (!mesmaNota(p, anterior)) return p
@@ -134,17 +159,25 @@ export function opcoesOuvido(modo: ModoOuvido, nivel: Nivel): OpcaoOuvido[] {
     return intervalosDoNivel(nivel).map((i) => ({ id: String(i.semitons), rotulo: i.nome }))
 }
 
-/** Gera pergunta de ouvido (base entre C3 e B3), evitando repetir a mesma resposta+base. */
+/** Chave de revisão (ex. "intervalo:7", "acorde:menor"). */
+export const chaveOuvido = (p: PerguntaOuvido): string =>
+    `${p.modo === 'intervalos' ? 'intervalo' : 'acorde'}:${p.resposta}`
+
+/** Gera pergunta de ouvido (base entre C3 e B3), evitando repetir; `revisao` é priorizada em ~50%. */
 export function gerarPerguntaOuvido(
     modo: ModoOuvido,
     nivel: Nivel,
     rng: Rng,
     anterior?: PerguntaOuvido,
+    revisao: readonly string[] = [],
 ): PerguntaOuvido {
     const opcoes = opcoesOuvido(modo, nivel)
+    const prefixo = modo === 'intervalos' ? 'intervalo:' : 'acorde:'
+    const vencidas = opcoes.filter((o) => revisao.includes(prefixo + o.id)).map((o) => o.id)
+    const revisar = escolherRevisao(vencidas, rng, (id) => id === anterior?.resposta)
     for (let i = 0; i < 50; i++) {
         const base = 48 + Math.floor(rng() * 12)
-        const resposta = sortear(opcoes, rng).id
+        const resposta = revisar ?? sortear(opcoes, rng).id
         const notas =
             modo === 'intervalos'
                 ? [base, base + Number(resposta)]

@@ -83,3 +83,22 @@ describe('perguntas de ouvido', () => {
     })
 })
 // #endregion
+
+// #region Prioridade de revisão
+describe('itens de revisão', () => {
+    it('prioriza itens vencidos em parte das perguntas, respeitando o nível', () => {
+        const rng = rngSemente(3)
+        let notas = 0
+        let ouvido = 0
+        for (let i = 0; i < 200; i++) {
+            const p = gerarPerguntaNota('iniciante', rng, undefined, ['nota:C:5', 'nota:C#:1'])
+            if (p.nota === 'C' && p.corda === 5) notas++
+            if (gerarPerguntaOuvido('intervalos', 'iniciante', rng, undefined, ['intervalo:7']).resposta === '7')
+                ouvido++
+        }
+        expect(notas).toBeGreaterThan(70)
+        expect(notas).toBeLessThan(140)
+        expect(ouvido).toBeGreaterThan(90)
+    })
+})
+// #endregion

@@ -3,6 +3,7 @@
 import { computed, ref, watch } from 'vue'
 import { audio } from '../../../../compartilhado/audio'
 import {
+    chaveOuvido,
     gerarPerguntaOuvido,
     opcoesOuvido,
     rotuloResposta,
@@ -24,9 +25,11 @@ const MODOS: readonly { id: ModoOuvido; rotulo: string }[] = [
 
 const modo = ref<ModoOuvido>('intervalos')
 const nivel = ref<Nivel>('iniciante')
-const pergunta = ref<PerguntaOuvido>(gerarPerguntaOuvido(modo.value, nivel.value, Math.random))
-const escolhida = ref<string | null>(null)
 const placar = usarPlacar(() => modo.value)
+const gerar = (anterior?: PerguntaOuvido) =>
+    gerarPerguntaOuvido(modo.value, nivel.value, Math.random, anterior, placar.estatisticas.revisaoHoje)
+const pergunta = ref<PerguntaOuvido>(gerar())
+const escolhida = ref<string | null>(null)
 const opcoes = computed(() => opcoesOuvido(modo.value, nivel.value))
 const certo = computed(() => escolhida.value === pergunta.value.resposta)
 const erro = estiloMatiz('rose')
@@ -43,7 +46,7 @@ async function ouvir() {
 }
 
 function proxima() {
-    pergunta.value = gerarPerguntaOuvido(modo.value, nivel.value, Math.random, pergunta.value)
+    pergunta.value = gerar(pergunta.value)
     escolhida.value = null
     void ouvir()
 }
@@ -51,7 +54,7 @@ function proxima() {
 function responder(id: string) {
     if (escolhida.value) return
     escolhida.value = id
-    placar.responder(id === pergunta.value.resposta)
+    placar.responder(id === pergunta.value.resposta, chaveOuvido(pergunta.value))
 }
 
 const classeOpcao = (id: string) =>
@@ -62,7 +65,7 @@ const classeOpcao = (id: string) =>
           : undefined
 
 watch([modo, nivel], () => {
-    pergunta.value = gerarPerguntaOuvido(modo.value, nivel.value, Math.random)
+    pergunta.value = gerar()
     escolhida.value = null
 })
 // #endregion
@@ -116,6 +119,8 @@ watch([modo, nivel], () => {
             :sequencia="placar.sequencia.value"
             :melhor="placar.estatisticas.dados.melhorSequencia"
             :dias-seguidos="placar.estatisticas.diasSeguidos"
+            :respostas-hoje="placar.estatisticas.respostasHoje"
+            :meta="placar.estatisticas.dados.meta"
         />
     </Cartao>
 </template>

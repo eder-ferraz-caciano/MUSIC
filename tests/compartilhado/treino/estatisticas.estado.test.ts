@@ -39,5 +39,17 @@ describe('estatísticas do treino', () => {
         })
         expect(lerEstatisticas(memoria.get(CHAVE_ESTATISTICAS) ?? null).porModo.intervalos.tentativas).toBe(1)
     })
+
+    it('conta respostas de hoje, meta e itens de revisão', () => {
+        const e = useEstatisticasTreino()
+        e.registrar('notas', false, 0, 'nota:C:5')
+        e.registrar('intervalos', true, 1, 'intervalo:7')
+        expect(e.respostasHoje).toBe(2)
+        expect(e.revisaoHoje).toEqual(['nota:C:5'])
+        e.definirMeta(30)
+        const salvo = lerEstatisticas(memoria.get(CHAVE_ESTATISTICAS) ?? null)
+        expect(salvo.meta).toBe(30)
+        expect(salvo.caixas['intervalo:7']!.caixa).toBe(2)
+    })
 })
 // #endregion

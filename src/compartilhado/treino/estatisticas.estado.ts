@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { dataLocal, marcarDia, sequenciaDiaria } from './sequencia'
+import { itensParaHoje, lerCaixas, registrarResposta, type Caixas } from './revisao'
 
 // #region Tipos e persistência
 
@@ -16,6 +17,13 @@ export interface DadosEstatisticas {
     porModo: Record<ModoTreino, Contagem>
     melhorSequencia: number
     dias: string[]
+    /** Caixas de Leitner dos itens respondidos. */
+    caixas: Caixas
+    /** Meta diária de respostas. */
+    meta: number
+    /** Respostas dadas no dia `respostasDia`. */
+    respostasHoje: number
+    respostasDia: string
 }
 
 /** Resumo para o Painel. */
@@ -24,6 +32,9 @@ export interface ResumoTreino extends Contagem {
     melhorSequencia: number
     diasSeguidos: number
 }
+
+export const META_PADRAO = 20
+export const METAS = [10, 20, 30, 50] as const
 
 export const CHAVE_ESTATISTICAS = 'music-site-treino'
 
@@ -37,6 +48,10 @@ const vazio = (): DadosEstatisticas => ({
     },
     melhorSequencia: 0,
     dias: [],
+    caixas: {},
+    meta: META_PADRAO,
+    respostasHoje: 0,
+    respostasDia: '',
 })
 
 /** Lê as estatísticas salvas, tolerando JSON inválido ou campos ausentes. */
@@ -52,6 +67,10 @@ export function lerEstatisticas(bruto: string | null): DadosEstatisticas {
         d.melhorSequencia = num(o.melhorSequencia)
         if (Array.isArray(o.dias))
             d.dias = o.dias.filter((x): x is string => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x))
+        d.caixas = lerCaixas(o.caixas)
+        d.meta = num(o.meta) || META_PADRAO
+        d.respostasHoje = num(o.respostasHoje)
+        d.respostasDia = typeof o.respostasDia === 'string' ? o.respostasDia : ''
     } catch {
         /* mantém vazio */
     }
@@ -68,18 +87,30 @@ export const useEstatisticasTreino = defineStore('estatisticas-treino', () => {
 
     const salvar = () => localStorage.setItem(CHAVE_ESTATISTICAS, JSON.stringify(dados.value))
 
-    /** Registra uma resposta e a sequência atual da sessão. */
-    function registrar(modo: ModoTreino, acerto: boolean, sequenciaAtual = 0) {
-        const c = dados.value.porModo[modo]
+    /** Registra uma resposta, a sequência da sessão e (opcional) o item para revisão espaçada. */
+    function registrar(modo: ModoTreino, acerto: boolean, sequenciaAtual = 0, item?: string) {
+        const d = dados.value
+        const c = d.porModo[modo]
         c.tentativas++
         if (acerto) c.acertos++
-        dados.value.melhorSequencia = Math.max(dados.value.melhorSequencia, sequenciaAtual)
+        d.melhorSequencia = Math.max(d.melhorSequencia, sequenciaAtual)
         hoje.value = dataLocal(new Date())
-        dados.value.dias = marcarDia(dados.value.dias, hoje.value)
+        d.dias = marcarDia(d.dias, hoje.value)
+        d.respostasHoje = d.respostasDia === hoje.value ? d.respostasHoje + 1 : 1
+        d.respostasDia = hoje.value
+        if (item) d.caixas = registrarResposta(d.caixas, item, acerto, hoje.value)
+        salvar()
+    }
+
+    /** Altera a meta diária de respostas. */
+    function definirMeta(meta: number) {
+        dados.value.meta = Math.max(1, Math.floor(meta))
         salvar()
     }
 
     const diasSeguidos = computed(() => sequenciaDiaria(dados.value.dias, hoje.value))
+    const respostasHoje = computed(() => (dados.value.respostasDia === hoje.value ? dados.value.respostasHoje : 0))
+    const revisaoHoje = computed(() => itensParaHoje(dados.value.caixas, hoje.value))
 
     const resumo = computed<ResumoTreino>(() => {
         const acertos = MODOS_TREINO.reduce((t, m) => t + dados.value.porModo[m].acertos, 0)
@@ -93,7 +124,7 @@ export const useEstatisticasTreino = defineStore('estatisticas-treino', () => {
         }
     })
 
-    return { dados, diasSeguidos, resumo, registrar }
+    return { dados, diasSeguidos, respostasHoje, revisaoHoje, resumo, registrar, definirMeta }
 })
 
 // #endregion

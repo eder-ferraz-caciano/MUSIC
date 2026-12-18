@@ -6,7 +6,10 @@ import Cartao from '../../../componentes/Cartao.vue'
 // #region Propriedades e eventos
 
 /** Área de conclusão única ao fim de cada lição (cartão em destaque + botão primário). */
-withDefaults(defineProps<{ rotulo?: string }>(), { rotulo: 'Concluir Módulo' })
+withDefaults(defineProps<{ rotulo?: string; recomendado?: boolean }>(), {
+    rotulo: 'Concluir Módulo',
+    recomendado: true,
+})
 defineEmits<{ concluir: [] }>()
 
 // #endregion
@@ -17,9 +20,15 @@ defineEmits<{ concluir: [] }>()
         <div class="conclusao-licao">
             <div class="conclusao-licao__textos">
                 <p class="conclusao-licao__titulo">Pronto para avançar?</p>
-                <p class="conclusao-licao__texto">Marque a lição como concluída e volte ao painel.</p>
+                <p class="conclusao-licao__texto">
+                    {{
+                        recomendado
+                            ? 'Marque a lição como concluída e volte ao painel.'
+                            : 'Recomendado: acerte 3 de 5 no exercício acima antes de concluir.'
+                    }}
+                </p>
             </div>
-            <Botao variante="primario" @click="$emit('concluir')">
+            <Botao :variante="recomendado ? 'primario' : 'secundario'" @click="$emit('concluir')">
                 <CheckCircle aria-hidden="true" />
                 {{ rotulo }}
             </Botao>

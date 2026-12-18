@@ -6,7 +6,7 @@ import Cartao from '../../../componentes/Cartao.vue'
 import Pagina from '../../../componentes/Pagina.vue'
 import { audio } from '../../../compartilhado/audio'
 import { useProgressStore } from '../../../compartilhado/progresso.estado'
-import BotaoConcluirModulo from '../componentes/BotaoConcluirModulo.vue'
+import FechamentoLicao from '../componentes/FechamentoLicao.vue'
 import CartaoBracoCompleto from './componentes/CartaoBracoCompleto.vue'
 import CartaoEscalaNatural from './componentes/CartaoEscalaNatural.vue'
 import NotasCromaticas from './componentes/NotasCromaticas.vue'
@@ -53,7 +53,7 @@ const concluirLicao = () => {
         <CartaoBracoCompleto />
         <CartaoEscalaNatural />
 
-        <BotaoConcluirModulo @concluir="concluirLicao" />
+        <FechamentoLicao exercicio="notas" titulo-exercicio="notas nas cordas 6 e 5" @concluir="concluirLicao" />
     </Pagina>
 </template>
 

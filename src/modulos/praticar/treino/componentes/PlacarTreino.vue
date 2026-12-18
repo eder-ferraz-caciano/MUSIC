@@ -1,33 +1,45 @@
 <script setup lang="ts">
 // #region Placar: acertos, sequência e dias seguidos
 import { Flame } from 'lucide-vue-next'
+import BarraMeta from '../../../../componentes/BarraMeta.vue'
 
-defineProps<{ acertos: number; tentativas: number; sequencia: number; melhor: number; diasSeguidos: number }>()
+defineProps<{
+    acertos: number
+    tentativas: number
+    sequencia: number
+    melhor: number
+    diasSeguidos: number
+    respostasHoje: number
+    meta: number
+}>()
 // #endregion
 </script>
 
 <template>
-    <dl class="placar">
-        <div class="placar__item">
-            <dt class="placar__rotulo">Acertos</dt>
-            <dd class="placar__valor">{{ acertos }}/{{ tentativas }}</dd>
-        </div>
-        <div class="placar__item">
-            <dt class="placar__rotulo">Sequência</dt>
-            <dd class="placar__valor">{{ sequencia }}</dd>
-        </div>
-        <div class="placar__item">
-            <dt class="placar__rotulo">Melhor</dt>
-            <dd class="placar__valor">{{ melhor }}</dd>
-        </div>
-        <div class="placar__item">
-            <dt class="placar__rotulo">Prática diária</dt>
-            <dd class="placar__valor placar__valor--fogo">
-                <Flame class="placar__icone" aria-hidden="true" />
-                {{ diasSeguidos }} {{ diasSeguidos === 1 ? 'dia' : 'dias' }}
-            </dd>
-        </div>
-    </dl>
+    <div class="placar">
+        <dl class="placar__numeros">
+            <div class="placar__item">
+                <dt class="placar__rotulo">Acertos</dt>
+                <dd class="placar__valor">{{ acertos }}/{{ tentativas }}</dd>
+            </div>
+            <div class="placar__item">
+                <dt class="placar__rotulo">Sequência</dt>
+                <dd class="placar__valor">{{ sequencia }}</dd>
+            </div>
+            <div class="placar__item">
+                <dt class="placar__rotulo">Melhor</dt>
+                <dd class="placar__valor">{{ melhor }}</dd>
+            </div>
+            <div class="placar__item">
+                <dt class="placar__rotulo">Prática diária</dt>
+                <dd class="placar__valor placar__valor--fogo">
+                    <Flame class="placar__icone" aria-hidden="true" />
+                    {{ diasSeguidos }} {{ diasSeguidos === 1 ? 'dia' : 'dias' }}
+                </dd>
+            </div>
+        </dl>
+        <BarraMeta :feitas="respostasHoje" :meta="meta" />
+    </div>
 </template>
 
 <style scoped>
@@ -35,6 +47,9 @@ defineProps<{ acertos: number; tentativas: number; sequencia: number; melhor: nu
 
 /* #region Grade de 4 números (2 colunas no celular) */
 .placar {
+    @apply flex flex-col gap-3;
+}
+.placar__numeros {
     @apply grid grid-cols-2 gap-3 sm:grid-cols-4;
 }
 .placar__item {

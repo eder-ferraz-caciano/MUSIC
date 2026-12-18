@@ -5,6 +5,7 @@ import { audio } from '../../../../compartilhado/audio'
 import { noteNameAt, type StringNumber } from '../../../../compartilhado/teoria'
 import {
     CASA_MAXIMA,
+    chaveNota,
     gerarPerguntaNota,
     nomeCompleto,
     notaCientifica,
@@ -22,17 +23,19 @@ import type { NotaBraco, SelecaoCasa } from '../../../../componentes/BracoGuitar
 import { usarPlacar } from '../usarPlacar'
 
 const nivel = ref<Nivel>('iniciante')
-const pergunta = ref<PerguntaNota>(gerarPerguntaNota(nivel.value, Math.random))
+const placar = usarPlacar(() => 'notas')
+const pergunta = ref<PerguntaNota>(
+    gerarPerguntaNota(nivel.value, Math.random, undefined, placar.estatisticas.revisaoHoje),
+)
 const marcas = ref<NotaBraco[]>([])
 const feedback = ref('')
 const resolvida = ref(false)
-const placar = usarPlacar(() => 'notas')
 let espera: ReturnType<typeof setTimeout> | undefined
 
 /** Passa para a próxima pergunta, sem repetir a atual. */
 function proxima() {
     clearTimeout(espera)
-    pergunta.value = gerarPerguntaNota(nivel.value, Math.random, pergunta.value)
+    pergunta.value = gerarPerguntaNota(nivel.value, Math.random, pergunta.value, placar.estatisticas.revisaoHoje)
     marcas.value = []
     feedback.value = ''
     resolvida.value = false
@@ -52,7 +55,7 @@ async function escolher({ string: corda, fret: casa }: SelecaoCasa) {
     const p = pergunta.value
     const acerto = corda === p.corda && verificarNota(p, casa)
     resolvida.value = true
-    placar.responder(acerto)
+    placar.responder(acerto, chaveNota(p))
     await audio.init()
     if (acerto) {
         audio.playNote(notaCientifica(corda, casa))
@@ -96,6 +99,8 @@ onBeforeUnmount(() => clearTimeout(espera))
             :sequencia="placar.sequencia.value"
             :melhor="placar.estatisticas.dados.melhorSequencia"
             :dias-seguidos="placar.estatisticas.diasSeguidos"
+            :respostas-hoje="placar.estatisticas.respostasHoje"
+            :meta="placar.estatisticas.dados.meta"
         />
     </Cartao>
 </template>
