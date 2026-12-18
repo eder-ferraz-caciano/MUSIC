@@ -1,0 +1,51 @@
+import type { IdBatida } from '../../compartilhado/batidas'
+
+// #region Tipos de domínio das músicas
+
+/** Acordes permitidos no repertório inicial (ids do dicionário). */
+export type ChordId = 'Em' | 'Am' | 'G' | 'C' | 'D' | 'E' | 'A' | 'Dm'
+
+export type OrigemMusica =
+    | 'Domínio público — folclore brasileiro'
+    | 'Domínio público — tradicional norte-americano'
+    | 'Domínio público — hino (1779)'
+    | 'Domínio público — Stephen Foster (1848)'
+    | 'Composição original do Master Strings'
+
+export type NivelMusica = 1 | 2 | 3
+
+/** Um compasso da cifra: acorde que soa e trecho de letra (opcional). */
+export interface CompassoMusica {
+    acorde: ChordId
+    letra?: string
+}
+
+export interface LinhaMusica {
+    compassos: CompassoMusica[]
+}
+
+export interface SecaoMusica {
+    nome: string
+    linhas: LinhaMusica[]
+}
+
+export interface Musica {
+    id: string
+    titulo: string
+    origem: OrigemMusica
+    nivel: NivelMusica
+    bpm: number
+    compasso: 3 | 4
+    batida: IdBatida
+    acordes: ChordId[]
+    secoes: SecaoMusica[]
+}
+
+/** Compasso "achatado" para o player: posição global e de onde veio. */
+export interface CompassoPlano extends CompassoMusica {
+    indice: number
+    secao: number
+    linha: number
+}
+
+// #endregion

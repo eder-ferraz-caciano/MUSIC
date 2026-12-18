@@ -1,0 +1,78 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
+import { chordById } from '../../dicionario/dados/acordes'
+import type { ChordId } from '../musicas.tipos'
+
+// #region Acorde atual em destaque + próximo em prévia
+const props = defineProps<{
+    atual: ChordId
+    proximo: ChordId | null
+    /** Tempos restantes da contagem (0 = já tocando). */
+    contagem: number
+    tempoNoCompasso: number
+    tempos: number
+}>()
+const preferencias = usePreferencias()
+const acorde = computed(() => chordById[props.atual])
+// #endregion
+</script>
+
+<template>
+    <section class="painel-acorde" aria-live="polite">
+        <div class="painel-acorde__textos">
+            <p class="painel-acorde__rotulo">{{ contagem > 0 ? `Prepare-se… ${contagem}` : 'Agora' }}</p>
+            <p class="painel-acorde__nome">{{ preferencias.rotulo(atual) }}</p>
+            <ol class="painel-acorde__tempos" aria-hidden="true">
+                <li
+                    v-for="t in tempos"
+                    :key="t"
+                    class="painel-acorde__tempo"
+                    :class="{ 'painel-acorde__tempo--ativo': t - 1 === tempoNoCompasso }"
+                />
+            </ol>
+            <p class="painel-acorde__proximo">
+                Próximo: <strong>{{ proximo ? preferencias.rotulo(proximo) : 'fim' }}</strong>
+            </p>
+        </div>
+        <DiagramaAcorde v-if="acorde" class="painel-acorde__diagrama" :chord="acorde" size="sm" playing />
+    </section>
+</template>
+
+<style scoped>
+@reference "../../../estilos/principal.css";
+
+/* #region Bloco de destaque (holofote âmbar no que soa agora) */
+.painel-acorde {
+    @apply flex items-center justify-between gap-4 rounded-painel border border-borda bg-superficie-1 p-4 sm:p-6;
+}
+.painel-acorde__textos {
+    @apply flex flex-col gap-1;
+}
+.painel-acorde__rotulo {
+    @apply text-sobretitulo text-texto-3 uppercase tracking-wider;
+}
+.painel-acorde__nome {
+    @apply text-6xl leading-none font-bold text-destaque sm:text-7xl;
+}
+.painel-acorde__proximo {
+    @apply text-legenda text-texto-2;
+}
+.painel-acorde__diagrama {
+    @apply w-24 shrink-0 sm:w-32;
+}
+/* #endregion */
+
+/* #region Pontos dos tempos do compasso */
+.painel-acorde__tempos {
+    @apply my-1 flex gap-1.5;
+}
+.painel-acorde__tempo {
+    @apply h-2 w-6 rounded-full bg-superficie-3;
+}
+.painel-acorde__tempo--ativo {
+    @apply bg-destaque;
+}
+/* #endregion */
+</style>

@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useProgressStore } from '../compartilhado/progresso.estado'
-import { BookOpen, Dumbbell, GraduationCap, LayoutDashboard } from 'lucide-vue-next'
+import { BookOpen, Dumbbell, GraduationCap, LayoutDashboard, Music } from 'lucide-vue-next'
 import MenuAjustes from './MenuAjustes.vue'
 
 const roteador = useRouter()
@@ -13,6 +13,7 @@ const progresso = useProgressStore()
 // `secao`: prefixo de rota que mantém o item ativo (ex.: qualquer lição)
 const ITENS = [
     { rotulo: 'Início', rota: '/painel', secao: '/painel', icone: LayoutDashboard },
+    { rotulo: 'Músicas', rota: '/musicas', secao: '/musicas', icone: Music },
     { rotulo: 'Dicionário', rota: '/dicionario', secao: '/dicionario', icone: BookOpen },
     { rotulo: 'Lições', rota: '/licoes/introducao', secao: '/licoes', icone: GraduationCap },
     { rotulo: 'Praticar', rota: '/praticar/treino', secao: '/praticar', icone: Dumbbell },
@@ -105,7 +106,7 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
 
 /* #region Navegação: em linha no desktop, barra inferior no celular */
 .menu-topo__nav {
-    @apply fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-borda bg-fundo/90 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl md:static md:flex md:gap-1 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none;
+    @apply fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-borda bg-fundo/90 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl md:static md:flex md:gap-1 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none;
 }
 .menu-topo__link {
     @apply transicao flex flex-col items-center gap-1 rounded-controle px-1 py-1.5 text-legenda font-medium text-texto-3 hover:text-texto md:h-9 md:flex-row md:gap-2 md:px-3 md:py-0 md:text-sm md:hover:bg-superficie-2;
