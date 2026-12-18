@@ -1,4 +1,4 @@
-import type { FretPosition, FretTone } from '../compartilhado/teoria'
+import type { FretPosition, FretTone, StringNumber } from '../compartilhado/teoria'
 import type { Matiz } from '../compartilhado/tema/matizes'
 
 // #region Contrato das notas desenhadas no braço
@@ -37,5 +37,15 @@ export const pintarTons = (tons: FretTone[], r: RegraEstilo): NotaBraco[] =>
         const estilo = especial ? especial.estilo : t.interval === 0 ? r.raiz : terca && r.terca ? r.terca : r.outras
         return { string: t.string, fret: t.fret, label: t.name, ...estilo }
     })
+
+// #endregion
+
+// #region Seleção de casa (modo selecionável)
+
+/** Casa escolhida pelo usuário no braço (0 = corda solta). */
+export interface SelecaoCasa {
+    string: StringNumber
+    fret: number
+}
 
 // #endregion

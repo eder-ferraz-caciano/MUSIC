@@ -4,6 +4,7 @@ import { onBeforeUnmount, ref, watch } from 'vue'
 import { audio } from '../../../../compartilhado/audio'
 import { noteNameAt, type StringNumber } from '../../../../compartilhado/teoria'
 import {
+    CASA_MAXIMA,
     gerarPerguntaNota,
     nomeCompleto,
     notaCientifica,
@@ -16,12 +17,13 @@ import Cartao from '../../../../componentes/Cartao.vue'
 import Botao from '../../../../componentes/Botao.vue'
 import SeletorNivel from './SeletorNivel.vue'
 import PlacarTreino from './PlacarTreino.vue'
-import BracoClicavel, { type MarcaCasa } from './BracoClicavel.vue'
+import BracoGuitarra from '../../../../componentes/BracoGuitarra.vue'
+import type { NotaBraco, SelecaoCasa } from '../../../../componentes/BracoGuitarra.tipos'
 import { usarPlacar } from '../usarPlacar'
 
 const nivel = ref<Nivel>('iniciante')
 const pergunta = ref<PerguntaNota>(gerarPerguntaNota(nivel.value, Math.random))
-const marcas = ref<MarcaCasa[]>([])
+const marcas = ref<NotaBraco[]>([])
 const feedback = ref('')
 const resolvida = ref(false)
 const placar = usarPlacar(() => 'notas')
@@ -36,7 +38,16 @@ function proxima() {
     resolvida.value = false
 }
 
-async function escolher(corda: StringNumber, casa: number) {
+/** Feedback no braço: clicada errada em rose, correta em verde (sucesso). */
+const marca = (corda: StringNumber, casa: number, tipo: 'certo' | 'errado' | 'revelado'): NotaBraco => ({
+    string: corda,
+    fret: casa,
+    label: noteNameAt(corda, casa) ?? '',
+    matiz: tipo === 'errado' ? 'rose' : 'emerald',
+    enfase: tipo === 'revelado' ? 'especial' : 'raiz',
+})
+
+async function escolher({ string: corda, fret: casa }: SelecaoCasa) {
     if (resolvida.value) return
     const p = pergunta.value
     const acerto = corda === p.corda && verificarNota(p, casa)
@@ -45,17 +56,14 @@ async function escolher(corda: StringNumber, casa: number) {
     await audio.init()
     if (acerto) {
         audio.playNote(notaCientifica(corda, casa))
-        marcas.value = [{ corda, casa, tipo: 'certo' }]
+        marcas.value = [marca(corda, casa, 'certo')]
         feedback.value = `Isso! ${nomeCompleto(p.nota)} na casa ${casa}.`
         espera = setTimeout(proxima, 900)
         return
     }
     const certas = posicoesCorretas(p)
     audio.playNote(notaCientifica(p.corda, certas[0]!))
-    marcas.value = [
-        { corda, casa, tipo: 'errado' },
-        ...certas.map((c) => ({ corda: p.corda, casa: c, tipo: 'revelado' as const })),
-    ]
+    marcas.value = [marca(corda, casa, 'errado'), ...certas.map((c) => marca(p.corda, c, 'revelado'))]
     const clicada = noteNameAt(corda, casa)
     feedback.value = `Você clicou em ${clicada ? nomeCompleto(clicada) : '?'} (corda ${corda}). O ${nomeCompleto(p.nota)} fica na casa ${certas.join(' e ')}.`
 }
@@ -71,7 +79,13 @@ onBeforeUnmount(() => clearTimeout(espera))
         <p class="quiz-braco__pergunta" aria-live="polite">
             Encontre o {{ nomeCompleto(pergunta.nota) }} na {{ pergunta.corda }}ª corda
         </p>
-        <BracoClicavel :marcas="marcas" :destaque="pergunta.corda" :bloqueado="resolvida" @escolher="escolher" />
+        <BracoGuitarra
+            :frets="CASA_MAXIMA"
+            :active-notes="marcas"
+            selecionavel
+            :desabilitado="resolvida"
+            @selecionar="escolher"
+        />
         <div class="quiz-braco__rodape">
             <p class="quiz-braco__feedback" role="status">{{ feedback }}</p>
             <Botao v-if="resolvida" variante="primario" @click="proxima">Próxima</Botao>

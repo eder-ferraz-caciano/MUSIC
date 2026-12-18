@@ -1,0 +1,73 @@
+<script setup lang="ts">
+// #region Preferências: mão (canhoto) e notação dos nomes de nota
+import { usePreferencias, type Notacao } from '../compartilhado/preferencias.estado'
+
+const preferencias = usePreferencias()
+const NOTACOES: readonly { valor: Notacao; rotulo: string }[] = [
+    { valor: 'letras', rotulo: 'C D E' },
+    { valor: 'solfejo', rotulo: 'Dó Ré Mi' },
+]
+// #endregion
+</script>
+
+<template>
+    <div class="opcoes-preferencias">
+        <p class="opcoes-preferencias__titulo">Preferências</p>
+
+        <!-- #region Canhoto -->
+        <label class="opcoes-preferencias__linha">
+            <span>Modo canhoto</span>
+            <input v-model="preferencias.canhoto" type="checkbox" class="opcoes-preferencias__caixa" />
+        </label>
+        <!-- #endregion -->
+
+        <!-- #region Notação -->
+        <div class="opcoes-preferencias__grupo" role="radiogroup" aria-label="Notação das notas">
+            <button
+                v-for="n in NOTACOES"
+                :key="n.valor"
+                type="button"
+                role="radio"
+                class="opcoes-preferencias__notacao"
+                :class="{ 'opcoes-preferencias__notacao--ativa': preferencias.notacao === n.valor }"
+                :aria-checked="preferencias.notacao === n.valor"
+                @click="preferencias.notacao = n.valor"
+            >
+                {{ n.rotulo }}
+            </button>
+        </div>
+        <!-- #endregion -->
+    </div>
+</template>
+
+<style scoped>
+@reference "../estilos/principal.css";
+
+/* #region Seção de preferências no popover de ajustes */
+.opcoes-preferencias {
+    @apply mt-1 flex flex-col gap-1 border-t border-borda pt-2;
+}
+.opcoes-preferencias__titulo {
+    @apply px-2 pt-1 pb-1.5 text-sobretitulo text-texto-3 uppercase;
+}
+.opcoes-preferencias__linha {
+    @apply flex h-9 cursor-pointer items-center justify-between rounded-controle px-2.5 text-legenda font-semibold text-texto-2 hover:bg-superficie-3;
+}
+.opcoes-preferencias__caixa {
+    @apply size-4 accent-marca;
+}
+/* #endregion */
+
+/* #region Alternância de notação */
+.opcoes-preferencias__grupo {
+    @apply grid grid-cols-2 gap-1 px-1;
+}
+.opcoes-preferencias__notacao {
+    @apply transicao h-9 rounded-controle border border-borda text-legenda font-semibold text-texto-2 hover:bg-superficie-3;
+}
+.opcoes-preferencias__notacao--ativa,
+.opcoes-preferencias__notacao--ativa:hover {
+    @apply border-marca/60 bg-marca/15 text-marca-clara;
+}
+/* #endregion */
+</style>

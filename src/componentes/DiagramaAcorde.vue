@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { DictChord, NoteRole } from '../modulos/dicionario/dados/acordes'
+import { usePreferencias } from '../compartilhado/preferencias.estado'
 
 const props = defineProps<{
     chord: DictChord
@@ -8,6 +9,7 @@ const props = defineProps<{
     selected?: boolean
     size?: 'sm' | 'md'
 }>()
+const preferencias = usePreferencias()
 
 // #region Geometria do diagrama (unidades do viewBox)
 const FRETS = 4
@@ -21,8 +23,8 @@ const GRID_H = H - PAD_TOP - PAD_BOT
 // #endregion
 
 // #region Conversão corda/casa -> coordenadas
-// X de uma corda (1 = mi agudo, à direita)
-const stringX = (s: number) => PAD_X + ((6 - s) / 5) * (W - 2 * PAD_X)
+// X de uma corda (1 = mi agudo, à direita; no modo canhoto, à esquerda — textos não espelham)
+const stringX = (s: number) => PAD_X + ((preferencias.canhoto ? s - 1 : 6 - s) / 5) * (W - 2 * PAD_X)
 // Y de um traste
 const fretY = (f: number) => PAD_TOP + (f / FRETS) * GRID_H
 // Y do centro de uma bolinha dentro da casa
@@ -34,6 +36,9 @@ const relFret = (abs: number) => abs - props.chord.baseFret + 1
 // #endregion
 
 // #region Notas do acorde
+// Nome na notação preferida (C ou Dó)
+const nome = computed(() => preferencias.rotulo(props.chord.name))
+
 // Notas pressionadas (casa > 0)
 const fingeredNotes = computed(() => props.chord.positions.filter((p) => p.fret > 0))
 // Cordas soltas (casa 0)
@@ -64,10 +69,10 @@ const roleFill: Record<NoteRole, string> = {
             'diagrama-acorde--tocando': playing,
             'diagrama-acorde--selecionado': selected && !playing,
         }"
-        :aria-label="`Acorde ${chord.name}`"
+        :aria-label="`Acorde ${nome}`"
         :aria-pressed="selected"
     >
-        <div class="diagrama-acorde__nome">{{ chord.name }}</div>
+        <div class="diagrama-acorde__nome">{{ nome }}</div>
 
         <svg
             :viewBox="`0 0 ${W} ${H}`"
@@ -160,9 +165,9 @@ const roleFill: Record<NoteRole, string> = {
             <!-- Barre indicator -->
             <rect
                 v-if="chord.barre"
-                :x="stringX(chord.barre.fromString) - 7"
+                :x="Math.min(stringX(chord.barre.fromString), stringX(chord.barre.toString)) - 7"
                 :y="dotY(relFret(chord.barre.fret)) - 5.5"
-                :width="stringX(chord.barre.toString) - stringX(chord.barre.fromString) + 14"
+                :width="Math.abs(stringX(chord.barre.toString) - stringX(chord.barre.fromString)) + 14"
                 height="11"
                 rx="5.5"
                 :fill="roleFill[chord.barre.role ?? 'root']"

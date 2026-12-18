@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useProgressStore } from '../compartilhado/progresso.estado'
 import { BookOpen, Dumbbell, GraduationCap, LayoutDashboard } from 'lucide-vue-next'
-import SeletorTimbre from './SeletorTimbre.vue'
+import MenuAjustes from './MenuAjustes.vue'
 
 const roteador = useRouter()
 const rota = useRoute()
@@ -59,7 +59,7 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
             </nav>
 
             <div class="menu-topo__lado">
-                <SeletorTimbre />
+                <MenuAjustes />
                 <div v-if="progresso.userName" class="menu-topo__usuario">
                     <span class="menu-topo__usuario-nome">{{ progresso.userName }}</span>
                     <span class="menu-topo__avatar" aria-hidden="true">{{ inicialUsuario }}</span>
