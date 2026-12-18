@@ -75,3 +75,19 @@ Objetivo: sair de "dicionário bonito" para um **app de aprendizado** — o alun
 ## Ordem de execução
 
 Entregas 1 → 2 → 3, depois validação com o usuário antes de seguir para 4–6.
+
+---
+
+# Fase 3 — Aprender tocando (branch `feat/aprender-tocando`)
+
+Objetivo: um adolescente iniciante **toca a primeira música em 7 dias**, não só consulta teoria.
+
+| Entrega                                           | Impacto | Esforço | Notas                                                                                                                                                                                        |
+| ------------------------------------------------- | ------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7. Músicas com cifra sincronizada (`/musicas`)    | Alto    | Médio   | Repertório só de domínio público ou composições próprias; acorde atual + próximo, metrônomo, batida sugerida, 50/75/100%, loop de trecho, rolagem automática, mini-diagrama                  |
+| 8. Reconhecimento de acorde pelo microfone (beta) | Alto    | Alto    | FFT → cromagrama → comparação com modelos; "Toque um G" (acerto + notas faltando) e modo música que avança ao acertar; testado com sinais sintéticos                                         |
+| 9. Trilha de iniciante gamificada (Painel)        | Alto    | Médio   | 7 dias de 5–10 min: postura/afinação, Em-Am-G-C-D, troca cronometrada com recorde, batidas guiadas, primeira música; XP, níveis, conquistas, sequência, "você já sabe N acordes e M músicas" |
+| 10. Animações didáticas                           | Médio   | Baixo   | Dedos entrando no acorde em ordem com número; mão direita (↓↑) no tempo; respeita `prefers-reduced-motion`                                                                                   |
+
+Riscos: precisão do reconhecimento com violão real e ruído (por isso "beta" e tolerância calibrada); latência do microfone em celulares.
+
