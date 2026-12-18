@@ -57,9 +57,21 @@ const T3: EstiloNota = { matiz: 'sky', enfase: 'normal' }
 const N5: EstiloNota = { matiz: 'zinc', enfase: 'normal' }
 const S7: EstiloNota = { matiz: 'amber', enfase: 'especial' }
 
-// CAGED shape ranges for each root:
-// The idea: for a given root, each CAGED shape occupies a region of frets.
-// We generate chord tones within that region across all 6 strings.
+// #region CAGED: cada forma é o acorde aberto (C, A, G, E, D) deslocado até a tônica
+// O deslocamento é a "casa do capo" da forma: (tônica − tônica da forma aberta) mod 12.
+
+/** Formas abertas: tônica da forma e quantas casas ela ocupa a partir da pestana. */
+const FORMAS_CAGED = [
+    { letra: 'C', raiz: C, extensao: 3, desc: 'Formato de Dó: tônica na 5ª corda com o dedo anelar.' },
+    { letra: 'A', raiz: A, extensao: 2, desc: 'Formato de Lá: tônica na 5ª corda sob a pestana.' },
+    { letra: 'G', raiz: G, extensao: 3, desc: 'Formato de Sol: tônica na 6ª e na 1ª corda, posição ampla.' },
+    { letra: 'E', raiz: E, extensao: 2, desc: 'Formato de Mi: pestana com tônica na 6ª corda.' },
+    { letra: 'D', raiz: D, extensao: 3, desc: 'Formato de Ré: tônica na 4ª corda, notas agudas.' },
+] as const
+
+/** Casa onde fica a "pestana" de uma forma CAGED para a tônica pedida (0–11). */
+export const casaDaFormaCaged = (raiz: number, raizDaForma: number): number => (((raiz - raizDaForma) % 12) + 12) % 12
+
 function cagedShapes(
     root: number,
     intervals: Intervals,
@@ -68,51 +80,21 @@ function cagedShapes(
     noteClr: EstiloNota,
     specials?: { interval: number; estilo: EstiloNota }[],
 ): ChordShape[] {
-    // Find root positions on 6th string
-    const rootFret6 = root >= 4 ? root - 4 : root - 4 + 12
-    // CAGED positions: E shape (root on 6th), A shape (root on 5th), C shape, D shape, G shape
-    const rootFret5 = root >= 9 ? root - 9 : root - 9 + 12
-
-    const shapes: { name: string; range: [number, number]; desc: string }[] = [
-        {
-            name: `Shape E (Casa ${rootFret6})`,
-            range: [Math.max(0, rootFret6 - 1), rootFret6 + 3],
-            desc: `Pestana com formato de Mi na casa ${rootFret6}.`,
-        },
-        {
-            name: `Shape A (Casa ${rootFret5})`,
-            range: [Math.max(0, rootFret5 - 1), rootFret5 + 3],
-            desc: `Formato de Lá com raiz na 5ª corda, casa ${rootFret5}.`,
-        },
-        {
-            name: `Shape C (Casa ${(rootFret5 + 3) % 15})`,
-            range: [(rootFret5 + 2) % 15, (rootFret5 + 6) % 15],
-            desc: `Formato de Dó, posição intermediária.`,
-        },
-        {
-            name: `Shape D (Casa ${(rootFret6 + 5) % 15})`,
-            range: [(rootFret6 + 4) % 15, (rootFret6 + 8) % 15],
-            desc: `Formato de Ré, notas agudas.`,
-        },
-        {
-            name: `Shape G (Casa ${(rootFret6 + 7) % 15})`,
-            range: [(rootFret6 + 6) % 15, (rootFret6 + 10) % 15],
-            desc: `Formato de Sol, posição ampla.`,
-        },
-    ]
-
-    return shapes
-        .map((s) => {
-            // Handle wrap-around (e.g., range[0] > range[1])
-            const r: [number, number] = s.range[0] <= s.range[1] ? s.range : [s.range[0], s.range[1] + 12]
-            return {
-                name: s.name,
-                desc: s.desc,
-                notes: gen(root, intervals, r, rootClr, thirdClr, noteClr, specials),
-            }
-        })
-        .filter((s) => s.notes.length >= 3) // Only include shapes with at least 3 notes
+    return FORMAS_CAGED.map((f) => {
+        const casa = casaDaFormaCaged(root, f.raiz)
+        return {
+            casa,
+            name: `Shape ${f.letra} (${casa === 0 ? 'aberto' : `Casa ${casa}`})`,
+            desc: casa === 0 ? `${f.desc} Aqui é o próprio acorde aberto.` : `${f.desc} Pestana na casa ${casa}.`,
+            notes: gen(root, intervals, [casa, casa + f.extensao], rootClr, thirdClr, noteClr, specials),
+        }
+    })
+        .filter((s) => s.notes.length >= 3)
+        .sort((x, y) => x.casa - y.casa)
+        .map(({ name, desc, notes }) => ({ name, desc, notes }))
 }
+
+// #endregion
 
 // ── Open Chord Definitions (hardcoded fingerings) ────────
 // Notes: {string, fret} where fret=0 means open string, fret=-1 means muted (not shown)
