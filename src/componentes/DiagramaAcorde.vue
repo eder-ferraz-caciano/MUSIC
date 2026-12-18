@@ -1,13 +1,19 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import type { DictChord, NoteRole } from '../modulos/dicionario/dados/acordes'
+import { computed, toRef } from 'vue'
+import type { DictChord } from '../modulos/dicionario/dados/acordes'
 import { usePreferencias } from '../compartilhado/preferencias.estado'
+import { usarAnimacaoDedos } from './animacaoDedos'
+import DiagramaAcordeDedos from './DiagramaAcordeDedos.vue'
 
 const props = defineProps<{
     chord: DictChord
     playing?: boolean
     selected?: boolean
     size?: 'sm' | 'md'
+    /** Anima os dedos entrando na ordem de dedilhado. */
+    animarDedos?: boolean
+    /** Mudar o valor reinicia a animação. */
+    chave?: number | string
 }>()
 const preferencias = usePreferencias()
 
@@ -37,27 +43,17 @@ const relFret = (abs: number) => abs - props.chord.baseFret + 1
 
 // #endregion
 
-// #region Notas do acorde
+// #region Nome e animação dos dedos
 // Nome na notação preferida (C ou Dó)
 const nome = computed(() => preferencias.rotulo(props.chord.name))
 
-// Notas pressionadas (casa > 0)
-const fingeredNotes = computed(() => props.chord.positions.filter((p) => p.fret > 0))
-// Cordas soltas (casa 0)
-const openStrings = computed(
-    () => new Set<number>(props.chord.positions.filter((p) => p.fret === 0).map((p) => p.string)),
+// Dedos entrando um a um (reinicia ao mudar `chave`)
+const { passos, passo, iniciar } = usarAnimacaoDedos(
+    toRef(props, 'chord'),
+    toRef(props, 'animarDedos'),
+    toRef(props, 'chave'),
 )
-
-// Cor de cada função harmônica
-const roleFill: Record<NoteRole, string> = {
-    root: '#8b5cf6', // marca (violet-500)
-    third: '#38bdf8', // sky-400
-    fifth: '#71717a', // zinc-500
-    seventh: '#fbbf24', // amber-400
-    tension: '#f472b6', // pink-400
-    ninth: '#a78bfa', // violet-400
-}
-
+defineExpose({ reiniciarDedos: iniciar })
 // #endregion
 </script>
 
@@ -99,34 +95,6 @@ const roleFill: Record<NoteRole, string> = {
                 </text>
             </g>
 
-            <!-- Top markers (X for muted, O for open) -->
-            <g>
-                <template v-for="s in 6" :key="'top-' + s">
-                    <text
-                        v-if="chord.mutedStrings.includes(s)"
-                        :x="stringX(s)"
-                        :y="PAD_TOP - 14"
-                        text-anchor="middle"
-                        font-size="11"
-                        font-weight="700"
-                        fill="currentColor"
-                        class="diagrama-acorde__abafada"
-                    >
-                        ×
-                    </text>
-                    <circle
-                        v-else-if="openStrings.has(s)"
-                        :cx="stringX(s)"
-                        :cy="PAD_TOP - 17"
-                        r="3.5"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.3"
-                        class="diagrama-acorde__solta"
-                    />
-                </template>
-            </g>
-
             <!-- Nut (thick if fret 1 shown) -->
             <line
                 :x1="PAD_X - 0.5"
@@ -164,18 +132,6 @@ const roleFill: Record<NoteRole, string> = {
                 class="diagrama-acorde__corda"
             />
 
-            <!-- Barre indicator -->
-            <rect
-                v-if="chord.barre"
-                :x="Math.min(stringX(chord.barre.fromString), stringX(chord.barre.toString)) - 7"
-                :y="dotY(relFret(chord.barre.fret)) - 5.5"
-                :width="Math.abs(stringX(chord.barre.toString) - stringX(chord.barre.fromString)) + 14"
-                height="11"
-                rx="5.5"
-                :fill="roleFill[chord.barre.role ?? 'root']"
-                opacity="0.85"
-            />
-
             <!-- Fret number (baseFret > 1) -->
             <text
                 v-if="chord.baseFret > 1"
@@ -190,28 +146,14 @@ const roleFill: Record<NoteRole, string> = {
                 {{ chord.baseFret }}fr
             </text>
 
-            <!-- Finger dots -->
-            <g v-for="(p, i) in fingeredNotes" :key="'dot-' + i">
-                <circle
-                    :cx="stringX(p.string)"
-                    :cy="dotY(relFret(p.fret))"
-                    r="7.5"
-                    :fill="roleFill[p.role]"
-                    stroke="rgba(0,0,0,0.4)"
-                    stroke-width="0.6"
-                />
-                <text
-                    v-if="p.finger"
-                    :x="stringX(p.string)"
-                    :y="dotY(relFret(p.fret)) + 3.4"
-                    text-anchor="middle"
-                    font-size="9"
-                    font-weight="800"
-                    fill="white"
-                >
-                    {{ p.finger }}
-                </text>
-            </g>
+            <DiagramaAcordeDedos
+                :chord="chord"
+                :corda-x="stringX"
+                :casa-y="(f: number) => dotY(relFret(f))"
+                :topo="PAD_TOP"
+                :passos="passos"
+                :passo="passo"
+            />
         </svg>
     </button>
     <!-- #endregion -->
@@ -244,14 +186,12 @@ const roleFill: Record<NoteRole, string> = {
 
 /* #region Cores do desenho (via currentColor) */
 .diagrama-acorde__svg,
-.diagrama-acorde__numero-corda,
-.diagrama-acorde__solta {
+.diagrama-acorde__numero-corda {
     @apply text-texto-3;
 }
 .diagrama-acorde__svg {
     @apply w-full;
 }
-.diagrama-acorde__abafada,
 .diagrama-acorde__corda {
     @apply text-texto-3/60;
 }

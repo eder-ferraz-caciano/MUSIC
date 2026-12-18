@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { Lightbulb, ListPlus, Minus, Play, Plus } from 'lucide-vue-next'
+import { Hand, Lightbulb, ListPlus, Minus, Play, Plus } from 'lucide-vue-next'
 import Botao from '../../../componentes/Botao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
 import EtiquetaCategoria from '../../../componentes/EtiquetaCategoria.vue'
@@ -35,6 +35,10 @@ const adicionar = () => {
     adicionado.value = true
 }
 watch(acordeSelecionado, () => (adicionado.value = false))
+
+/** "Ver dedos": cada clique reinicia a animação dos dedos no diagrama. */
+const chaveDedos = ref(0)
+watch(acordeSelecionado, () => (chaveDedos.value = 0))
 // #endregion
 </script>
 
@@ -48,7 +52,12 @@ watch(acordeSelecionado, () => (adicionado.value = false))
             <div class="painel-acorde__corpo">
                 <!-- #region Diagrama com o shape original + capo -->
                 <div class="painel-acorde__diagrama">
-                    <DiagramaAcorde :chord="acordeSelecionado" size="md" />
+                    <DiagramaAcorde
+                        :chord="acordeSelecionado"
+                        size="md"
+                        :animar-dedos="chaveDedos > 0"
+                        :chave="chaveDedos"
+                    />
                     <!-- Linha sempre presente (só some visualmente) para os controles não pularem -->
                     <p class="painel-acorde__capo" :class="{ 'painel-acorde__capo--oculto': capo === 0 }">
                         Capo · Casa {{ capo || 1 }}
@@ -99,6 +108,10 @@ watch(acordeSelecionado, () => (adicionado.value = false))
                     <Botao variante="primario" tamanho="sm" @click="tocar">
                         <Play fill="currentColor" aria-hidden="true" />
                         Tocar
+                    </Botao>
+                    <Botao tamanho="sm" aria-label="Ver dedos entrando no acorde" @click="chaveDedos++">
+                        <Hand aria-hidden="true" />
+                        Ver dedos
                     </Botao>
                     <Botao tamanho="sm" @click="adicionar">
                         <ListPlus aria-hidden="true" />
