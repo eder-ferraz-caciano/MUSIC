@@ -6,7 +6,7 @@ import CabecalhoPagina from '../../componentes/CabecalhoPagina.vue'
 import Pagina from '../../componentes/Pagina.vue'
 import AbaAcordes from './componentes/AbaAcordes.vue'
 import AbaProgressoes from './componentes/AbaProgressoes.vue'
-import BarraRitmo from './componentes/BarraRitmo.vue'
+import ComoTocar from './componentes/ComoTocar.vue'
 import { proverEstadoDicionario } from './dicionario.estado'
 import type { Aba } from './dicionario.tipos'
 
@@ -26,16 +26,13 @@ watch(aba, parar)
 
 <template>
     <Pagina largura="ampla">
-        <template #barras>
-            <BarraRitmo />
-        </template>
-
         <CabecalhoPagina
             sobretitulo="Referência"
             titulo="Dicionário"
-            descricao="Toque qualquer acorde ou progressão para ouvir. Escolha o ritmo e o andamento na barra acima."
+            descricao="Toque qualquer acorde ou progressão para ouvir. Em “Como tocar” você escolhe o ataque e o andamento."
         >
             <template #acoes>
+                <ComoTocar />
                 <Abas v-model="aba" :itens="ABAS" rotulo-grupo="Seções do dicionário" />
             </template>
         </CabecalhoPagina>

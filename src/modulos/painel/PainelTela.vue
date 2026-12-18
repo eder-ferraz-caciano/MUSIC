@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { BookOpen, CheckCircle, Circle, PlayCircle } from 'lucide-vue-next'
+import { Activity, BookOpen, CheckCircle, Circle, Dumbbell, Gauge, PlayCircle, Target } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import Botao from '../../componentes/Botao.vue'
 import CabecalhoPagina from '../../componentes/CabecalhoPagina.vue'
 import Cartao from '../../componentes/Cartao.vue'
 import Pagina from '../../componentes/Pagina.vue'
+import CartaoAtalho from './componentes/CartaoAtalho.vue'
 import { LICOES, useProgressStore, type IdLicao } from '../../compartilhado/progresso.estado'
 import { CATEGORY_META, chordDictionary } from '../dicionario/dados/acordes'
 import { CATEGORY_META as CATEGORIAS_PROGRESSAO, progressions } from '../dicionario/dados/progressoes'
@@ -57,6 +58,16 @@ const numero = (indice: number): string => String(indice + 1).padStart(2, '0')
 
 // Percentual concluído para a barra de progresso
 const percentual = computed(() => Math.round((store.totalConcluidas / LICOES.length) * 100))
+
+// #endregion
+
+// #region Atalhos do módulo Praticar
+
+const FERRAMENTAS_PRATICA = [
+    { rotulo: 'Treino de notas e ouvido', rota: '/praticar/treino', icone: Target },
+    { rotulo: 'Afinador', rota: '/praticar/afinador', icone: Gauge },
+    { rotulo: 'Metrônomo', rota: '/praticar/metronomo', icone: Activity },
+] as const
 
 // #endregion
 
@@ -125,26 +136,36 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
         </div>
         <!-- #endregion -->
 
+        <!-- #region Praticar: atalhos para as ferramentas -->
+        <CartaoAtalho
+            :icone="Dumbbell"
+            titulo="Praticar"
+            texto="Treine notas e ouvido, afine o instrumento e toque no tempo."
+        >
+            <Botao
+                v-for="(f, i) in FERRAMENTAS_PRATICA"
+                :key="f.rota"
+                :variante="i === 0 ? 'primario' : 'secundario'"
+                @click="router.push(f.rota)"
+            >
+                <component :is="f.icone" aria-hidden="true" />
+                {{ f.rotulo }}
+            </Botao>
+        </CartaoAtalho>
+        <!-- #endregion -->
+
         <!-- #region Referência: atalho para o dicionário -->
-        <Cartao variante="destaque">
-            <div class="dicionario">
-                <div class="dicionario__selo" aria-hidden="true">
-                    <BookOpen class="dicionario__icone" />
-                </div>
-                <div class="dicionario__textos">
-                    <h2 class="dicionario__titulo">Dicionário de acordes</h2>
-                    <p class="dicionario__texto">
-                        {{ totalAcordes }} acordes em {{ totalCategoriasAcordes }} categorias e
-                        {{ totalProgressoes }} progressões em {{ totalCategoriasProgressoes }} categorias — pop, blues,
-                        jazz, brasileira, funk, modal, reggae e mais.
-                    </p>
-                </div>
-                <Botao variante="primario" class="dicionario__acao" @click="router.push('/dicionario')">
-                    <BookOpen aria-hidden="true" />
-                    Abrir dicionário
-                </Botao>
-            </div>
-        </Cartao>
+        <CartaoAtalho :icone="BookOpen" titulo="Dicionário de acordes">
+            <template #texto>
+                {{ totalAcordes }} acordes em {{ totalCategoriasAcordes }} categorias e
+                {{ totalProgressoes }} progressões em {{ totalCategoriasProgressoes }} categorias — pop, blues, jazz,
+                brasileira, funk, modal, reggae e mais.
+            </template>
+            <Botao variante="primario" @click="router.push('/dicionario')">
+                <BookOpen aria-hidden="true" />
+                Abrir dicionário
+            </Botao>
+        </CartaoAtalho>
         <!-- #endregion -->
     </Pagina>
 </template>
@@ -200,30 +221,6 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
 }
 .modulo__acao {
     @apply self-start;
-}
-/* #endregion */
-
-/* #region Cartão do dicionário */
-.dicionario {
-    @apply flex flex-col gap-4 sm:flex-row sm:items-center;
-}
-.dicionario__selo {
-    @apply flex h-12 w-12 shrink-0 items-center justify-center rounded-controle border border-marca/40 bg-marca/15;
-}
-.dicionario__icone {
-    @apply h-6 w-6 text-marca-clara;
-}
-.dicionario__textos {
-    @apply flex flex-1 flex-col gap-1;
-}
-.dicionario__titulo {
-    @apply text-titulo text-texto;
-}
-.dicionario__texto {
-    @apply text-corpo text-texto-2;
-}
-.dicionario__acao {
-    @apply self-start sm:self-center;
 }
 /* #endregion */
 </style>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import BotaoMatiz from '../../../../componentes/BotaoMatiz.vue'
 import { scaleTemplateKeys, type ScaleDef } from '../escalas.dados'
 
 // #region Entradas: escalas do tom atual e chave escolhida (v-model)
@@ -9,20 +8,14 @@ defineProps<{ escalas: Record<string, ScaleDef> }>()
 </script>
 
 <template>
-    <!-- #region Botões de tipo de escala -->
+    <!-- #region Lista compacta de escalas -->
     <div class="seletor-escala">
-        <p id="rotulo-seletor-escala" class="seletor-escala__rotulo">Escala</p>
-        <div class="seletor-escala__lista" role="group" aria-labelledby="rotulo-seletor-escala">
-            <BotaoMatiz
-                v-for="chave in scaleTemplateKeys"
-                :key="chave"
-                :matiz="escalas[chave]!.matiz"
-                :ativo="chaveEscala === chave"
-                @click="chaveEscala = chave"
-            >
+        <label for="escalas-seletor-escala" class="seletor-escala__rotulo">Escala</label>
+        <select id="escalas-seletor-escala" v-model="chaveEscala" class="seletor-escala__select">
+            <option v-for="chave in scaleTemplateKeys" :key="chave" :value="chave">
                 {{ escalas[chave]?.name }}
-            </BotaoMatiz>
-        </div>
+            </option>
+        </select>
     </div>
     <!-- #endregion -->
 </template>
@@ -30,15 +23,15 @@ defineProps<{ escalas: Record<string, ScaleDef> }>()
 <style scoped>
 @reference "../../../../estilos/principal.css";
 
-/* #region Grupo de escalas */
+/* #region Campo de escala (mesmo visual do seletor de tom) */
 .seletor-escala {
-    @apply flex flex-col gap-2;
+    @apply flex w-full flex-col gap-1.5;
 }
 .seletor-escala__rotulo {
     @apply text-sobretitulo text-texto-3 uppercase;
 }
-.seletor-escala__lista {
-    @apply flex flex-wrap gap-2;
+.seletor-escala__select {
+    @apply transicao h-10 w-full min-w-48 cursor-pointer rounded-controle border border-borda bg-superficie-2 px-3 text-sm font-semibold text-texto hover:border-borda-forte focus:border-marca focus:outline-none;
 }
 /* #endregion */
 </style>

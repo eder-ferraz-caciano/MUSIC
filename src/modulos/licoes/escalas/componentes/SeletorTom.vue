@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { ROOT_NOTES } from '../escalas.dados'
 
-// #region Entradas: tom escolhido (v-model) e rótulo para o texto de apoio
+// #region Entrada: tom escolhido (v-model)
 const tom = defineModel<number>({ required: true })
-defineProps<{ rotuloTom: string }>()
 // #endregion
 </script>
 
@@ -18,10 +17,6 @@ defineProps<{ rotuloTom: string }>()
                 </option>
             </select>
         </div>
-        <p class="seletor-tom__ajuda">
-            Escala de <strong class="seletor-tom__destaque">{{ rotuloTom }}</strong> — todos os shapes recalculam
-            automaticamente.
-        </p>
     </div>
     <!-- #endregion -->
 </template>
@@ -29,24 +24,18 @@ defineProps<{ rotuloTom: string }>()
 <style scoped>
 @reference "../../../../estilos/principal.css";
 
-/* #region Campo de tom + texto de apoio */
+/* #region Campo de tom */
 .seletor-tom {
-    @apply flex flex-wrap items-end gap-x-4 gap-y-2;
+    @apply flex;
 }
 .seletor-tom__campo {
-    @apply flex flex-col gap-1.5;
+    @apply flex w-full flex-col gap-1.5;
 }
 .seletor-tom__rotulo {
     @apply text-sobretitulo text-texto-3 uppercase;
 }
 .seletor-tom__select {
-    @apply transicao h-10 min-w-40 cursor-pointer rounded-controle border border-borda bg-superficie-2 px-3 text-sm font-semibold text-texto hover:border-borda-forte focus:border-marca focus:outline-none;
-}
-.seletor-tom__ajuda {
-    @apply pb-2.5 text-legenda text-texto-3;
-}
-.seletor-tom__destaque {
-    @apply text-texto;
+    @apply transicao h-10 w-full min-w-32 cursor-pointer rounded-controle border border-borda bg-superficie-2 px-3 text-sm font-semibold text-texto hover:border-borda-forte focus:border-marca focus:outline-none;
 }
 /* #endregion */
 </style>

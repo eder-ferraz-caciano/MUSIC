@@ -1,89 +1,91 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ChevronDown, LoaderCircle } from 'lucide-vue-next'
 import { audio, PRESET_KEYS, PRESET_META } from '../compartilhado/audio'
 import type { SoundPreset } from '../compartilhado/audio'
 
-// #region Estado do menu
+// #region Nomes curtos para caber no cabeçalho
+const NOME_CURTO: Record<SoundPreset, string> = {
+    nylon: 'Nylon',
+    steel: 'Aço',
+    electric: 'Limpa',
+    dist: 'Distorção',
+}
+// #endregion
+
+// #region Estado do menu: abre/fecha, Esc e clique fora
 const aberto = ref(false)
+const raiz = ref<HTMLElement | null>(null)
+const botao = ref<HTMLButtonElement | null>(null)
 
 // Aplica o timbre escolhido e fecha o menu
 const escolher = (timbre: SoundPreset) => {
     audio.setPreset(timbre)
     aberto.value = false
+    botao.value?.focus()
 }
+
+// Fecha ao clicar fora do componente
+const aoClicarFora = (e: PointerEvent) => {
+    if (aberto.value && raiz.value && !raiz.value.contains(e.target as Node)) aberto.value = false
+}
+
+// Fecha com Esc devolvendo o foco ao botão
+const aoTeclar = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && aberto.value) {
+        aberto.value = false
+        botao.value?.focus()
+    }
+}
+
+onMounted(() => {
+    document.addEventListener('pointerdown', aoClicarFora)
+    document.addEventListener('keydown', aoTeclar)
+})
+onBeforeUnmount(() => {
+    document.removeEventListener('pointerdown', aoClicarFora)
+    document.removeEventListener('keydown', aoTeclar)
+})
 // #endregion
 </script>
 
 <template>
-    <!-- #region Seletor flutuante de timbre -->
-    <div class="seletor-timbre">
-        <transition name="seletor-timbre__opcoes">
-            <div
-                v-if="aberto"
-                id="seletor-timbre-opcoes"
-                class="seletor-timbre__opcoes"
-                role="group"
-                aria-label="Timbres"
-            >
-                <button
-                    v-for="chave in PRESET_KEYS"
-                    :key="chave"
-                    type="button"
-                    class="seletor-timbre__opcao"
-                    :class="{ 'seletor-timbre__opcao--ativa': audio.currentPreset.value === chave }"
-                    :aria-pressed="audio.currentPreset.value === chave"
-                    @click="escolher(chave)"
-                >
-                    <span class="seletor-timbre__icone" aria-hidden="true">{{ PRESET_META[chave].icon }}</span>
-                    {{ PRESET_META[chave].label }}
-                </button>
-            </div>
-        </transition>
-
-        <!-- Botão que abre/fecha mostrando o timbre atual -->
+    <!-- #region Botão compacto de timbre + menu -->
+    <div ref="raiz" class="seletor-timbre">
         <button
+            ref="botao"
             type="button"
             class="seletor-timbre__botao"
             :class="{ 'seletor-timbre__botao--aberto': aberto }"
-            title="Mudar som da guitarra"
+            :aria-label="`Timbre: ${PRESET_META[audio.currentPreset.value].label}`"
+            aria-haspopup="true"
             :aria-expanded="aberto"
             aria-controls="seletor-timbre-opcoes"
             @click="aberto = !aberto"
         >
-            <!-- Spinner enquanto as amostras baixam -->
-            <svg
-                v-if="audio.loading.value"
-                class="seletor-timbre__spinner"
-                fill="none"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-            >
-                <circle
-                    class="seletor-timbre__spinner-trilha"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    stroke-width="4"
-                />
-                <path class="seletor-timbre__spinner-arco" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-            </svg>
+            <LoaderCircle v-if="audio.loading.value" class="seletor-timbre__spinner" aria-hidden="true" />
             <span v-else class="seletor-timbre__icone" aria-hidden="true">{{
                 PRESET_META[audio.currentPreset.value].icon
             }}</span>
-            <span>{{ audio.loading.value ? 'Carregando…' : PRESET_META[audio.currentPreset.value].label }}</span>
-            <svg
-                class="seletor-timbre__seta"
-                :class="{ 'seletor-timbre__seta--aberta': aberto }"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-            >
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
-            </svg>
+            <span class="seletor-timbre__nome">{{ NOME_CURTO[audio.currentPreset.value] }}</span>
+            <ChevronDown class="seletor-timbre__seta" aria-hidden="true" />
         </button>
+
+        <div v-if="aberto" id="seletor-timbre-opcoes" class="seletor-timbre__opcoes" role="group" aria-label="Timbres">
+            <p class="seletor-timbre__titulo">Som do instrumento</p>
+            <button
+                v-for="chave in PRESET_KEYS"
+                :key="chave"
+                type="button"
+                class="seletor-timbre__opcao"
+                :class="{ 'seletor-timbre__opcao--ativa': audio.currentPreset.value === chave }"
+                :aria-pressed="audio.currentPreset.value === chave"
+                @click="escolher(chave)"
+            >
+                <span class="seletor-timbre__icone" aria-hidden="true">{{ PRESET_META[chave].icon }}</span>
+                {{ PRESET_META[chave].label }}
+            </button>
+        </div>
     </div>
     <!-- #endregion -->
 </template>
@@ -91,67 +93,47 @@ const escolher = (timbre: SoundPreset) => {
 <style scoped>
 @reference "../estilos/principal.css";
 
-/* #region Container fixo no canto */
+/* #region Âncora do menu */
 .seletor-timbre {
-    @apply fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-end gap-2 md:right-6 md:bottom-6;
-}
-.seletor-timbre__opcoes {
-    @apply mb-1 flex flex-col gap-1.5;
+    @apply relative;
 }
 /* #endregion */
 
-/* #region Animação de abrir/fechar as opções */
-.seletor-timbre__opcoes-enter-active {
-    @apply transition-all duration-200 ease-out;
+/* #region Botão compacto (cabe no cabeçalho do celular) */
+.seletor-timbre__botao {
+    @apply transicao flex h-9 items-center gap-1.5 rounded-controle border border-borda bg-superficie-1 px-2.5 text-legenda font-semibold text-texto-2 hover:border-borda-forte hover:text-texto;
 }
-.seletor-timbre__opcoes-leave-active {
-    @apply transition-all duration-150 ease-in;
-}
-.seletor-timbre__opcoes-enter-from,
-.seletor-timbre__opcoes-leave-to {
-    @apply translate-y-2 scale-95 opacity-0;
-}
-.seletor-timbre__opcoes-enter-to,
-.seletor-timbre__opcoes-leave-from {
-    @apply translate-y-0 scale-100 opacity-100;
-}
-/* #endregion */
-
-/* #region Opções de timbre */
-.seletor-timbre__opcao {
-    @apply transicao flex h-9 items-center gap-2 rounded-controle border border-borda bg-superficie-2 pr-4 pl-3 text-legenda font-semibold whitespace-nowrap text-texto-2 shadow-elevada hover:bg-superficie-3 hover:text-texto;
-}
-.seletor-timbre__opcao--ativa,
-.seletor-timbre__opcao--ativa:hover {
+.seletor-timbre__botao--aberto,
+.seletor-timbre__botao--aberto:hover {
     @apply border-marca/60 bg-marca/15 text-marca-clara;
 }
 .seletor-timbre__icone {
     @apply text-sm;
 }
-/* #endregion */
-
-/* #region Botão principal */
-.seletor-timbre__botao {
-    @apply transicao flex h-10 items-center gap-2 rounded-full border border-borda-forte bg-superficie-2/90 pr-4 pl-3 text-legenda font-semibold text-texto-2 shadow-elevada backdrop-blur-xl hover:bg-superficie-3 hover:text-texto;
-}
-.seletor-timbre__botao--aberto,
-.seletor-timbre__botao--aberto:hover {
-    @apply border-marca/60 bg-marca-escura text-white shadow-marca;
+.seletor-timbre__nome {
+    @apply leading-none;
 }
 .seletor-timbre__spinner {
     @apply h-3.5 w-3.5 animate-spin text-marca-clara;
 }
-.seletor-timbre__spinner-trilha {
-    @apply opacity-25;
-}
-.seletor-timbre__spinner-arco {
-    @apply opacity-75;
-}
 .seletor-timbre__seta {
-    @apply h-3 w-3 transition-transform duration-200;
+    @apply h-3.5 w-3.5;
 }
-.seletor-timbre__seta--aberta {
-    @apply rotate-180;
+/* #endregion */
+
+/* #region Menu suspenso de timbres */
+.seletor-timbre__opcoes {
+    @apply absolute top-full right-0 z-50 mt-2 flex w-56 flex-col gap-1 rounded-cartao border border-borda-forte bg-superficie-2 p-2 shadow-elevada;
+}
+.seletor-timbre__titulo {
+    @apply px-2 pt-1 pb-1.5 text-sobretitulo text-texto-3 uppercase;
+}
+.seletor-timbre__opcao {
+    @apply transicao flex h-9 items-center gap-2 rounded-controle px-2.5 text-left text-legenda font-semibold text-texto-2 hover:bg-superficie-3 hover:text-texto;
+}
+.seletor-timbre__opcao--ativa,
+.seletor-timbre__opcao--ativa:hover {
+    @apply bg-marca/15 text-marca-clara;
 }
 /* #endregion */
 </style>

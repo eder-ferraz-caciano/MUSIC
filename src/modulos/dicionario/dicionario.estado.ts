@@ -9,10 +9,9 @@ import type { OpcaoTempo } from './dicionario.tipos'
 // #region Constantes de reprodução
 
 export const OPCOES_TEMPO: readonly OpcaoTempo[] = [
-    { valor: 0.75, rotulo: '0.75×' },
-    { valor: 1, rotulo: '1×' },
-    { valor: 1.25, rotulo: '1.25×' },
-    { valor: 1.5, rotulo: '1.5×' },
+    { valor: 0.75, rotulo: 'Lento' },
+    { valor: 1, rotulo: 'Normal' },
+    { valor: 1.25, rotulo: 'Rápido' },
 ]
 
 /** Duração base de um acorde isolado e da prévia de ritmo (ms, antes do andamento). */

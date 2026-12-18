@@ -11,9 +11,7 @@ defineProps<{ escala: ScaleDef }>()
 <template>
     <!-- #region Botões de shape (posições no braço) -->
     <div class="seletor-shape">
-        <p id="rotulo-seletor-shape" class="seletor-shape__rotulo">
-            Shape · {{ escala.shapes.length }} posições no braço
-        </p>
+        <p id="rotulo-seletor-shape" class="seletor-shape__rotulo">Shape · {{ escala.shapes.length }} posições</p>
         <div class="seletor-shape__lista" role="group" aria-labelledby="rotulo-seletor-shape">
             <BotaoMatiz
                 v-for="(shape, indice) in escala.shapes"
@@ -40,7 +38,7 @@ defineProps<{ escala: ScaleDef }>()
     @apply text-sobretitulo text-texto-3 uppercase;
 }
 .seletor-shape__lista {
-    @apply flex flex-wrap gap-2;
+    @apply scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1 pb-1;
 }
 /* #endregion */
 </style>

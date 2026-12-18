@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
-import SeletorTimbre from './componentes/SeletorTimbre.vue'
 </script>
 
 <template>
-    <!-- #region Casca do app: rota atual + seletor de timbre flutuante -->
+    <!-- #region Casca do app: rota atual -->
     <div class="app">
         <RouterView />
-        <SeletorTimbre />
     </div>
     <!-- #endregion -->
 </template>

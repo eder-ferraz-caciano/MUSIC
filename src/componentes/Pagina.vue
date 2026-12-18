@@ -24,9 +24,9 @@ withDefaults(defineProps<{ largura?: 'leitura' | 'ampla' }>(), { largura: 'leitu
 .pagina {
     @apply min-h-screen;
 }
-/* Espaço inferior extra para o seletor de timbre flutuante não cobrir conteúdo */
+/* Espaço inferior para a barra de navegação do celular não cobrir conteúdo */
 .pagina__conteudo {
-    @apply conteiner flex flex-col gap-8 pt-8 pb-28 sm:gap-10 sm:pt-12;
+    @apply conteiner flex flex-col gap-8 pt-8 pb-28 sm:gap-10 md:pb-16 sm:pt-12;
 }
 .pagina__conteudo--ampla {
     @apply max-w-7xl;

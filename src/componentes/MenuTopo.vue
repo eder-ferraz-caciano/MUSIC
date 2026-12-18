@@ -2,23 +2,24 @@
 import { computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useProgressStore } from '../compartilhado/progresso.estado'
-import { BookOpen, LayoutDashboard, GraduationCap, Music2, Grid3x3 } from 'lucide-vue-next'
+import { BookOpen, Dumbbell, GraduationCap, LayoutDashboard } from 'lucide-vue-next'
+import SeletorTimbre from './SeletorTimbre.vue'
 
 const roteador = useRouter()
 const rota = useRoute()
 const progresso = useProgressStore()
 
 // #region Itens de navegação
+// `secao`: prefixo de rota que mantém o item ativo (ex.: qualquer lição)
 const ITENS = [
-    { rotulo: 'Dicionário', rota: '/dicionario', icone: BookOpen },
-    { rotulo: 'Painel', rota: '/painel', icone: LayoutDashboard },
-    { rotulo: 'Introdução', rota: '/licoes/introducao', icone: GraduationCap },
-    { rotulo: 'Acordes', rota: '/licoes/acordes', icone: Music2 },
-    { rotulo: 'Escalas', rota: '/licoes/escalas', icone: Grid3x3 },
+    { rotulo: 'Início', rota: '/painel', secao: '/painel', icone: LayoutDashboard },
+    { rotulo: 'Dicionário', rota: '/dicionario', secao: '/dicionario', icone: BookOpen },
+    { rotulo: 'Lições', rota: '/licoes/introducao', secao: '/licoes', icone: GraduationCap },
+    { rotulo: 'Praticar', rota: '/praticar/treino', secao: '/praticar', icone: Dumbbell },
 ] as const
 
-// Indica se o item corresponde à rota atual
-const estaAtivo = (destino: string) => rota.path === destino
+// Indica se a rota atual pertence à seção do item
+const estaAtivo = (secao: string) => rota.path === secao || rota.path.startsWith(`${secao}/`)
 
 // Navega; o Painel exige nome cadastrado, senão vai para boas-vindas
 const navegar = (destino: string) => {
@@ -48,8 +49,8 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
                     :key="item.rota"
                     type="button"
                     class="menu-topo__link"
-                    :class="{ 'menu-topo__link--ativo': estaAtivo(item.rota) }"
-                    :aria-current="estaAtivo(item.rota) ? 'page' : undefined"
+                    :class="{ 'menu-topo__link--ativo': estaAtivo(item.secao) }"
+                    :aria-current="estaAtivo(item.secao) ? 'page' : undefined"
                     @click="navegar(item.rota)"
                 >
                     <component :is="item.icone" class="menu-topo__link-icone" aria-hidden="true" />
@@ -57,13 +58,16 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
                 </button>
             </nav>
 
-            <div v-if="progresso.userName" class="menu-topo__usuario">
-                <span class="menu-topo__usuario-nome">{{ progresso.userName }}</span>
-                <span class="menu-topo__avatar" aria-hidden="true">{{ inicialUsuario }}</span>
+            <div class="menu-topo__lado">
+                <SeletorTimbre />
+                <div v-if="progresso.userName" class="menu-topo__usuario">
+                    <span class="menu-topo__usuario-nome">{{ progresso.userName }}</span>
+                    <span class="menu-topo__avatar" aria-hidden="true">{{ inicialUsuario }}</span>
+                </div>
+                <button v-else type="button" class="menu-topo__entrar" @click="roteador.push('/boas-vindas')">
+                    Entrar
+                </button>
             </div>
-            <button v-else type="button" class="menu-topo__entrar" @click="roteador.push('/boas-vindas')">
-                Entrar
-            </button>
         </div>
     </header>
     <!-- #endregion -->
@@ -101,7 +105,7 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
 
 /* #region Navegação: em linha no desktop, barra inferior no celular */
 .menu-topo__nav {
-    @apply fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-borda bg-fundo/90 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl md:static md:flex md:gap-1 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none;
+    @apply fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-borda bg-fundo/90 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl md:static md:flex md:gap-1 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none;
 }
 .menu-topo__link {
     @apply transicao flex flex-col items-center gap-1 rounded-controle px-1 py-1.5 text-legenda font-medium text-texto-3 hover:text-texto md:h-9 md:flex-row md:gap-2 md:px-3 md:py-0 md:text-sm md:hover:bg-superficie-2;
@@ -118,9 +122,12 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
 }
 /* #endregion */
 
-/* #region Usuário / entrar */
+/* #region Lado direito: timbre + usuário / entrar */
+.menu-topo__lado {
+    @apply ml-auto flex shrink-0 items-center gap-2;
+}
 .menu-topo__usuario {
-    @apply ml-auto flex shrink-0 items-center gap-2.5;
+    @apply flex shrink-0 items-center gap-2.5;
 }
 .menu-topo__usuario-nome {
     @apply hidden text-sm text-texto-2 sm:block;
@@ -129,7 +136,7 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
     @apply flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-violet-500/30 to-fuchsia-500/30 text-sm font-bold text-texto ring-1 ring-borda-forte;
 }
 .menu-topo__entrar {
-    @apply transicao ml-auto h-9 rounded-controle bg-marca-escura px-4 text-sm font-semibold text-white shadow-marca hover:bg-marca;
+    @apply transicao h-9 rounded-controle bg-marca-escura px-4 text-sm font-semibold text-white shadow-marca hover:bg-marca;
 }
 /* #endregion */
 </style>

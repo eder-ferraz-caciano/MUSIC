@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
+import NavegacaoLicoes from '../componentes/NavegacaoLicoes.vue'
 import Pagina from '../../../componentes/Pagina.vue'
 import { audio } from '../../../compartilhado/audio'
 import { useProgressStore } from '../../../compartilhado/progresso.estado'
@@ -63,6 +64,7 @@ const concluirLicao = () => {
                 navegue pelos shapes.
             </template>
         </CabecalhoPagina>
+        <NavegacaoLicoes />
         <!-- #endregion -->
 
         <AcordesAbertos />

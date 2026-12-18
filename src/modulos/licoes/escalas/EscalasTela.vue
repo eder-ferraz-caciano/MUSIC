@@ -3,7 +3,7 @@ import BotaoConcluirModulo from '../componentes/BotaoConcluirModulo.vue'
 import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
-import Cartao from '../../../componentes/Cartao.vue'
+import NavegacaoLicoes from '../componentes/NavegacaoLicoes.vue'
 import Pagina from '../../../componentes/Pagina.vue'
 import { useProgressStore } from '../../../compartilhado/progresso.estado'
 import { audio } from '../../../compartilhado/audio'
@@ -82,18 +82,20 @@ const concluirLicao = () => {
         <!-- #region Cabeçalho -->
         <CabecalhoPagina sobretitulo="Módulo 3 · Escalas" titulo="Escalas e solos">
             <template #descricao>
-                Cada escala possui vários <strong>Shapes</strong> que cobrem regiões diferentes do braço. Escolha o
-                <strong>tom</strong> e a escala para ver os shapes automaticamente recalculados!
+                Escolha o <strong>tom</strong> e a escala: os <strong>shapes</strong> mostram cada região do braço.
             </template>
         </CabecalhoPagina>
+        <NavegacaoLicoes />
         <!-- #endregion -->
 
-        <!-- #region Seletores -->
-        <Cartao titulo="Tom, escala e shape">
-            <SeletorTom v-model="tom" :rotulo-tom="rotuloTom" />
-            <SeletorEscala v-model="chaveEscala" :escalas="escalas" />
+        <!-- #region Seletores compactos: tom, escala e shape logo acima do braço -->
+        <section class="seletores" aria-label="Tom, escala e shape">
+            <div class="seletores__campos">
+                <SeletorTom v-model="tom" />
+                <SeletorEscala v-model="chaveEscala" :escalas="escalas" />
+            </div>
             <SeletorShape v-if="escalaAtiva" v-model="indiceShape" :escala="escalaAtiva" />
-        </Cartao>
+        </section>
         <!-- #endregion -->
 
         <!-- #region Braço com shape ativo -->
@@ -113,3 +115,16 @@ const concluirLicao = () => {
         <BotaoConcluirModulo rotulo="Dominado! Concluir." @concluir="concluirLicao" />
     </Pagina>
 </template>
+
+<style scoped>
+@reference "../../../estilos/principal.css";
+
+/* #region Faixa compacta de seletores (tom + escala lado a lado, shapes roláveis) */
+.seletores {
+    @apply -mb-4 flex flex-col gap-3 sm:-mb-6;
+}
+.seletores__campos {
+    @apply grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-3 sm:flex sm:w-auto;
+}
+/* #endregion */
+</style>

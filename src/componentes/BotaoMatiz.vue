@@ -23,7 +23,7 @@ defineProps<{ matiz: Matiz; ativo: boolean }>()
 
 /* #region Botão neutro; ativo ganha borda, fundo translúcido e texto no matiz */
 .botao-matiz {
-    @apply transicao h-9 rounded-full border border-borda bg-superficie-2 px-4 text-legenda font-semibold text-texto-2 hover:border-borda-forte hover:text-texto active:scale-[0.98];
+    @apply transicao h-9 shrink-0 whitespace-nowrap rounded-full border border-borda bg-superficie-2 px-4 text-legenda font-semibold text-texto-2 hover:border-borda-forte hover:text-texto active:scale-[0.98];
 }
 .botao-matiz--ativo,
 .botao-matiz--ativo:hover {

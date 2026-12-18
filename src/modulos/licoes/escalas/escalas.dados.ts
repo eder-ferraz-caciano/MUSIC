@@ -86,7 +86,7 @@ const templates: Record<string, ScaleTemplate> = {
         name: 'Pentatônica Maior',
         desc: 'A companheira brilhante da pentatônica menor — 5 notas com som alegre e melódico. Muito usada em pop, country, rock melódico e solos de blues com sentimento "maior". Toque sobre acordes maiores e dominantes.',
         intervals: PENTA_MAJ,
-        matiz: 'lime',
+        matiz: 'fuchsia',
         shapeOffsets: [
             { label: 'Shape 1', offset: -2, span: 3 },
             { label: 'Shape 2', offset: 0, span: 3 },

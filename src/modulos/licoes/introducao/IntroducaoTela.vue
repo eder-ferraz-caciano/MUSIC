@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
+import NavegacaoLicoes from '../componentes/NavegacaoLicoes.vue'
 import Cartao from '../../../componentes/Cartao.vue'
 import Pagina from '../../../componentes/Pagina.vue'
 import { audio } from '../../../compartilhado/audio'
@@ -36,6 +37,7 @@ const concluirLicao = () => {
                 música ocidental.
             </template>
         </CabecalhoPagina>
+        <NavegacaoLicoes />
         <!-- #endregion -->
 
         <!-- #region As 12 notas -->
