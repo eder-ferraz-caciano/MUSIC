@@ -11,7 +11,7 @@ const batida = computed(() => props.feitas >= props.meta)
 <template>
     <div class="barra-meta">
         <p class="barra-meta__texto">
-            <span>Meta de hoje</span>
+            <span>Meta de hoje (respostas no treino)</span>
             <span class="barra-meta__numeros">{{ feitas }}/{{ meta }}{{ batida ? ' ✓' : '' }}</span>
         </p>
         <div

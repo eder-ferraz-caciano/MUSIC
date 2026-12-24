@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { Flame, RotateCcw, Target } from 'lucide-vue-next'
+import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
 import { useEstatisticasTreino } from '../../../compartilhado/treino/estatisticas.estado'
 
 // #region Resumo do treino no topo do Painel: visível sem rolar no celular
 const estatisticas = useEstatisticasTreino()
+// Sequência única do app (trilha + treino), a mesma do cartão da jornada
+const jornada = useJornada()
 // #endregion
 </script>
 
@@ -11,11 +14,11 @@ const estatisticas = useEstatisticasTreino()
     <RouterLink to="/praticar/treino" class="resumo-topo" aria-label="Seu treino de hoje: abrir o treino">
         <span class="resumo-topo__item resumo-topo__item--sequencia">
             <Flame class="resumo-topo__icone" aria-hidden="true" />
-            {{ estatisticas.diasSeguidos }} {{ estatisticas.diasSeguidos === 1 ? 'dia' : 'dias' }}
+            {{ jornada.diasSeguidos }} {{ jornada.diasSeguidos === 1 ? 'dia seguido' : 'dias seguidos' }}
         </span>
         <span class="resumo-topo__item">
             <Target class="resumo-topo__icone" aria-hidden="true" />
-            Meta {{ estatisticas.respostasHoje }}/{{ estatisticas.dados.meta }}
+            Meta diária: {{ estatisticas.respostasHoje }}/{{ estatisticas.dados.meta }} respostas no treino
         </span>
         <span v-if="estatisticas.revisaoHoje.length" class="resumo-topo__item">
             <RotateCcw class="resumo-topo__icone" aria-hidden="true" />

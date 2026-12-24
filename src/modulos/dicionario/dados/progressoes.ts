@@ -33,7 +33,7 @@ export const CATEGORY_META: Record<ProgressionCategory, { label: string; matiz: 
     worship: {
         label: 'Worship / Moderna',
         matiz: 'indigo',
-        blurb: 'Arpejos abertos e add9 — o som das guitarras contemporâneas.',
+        blurb: 'Arpejos abertos e add9 — o som do violão contemporâneo.',
     },
     funk: {
         label: 'Funk / R&B / Soul',

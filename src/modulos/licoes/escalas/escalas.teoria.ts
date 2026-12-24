@@ -25,7 +25,7 @@ export const TEORIA_ESCALAS: Record<string, TeoriaEscala> = {
         carater: 'Escuro · Poderoso · Direto',
         usadaEm: 'Rock, Blues, Metal, Hard Rock, Funk',
         segredo:
-            'A escala mais usada no mundo para improvisar na guitarra. Remove a 2ª e a 6ª da menor natural, eliminando as notas mais "instáveis". Cinco notas, cinco shapes — decore os shapes de cor e o braço inteiro vira playground.',
+            'A escala mais usada no mundo para improvisar no violão. Remove a 2ª e a 6ª da menor natural, eliminando as notas mais "instáveis". Cinco notas, cinco shapes — decore os shapes de cor e o braço inteiro vira playground.',
     },
     blues: {
         formula: '1 – b3 – 4 – b5 – 5 – b7',

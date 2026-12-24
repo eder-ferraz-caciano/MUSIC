@@ -62,7 +62,7 @@ const ganha = (id: string) => !!jornada.dados.conquistas[id]
     @apply h-3.5 w-3.5;
 }
 .conquistas__alternar {
-    @apply cursor-pointer text-legenda font-semibold text-marca-clara hover:underline;
+    @apply alvo-toque cursor-pointer self-start text-legenda font-semibold text-marca-clara hover:underline;
 }
 /* #endregion */
 </style>

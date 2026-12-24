@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { LoaderCircle, Settings } from 'lucide-vue-next'
-import { audio, PRESET_KEYS, PRESET_META } from '../compartilhado/audio'
-import type { SoundPreset } from '../compartilhado/audio'
+import { audio, TIMBRES, META_TIMBRE } from '../compartilhado/audio'
+import type { Timbre } from '../compartilhado/audio'
 import OpcoesPreferencias from './OpcoesPreferencias.vue'
 
 // #region Estado do popover: abre/fecha, Esc e clique fora
@@ -11,7 +11,7 @@ const raiz = ref<HTMLElement | null>(null)
 const botao = ref<HTMLButtonElement | null>(null)
 
 // Aplica o timbre escolhido (mantém aberto para ajustar o resto)
-const escolher = (timbre: SoundPreset) => audio.setPreset(timbre)
+const escolher = (timbre: Timbre) => audio.definirTimbre(timbre)
 
 // Fecha ao clicar fora do componente
 const aoClicarFora = (e: PointerEvent) => {
@@ -45,15 +45,15 @@ onBeforeUnmount(() => {
             type="button"
             class="menu-ajustes__botao"
             :class="{ 'menu-ajustes__botao--aberto': aberto }"
-            :aria-label="`Ajustes (timbre: ${PRESET_META[audio.currentPreset.value].label})`"
+            :aria-label="`Ajustes (timbre: ${META_TIMBRE[audio.timbreAtual.value].label})`"
             aria-haspopup="true"
             :aria-expanded="aberto"
             aria-controls="menu-ajustes-painel"
             @click="aberto = !aberto"
         >
-            <LoaderCircle v-if="audio.loading.value" class="menu-ajustes__spinner" aria-hidden="true" />
+            <LoaderCircle v-if="audio.carregando.value" class="menu-ajustes__spinner" aria-hidden="true" />
             <span v-else class="menu-ajustes__icone" aria-hidden="true">{{
-                PRESET_META[audio.currentPreset.value].icon
+                META_TIMBRE[audio.timbreAtual.value].icon
             }}</span>
             <Settings class="menu-ajustes__engrenagem" aria-hidden="true" />
         </button>
@@ -61,16 +61,16 @@ onBeforeUnmount(() => {
         <div v-if="aberto" id="menu-ajustes-painel" class="menu-ajustes__painel" role="group" aria-label="Ajustes">
             <p class="menu-ajustes__titulo">Som do instrumento</p>
             <button
-                v-for="chave in PRESET_KEYS"
+                v-for="chave in TIMBRES"
                 :key="chave"
                 type="button"
                 class="menu-ajustes__opcao"
-                :class="{ 'menu-ajustes__opcao--ativa': audio.currentPreset.value === chave }"
-                :aria-pressed="audio.currentPreset.value === chave"
+                :class="{ 'menu-ajustes__opcao--ativa': audio.timbreAtual.value === chave }"
+                :aria-pressed="audio.timbreAtual.value === chave"
                 @click="escolher(chave)"
             >
-                <span class="menu-ajustes__icone" aria-hidden="true">{{ PRESET_META[chave].icon }}</span>
-                {{ PRESET_META[chave].label }}
+                <span class="menu-ajustes__icone" aria-hidden="true">{{ META_TIMBRE[chave].icon }}</span>
+                {{ META_TIMBRE[chave].label }}
             </button>
             <OpcoesPreferencias />
         </div>

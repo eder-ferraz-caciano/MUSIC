@@ -50,7 +50,7 @@ function concluir() {
     @apply flex flex-wrap items-center gap-3;
 }
 .passo-leitura__link {
-    @apply transicao inline-flex h-10 items-center gap-2 rounded-controle border border-borda bg-superficie-2 px-4 text-sm font-semibold text-texto hover:border-borda-forte;
+    @apply transicao alvo-toque gap-2 rounded-controle border border-borda bg-superficie-2 px-4 text-sm font-semibold text-texto hover:border-borda-forte;
 }
 .passo-leitura__icone {
     @apply h-4 w-4;

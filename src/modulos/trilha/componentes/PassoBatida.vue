@@ -3,8 +3,8 @@ import { Check, Play, Square } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import BatidaAnimada from '../../../componentes/BatidaAnimada.vue'
 import Botao from '../../../componentes/Botao.vue'
-import { BATIDAS, golpeNoInstante, type IdBatida } from '../../../compartilhado/batidas'
-import { metronomo } from '../../../compartilhado/metronomo'
+import { BATIDAS, type IdBatida } from '../../../compartilhado/batidas'
+import { metronomo, useGolpeDoMetronomo } from '../../../compartilhado/metronomo'
 
 // #region Batida guiada: metrônomo + animação do golpe atual
 const props = defineProps<{ batida: IdBatida; bpm: number; acordes: string[] }>()
@@ -13,46 +13,52 @@ const emit = defineEmits<{ concluir: [] }>()
 const META_COMPASSOS = 4
 const padrao = computed(() => BATIDAS[props.batida])
 const tocando = ref(false)
-const segundos = ref(0)
-let inicio = 0
-let relogio: ReturnType<typeof setInterval> | undefined
-
-const golpe = computed(() => (tocando.value ? golpeNoInstante(padrao.value, props.bpm, segundos.value) : -1))
-const compassos = computed(() => Math.floor((segundos.value * props.bpm) / 60 / padrao.value.tempos))
+// Golpe e compasso vêm do relógio do áudio (mesmo instante do clique)
+const golpeMetronomo = useGolpeDoMetronomo()
+const golpe = computed(() => (tocando.value ? golpeMetronomo.value : -1))
+const compassos = ref(0)
 const acordeAtual = computed(() => props.acordes[compassos.value % props.acordes.length] ?? '')
 const cumpriu = ref(false)
 
-// Relógio visual (a cada 30 ms) sincronizado com o início do metrônomo
-function marcar() {
-    segundos.value = Math.max(0, (performance.now() - inicio) / 1000)
-    if (compassos.value >= META_COMPASSOS) cumpriu.value = true
-}
+let primeiro = -1
+const cancelarTempo = metronomo.aoTempo((tempo, compasso, hora) => {
+    if (!tocando.value || tempo !== 0) return
+    if (primeiro < 0) primeiro = compasso
+    metronomo.agendarVisual(() => {
+        compassos.value = compasso - primeiro
+        if (compassos.value >= META_COMPASSOS) cumpriu.value = true
+    }, hora)
+})
 
 async function alternar() {
     if (tocando.value) return parar()
     metronomo.definirBpm(props.bpm)
     metronomo.definirCompasso(padrao.value.tempos === 3 ? '3/4' : '4/4')
     metronomo.definirSubdivisao(false)
-    await metronomo.iniciar()
-    inicio = performance.now() + 50
+    primeiro = -1
+    compassos.value = 0
     tocando.value = true
-    relogio = setInterval(marcar, 30)
+    await metronomo.iniciar()
 }
 
 function parar() {
-    clearInterval(relogio)
     metronomo.parar()
     tocando.value = false
-    segundos.value = 0
+    compassos.value = 0
 }
-onBeforeUnmount(parar)
+onBeforeUnmount(() => {
+    cancelarTempo()
+    parar()
+})
+
 // #endregion
 </script>
 
 <template>
     <div class="passo-batida">
         <p class="passo-batida__info">
-            {{ padrao.nome }} · {{ bpm }} BPM · Acorde: <strong class="passo-batida__acorde">{{ acordeAtual }}</strong>
+            {{ padrao.nome }} · {{ bpm }} BPM · Acorde:
+            <strong class="passo-batida__acorde" aria-live="polite">{{ acordeAtual }}</strong>
         </p>
         <BatidaAnimada :padrao="padrao" :bpm="bpm" :tocando="tocando" :golpe-atual="golpe" />
         <p class="passo-batida__meta" aria-live="polite">

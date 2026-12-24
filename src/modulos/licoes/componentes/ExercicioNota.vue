@@ -48,8 +48,8 @@ async function escolher({ string: corda, fret: casa }: SelecaoCasa) {
     acertou.value = acerto
     const certas = posicoesCorretas(p)
     marcas.value = acerto ? [marca(casa, true)] : [marca(casa, false, corda), ...certas.map((c) => marca(c, true))]
-    await audio.init()
-    audio.playNote(notaCientifica(p.corda, acerto ? casa : certas[0]!))
+    await audio.iniciar()
+    audio.tocarNota(notaCientifica(p.corda, acerto ? casa : certas[0]!))
     emit('responder', acerto)
 }
 // #endregion

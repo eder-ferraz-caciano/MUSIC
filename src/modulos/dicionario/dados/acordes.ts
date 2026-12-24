@@ -61,7 +61,7 @@ export const CATEGORY_META: Record<ChordCategory, { label: string; matiz: Matiz;
     triad_open: {
         label: 'Tríades Abertas',
         matiz: 'emerald',
-        blurb: 'Cordas soltas e ressonância natural — a base de toda guitarra.',
+        blurb: 'Cordas soltas e ressonância natural — a base de todo violão.',
     },
     triad_barre: {
         label: 'Tríades com Pestana',
@@ -152,7 +152,7 @@ export const chordDictionary: DictChord[] = [
         id: 'F',
         name: 'F',
         fullName: 'Fá Maior (pestana)',
-        category: 'triad_open',
+        category: 'triad_barre',
         baseFret: 1,
         desc: 'O "rito de passagem" — primeira pestana do iniciante.',
         tip: 'Indicador pressiona todas as cordas na casa 1; os demais dedos formam o E-shape.',
@@ -957,7 +957,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Mi Menor com 7ª',
         category: 'min7',
         baseFret: 1,
-        desc: '6 cordas soando — uma das texturas mais ricas da guitarra.',
+        desc: '6 cordas soando — uma das texturas mais ricas do violão.',
         mutedStrings: [],
         positions: [
             p(6, 0, 'root'),

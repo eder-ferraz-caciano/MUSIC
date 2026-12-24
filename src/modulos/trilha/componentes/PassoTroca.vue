@@ -5,6 +5,7 @@ import Botao from '../../../componentes/Botao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
 import { chaveTroca, trocasPorMinuto } from '../../../compartilhado/jornada/jornada'
 import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
+import { MIN_TROCAS_PARA_CONCLUIR, resultadoPlausivel, toqueConta, trocaConcluivel } from '../trilha.regras'
 import { chordById } from '../../dicionario/dados/acordes'
 
 // #region Treino cronometrado: quantas trocas em 60 s
@@ -29,6 +30,7 @@ const parar = () => clearInterval(relogio)
 function comecar() {
     parar()
     trocas.value = 0
+    ultimaTroca = null
     contagem.value = 3
     restante.value = DURACAO
     fase.value = 'contagem'
@@ -42,18 +44,20 @@ function comecar() {
 function terminar() {
     parar()
     fase.value = 'fim'
-    recorde.value = jornada.registrarTroca(props.de, props.para, trocasPorMinuto(trocas.value, DURACAO))
+    const porMinuto = trocasPorMinuto(trocas.value, DURACAO)
+    // Resultado acima do plausível não vira recorde (nem conquista)
+    recorde.value = resultadoPlausivel(porMinuto) && jornada.registrarTroca(props.de, props.para, porMinuto)
 }
 
-// Uma troca real leva tempo: ignora toques mais rápidos que isto (evita recorde falso)
-const INTERVALO_MIN_MS = 250
-let ultimaTroca = 0
+// Uma troca real leva tempo: ignora toques rápidos demais (ver trilha.regras)
+let ultimaTroca: number | null = null
 const troquei = () => {
     const agora = performance.now()
-    if (fase.value !== 'valendo' || agora - ultimaTroca < INTERVALO_MIN_MS) return
+    if (fase.value !== 'valendo' || !toqueConta(agora, ultimaTroca)) return
     ultimaTroca = agora
     trocas.value++
 }
+const podeConcluir = computed(() => trocaConcluivel(trocas.value))
 
 // Barra de espaço conta troca enquanto vale
 function tecla(e: KeyboardEvent) {
@@ -88,7 +92,9 @@ onBeforeUnmount(() => {
         <p class="passo-troca__placar" aria-live="polite">
             <template v-if="fase === 'pronto'">Recorde {{ de }}→{{ para }}: {{ melhor }} trocas/min</template>
             <template v-else-if="fase === 'contagem'">Prepare-se… {{ contagem }}</template>
-            <template v-else-if="fase === 'valendo'">{{ trocas }} trocas · {{ restante }} s</template>
+            <template v-else-if="fase === 'valendo'"
+                >{{ trocas }} trocas · <span aria-hidden="true">{{ restante }} s</span></template
+            >
             <template v-else>
                 {{ trocas }} trocas de {{ de }} para {{ para }} em 1 minuto.
                 {{ recorde ? 'Novo recorde!' : `Recorde: ${melhor}.` }}
@@ -110,8 +116,13 @@ onBeforeUnmount(() => {
                 <component :is="fase === 'fim' ? RotateCcw : Play" aria-hidden="true" />
                 {{ fase === 'fim' ? 'De novo' : 'Começar (60 s)' }}
             </Botao>
-            <Botao v-if="fase === 'fim'" variante="primario" @click="emit('concluir')">Continuar</Botao>
+            <Botao v-if="fase === 'fim'" variante="primario" :disabled="!podeConcluir" @click="emit('concluir')">
+                Continuar
+            </Botao>
         </div>
+        <p v-if="fase === 'fim' && !podeConcluir" class="passo-troca__dica">
+            Faça pelo menos {{ MIN_TROCAS_PARA_CONCLUIR }} trocas para concluir este passo.
+        </p>
         <p class="passo-troca__dica">Toque o botão (ou a barra de espaço) a cada troca completa.</p>
         <!-- #endregion -->
     </div>

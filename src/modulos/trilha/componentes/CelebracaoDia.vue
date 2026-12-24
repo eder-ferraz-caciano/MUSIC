@@ -57,10 +57,10 @@ defineProps<{ dia: number; xp: number; conquistas: Conquista[]; ultimo: boolean 
     @apply flex flex-wrap justify-center gap-3;
 }
 .celebracao__proximo {
-    @apply transicao inline-flex h-10 items-center rounded-controle bg-marca-escura px-4 text-sm font-semibold text-white hover:bg-marca;
+    @apply transicao alvo-toque rounded-controle bg-marca-escura px-4 text-sm font-semibold text-white hover:bg-marca;
 }
 .celebracao__painel {
-    @apply inline-flex h-10 items-center px-4 text-sm font-semibold text-texto-2 hover:text-texto;
+    @apply alvo-toque px-4 text-sm font-semibold text-texto-2 hover:text-texto;
 }
 @keyframes surgir {
     from {

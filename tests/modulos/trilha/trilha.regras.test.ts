@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest'
+import { diaDaTrilha } from '../../../src/modulos/trilha/trilha.dados'
+import {
+    concluirPassoDaTrilha,
+    idMusicaDaRota,
+    INTERVALO_MIN_TROCA_MS,
+    linkMusica,
+    MAX_TROCAS_POR_MINUTO,
+    musicaConcluivel,
+    resultadoPlausivel,
+    toqueConta,
+    trocaConcluivel,
+    xpGanhoNoDia,
+    type JornadaConclusao,
+} from '../../../src/modulos/trilha/trilha.regras'
+
+// Store falsa mínima para testar a conclusão
+const jornadaFalsa = (musicas: string[] = []) => {
+    const passosConcluidos: string[] = []
+    const dias: number[] = []
+    const j: JornadaConclusao = {
+        dados: { musicas, passosConcluidos },
+        concluirPasso: (id) => (passosConcluidos.push(id), 0),
+        concluirDia: (d) => dias.push(d),
+    }
+    return { j, dias, passosConcluidos }
+}
+
+// #region Música
+describe('passo da música', () => {
+    it('só é concluível quando a música foi tocada inteira', () => {
+        expect(idMusicaDaRota('/musicas/primeiros-passos')).toBe('primeiros-passos')
+        expect(musicaConcluivel('/musicas/primeiros-passos', [])).toBe(false)
+        expect(musicaConcluivel('/musicas/primeiros-passos', ['primeiros-passos'])).toBe(true)
+    })
+
+    it('abre a música em 50%', () => {
+        expect(linkMusica('/musicas/primeiros-passos')).toEqual({
+            path: '/musicas/primeiros-passos',
+            query: { velocidade: '50' },
+        })
+    })
+
+    it('clicar sem ter tocado não conclui nem dá XP', () => {
+        const d7 = diaDaTrilha(7)!
+        const { j, passosConcluidos } = jornadaFalsa()
+        expect(concluirPassoDaTrilha(j, d7, 1)).toBe('bloqueado')
+        expect(passosConcluidos).toEqual([])
+    })
+})
+// #endregion
+
+// #region Troca
+describe('treino de troca', () => {
+    it('ignora toques mais rápidos que o intervalo mínimo', () => {
+        expect(toqueConta(1000, null)).toBe(true)
+        expect(toqueConta(1000 + 250, 1000)).toBe(false)
+        expect(toqueConta(1000 + INTERVALO_MIN_TROCA_MS, 1000)).toBe(true)
+    })
+
+    it('o intervalo mínimo limita a ~90 trocas/min', () => {
+        expect(Math.floor(60_000 / INTERVALO_MIN_TROCA_MS)).toBeLessThanOrEqual(MAX_TROCAS_POR_MINUTO + 2)
+        expect(resultadoPlausivel(143)).toBe(false)
+        expect(resultadoPlausivel(MAX_TROCAS_POR_MINUTO)).toBe(true)
+        expect(resultadoPlausivel(20)).toBe(true)
+    })
+
+    it('exige pelo menos 5 trocas para concluir', () => {
+        expect(trocaConcluivel(0)).toBe(false)
+        expect(trocaConcluivel(4)).toBe(false)
+        expect(trocaConcluivel(5)).toBe(true)
+    })
+})
+// #endregion
+
+// #region XP do dia
+describe('XP do dia', () => {
+    it('soma os passos concluídos salvos, não só os da sessão', () => {
+        const d1 = diaDaTrilha(1)!
+        expect(xpGanhoNoDia(d1, [])).toBe(0)
+        expect(xpGanhoNoDia(d1, ['d1-0', 'd1-1'])).toBe(d1.passos[0]!.xp + d1.passos[1]!.xp)
+        expect(xpGanhoNoDia(d1, ['d2-0'])).toBe(0)
+    })
+})
+// #endregion

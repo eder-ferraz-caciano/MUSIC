@@ -13,7 +13,7 @@ import NotasCromaticas from './componentes/NotasCromaticas.vue'
 
 // #region Estado e ações
 
-audio.setPreset('steel')
+audio.definirTimbre('steel')
 
 const roteador = useRouter()
 const progresso = useProgressStore()
@@ -30,9 +30,9 @@ const concluirLicao = () => {
 <template>
     <Pagina largura="ampla">
         <!-- #region Cabeçalho -->
-        <CabecalhoPagina sobretitulo="Módulo 1 · Fundamentos" titulo="Introdução à guitarra e às notas musicais">
+        <CabecalhoPagina sobretitulo="Módulo 1 · Fundamentos" titulo="Introdução ao violão e às notas musicais">
             <template #descricao>
-                Bem-vindo ao início da sua jornada, <strong>{{ progresso.userName }}</strong>! O braço da guitarra é
+                Bem-vindo ao início da sua jornada, <strong>{{ progresso.userName }}</strong>! O braço do violão é
                 basicamente uma tabela matemática de frequências: existem <strong>12 notas musicais no total</strong> na
                 música ocidental.
             </template>
@@ -44,7 +44,7 @@ const concluirLicao = () => {
         <Cartao titulo="As 12 notas" subtitulo="Dó, Dó#, Ré, Ré#, Mi, Fá, Fá#, Sol, Sol#, Lá, Lá#, Si">
             <NotasCromaticas />
             <p class="observacao-notas">
-                Repare que Mi (E) para Fá (F), e Si (B) para Dó (C) <strong>não têm sustenido (#)</strong>. Na guitarra,
+                Repare que Mi (E) para Fá (F), e Si (B) para Dó (C) <strong>não têm sustenido (#)</strong>. No violão,
                 avançar UMA casa significa pular para a PRÓXIMA nota desta lista.
             </p>
         </Cartao>

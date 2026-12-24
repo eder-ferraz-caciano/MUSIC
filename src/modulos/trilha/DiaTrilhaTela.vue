@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Lock, Star } from 'lucide-vue-next'
+import { Lightbulb, Star } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import CabecalhoPagina from '../../componentes/CabecalhoPagina.vue'
 import Cartao from '../../componentes/Cartao.vue'
@@ -15,6 +15,7 @@ import PassoMusica from './componentes/PassoMusica.vue'
 import PassosDia from './componentes/PassosDia.vue'
 import PassoTroca from './componentes/PassoTroca.vue'
 import { diaDaTrilha, idPasso } from './trilha.dados'
+import { concluirPassoDaTrilha, xpGanhoNoDia } from './trilha.regras'
 
 // #region Dia da rota e estado
 const props = defineProps<{ dia: string }>()
@@ -27,7 +28,8 @@ const passo = computed(() => info.value?.passos[atual.value])
 const liberado = computed(() => diaLiberado(numero.value, jornada.dados.diasConcluidos))
 
 const atual = ref(0)
-const xpGanho = ref(0)
+// XP do dia vem dos passos salvos (vale ao reabrir a página)
+const xpGanho = computed(() => (info.value ? xpGanhoNoDia(info.value, jornada.dados.passosConcluidos) : 0))
 const novas = ref<Conquista[]>([])
 const celebrando = ref(false)
 // Conquistas já existentes ao abrir o dia (para mostrar as novas no fim)
@@ -43,7 +45,6 @@ watch(
     () => {
         const i = feitos.value.indexOf(false)
         atual.value = i < 0 ? 0 : i
-        xpGanho.value = 0
         novas.value = []
         celebrando.value = false
         antes = new Set(Object.keys(jornada.dados.conquistas))
@@ -62,11 +63,10 @@ function concluirPasso() {
     const agora = performance.now()
     if (!d || agora - ultimoPasso < PAUSA_ENTRE_PASSOS_MS) return
     ultimoPasso = agora
-    const p = d.passos[atual.value]
-    if (p?.tipo === 'musica') jornada.registrarMusicaTocada(p.rota.split('/').pop() ?? p.rota)
-    xpGanho.value += jornada.concluirPasso(idPasso(d.dia, atual.value), p?.xp ?? 0)
-    if (feitos.value.every(Boolean)) {
-        jornada.concluirDia(d.dia)
+    // Música só conclui depois que o player registrou a execução inteira
+    const r = concluirPassoDaTrilha(jornada, d, atual.value)
+    if (r === 'bloqueado') return
+    if (r === 'dia') {
         novas.value = Object.keys(jornada.dados.conquistas)
             .filter((id) => !antes.has(id))
             .map(conquistaPorId)
@@ -92,8 +92,8 @@ function concluirPasso() {
                 :descricao="`Cerca de ${info.minutos} minutos`"
             />
             <p v-if="!liberado" class="dia-trilha__aviso">
-                <Lock class="dia-trilha__icone" aria-hidden="true" />
-                Recomendado concluir o Dia {{ info.dia - 1 }} antes — mas fique à vontade para espiar.
+                <Lightbulb class="dia-trilha__icone" aria-hidden="true" />
+                Recomendado: concluir o Dia {{ info.dia - 1 }} antes — mas fique à vontade para espiar.
             </p>
 
             <CelebracaoDia
@@ -155,7 +155,7 @@ function concluirPasso() {
 /* #region Aviso, XP do passo e texto */
 /* Saída quando o dia não existe */
 .dia-trilha__voltar {
-    @apply font-medium text-destaque hover:underline;
+    @apply alvo-toque font-medium text-destaque hover:underline;
 }
 .dia-trilha__aviso {
     @apply flex items-center gap-2 text-legenda text-texto-3;

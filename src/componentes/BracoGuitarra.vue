@@ -53,8 +53,8 @@ const aoClicarCasa = async (s: StringNumber, f: number) => {
         return
     }
     if (!props.interactiveNotes) return
-    await audio.init()
-    audio.playNote(audio.getFretNote(s, f))
+    await audio.iniciar()
+    audio.tocarNota(audio.notaDaCasa(s, f))
 }
 
 /** Setas movem o foco entre casas (invertendo o eixo no modo canhoto). */

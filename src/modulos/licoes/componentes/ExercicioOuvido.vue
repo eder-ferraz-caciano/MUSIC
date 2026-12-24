@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // #region Uma pergunta de ouvido (intervalo ou maior/menor) com opções grandes
 import { computed, onMounted, ref } from 'vue'
+import { useAgendador } from '../../../compartilhado/agendador'
 import { audio } from '../../../compartilhado/audio'
 import { opcoesOuvido, rotuloResposta, type PerguntaOuvido } from '../../../compartilhado/treino/perguntas'
 import { estiloMatiz } from '../../../compartilhado/tema/matizes'
@@ -12,6 +13,8 @@ const emit = defineEmits<{ responder: [acerto: boolean] }>()
 const escolhida = ref<string | null>(null)
 const opcoes = computed(() => opcoesOuvido(props.pergunta.modo, 'iniciante'))
 const erro = estiloMatiz('rose')
+// Segunda nota cancelável (ao repetir ou sair da pergunta)
+const agendador = useAgendador()
 
 /** Retorno em texto (não só pela cor), lido por leitores de tela. */
 const retorno = computed(() => {
@@ -22,12 +25,13 @@ const retorno = computed(() => {
 
 /** Toca a pergunta: notas em sequência (intervalo) ou juntas (tríade). */
 async function ouvir() {
-    await audio.init()
+    await audio.iniciar()
+    agendador.cancelarTudo()
     const { modo, notas } = props.pergunta
-    if (modo === 'maior-menor') audio.playChord(notas)
+    if (modo === 'maior-menor') audio.tocarAcorde(notas)
     else {
-        audio.playNote(notas[0]!)
-        setTimeout(() => audio.playNote(notas[1]!), 650)
+        audio.tocarNota(notas[0]!)
+        agendador.agendar(() => audio.tocarNota(notas[1]!), 650)
     }
 }
 

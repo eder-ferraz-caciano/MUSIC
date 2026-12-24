@@ -14,7 +14,7 @@ const reduzMovimento = () =>
  * Passo visível da animação: `null` = sem animação (estado final);
  * número = quantos passos já entraram. Reinicia quando `chave` ou o acorde mudam.
  */
-export const usarAnimacaoDedos = (
+export const useAnimacaoDedos = (
     chord: Ref<DictChord>,
     ativo: Ref<boolean | undefined>,
     chave: Ref<number | string | undefined>,

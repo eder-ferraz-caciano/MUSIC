@@ -3,6 +3,7 @@
 import { Flame, RotateCcw, Target } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
 import { METAS, useEstatisticasTreino } from '../../../compartilhado/treino/estatisticas.estado'
 import BarraMeta from '../../../componentes/BarraMeta.vue'
 import Botao from '../../../componentes/Botao.vue'
@@ -11,6 +12,8 @@ import EstadoVazio from '../../../componentes/EstadoVazio.vue'
 
 const estatisticas = useEstatisticasTreino()
 const router = useRouter()
+// Sequência única do app (mesma do topo e da jornada)
+const jornada = useJornada()
 const resumo = computed(() => estatisticas.resumo)
 const revisar = computed(() => estatisticas.revisaoHoje.length)
 const abrirTreino = () => router.push('/praticar/treino')
@@ -36,7 +39,7 @@ const trocarMeta = (e: Event) => estatisticas.definirMeta(Number((e.target as HT
                     <dt class="seu-treino__rotulo">Sequência</dt>
                     <dd class="seu-treino__valor seu-treino__valor--fogo">
                         <Flame class="seu-treino__icone" aria-hidden="true" />
-                        {{ resumo.diasSeguidos }} {{ resumo.diasSeguidos === 1 ? 'dia' : 'dias' }}
+                        {{ jornada.diasSeguidos }} {{ jornada.diasSeguidos === 1 ? 'dia seguido' : 'dias seguidos' }}
                     </dd>
                 </div>
                 <div class="seu-treino__item">

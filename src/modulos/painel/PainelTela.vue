@@ -33,7 +33,7 @@ interface Modulo {
 const MODULOS: readonly Modulo[] = [
     { id: 'intro', titulo: 'Introdução', descricao: 'O Básico do Instrumento e Teoria', rota: '/licoes/introducao' },
     { id: 'chords', titulo: 'Formação de Acordes', descricao: 'Acordes Básicos e Avançados', rota: '/licoes/acordes' },
-    { id: 'scales', titulo: 'Escalas Musicais', descricao: 'Mapeando o braço da Guitarra', rota: '/licoes/escalas' },
+    { id: 'scales', titulo: 'Escalas Musicais', descricao: 'Mapeando o braço do violão', rota: '/licoes/escalas' },
 ]
 
 // Próximo módulo = primeiro ainda não concluído

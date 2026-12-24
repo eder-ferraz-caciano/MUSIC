@@ -15,7 +15,7 @@ withDefaults(
 
 <template>
     <button
-        type="button"
+        :type="tipo"
         class="botao"
         :class="[`botao--${variante}`, `botao--${tamanho}`, `botao--${forma}`, { 'botao--ativo': ativo }]"
     >

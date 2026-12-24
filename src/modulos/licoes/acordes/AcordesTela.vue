@@ -15,7 +15,7 @@ import PainelShape from './componentes/PainelShape.vue'
 
 // #region Estado
 
-audio.setPreset('steel')
+audio.definirTimbre('steel')
 
 const roteador = useRouter()
 const progresso = useProgressStore()

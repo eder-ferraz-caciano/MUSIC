@@ -24,13 +24,13 @@ export function useSequenciaNotas(intervaloMs: Ref<number>) {
     }
 
     const tocar = async (notas: readonly FretPosition[]) => {
-        await audio.init()
+        await audio.iniciar()
         parar()
         const passo = intervaloMs.value
         notas.forEach((n, i) => {
             agendador.agendar(() => {
                 notaTocando.value = { string: n.string, fret: n.fret }
-                audio.playNote(audio.getFretNote(n.string, n.fret))
+                audio.tocarNota(audio.notaDaCasa(n.string, n.fret))
                 agendador.agendar(() => {
                     if (mesmaNota(n)) notaTocando.value = null
                 }, passo - FOLGA_DESTAQUE_MS)

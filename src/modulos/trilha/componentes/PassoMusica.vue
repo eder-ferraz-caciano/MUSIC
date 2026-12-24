@@ -1,10 +1,16 @@
 <script setup lang="ts">
 import { Check, Music } from 'lucide-vue-next'
+import { computed } from 'vue'
 import Botao from '../../../componentes/Botao.vue'
+import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
+import { idMusicaDaRota, linkMusica } from '../trilha.regras'
 
-// #region Passo final: abrir a música e marcar como tocada
-defineProps<{ texto: string[]; rota: string }>()
+// #region Passo final: abrir a música (50%) e concluir só depois de tocá-la inteira
+const props = defineProps<{ texto: string[]; rota: string }>()
 const emit = defineEmits<{ concluir: [] }>()
+const jornada = useJornada()
+// O player marca a música quando ela toca inteira
+const tocada = computed(() => jornada.musicaConcluida(idMusicaDaRota(props.rota)))
 // #endregion
 </script>
 
@@ -12,15 +18,18 @@ const emit = defineEmits<{ concluir: [] }>()
     <div class="passo-musica">
         <p v-for="(t, i) in texto" :key="i" class="passo-musica__texto">{{ t }}</p>
         <div class="passo-musica__acoes">
-            <RouterLink :to="rota" class="passo-musica__link">
+            <RouterLink :to="linkMusica(rota)" class="passo-musica__link">
                 <Music aria-hidden="true" class="passo-musica__icone" />
                 Abrir a música
             </RouterLink>
-            <Botao @click="emit('concluir')">
+            <Botao :disabled="!tocada" @click="tocada && emit('concluir')">
                 <Check aria-hidden="true" />
-                Já toquei inteira
+                Concluir passo
             </Botao>
         </div>
+        <p class="passo-musica__situacao" aria-live="polite">
+            {{ tocada ? 'Música tocada inteira. Pode concluir!' : 'Toque a música inteira para concluir.' }}
+        </p>
     </div>
 </template>
 
@@ -39,6 +48,9 @@ const emit = defineEmits<{ concluir: [] }>()
 }
 .passo-musica__link {
     @apply transicao inline-flex h-12 items-center gap-2 rounded-controle bg-marca-escura px-5 font-semibold text-white shadow-marca hover:bg-marca;
+}
+.passo-musica__situacao {
+    @apply text-legenda font-semibold text-texto-3;
 }
 .passo-musica__icone {
     @apply h-5 w-5;

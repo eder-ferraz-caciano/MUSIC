@@ -63,7 +63,7 @@ export const TRILHA: readonly DiaTrilha[] = [
                 texto: [
                     'Da mais grossa para a mais fina: Mi, Lá, Ré, Sol, Si, Mi (E A D G B E).',
                     'A corda mais fina é a 1ª; a mais grossa é a 6ª.',
-                    'Frase para decorar: "Meu Lindo Dedo Sempre Bate Mais".',
+                    'Para decorar, use as sílabas das notas: "MIlton LÁ REzou SOLzinho SIM, MIlton".',
                 ],
             },
             {

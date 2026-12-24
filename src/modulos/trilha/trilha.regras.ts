@@ -1,0 +1,80 @@
+import { idPasso, type DiaTrilha, type PassoTrilha } from './trilha.dados'
+
+// #region Passo da música: só conclui depois de tocar inteira
+
+/** Id da música a partir da rota ("/musicas/primeiros-passos" → "primeiros-passos"). */
+export const idMusicaDaRota = (rota: string): string => rota.split('?')[0]!.split('/').filter(Boolean).pop() ?? rota
+
+/** O player registra a música tocada inteira; só então o passo pode ser concluído. */
+export const musicaConcluivel = (rota: string, musicasTocadas: readonly string[]): boolean =>
+    musicasTocadas.includes(idMusicaDaRota(rota))
+
+/** Velocidade sugerida para a primeira vez na música (%). */
+export const VELOCIDADE_INICIAL = 50
+
+/** Link da música já na velocidade de iniciante. */
+export const linkMusica = (rota: string) => ({ path: rota, query: { velocidade: String(VELOCIDADE_INICIAL) } })
+
+// #endregion
+
+// #region Treino de troca: limites plausíveis
+
+/**
+ * Uma troca completa (tirar os dedos, montar o outro acorde e tocar) leva
+ * no mínimo ~650 ms mesmo para quem já toca; iniciante faz 10–30/min.
+ * Toques mais rápidos são cliques repetidos, não trocas.
+ */
+export const INTERVALO_MIN_TROCA_MS = 650
+
+/** Teto plausível por minuto (60 000 / 650 ≈ 92 → 90). */
+export const MAX_TROCAS_POR_MINUTO = 90
+
+/** Mínimo de trocas para o treino valer como passo concluído. */
+export const MIN_TROCAS_PARA_CONCLUIR = 5
+
+/** O toque conta como troca se veio depois do intervalo mínimo. */
+export const toqueConta = (agoraMs: number, ultimaMs: number | null): boolean =>
+    ultimaMs === null || agoraMs - ultimaMs >= INTERVALO_MIN_TROCA_MS
+
+/** Resultado só vira recorde se estiver dentro do plausível. */
+export const resultadoPlausivel = (porMinuto: number): boolean =>
+    Number.isFinite(porMinuto) && porMinuto >= 0 && porMinuto <= MAX_TROCAS_POR_MINUTO
+
+export const trocaConcluivel = (trocas: number): boolean => trocas >= MIN_TROCAS_PARA_CONCLUIR
+
+// #endregion
+
+// #region XP do dia a partir dos passos salvos (não só desde que a página abriu)
+
+export const xpGanhoNoDia = (d: DiaTrilha, concluidos: readonly string[]): number =>
+    d.passos.reduce((t, p, i) => t + (concluidos.includes(idPasso(d.dia, i)) ? p.xp : 0), 0)
+
+// #endregion
+
+// #region Conclusão de passo/dia (usada pela tela; testável sem Vue)
+
+/** Parte da store da jornada que a conclusão usa. */
+export interface JornadaConclusao {
+    dados: { musicas: readonly string[]; passosConcluidos: readonly string[] }
+    concluirPasso: (id: string, xp: number) => number
+    concluirDia: (dia: number) => unknown
+}
+
+/** Passo pode ser concluído agora? (a música exige ter sido tocada inteira) */
+export const passoConcluivel = (p: PassoTrilha, musicasTocadas: readonly string[]): boolean =>
+    p.tipo !== 'musica' || musicaConcluivel(p.rota, musicasTocadas)
+
+export type ResultadoConclusao = 'bloqueado' | 'passo' | 'dia'
+
+/** Conclui o passo `indice` do dia e, se todos estiverem feitos, o dia. */
+export function concluirPassoDaTrilha(j: JornadaConclusao, d: DiaTrilha, indice: number): ResultadoConclusao {
+    const p = d.passos[indice]
+    if (!p || !passoConcluivel(p, j.dados.musicas)) return 'bloqueado'
+    j.concluirPasso(idPasso(d.dia, indice), p.xp)
+    const todos = d.passos.every((_, i) => j.dados.passosConcluidos.includes(idPasso(d.dia, i)))
+    if (!todos) return 'passo'
+    j.concluirDia(d.dia)
+    return 'dia'
+}
+
+// #endregion

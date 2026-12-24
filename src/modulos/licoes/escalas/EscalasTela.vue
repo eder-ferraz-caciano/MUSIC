@@ -16,7 +16,7 @@ import SeletorShape from './componentes/SeletorShape.vue'
 import PainelBraco from './componentes/PainelBraco.vue'
 
 // #region Configuração de áudio e dependências
-audio.setPreset('steel')
+audio.definirTimbre('steel')
 
 const router = useRouter()
 const progresso = useProgressStore()

@@ -43,11 +43,7 @@ watch(acordeSelecionado, () => (chaveDedos.value = 0))
 </script>
 
 <template>
-    <transition
-        enter-active-class="transition-all duration-200"
-        enter-from-class="opacity-0 translate-y-4"
-        enter-to-class="opacity-100 translate-y-0"
-    >
+    <transition name="surgir-painel">
         <aside v-if="acordeSelecionado" class="painel-acorde" aria-label="Acorde selecionado">
             <div class="painel-acorde__corpo">
                 <!-- #region Diagrama com o shape original + capo -->
@@ -185,6 +181,15 @@ watch(acordeSelecionado, () => (chaveDedos.value = 0))
 }
 .painel-acorde__acoes {
     @apply flex flex-wrap gap-2;
+}
+/* #endregion */
+
+/* #region Entrada do painel (sobe e aparece; sem movimento com reduced-motion) */
+.surgir-painel-enter-active {
+    @apply transition-all duration-200 motion-reduce:transition-none;
+}
+.surgir-painel-enter-from {
+    @apply translate-y-4 opacity-0;
 }
 /* #endregion */
 </style>

@@ -17,11 +17,11 @@ const chord = computed(() => chordById[props.acorde])
 async function ouvir() {
     const c = chord.value
     if (!c) return
-    await audio.init()
+    await audio.iniciar()
     const notas = c.positions
         .filter((p) => !c.mutedStrings.includes(p.string))
-        .map((p) => audio.getFretNote(p.string, p.fret))
-    audio.playChord(notas)
+        .map((p) => audio.notaDaCasa(p.string, p.fret))
+    audio.tocarAcorde(notas)
 }
 
 function consigo() {
@@ -81,7 +81,7 @@ function consigo() {
     @apply flex flex-wrap items-center gap-3;
 }
 .passo-acorde__link {
-    @apply inline-flex items-center gap-1.5 text-legenda font-semibold text-marca-clara hover:underline;
+    @apply alvo-toque gap-1.5 text-legenda font-semibold text-marca-clara hover:underline;
 }
 .passo-acorde__icone {
     @apply h-4 w-4;

@@ -34,7 +34,7 @@ export const ID_MINHA_PROGRESSAO = 'minha-progressao'
 export function notasDoAcorde(c: DictChord): StringedNote[] {
     return c.positions
         .filter((pos) => !c.mutedStrings.includes(pos.string))
-        .map((pos) => ({ string: pos.string, note: audio.getFretNote(pos.string, pos.fret) }))
+        .map((pos) => ({ string: pos.string, note: audio.notaDaCasa(pos.string, pos.fret) }))
         .filter((x) => !!x.note)
 }
 
@@ -71,12 +71,12 @@ export function criarEstadoDicionario() {
     /** Agenda as notas de um acorde no ritmo atual, a partir de `inicioMs`. */
     const agendarAcorde = (c: DictChord, slotMs: number, inicioMs = 0) =>
         ritmoAtual.value.play(notasDoAcorde(c), slotMs, (nota, atraso) =>
-            agendador.agendar(() => audio.playNote(nota), inicioMs + atraso),
+            agendador.agendar(() => audio.tocarNota(nota), inicioMs + atraso),
         )
 
     /** Toca um acorde isolado e, por padrão, o seleciona. */
     const tocarAcorde = async (c: DictChord, selecionar = true) => {
-        await audio.init()
+        await audio.iniciar()
         if (selecionar) acordeSelecionado.value = c
         parar()
         agendarAcorde(c, SLOT_ACORDE_MS / andamento.value)
@@ -84,7 +84,7 @@ export function criarEstadoDicionario() {
 
     /** Toca uma sequência de acordes; se a mesma já estiver tocando, para. */
     const alternarSequencia = async (id: string, acordes: readonly DictChord[], msPorAcorde: number) => {
-        await audio.init()
+        await audio.iniciar()
         const jaTocando = progressaoTocando.value === id
         parar()
         if (jaTocando || acordes.length === 0) return
@@ -120,7 +120,7 @@ export function criarEstadoDicionario() {
 
     /** Demonstra o ritmo atual com o acorde de Sol. */
     const previaRitmo = async () => {
-        await audio.init()
+        await audio.iniciar()
         const demo = chordById['G'] ?? chordDictionary[0]
         if (!demo) return
         parar()

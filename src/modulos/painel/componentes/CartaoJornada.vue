@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, Flame, Lock, Play } from 'lucide-vue-next'
+import { Check, Flame, Play } from 'lucide-vue-next'
 import { computed } from 'vue'
 import Cartao from '../../../componentes/Cartao.vue'
 import { diaLiberado } from '../../../compartilhado/jornada/jornada'
@@ -10,18 +10,19 @@ import ConquistasJornada from './ConquistasJornada.vue'
 // #region Jornada de 7 dias: dias, continuar, nível/XP, sequência e conquistas
 const jornada = useJornada()
 
-type SituacaoDia = 'concluido' | 'hoje' | 'liberado' | 'bloqueado'
+// Dias nunca trancam: os seguintes só são "recomendados depois"
+type SituacaoDia = 'concluido' | 'hoje' | 'liberado' | 'depois'
 const situacao = (dia: number): SituacaoDia => {
     const feitos = jornada.dados.diasConcluidos
     if (feitos.includes(dia)) return 'concluido'
     if (dia === jornada.proximoDia) return 'hoje'
-    return diaLiberado(dia, feitos) ? 'liberado' : 'bloqueado'
+    return diaLiberado(dia, feitos) ? 'liberado' : 'depois'
 }
 const ROTULO: Record<SituacaoDia, string> = {
     concluido: 'concluído',
     hoje: 'próximo',
     liberado: 'liberado',
-    bloqueado: 'bloqueado',
+    depois: 'recomendado depois do dia anterior',
 }
 
 const percentualXp = computed(() => Math.round((jornada.nivel.atual / jornada.nivel.necessario) * 100))
@@ -48,7 +49,6 @@ const percentualXp = computed(() => Math.round((jornada.nivel.atual / jornada.ni
                     :title="d.titulo"
                 >
                     <Check v-if="situacao(d.dia) === 'concluido'" class="jornada__icone" aria-hidden="true" />
-                    <Lock v-else-if="situacao(d.dia) === 'bloqueado'" class="jornada__icone" aria-hidden="true" />
                     <span v-else>{{ d.dia }}</span>
                 </RouterLink>
             </li>
@@ -85,7 +85,7 @@ const percentualXp = computed(() => Math.round((jornada.nivel.atual / jornada.ni
 
 /* #region Botão continuar */
 .jornada__continuar {
-    @apply transicao inline-flex h-10 items-center gap-2 rounded-controle bg-marca-escura px-4 text-sm font-semibold text-white shadow-marca hover:bg-marca;
+    @apply transicao alvo-toque gap-2 rounded-controle bg-marca-escura px-4 text-sm font-semibold text-white shadow-marca hover:bg-marca;
 }
 .jornada__icone {
     @apply h-4 w-4 shrink-0;
@@ -111,8 +111,8 @@ const percentualXp = computed(() => Math.round((jornada.nivel.atual / jornada.ni
 .jornada__dia--liberado {
     @apply border-borda-forte text-texto-2;
 }
-.jornada__dia--bloqueado {
-    @apply border-borda text-texto-3;
+.jornada__dia--depois {
+    @apply border-dashed border-borda text-texto-3;
 }
 /* #endregion */
 

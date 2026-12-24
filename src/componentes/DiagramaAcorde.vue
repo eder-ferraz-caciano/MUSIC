@@ -2,7 +2,7 @@
 import { computed, toRef } from 'vue'
 import type { DictChord } from '../modulos/dicionario/dados/acordes'
 import { usePreferencias } from '../compartilhado/preferencias.estado'
-import { usarAnimacaoDedos } from './animacaoDedos'
+import { useAnimacaoDedos } from './animacaoDedos'
 import DiagramaAcordeDedos from './DiagramaAcordeDedos.vue'
 
 const props = defineProps<{
@@ -48,7 +48,7 @@ const relFret = (abs: number) => abs - props.chord.baseFret + 1
 const nome = computed(() => preferencias.rotulo(props.chord.name))
 
 // Dedos entrando um a um (reinicia ao mudar `chave`)
-const { passos, passo, iniciar } = usarAnimacaoDedos(
+const { passos, passo, iniciar } = useAnimacaoDedos(
     toRef(props, 'chord'),
     toRef(props, 'animarDedos'),
     toRef(props, 'chave'),

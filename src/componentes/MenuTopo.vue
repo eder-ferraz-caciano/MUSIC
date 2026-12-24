@@ -52,6 +52,7 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
                     class="menu-topo__link"
                     :class="{ 'menu-topo__link--ativo': estaAtivo(item.secao) }"
                     :aria-current="estaAtivo(item.secao) ? 'page' : undefined"
+                    :title="item.rotulo"
                     @click="navegar(item.rota)"
                 >
                     <component :is="item.icone" class="menu-topo__link-icone" aria-hidden="true" />
@@ -100,7 +101,7 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
     @apply fundo-marca h-8 w-8 rounded-[0.625rem] p-1.5 text-white shadow-marca;
 }
 .menu-topo__titulo {
-    @apply text-subtitulo font-bold tracking-tight text-texto;
+    @apply md:max-lg:sr-only text-subtitulo font-bold tracking-tight text-texto;
 }
 /* #endregion */
 
@@ -118,8 +119,9 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
 .menu-topo__link-icone {
     @apply h-5 w-5 md:h-4 md:w-4;
 }
+/* Em tablet (md) só ícones, para o topo caber; o rótulo segue para leitores de tela */
 .menu-topo__link-rotulo {
-    @apply leading-none;
+    @apply leading-none md:max-lg:sr-only;
 }
 /* #endregion */
 
@@ -132,7 +134,7 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
 }
 /* Nome truncado com reticências para nunca alargar o topo */
 .menu-topo__usuario-nome {
-    @apply hidden max-w-[10rem] min-w-0 truncate text-sm text-texto-2 sm:block;
+    @apply hidden max-w-[10rem] min-w-0 truncate text-sm text-texto-2 sm:block md:max-lg:hidden;
 }
 .menu-topo__avatar {
     @apply flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-violet-500/30 to-fuchsia-500/30 text-sm font-bold text-texto ring-1 ring-borda-forte;

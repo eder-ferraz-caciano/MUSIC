@@ -29,7 +29,7 @@ const entrar = () => {
                 <Music class="boas-vindas__icone" />
             </div>
             <h1 class="boas-vindas__titulo">Master Strings</h1>
-            <p class="boas-vindas__subtitulo">Entre na jornada para dominar o braço da sua guitarra.</p>
+            <p class="boas-vindas__subtitulo">Entre na jornada para dominar o braço do seu violão.</p>
         </div>
         <!-- #endregion -->
 
