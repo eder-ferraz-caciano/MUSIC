@@ -6,6 +6,12 @@ import type { CompassoPlano, Musica } from './musicas.tipos'
 export type Velocidade = 50 | 75 | 100
 export const VELOCIDADES: readonly Velocidade[] = [50, 75, 100]
 
+/** Lê `?velocidade=50|75|100` da rota; outro valor vira null (abre em 100%). */
+export function velocidadeDaQuery(v: unknown): Velocidade | null {
+    const n = Number(Array.isArray(v) ? v[0] : v)
+    return (VELOCIDADES as readonly number[]).includes(n) ? (n as Velocidade) : null
+}
+
 /** Trecho em loop (índices globais de compasso, inclusivos). */
 export interface TrechoLoop {
     inicio: number
@@ -59,6 +65,37 @@ export function compassoNoInstante(
 
 // #endregion
 
+// #region Regra "tocada inteira": do 1º ao último compasso, sem loop nem pulos
+
+/** Uma execução contínua da música (do play até o fim, atravessando pausas). */
+export interface Execucao {
+    inicio: number
+    visitados: ReadonlySet<number>
+    /** Vira false com loop ativo, pulo (irPara) ou volta atrás. */
+    valida: boolean
+}
+
+export const novaExecucao = (indice: number, comLoop: boolean): Execucao => ({
+    inicio: indice,
+    visitados: new Set([indice]),
+    valida: !comLoop,
+})
+
+/** Passa de `de` para `para`: só avançar exatamente 1 compasso mantém a execução válida. */
+export const percorrer = (e: Execucao, de: number, para: number): Execucao => ({
+    inicio: e.inicio,
+    visitados: new Set([...e.visitados, para]),
+    valida: e.valida && para === de + 1,
+})
+
+export const invalidar = (e: Execucao | null): Execucao | null => (e ? { ...e, valida: false } : null)
+
+/** Conta como música tocada: começou no 0, sem loop/pulos e passou por todos os compassos. */
+export const tocouInteira = (e: Execucao | null, total: number): boolean =>
+    !!e && e.valida && e.inicio === 0 && e.visitados.size === total
+
+// #endregion
+
 // #region Estado do player (sem áudio: o composable liga ao metrônomo)
 
 /** Resultado de um tempo do metrônomo: o que a tela/áudio deve fazer. */
@@ -75,6 +112,9 @@ export function criarPlayerMusica(musica: Musica) {
     const loop = ref<TrechoLoop | null>(null)
     /** Beta: só avança quando o reconhecimento chamar avancarCompasso(). */
     const modoMicrofone = ref(false)
+    let execucao: Execucao | null = null
+    /** Resultado da última execução que chegou ao fim. */
+    let concluidaInteira = false
 
     const atual = computed(() => plano[indice.value]!)
     const proximo = computed(() => {
@@ -87,6 +127,10 @@ export function criarPlayerMusica(musica: Musica) {
     function iniciar() {
         if (loop.value && (indice.value < loop.value.inicio || indice.value > loop.value.fim))
             indice.value = loop.value.inicio
+        // Retomar após pausa continua a mesma execução; senão começa outra
+        concluidaInteira = false
+        if (!execucao) execucao = novaExecucao(indice.value, loop.value !== null)
+        else if (loop.value) execucao = invalidar(execucao)
         contagem.value = tempos
         tempoNoCompasso.value = -1
         tocando.value = true
@@ -101,22 +145,31 @@ export function criarPlayerMusica(musica: Musica) {
     function voltarAoInicio() {
         pausar()
         indice.value = loop.value?.inicio ?? 0
+        execucao = null
     }
 
     /** Vai ao próximo compasso; encerra no fim da música. */
     function avancarCompasso(): boolean {
         const i = proximoIndice(indice.value, plano.length, loop.value)
         if (i === null) {
+            concluidaInteira = tocouInteira(execucao, plano.length)
+            execucao = null
             pausar()
             return false
         }
+        if (execucao) execucao = percorrer(execucao, indice.value, i)
         indice.value = i
         return true
     }
 
+    // Pular para outro compasso invalida a execução (não conta como tocada)
     function irPara(i: number) {
         indice.value = Math.min(Math.max(0, i), plano.length - 1)
+        execucao = tocando.value ? invalidar(execucao) : null
     }
+
+    /** A execução que acabou de chegar ao fim percorreu a música inteira. */
+    const tocadaInteira = () => concluidaInteira
 
     function definirVelocidade(v: Velocidade) {
         velocidade.value = v
@@ -125,6 +178,7 @@ export function criarPlayerMusica(musica: Musica) {
     function definirLoop(trecho: TrechoLoop | null) {
         loop.value = trecho && trecho.inicio <= trecho.fim ? trecho : null
         if (loop.value) indice.value = loop.value.inicio
+        execucao = tocando.value ? invalidar(execucao) : null
     }
 
     /** Chamado a cada tempo do metrônomo. */
@@ -168,6 +222,7 @@ export function criarPlayerMusica(musica: Musica) {
         definirLoop,
         definirVelocidade,
         aoTempo,
+        tocadaInteira,
     }
 }
 

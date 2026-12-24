@@ -1,24 +1,52 @@
-import * as Tone from 'tone'
-import { ref } from 'vue'
-import { ehTempoForte, limitarBpm, temposDoCompasso, type Compasso } from './metronomo-calculo'
+import type * as ToneTipos from 'tone'
+import { getCurrentInstance, onUnmounted, ref, watch, type Ref } from 'vue'
+import { ehTempoForte, limitarBpm, passoDoMetronomo, type Compasso } from './metronomo-calculo'
+import { carregarTone } from './tone-carregador'
 
-// #region Motor do metrônomo: único ponto do Tone.js para os cliques
+// #region Contrato de sincronia (cifra, batida e trilha assinam o mesmo relógio)
 
-class Metronomo {
+/**
+ * Antecipação da parte visual em relação ao som, em segundos.
+ * 0 = o destaque aparece no mesmo instante do clique (Tone.Draw no horário do áudio).
+ */
+export const ANTECIPACAO_VISUAL_S = 0
+
+/** Chamado a cada tempo, no callback de áudio; `hora` é o horário exato no AudioContext. */
+export type OuvinteTempo = (tempo: number, compasso: number, hora: number) => void
+/** Chamado a cada colcheia (golpe da batida), no callback de áudio. */
+export type OuvinteGolpe = (golpe: number, hora: number) => void
+
+/** O que a cifra/batida precisa do metrônomo (permite um metrônomo falso nos testes). */
+export interface RelogioMetronomo {
+    aoTempo(cb: OuvinteTempo): () => void
+    aoGolpe(cb: OuvinteGolpe): () => void
+    /** Roda `fn` na tela no instante `hora` (menos ANTECIPACAO_VISUAL_S). */
+    agendarVisual(fn: () => void, hora: number): void
+}
+
+// #endregion
+
+// #region Motor do metrônomo: único ponto do Tone.Transport
+
+class Metronomo implements RelogioMetronomo {
     readonly tocando = ref(false)
     /** Tempo atual (0-based) para animação; -1 parado. */
     readonly tempoAtual = ref(-1)
 
+    private tone: typeof ToneTipos | null = null
     private bpm = 80
     private compasso: Compasso = '4/4'
     private subdividir = false
-    private passo = 0
-    private loop: Tone.Loop | null = null
-    private clique: Tone.MembraneSynth | null = null
-    private sub: Tone.Synth | null = null
+    private colcheia = 0
+    private sessao = 0
+    private loop: ToneTipos.Loop | null = null
+    private clique: ToneTipos.MembraneSynth | null = null
+    private sub: ToneTipos.Synth | null = null
+    private ouvintesTempo = new Set<OuvinteTempo>()
+    private ouvintesGolpe = new Set<OuvinteGolpe>()
 
     // Sintetizadores criados sob demanda (exigem gesto do usuário)
-    private garantirSons() {
+    private garantirSons(Tone: typeof ToneTipos) {
         if (this.clique && this.sub) return
         this.clique = new Tone.MembraneSynth({
             pitchDecay: 0.008,
@@ -32,41 +60,54 @@ class Metronomo {
         }).toDestination()
     }
 
-    private intervalo(): string {
-        return this.subdividir ? '8n' : '4n'
+    // Callback do Transport (colcheia a colcheia) com o horário exato do áudio
+    private tick = (hora: number) => {
+        const p = passoDoMetronomo(this.colcheia++, this.compasso)
+        if (p.ehTempo) {
+            const forte = ehTempoForte(this.compasso, p.tempo)
+            this.clique?.triggerAttackRelease(forte ? 'G5' : 'C5', '32n', hora, forte ? 1 : 0.7)
+            this.agendarVisual(() => (this.tempoAtual.value = p.tempo), hora)
+            this.ouvintesTempo.forEach((cb) => cb(p.tempo, p.compasso, hora))
+        } else if (this.subdividir) this.sub?.triggerAttackRelease('C6', '64n', hora, 0.5)
+        this.ouvintesGolpe.forEach((cb) => cb(p.golpe, hora))
     }
 
-    // Callback agendado pelo Transport com o horário exato do áudio
-    private tick = (hora: number) => {
-        const porTempo = this.subdividir ? 2 : 1
-        const total = temposDoCompasso(this.compasso) * porTempo
-        const passo = this.passo % total
-        this.passo = passo + 1
-        const tempo = Math.floor(passo / porTempo)
-        if (passo % porTempo === 0) {
-            const forte = ehTempoForte(this.compasso, tempo)
-            this.clique?.triggerAttackRelease(forte ? 'G5' : 'C5', '32n', hora, forte ? 1 : 0.7)
-            Tone.getDraw().schedule(() => (this.tempoAtual.value = tempo), hora)
-        } else {
-            this.sub?.triggerAttackRelease('C6', '64n', hora, 0.5)
-        }
+    aoTempo(cb: OuvinteTempo): () => void {
+        this.ouvintesTempo.add(cb)
+        return () => this.ouvintesTempo.delete(cb)
+    }
+
+    aoGolpe(cb: OuvinteGolpe): () => void {
+        this.ouvintesGolpe.add(cb)
+        return () => this.ouvintesGolpe.delete(cb)
+    }
+
+    // Descarta desenhos pendentes de uma execução já parada
+    agendarVisual(fn: () => void, hora: number) {
+        const sessao = this.sessao
+        const desenhar = () => sessao === this.sessao && fn()
+        if (this.tone) this.tone.getDraw().schedule(desenhar, hora - ANTECIPACAO_VISUAL_S)
+        else desenhar()
     }
 
     async iniciar() {
+        const Tone = (this.tone ??= await carregarTone())
         await Tone.start()
-        this.garantirSons()
+        this.garantirSons(Tone)
         this.parar()
         const transporte = Tone.getTransport()
         transporte.bpm.value = this.bpm
-        this.passo = 0
-        this.loop = new Tone.Loop(this.tick, this.intervalo()).start(0)
+        this.colcheia = 0
+        // Sempre em colcheias: o clique só soa no tempo (ou na subdivisão, se ligada)
+        this.loop = new Tone.Loop(this.tick, '8n').start(0)
         transporte.start('+0.05')
         this.tocando.value = true
     }
 
+    /** Para e remove só o próprio loop (não cancela outros eventos do Transport). */
     parar() {
-        Tone.getTransport().stop()
-        Tone.getTransport().cancel()
+        this.tone?.getTransport().stop()
+        this.sessao++
         this.loop?.dispose()
         this.loop = null
         this.tocando.value = false
@@ -75,23 +116,39 @@ class Metronomo {
 
     definirBpm(bpm: number) {
         this.bpm = limitarBpm(bpm)
-        Tone.getTransport().bpm.rampTo(this.bpm, 0.05)
+        this.tone?.getTransport().bpm.rampTo(this.bpm, 0.05)
     }
 
     definirCompasso(c: Compasso) {
         this.compasso = c
-        this.passo = 0
+        this.colcheia = 0
     }
 
     definirSubdivisao(ativa: boolean) {
         this.subdividir = ativa
-        if (this.loop) {
-            this.loop.interval = this.intervalo()
-            this.passo = 0
-        }
     }
 }
 
 export const metronomo = new Metronomo()
+
+// #endregion
+
+// #region Golpe atual para a BatidaAnimada (mesmo relógio do clique)
+
+/**
+ * Golpe (colcheia) que soa agora, atualizado no horário do áudio; -1 parado.
+ * Uso: `<BatidaAnimada :golpe-atual="golpe" …/>` com `const golpe = useGolpeDoMetronomo()`.
+ */
+export function useGolpeDoMetronomo(relogio: RelogioMetronomo = metronomo): Ref<number> {
+    const golpe = ref(-1)
+    const cancelar = relogio.aoGolpe((g, hora) => relogio.agendarVisual(() => (golpe.value = g), hora))
+    const pararVigia = watch(metronomo.tocando, (t) => !t && (golpe.value = -1))
+    if (getCurrentInstance())
+        onUnmounted(() => {
+            cancelar()
+            pararVigia()
+        })
+    return golpe
+}
 
 // #endregion

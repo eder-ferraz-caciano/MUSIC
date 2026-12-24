@@ -52,7 +52,7 @@ export const BATIDAS: Record<IdBatida, PadraoBatida> = {
     balada: {
         id: 'balada',
         nome: 'Balada',
-        descricao: 'Calma e cheia: baixo, baixo-cima, cima-baixo-cima.',
+        descricao: 'Calma e cheia: baixo, baixo-cima, cima-baixo.',
         tempos: 4,
         golpes: [B, P, B, C, P, C, B, P],
     },

@@ -1,23 +1,25 @@
-import * as Tone from 'tone'
+import type * as ToneTipos from 'tone'
+import { computed, ref } from 'vue'
 import { scientificNoteAt } from './teoria'
-import { ref } from 'vue'
+import { carregarTone } from './tone-carregador'
 
-export type SoundPreset = 'nylon' | 'steel' | 'electric' | 'dist'
+// #region Timbres disponíveis
 
-export const PRESET_KEYS: SoundPreset[] = ['nylon', 'steel', 'electric', 'dist']
+export type Timbre = 'nylon' | 'steel' | 'electric' | 'dist'
 
-export const PRESET_META: Record<SoundPreset, { label: string; icon: string }> = {
+export const TIMBRES: Timbre[] = ['nylon', 'steel', 'electric', 'dist']
+
+export const META_TIMBRE: Record<Timbre, { label: string; icon: string }> = {
     nylon: { label: 'Violão Nylon', icon: '🎸' },
     steel: { label: 'Violão Aço', icon: '🪕' },
     electric: { label: 'Elétrica Limpa', icon: '⚡' },
     dist: { label: 'Elétrica Distorcida', icon: '🎸' },
 }
 
-// Real guitar samples via gleitz/midi-js-soundfonts (GitHub Pages — CORS open)
+// Samples reais (gleitz/midi-js-soundfonts, CORS aberto); o PWA guarda em cache (CacheFirst)
 const GLEITZ = 'https://gleitz.github.io/midi-js-soundfonts/MusyngKite/'
 
-// 11 notes spread across the guitar range (E2–E5).
-// Tone.Sampler pitch-shifts automatically for notes between loaded samples.
+// 11 notas de E2 a E5; o Sampler transpõe o que fica entre elas
 const SAMPLE_URLS: Record<string, string> = {
     A2: 'A2.mp3',
     C3: 'C3.mp3',
@@ -32,105 +34,193 @@ const SAMPLE_URLS: Record<string, string> = {
     E5: 'E5.mp3',
 }
 
-interface PresetCfg {
+interface ConfigTimbre {
     baseUrl: string
     reverbWet: number
     distWet: number
-    volume: number // dB — ~20% louder vs a neutral -4 dB baseline
+    /** dB */
+    volume: number
 }
 
-const CFG: Record<SoundPreset, PresetCfg> = {
+const CFG: Record<Timbre, ConfigTimbre> = {
     nylon: { baseUrl: `${GLEITZ}acoustic_guitar_nylon-mp3/`, reverbWet: 0.18, distWet: 0, volume: 0 },
     steel: { baseUrl: `${GLEITZ}acoustic_guitar_steel-mp3/`, reverbWet: 0.12, distWet: 0, volume: 1 },
     electric: { baseUrl: `${GLEITZ}electric_guitar_clean-mp3/`, reverbWet: 0.08, distWet: 0, volume: 2 },
     dist: { baseUrl: `${GLEITZ}distortion_guitar-mp3/`, reverbWet: 0.1, distWet: 0.5, volume: -1 },
 }
 
-class AudioManager {
-    private samplers = new Map<SoundPreset, Tone.Sampler>()
-    private loaded = new Set<SoundPreset>()
-    private reverb: Tone.Freeverb
-    private distortion: Tone.Distortion
-    private compressor: Tone.Compressor
-    private volumeNode: Tone.Volume
-    private initialized = false
+/** Tempo máximo que iniciar() espera os samples antes de seguir sem som. */
+const ESPERA_SAMPLES_MS = 8000
 
-    readonly currentPreset = ref<SoundPreset>('steel')
-    // true while the current preset's samples are still downloading
-    readonly loading = ref(true)
+/** Situação do som: a UI avisa quando 'indisponivel'. */
+export type EstadoSom = 'ocioso' | 'carregando' | 'pronto' | 'indisponivel'
 
-    constructor() {
-        this.distortion = new Tone.Distortion({ distortion: 0.65, wet: 0 })
-        this.compressor = new Tone.Compressor(-18, 4)
-        // Freeverb: synchronous feedback reverb (roomSize ~0.2 ≈ ~1s tail)
-        this.reverb = new Tone.Freeverb({ roomSize: 0.2, dampening: 3200 })
-        this.volumeNode = new Tone.Volume(CFG.steel.volume)
+export const MENSAGEM_SOM_INDISPONIVEL = 'Som indisponível — verifique a conexão.'
 
-        // Shared effects bus: all samplers → distortion → compressor → reverb → volume → out
-        this.distortion.chain(this.compressor, this.reverb, this.volumeNode, Tone.getDestination())
-        this.reverb.wet.value = CFG.steel.reverbWet
-        this.distortion.wet.value = CFG.steel.distWet
+// #endregion
 
-        // Load the default preset immediately; others are lazy-loaded on first select
-        this._loadSampler('steel')
-    }
+// #region Gerenciador de áudio (Tone.js carregado sob demanda: fora do chunk das telas)
 
-    private _loadSampler(preset: SoundPreset) {
-        if (this.samplers.has(preset)) return
-        const cfg = CFG[preset]
-        const sampler = new Tone.Sampler({
-            urls: SAMPLE_URLS,
-            baseUrl: cfg.baseUrl,
-            onload: () => {
-                this.loaded.add(preset)
-                if (this.currentPreset.value === preset) this.loading.value = false
-            },
-        })
-        sampler.connect(this.distortion)
-        this.samplers.set(preset, sampler)
-    }
-
-    async init() {
-        if (!this.initialized) {
-            await Tone.start()
-            this.initialized = true
-        }
-    }
-
-    setPreset(preset: SoundPreset) {
-        this.currentPreset.value = preset
-        const cfg = CFG[preset]
-        this.reverb.wet.value = cfg.reverbWet
-        this.distortion.wet.value = cfg.distWet
-        this.volumeNode.volume.value = cfg.volume
-
-        if (!this.samplers.has(preset)) {
-            this.loading.value = true
-            this._loadSampler(preset)
-        } else {
-            this.loading.value = !this.loaded.has(preset)
-        }
-    }
-
-    playNote(note: string) {
-        if (!this.initialized) return
-        const s = this.samplers.get(this.currentPreset.value)
-        if (!s || !this.loaded.has(this.currentPreset.value)) return
-        // triggerAttack lets the sample decay naturally (no forced release)
-        s.triggerAttack(note)
-    }
-
-    playChord(notes: string[]) {
-        if (!this.initialized) return
-        const s = this.samplers.get(this.currentPreset.value)
-        if (!s || !this.loaded.has(this.currentPreset.value)) return
-        notes.forEach((n) => s.triggerAttack(n))
-    }
-
-    // Nota científica da corda/casa (afinação padrão, via núcleo de teoria)
-    getFretNote(stringIdx: number, fret: number): string {
-        return scientificNoteAt(stringIdx, fret)
-    }
+interface Cadeia {
+    reverb: ToneTipos.Freeverb
+    distorcao: ToneTipos.Distortion
+    volume: ToneTipos.Volume
 }
 
-export const audio = new AudioManager()
+class GerenciadorAudio {
+    private tone: typeof ToneTipos | null = null
+    private cadeia: Cadeia | null = null
+    private samplers = new Map<Timbre, ToneTipos.Sampler>()
+    private carregados = new Set<Timbre>()
+    private esperas = new Map<Timbre, Promise<void>>()
+
+    readonly timbreAtual = ref<Timbre>('steel')
+    readonly estadoSom = ref<EstadoSom>('ocioso')
+    /** true enquanto os samples do timbre atual baixam. */
+    readonly carregando = computed(() => this.estadoSom.value === 'carregando')
+    /** false só quando o carregamento falhou (offline/CDN fora). */
+    readonly somDisponivel = computed(() => this.estadoSom.value !== 'indisponivel')
+
+    // Nós do efeito criados só depois do gesto (evita aviso de AudioContext)
+    private montarCadeia(Tone: typeof ToneTipos): Cadeia {
+        const distorcao = new Tone.Distortion({ distortion: 0.65, wet: 0 })
+        const compressor = new Tone.Compressor(-18, 4)
+        const reverb = new Tone.Freeverb({ roomSize: 0.2, dampening: 3200 })
+        const volume = new Tone.Volume(0)
+        distorcao.chain(compressor, reverb, volume, Tone.getDestination())
+        return { reverb, distorcao, volume }
+    }
+
+    private aplicarTimbre() {
+        if (!this.cadeia) return
+        const cfg = CFG[this.timbreAtual.value]
+        this.cadeia.reverb.wet.value = cfg.reverbWet
+        this.cadeia.distorcao.wet.value = cfg.distWet
+        this.cadeia.volume.volume.value = cfg.volume
+    }
+
+    // Baixa os samples de um timbre uma vez; erro marca o som como indisponível
+    private carregarSampler(timbre: Timbre): Promise<void> {
+        const existente = this.esperas.get(timbre)
+        if (existente) return existente
+        const Tone = this.tone!
+        const espera = new Promise<void>((resolver) => {
+            const sampler = new Tone.Sampler({
+                urls: SAMPLE_URLS,
+                baseUrl: CFG[timbre].baseUrl,
+                onload: () => {
+                    this.carregados.add(timbre)
+                    if (this.timbreAtual.value === timbre) this.estadoSom.value = 'pronto'
+                    resolver()
+                },
+                onerror: () => {
+                    this.esperas.delete(timbre)
+                    this.samplers.delete(timbre)
+                    if (this.timbreAtual.value === timbre) this.estadoSom.value = 'indisponivel'
+                    resolver()
+                },
+            })
+            sampler.connect(this.cadeia!.distorcao)
+            this.samplers.set(timbre, sampler)
+        })
+        this.esperas.set(timbre, espera)
+        return espera
+    }
+
+    private atualizarEstado() {
+        const t = this.timbreAtual.value
+        if (!this.tone) return
+        this.estadoSom.value = this.carregados.has(t) ? 'pronto' : 'carregando'
+    }
+
+    /** Liga o áudio (chamar dentro do gesto) e espera os samples do timbre atual. */
+    async iniciar() {
+        if (!this.tone) {
+            const Tone = await carregarTone()
+            this.tone = Tone
+            this.cadeia = this.montarCadeia(Tone)
+            this.aplicarTimbre()
+        }
+        await this.tone.start()
+        const t = this.timbreAtual.value
+        if (this.carregados.has(t)) return
+        this.atualizarEstado()
+        const limite = new Promise<void>((r) => setTimeout(r, ESPERA_SAMPLES_MS))
+        await Promise.race([this.carregarSampler(t), limite])
+        if (!this.carregados.has(t) && this.timbreAtual.value === t) this.estadoSom.value = 'indisponivel'
+    }
+
+    definirTimbre(timbre: Timbre) {
+        this.timbreAtual.value = timbre
+        this.aplicarTimbre()
+        if (!this.tone) return
+        this.atualizarEstado()
+        if (!this.carregados.has(timbre)) void this.carregarSampler(timbre)
+    }
+
+    private samplerPronto(): ToneTipos.Sampler | null {
+        if (!this.tone || !this.carregados.has(this.timbreAtual.value)) return null
+        return this.samplers.get(this.timbreAtual.value) ?? null
+    }
+
+    /** Toca uma nota; `hora` (relógio do AudioContext) agenda com precisão. */
+    tocarNota(nota: string, hora?: number) {
+        // triggerAttack deixa o sample decair naturalmente
+        this.samplerPronto()?.triggerAttack(nota, hora)
+    }
+
+    /** Toca as notas juntas; `hora` vem do callback do metrônomo (junto com o clique). */
+    tocarAcorde(notas: string[], hora?: number) {
+        const s = this.samplerPronto()
+        if (s && notas.length) s.triggerAttack(notas, hora)
+    }
+
+    /** Nota científica da corda/casa (afinação padrão, via núcleo de teoria). */
+    notaDaCasa(corda: number, casa: number): string {
+        return scientificNoteAt(corda, casa)
+    }
+
+    // #region Nomes antigos (em inglês) mantidos para quem ainda importa
+
+    /** @deprecated use `iniciar` */
+    init() {
+        return this.iniciar()
+    }
+    /** @deprecated use `definirTimbre` */
+    setPreset(timbre: Timbre) {
+        this.definirTimbre(timbre)
+    }
+    /** @deprecated use `tocarNota` */
+    playNote(nota: string) {
+        this.tocarNota(nota)
+    }
+    /** @deprecated use `tocarAcorde` */
+    playChord(notas: string[]) {
+        this.tocarAcorde(notas)
+    }
+    /** @deprecated use `notaDaCasa` */
+    getFretNote(corda: number, casa: number): string {
+        return this.notaDaCasa(corda, casa)
+    }
+    /** @deprecated use `timbreAtual` */
+    get currentPreset() {
+        return this.timbreAtual
+    }
+    /** @deprecated use `carregando` */
+    get loading() {
+        return this.carregando
+    }
+
+    // #endregion
+}
+
+export const audio = new GerenciadorAudio()
+
+/** @deprecated use `Timbre` */
+export type SoundPreset = Timbre
+/** @deprecated use `TIMBRES` */
+export const PRESET_KEYS = TIMBRES
+/** @deprecated use `META_TIMBRE` */
+export const PRESET_META = META_TIMBRE
+
+// #endregion

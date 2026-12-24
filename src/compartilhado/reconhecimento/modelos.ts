@@ -72,6 +72,18 @@ export interface Verificacao {
     notasFaltando: NoteName[]
 }
 
+/** Classes de altura de uma cifra (tônica + intervalos). */
+const notasDaCifra = (nome: string): number[] => {
+    const f = formulaDaCifra(nome)
+    return f ? [...f.obrigatorios, ...f.opcionais].map((i) => mod12(f.raiz + i)) : []
+}
+
+const contemAlvo = (nome: string, raizAlvo: number, notasAlvo: readonly number[]): boolean => {
+    const f = formulaDaCifra(nome)
+    const notas = notasDaCifra(nome)
+    return !!f && mod12(f.raiz) === mod12(raizAlvo) && notasAlvo.every((n) => notas.includes(n))
+}
+
 const energia = (croma: Croma) => croma.reduce((s, v) => s + v, 0)
 
 /**
@@ -88,9 +100,8 @@ export function verificar(croma: Croma, alvo: string): Verificacao {
     const faltando = notas.filter((pc) => !presentes.includes(pc))
     const similaridade = cosseno(croma, modelo)
     const melhor = reconhecer(croma)[0]!
-    const alvoPc = mod12(f.raiz)
-    // Empate com outra grafia/modelo do mesmo acorde não conta como erro
-    const ganhou = melhor.similaridade - similaridade < 1e-9 || formulaDaCifra(melhor.nome)?.raiz === alvoPc
+    // Mesma tônica só empata se o modelo vencedor contém todas as notas do alvo (C7 vale para C; Cm não)
+    const ganhou = melhor.similaridade - similaridade < 1e-9 || contemAlvo(melhor.nome, f.raiz, notas)
     return {
         acertou: !silencio && similaridade >= LIMIAR_ACERTO && faltando.length === 0 && ganhou,
         similaridade,

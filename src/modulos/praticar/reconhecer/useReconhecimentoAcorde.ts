@@ -1,4 +1,5 @@
 import { onBeforeUnmount, ref, shallowRef } from 'vue'
+import { abrirMicrofone } from '../../../compartilhado/microfone'
 import { rms } from '../../../compartilhado/afinacao-mic'
 import { cromagrama, reconhecer, verificar, type Croma, type Verificacao } from '../../../compartilhado/reconhecimento'
 
@@ -92,32 +93,21 @@ export function useReconhecimentoAcorde() {
         if (estado.value === 'ouvindo' || estado.value === 'pedindo') estado.value = 'ocioso'
     }
 
+    // Chamar no clique: o contexto nasce dentro do gesto (iOS)
     const iniciar = async () => {
-        if (!navigator.mediaDevices?.getUserMedia || typeof AudioContext === 'undefined') {
-            estado.value = 'sem-suporte'
-            return
-        }
         estado.value = 'pedindo'
-        try {
-            stream = await navigator.mediaDevices.getUserMedia({
-                audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-            })
-        } catch (e) {
-            const nome = e instanceof DOMException ? e.name : ''
-            estado.value = nome === 'NotFoundError' || nome === 'OverconstrainedError' ? 'sem-microfone' : 'negado'
+        const r = await abrirMicrofone(() => estado.value !== 'pedindo')
+        if (r === null) return
+        if (typeof r === 'string') {
+            estado.value = r
             return
         }
-        if (estado.value !== 'pedindo') {
-            // Saiu da tela enquanto pedia permissão
-            stream.getTracks().forEach((t) => t.stop())
-            stream = null
-            return
-        }
-        contexto = new AudioContext()
+        stream = r.stream
+        contexto = r.contexto
         analisador = contexto.createAnalyser()
         analisador.fftSize = TAMANHO_FFT
         analisador.smoothingTimeConstant = 0.5
-        contexto.createMediaStreamSource(stream).connect(analisador)
+        r.fonte.connect(analisador)
         estado.value = 'ouvindo'
         const tempo = new Float32Array(TAMANHO_FFT)
         const freq = new Float32Array(TAMANHO_FFT / 2)

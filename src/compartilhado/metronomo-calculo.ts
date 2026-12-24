@@ -53,3 +53,30 @@ export const criarTapTempo = () => {
 }
 
 // #endregion
+
+// #region Passo do metrônomo: o relógio anda em colcheias (golpes da batida)
+
+export interface PassoMetronomo {
+    /** Colcheia no compasso (0..tempos×2−1): índice do golpe da batida. */
+    golpe: number
+    /** Tempo no compasso (0-based). */
+    tempo: number
+    /** Compassos completos desde o início. */
+    compasso: number
+    /** true na colcheia que cai no tempo (clique principal). */
+    ehTempo: boolean
+}
+
+/** Converte o contador global de colcheias em golpe/tempo/compasso. */
+export function passoDoMetronomo(colcheia: number, c: Compasso): PassoMetronomo {
+    const porCompasso = temposDoCompasso(c) * 2
+    const golpe = colcheia % porCompasso
+    return {
+        golpe,
+        tempo: Math.floor(golpe / 2),
+        compasso: Math.floor(colcheia / porCompasso),
+        ehTempo: golpe % 2 === 0,
+    }
+}
+
+// #endregion

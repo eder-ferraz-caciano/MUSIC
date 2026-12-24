@@ -20,10 +20,10 @@ import SeletorNivel from './SeletorNivel.vue'
 import PlacarTreino from './PlacarTreino.vue'
 import BracoGuitarra from '../../../../componentes/BracoGuitarra.vue'
 import type { NotaBraco, SelecaoCasa } from '../../../../componentes/BracoGuitarra.tipos'
-import { usarPlacar } from '../usarPlacar'
+import { usePlacar } from '../usePlacar'
 
 const nivel = ref<Nivel>('iniciante')
-const placar = usarPlacar(() => 'notas')
+const placar = usePlacar(() => 'notas')
 const pergunta = ref<PerguntaNota>(
     gerarPerguntaNota(nivel.value, Math.random, undefined, placar.estatisticas.revisaoHoje),
 )
@@ -56,16 +56,16 @@ async function escolher({ string: corda, fret: casa }: SelecaoCasa) {
     const acerto = corda === p.corda && verificarNota(p, casa)
     resolvida.value = true
     placar.responder(acerto, chaveNota(p))
-    await audio.init()
+    await audio.iniciar()
     if (acerto) {
-        audio.playNote(notaCientifica(corda, casa))
+        audio.tocarNota(notaCientifica(corda, casa))
         marcas.value = [marca(corda, casa, 'certo')]
         feedback.value = `Isso! ${nomeCompleto(p.nota)} na casa ${casa}.`
         espera = setTimeout(proxima, 900)
         return
     }
     const certas = posicoesCorretas(p)
-    audio.playNote(notaCientifica(p.corda, certas[0]!))
+    audio.tocarNota(notaCientifica(p.corda, certas[0]!))
     marcas.value = [marca(corda, casa, 'errado'), ...certas.map((c) => marca(p.corda, c, 'revelado'))]
     const clicada = noteNameAt(corda, casa)
     feedback.value = `Você clicou em ${clicada ? nomeCompleto(clicada) : '?'} (corda ${corda}). O ${nomeCompleto(p.nota)} fica na casa ${certas.join(' e ')}.`

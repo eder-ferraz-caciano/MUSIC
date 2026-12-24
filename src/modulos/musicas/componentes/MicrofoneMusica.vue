@@ -2,12 +2,12 @@
 import { onBeforeUnmount, watch } from 'vue'
 import { Mic, MicOff } from 'lucide-vue-next'
 import { chordById } from '../../dicionario/dados/acordes'
-import type { PlayerMusica } from '../musicas.player'
+import type { UsoPlayerMusica } from '../usePlayerMusica'
 import { registrarMusicaTocada } from '../../../compartilhado/jornada/jornada.estado'
 import { useReconhecimentoAcorde } from '../../praticar/reconhecer/useReconhecimentoAcorde'
 
 // #region Modo música (beta): o compasso só avança quando o microfone reconhece o acorde
-const props = defineProps<{ player: PlayerMusica; musicaId: string }>()
+const props = defineProps<{ player: UsoPlayerMusica; musicaId: string }>()
 const ligado = defineModel<boolean>('ligado', { default: false })
 const { estado, resultado, iniciar, parar, verificarAlvo } = useReconhecimentoAcorde()
 
@@ -32,10 +32,11 @@ watch(resultado, (r) => {
     if (!nome || !verificarAlvo(nome)?.acertou) return
     if (performance.now() - ultimoAvanco < INTERVALO_MIN_MS) return
     ultimoAvanco = performance.now()
-    // Último compasso acertado: música concluída
+    // Último compasso acertado: conta só se todos foram acertados em ordem, desde o início
     if (!props.player.avancarCompasso()) {
+        const inteira = props.player.tocadaInteira()
         props.player.pausar()
-        registrarMusicaTocada(props.musicaId)
+        if (inteira) registrarMusicaTocada(props.musicaId)
     }
 })
 

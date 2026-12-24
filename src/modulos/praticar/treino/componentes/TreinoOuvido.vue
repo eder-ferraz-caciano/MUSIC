@@ -2,6 +2,8 @@
 // #region Treino de ouvido: intervalos melódicos ou tríade maior/menor
 import { computed, ref, watch } from 'vue'
 import { audio } from '../../../../compartilhado/audio'
+import { useAgendador } from '../../../../compartilhado/agendador'
+import AvisoSom from '../../../../componentes/AvisoSom.vue'
 import {
     chaveOuvido,
     gerarPerguntaOuvido,
@@ -16,7 +18,7 @@ import Cartao from '../../../../componentes/Cartao.vue'
 import Botao from '../../../../componentes/Botao.vue'
 import SeletorNivel from './SeletorNivel.vue'
 import PlacarTreino from './PlacarTreino.vue'
-import { usarPlacar } from '../usarPlacar'
+import { usePlacar } from '../usePlacar'
 
 const MODOS: readonly { id: ModoOuvido; rotulo: string }[] = [
     { id: 'intervalos', rotulo: 'Intervalos' },
@@ -25,7 +27,7 @@ const MODOS: readonly { id: ModoOuvido; rotulo: string }[] = [
 
 const modo = ref<ModoOuvido>('intervalos')
 const nivel = ref<Nivel>('iniciante')
-const placar = usarPlacar(() => modo.value)
+const placar = usePlacar(() => modo.value)
 const gerar = (anterior?: PerguntaOuvido) =>
     gerarPerguntaOuvido(modo.value, nivel.value, Math.random, anterior, placar.estatisticas.revisaoHoje)
 const pergunta = ref<PerguntaOuvido>(gerar())
@@ -34,14 +36,18 @@ const opcoes = computed(() => opcoesOuvido(modo.value, nivel.value))
 const certo = computed(() => escolhida.value === pergunta.value.resposta)
 const erro = estiloMatiz('rose')
 
+// Segunda nota cancelada ao sair da tela ou ao ouvir de novo (sem nota fantasma)
+const agendador = useAgendador()
+
 /** Toca a pergunta: notas em sequência (intervalo) ou juntas (tríade). */
 async function ouvir() {
-    await audio.init()
+    agendador.cancelarTudo()
+    await audio.iniciar()
     const [a, b] = pergunta.value.notas
-    if (pergunta.value.modo === 'maior-menor') audio.playChord(pergunta.value.notas)
+    if (pergunta.value.modo === 'maior-menor') audio.tocarAcorde(pergunta.value.notas)
     else {
-        audio.playNote(a!)
-        setTimeout(() => audio.playNote(b!), 650)
+        audio.tocarNota(a!)
+        agendador.agendar(() => audio.tocarNota(b!), 650)
     }
 }
 
@@ -91,6 +97,7 @@ watch([modo, nivel], () => {
         <p class="treino-ouvido__pergunta" aria-live="polite">
             {{ modo === 'intervalos' ? 'Qual intervalo você ouviu?' : 'O acorde é maior ou menor?' }}
         </p>
+        <AvisoSom />
         <Botao variante="primario" @click="ouvir">{{ escolhida ? 'Ouvir de novo' : 'Ouvir' }}</Botao>
         <div class="treino-ouvido__opcoes" role="group" aria-label="Opções de resposta">
             <button

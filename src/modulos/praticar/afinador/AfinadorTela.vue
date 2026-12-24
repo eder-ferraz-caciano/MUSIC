@@ -7,6 +7,7 @@ import Cartao from '../../../componentes/Cartao.vue'
 import Botao from '../../../componentes/Botao.vue'
 import EstadoVazio from '../../../componentes/EstadoVazio.vue'
 import NavegacaoPratica from '../componentes/NavegacaoPratica.vue'
+import AvisoSom from '../../../componentes/AvisoSom.vue'
 import MedidorCents from './componentes/MedidorCents.vue'
 import CordasReferencia from './componentes/CordasReferencia.vue'
 import { useAfinador } from './useAfinador'
@@ -44,6 +45,12 @@ const erro = computed(() => (estado.value in ERROS ? ERROS[estado.value as keyof
         <EstadoVazio v-if="erro" :titulo="erro.titulo" :texto="erro.texto" :icone="MicOff">
             <Botao variante="primario" @click="iniciar">Tentar de novo</Botao>
         </EstadoVazio>
+        <!-- Sem microfone ainda dá para afinar de ouvido pelas cordas de referência -->
+        <Cartao v-if="erro" class="afinador__referencia">
+            <p class="afinador__sentido">Afine de ouvido: toque uma corda para ouvir a nota certa</p>
+            <AvisoSom />
+            <CordasReferencia :destaque="null" />
+        </Cartao>
         <!-- #endregion -->
 
         <!-- #region Painel do afinador -->
@@ -67,6 +74,7 @@ const erro = computed(() => (estado.value in ERROS ? ERROS[estado.value as keyof
                             : '— Hz'
                     }}
                 </p>
+                <AvisoSom />
                 <CordasReferencia :destaque="corda" />
                 <Botao v-if="estado === 'ouvindo'" variante="secundario" @click="parar"><Square />Parar</Botao>
                 <Botao v-else variante="primario" :disabled="estado === 'pedindo'" @click="iniciar"
@@ -97,6 +105,9 @@ const erro = computed(() => (estado.value in ERROS ? ERROS[estado.value as keyof
 }
 .afinador__sentido {
     @apply text-subtitulo text-texto-2;
+}
+.afinador__referencia {
+    @apply flex flex-col items-center gap-4 text-center;
 }
 .afinador__detalhe {
     @apply text-legenda text-texto-3 tabular-nums;

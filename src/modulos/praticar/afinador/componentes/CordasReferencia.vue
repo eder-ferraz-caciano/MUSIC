@@ -10,8 +10,8 @@ const cordas = [...STRING_NUMBERS].reverse()
 
 // Toca a corda solta como referência
 const ouvir = async (s: StringNumber) => {
-    await audio.init()
-    audio.playNote(notaDaCorda(s))
+    await audio.iniciar()
+    audio.tocarNota(notaDaCorda(s))
 }
 </script>
 

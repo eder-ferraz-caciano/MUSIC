@@ -2,23 +2,26 @@
 import { computed, watchEffect } from 'vue'
 import BatidaAnimada from '../../../componentes/BatidaAnimada.vue'
 import { BATIDAS } from '../../../compartilhado/batidas'
-import { usarPlayerMusica, type UsoPlayerMusica } from '../usarPlayerMusica'
+import { usePlayerMusica, type UsoPlayerMusica } from '../usePlayerMusica'
+import { proximoIndice, type Velocidade } from '../musicas.player'
 import type { Musica } from '../musicas.tipos'
+import AvisoSom from '../../../componentes/AvisoSom.vue'
 import PainelAcordeAtual from './PainelAcordeAtual.vue'
 import ControlesPlayer from './ControlesPlayer.vue'
 import CifraMusica from './CifraMusica.vue'
 
 // #region Player completo de uma música (estado + metrônomo)
-const props = defineProps<{ musica: Musica; modoMicrofone?: boolean }>()
+const props = defineProps<{ musica: Musica; modoMicrofone?: boolean; velocidade?: Velocidade }>()
 defineSlots<{ microfone?: (escopo: { player: UsoPlayerMusica }) => unknown }>()
 
-const player = usarPlayerMusica(props.musica)
+const player = usePlayerMusica(props.musica, props.velocidade)
 watchEffect(() => (player.modoMicrofone.value = !!props.modoMicrofone))
-
-// A animação começa no 1º tempo real (depois da contagem) e usa o próprio relógio
-const batidaTocando = computed(
-    () => player.tocando.value && player.contagem.value === 0 && player.tempoNoCompasso.value >= 0,
-)
+// Tela lê o quadro escrito no horário do áudio (cifra e batida no mesmo relógio do clique)
+const quadro = player.quadro
+const proximo = computed(() => {
+    const i = proximoIndice(quadro.value.indice, player.plano.length, player.loop.value)
+    return i === null ? null : player.plano[i]!.acorde
+})
 defineExpose({ player })
 // #endregion
 </script>
@@ -31,12 +34,13 @@ defineExpose({ player })
         </header>
         <div class="player-musica__palco">
             <PainelAcordeAtual
-                :atual="player.atual.value.acorde"
-                :proximo="player.proximo.value?.acorde ?? null"
-                :contagem="player.contagem.value"
-                :tempo-no-compasso="player.tempoNoCompasso.value"
+                :atual="player.plano[quadro.indice]!.acorde"
+                :proximo="proximo"
+                :contagem="quadro.contagem"
+                :tempo-no-compasso="quadro.tempoNoCompasso"
                 :tempos="musica.compasso"
             />
+            <AvisoSom />
             <ControlesPlayer :player="player" />
             <slot name="microfone" :player="player" />
         </div>
@@ -45,7 +49,7 @@ defineExpose({ player })
                 class="player-musica__cifra"
                 :musica="musica"
                 :plano="player.plano"
-                :indice-atual="player.indice.value"
+                :indice-atual="quadro.indice"
                 :loop="player.loop.value"
                 @escolher="player.irPara"
             />
@@ -53,7 +57,8 @@ defineExpose({ player })
                 class="player-musica__batida"
                 :padrao="BATIDAS[musica.batida]"
                 :bpm="player.bpm.value"
-                :tocando="batidaTocando"
+                :tocando="quadro.golpe >= 0"
+                :golpe-atual="quadro.golpe"
             />
         </div>
     </div>

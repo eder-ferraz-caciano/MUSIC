@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { trechoDaSecao } from '../musicas.player'
-import type { UsoPlayerMusica } from '../usarPlayerMusica'
+import type { UsoPlayerMusica } from '../usePlayerMusica'
 
 // #region Loop por seção ou por compassos (1-based na tela)
 const props = defineProps<{ player: UsoPlayerMusica }>()

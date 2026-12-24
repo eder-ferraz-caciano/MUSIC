@@ -9,7 +9,10 @@ const props = defineProps<{
     padrao: PadraoBatida
     bpm: number
     tocando: boolean
-    /** Golpe vindo do metrônomo de quem usa; se ausente, o componente cronometra. */
+    /**
+     * Golpe vindo do metrônomo (recomendado: `useGolpeDoMetronomo()` de compartilhado/metronomo,
+     * no mesmo relógio do clique). Ausente: o componente cronometra sozinho (pode adiantar ~0,1 s).
+     */
     golpeAtual?: number
 }>()
 

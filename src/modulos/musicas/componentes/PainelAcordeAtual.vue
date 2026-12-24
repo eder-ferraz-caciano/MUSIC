@@ -20,10 +20,13 @@ const acorde = computed(() => chordById[props.atual])
 </script>
 
 <template>
-    <section class="painel-acorde" aria-live="polite">
+    <section class="painel-acorde">
         <div class="painel-acorde__textos">
-            <p class="painel-acorde__rotulo">{{ contagem > 0 ? `Prepare-se… ${contagem}` : 'Agora' }}</p>
-            <p class="painel-acorde__nome">{{ preferencias.rotulo(atual) }}</p>
+            <!-- Leitor de tela anuncia a contagem e o acorde que soa -->
+            <div class="painel-acorde__anuncio" aria-live="polite" aria-atomic="true">
+                <p class="painel-acorde__rotulo">{{ contagem > 0 ? `Prepare-se… ${contagem}` : 'Agora' }}</p>
+                <p class="painel-acorde__nome">{{ preferencias.rotulo(atual) }}</p>
+            </div>
             <ol class="painel-acorde__tempos" aria-hidden="true">
                 <li
                     v-for="t in tempos"
@@ -48,6 +51,9 @@ const acorde = computed(() => chordById[props.atual])
     @apply flex items-center justify-between gap-4 rounded-painel border border-borda bg-superficie-1 p-4 sm:p-6;
 }
 .painel-acorde__textos {
+    @apply flex flex-col gap-1;
+}
+.painel-acorde__anuncio {
     @apply flex flex-col gap-1;
 }
 .painel-acorde__rotulo {

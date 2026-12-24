@@ -3,7 +3,7 @@ import { useEstatisticasTreino, type ModoTreino } from '../../../compartilhado/t
 
 // #region Placar da sessão (contagem local + registro nas estatísticas persistidas)
 
-export function usarPlacar(modo: () => ModoTreino) {
+export function usePlacar(modo: () => ModoTreino) {
     const estatisticas = useEstatisticasTreino()
     const acertos = ref(0)
     const tentativas = ref(0)

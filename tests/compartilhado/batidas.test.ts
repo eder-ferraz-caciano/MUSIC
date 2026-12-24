@@ -11,3 +11,10 @@ describe('batidas', () => {
         expect(golpeNoInstante(BATIDAS.basica, 60, 4)).toBe(0)
     })
 })
+
+describe('descrição da balada (B4)', () => {
+    it('o texto bate com os golpes ↓ ↓↑ ↑↓', () => {
+        expect(BATIDAS.balada.descricao).toContain('baixo, baixo-cima, cima-baixo.')
+        expect(BATIDAS.balada.golpes).toEqual(['baixo', 'pausa', 'baixo', 'cima', 'pausa', 'cima', 'baixo', 'pausa'])
+    })
+})

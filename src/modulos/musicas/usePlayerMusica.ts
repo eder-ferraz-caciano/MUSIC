@@ -1,9 +1,10 @@
-import { onUnmounted, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { audio } from '../../compartilhado/audio'
 import { metronomo } from '../../compartilhado/metronomo'
 import { chordById } from '../dicionario/dados/acordes'
 import { registrarMusicaTocada } from '../../compartilhado/jornada/jornada.estado'
-import { criarPlayerMusica } from './musicas.player'
+import { criarPlayerMusica, type Velocidade } from './musicas.player'
+import { deveAcompanhar, ligarPlayerAoRelogio, quadroDoPlayer, type QuadroVisual } from './musicas.sincronia'
 import type { ChordId, Musica } from './musicas.tipos'
 
 // #region Notas do acorde para o acompanhamento (local; não altera o dicionário)
@@ -13,7 +14,7 @@ const notasParaTocar = (id: ChordId): string[] => {
     if (!acorde) return []
     return acorde.positions
         .filter((p) => !acorde.mutedStrings.includes(p.string))
-        .map((p) => audio.getFretNote(p.string, p.fret))
+        .map((p) => audio.notaDaCasa(p.string, p.fret))
         .filter((n) => !!n)
 }
 
@@ -21,28 +22,45 @@ const notasParaTocar = (id: ChordId): string[] => {
 
 // #region Composable: liga o estado puro ao metrônomo e ao áudio
 
-export function usarPlayerMusica(musica: Musica) {
+export function usePlayerMusica(musica: Musica, velocidadeInicial: Velocidade = 100) {
     const player = criarPlayerMusica(musica)
-    /** Toca o acorde no 1º tempo de cada compasso. */
+    player.definirVelocidade(velocidadeInicial)
+    /** Toca o acorde no 1º tempo de cada compasso (mudo com o microfone ligado). */
     const acompanhamento = ref(false)
+    const acompanhando = computed(() => deveAcompanhar(acompanhamento.value, player.modoMicrofone.value))
 
-    // Cada mudança de tempoAtual é um tempo novo do metrônomo
-    watch(metronomo.tempoAtual, (t) => {
-        if (t < 0 || !player.tocando.value) return
-        const evento = player.aoTempo()
-        // Música tocada até o fim conta na jornada (XP e conquistas)
-        if (evento === 'fim') {
-            metronomo.parar()
-            registrarMusicaTocada(musica.id)
-        } else if (evento === 'novo-compasso' && acompanhamento.value)
-            audio.playChord(notasParaTocar(player.atual.value.acorde))
+    // Quadro da tela: escrito no horário do áudio (Tone.Draw)
+    const quadro = ref<QuadroVisual>(quadroDoPlayer(player))
+    const sincronizar = () => (quadro.value = quadroDoPlayer(player))
+
+    const desligar = ligarPlayerAoRelogio(
+        player,
+        metronomo,
+        { tocarAcorde: (notas, hora) => audio.tocarAcorde(notas, hora) },
+        {
+            acompanhar: () => acompanhando.value,
+            notasDoAcorde: notasParaTocar,
+            aoFim: (inteira) => {
+                // Fora do callback do loop: parar descarta o próprio loop
+                queueMicrotask(() => metronomo.parar())
+                if (inteira) registrarMusicaTocada(musica.id)
+            },
+        },
+        quadro,
+    )
+
+    // Parado ou no modo microfone (avanço fora do relógio), a tela segue o estado lógico
+    watch([player.indice, player.tocando], () => {
+        if (!player.tocando.value) sincronizar()
+        else if (player.modoMicrofone.value) quadro.value = { ...quadro.value, indice: player.indice.value }
     })
 
     async function tocar() {
-        if (acompanhamento.value) await audio.init()
+        if (acompanhamento.value) await audio.iniciar()
         metronomo.definirCompasso(musica.compasso === 3 ? '3/4' : '4/4')
         metronomo.definirBpm(player.bpm.value)
         player.iniciar()
+        sincronizar()
         await metronomo.iniciar()
     }
 
@@ -58,17 +76,20 @@ export function usarPlayerMusica(musica: Musica) {
 
     async function alternarAcompanhamento() {
         acompanhamento.value = !acompanhamento.value
-        if (acompanhamento.value) await audio.init()
+        if (acompanhamento.value) await audio.iniciar()
     }
 
     // Velocidade nova vale na hora
     watch(player.bpm, (b) => metronomo.definirBpm(b))
 
-    onUnmounted(() => metronomo.parar())
+    onUnmounted(() => {
+        desligar()
+        metronomo.parar()
+    })
 
-    return { ...player, acompanhamento, tocar, pausar, voltarAoInicio, alternarAcompanhamento }
+    return { ...player, acompanhamento, acompanhando, quadro, tocar, pausar, voltarAoInicio, alternarAcompanhamento }
 }
 
-export type UsoPlayerMusica = ReturnType<typeof usarPlayerMusica>
+export type UsoPlayerMusica = ReturnType<typeof usePlayerMusica>
 
 // #endregion

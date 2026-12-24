@@ -2,7 +2,7 @@
 import { Pause, Play, Repeat, RotateCcw, Volume2 } from 'lucide-vue-next'
 import Botao from '../../../componentes/Botao.vue'
 import { VELOCIDADES } from '../musicas.player'
-import type { UsoPlayerMusica } from '../usarPlayerMusica'
+import type { UsoPlayerMusica } from '../usePlayerMusica'
 import SeletorLoop from './SeletorLoop.vue'
 
 // #region Controles de transporte, velocidade, loop e acompanhamento
@@ -26,11 +26,15 @@ const alternar = () => (props.player.tocando.value ? props.player.pausar() : pro
             <Botao
                 :ativo="player.acompanhamento.value"
                 :aria-pressed="player.acompanhamento.value"
+                :disabled="player.modoMicrofone.value"
                 @click="player.alternarAcompanhamento()"
             >
                 <Volume2 />
                 Acompanhamento
             </Botao>
+            <span v-if="player.modoMicrofone.value" class="controles__aviso">
+                Acompanhamento mudo enquanto o microfone ouve
+            </span>
         </div>
         <div class="controles__ajustes">
             <div class="controles__grupo" role="group" aria-label="Velocidade">
@@ -72,6 +76,9 @@ const alternar = () => (props.player.tocando.value ? props.player.pausar() : pro
 }
 .controles__bpm {
     @apply text-legenda text-texto-3 tabular-nums;
+}
+.controles__aviso {
+    @apply text-legenda text-texto-3;
 }
 .controles__icone {
     @apply h-4 w-4 text-texto-3;

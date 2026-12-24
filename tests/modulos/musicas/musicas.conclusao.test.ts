@@ -1,0 +1,112 @@
+import { describe, expect, it } from 'vitest'
+import { musicaPorId } from '../../../src/modulos/musicas/musicas.dados'
+import {
+    criarPlayerMusica,
+    novaExecucao,
+    percorrer,
+    tocouInteira,
+    trechoDaSecao,
+    velocidadeDaQuery,
+} from '../../../src/modulos/musicas/musicas.player'
+
+const musica = musicaPorId('primeiros-passos')!
+
+// Toca até o fim chamando aoTempo como o metrônomo faria
+const tocarAteOFim = (p: ReturnType<typeof criarPlayerMusica>) => {
+    for (let n = 0; n < 10000 && p.tocando.value; n++) p.aoTempo()
+}
+
+describe('regra "tocada inteira" (função pura)', () => {
+    it('vale só do 0, avançando de 1 em 1, sem loop, por todos os compassos', () => {
+        let e = novaExecucao(0, false)
+        for (let i = 0; i < 3; i++) e = percorrer(e, i, i + 1)
+        expect(tocouInteira(e, 4)).toBe(true)
+        expect(tocouInteira(e, 5)).toBe(false)
+        expect(tocouInteira(novaExecucao(0, true), 1)).toBe(false)
+        expect(tocouInteira(percorrer(novaExecucao(1, false), 1, 2), 2)).toBe(false)
+        expect(tocouInteira(percorrer(novaExecucao(0, false), 0, 2), 2)).toBe(false)
+        expect(tocouInteira(null, 1)).toBe(false)
+    })
+})
+
+describe('player: quando conta como tocada', () => {
+    it('do início ao fim conta', () => {
+        const p = criarPlayerMusica(musica)
+        p.iniciar()
+        tocarAteOFim(p)
+        expect(p.tocadaInteira()).toBe(true)
+    })
+
+    it('pausar e retomar no mesmo ponto continua valendo', () => {
+        const p = criarPlayerMusica(musica)
+        p.iniciar()
+        for (let n = 0; n < musica.compasso * 3; n++) p.aoTempo()
+        p.pausar()
+        p.iniciar()
+        tocarAteOFim(p)
+        expect(p.tocadaInteira()).toBe(true)
+    })
+
+    it('irPara durante a música invalida', () => {
+        const p = criarPlayerMusica(musica)
+        p.iniciar()
+        p.aoTempo()
+        p.irPara(p.plano.length - 2)
+        tocarAteOFim(p)
+        expect(p.tocadaInteira()).toBe(false)
+    })
+
+    it('começar no meio (irPara parado) não conta', () => {
+        const p = criarPlayerMusica(musica)
+        p.irPara(p.plano.length - 1)
+        p.iniciar()
+        tocarAteOFim(p)
+        expect(p.tocadaInteira()).toBe(false)
+    })
+
+    it('com loop ativo nunca conta', () => {
+        const p = criarPlayerMusica(musica)
+        p.definirLoop({ inicio: 0, fim: p.plano.length - 1 })
+        p.iniciar()
+        for (let n = 0; n < 500; n++) p.aoTempo()
+        p.definirLoop(null)
+        tocarAteOFim(p)
+        expect(p.tocadaInteira()).toBe(false)
+        expect(trechoDaSecao(p.plano, 0)).not.toBeNull()
+    })
+
+    it('voltar ao início zera a execução e permite uma nova válida', () => {
+        const p = criarPlayerMusica(musica)
+        p.irPara(3)
+        p.iniciar()
+        p.voltarAoInicio()
+        p.iniciar()
+        tocarAteOFim(p)
+        expect(p.tocadaInteira()).toBe(true)
+    })
+
+    it('modo microfone: acertando todos em ordem conta; pular um não', () => {
+        const p = criarPlayerMusica(musica)
+        p.modoMicrofone.value = true
+        p.iniciar()
+        while (p.avancarCompasso());
+        expect(p.tocadaInteira()).toBe(true)
+
+        const q = criarPlayerMusica(musica)
+        q.modoMicrofone.value = true
+        q.iniciar()
+        q.irPara(2)
+        while (q.avancarCompasso());
+        expect(q.tocadaInteira()).toBe(false)
+    })
+})
+
+describe('?velocidade= na rota', () => {
+    it('aceita 50, 75 e 100; o resto vira null', () => {
+        expect(velocidadeDaQuery('50')).toBe(50)
+        expect(velocidadeDaQuery(['75'])).toBe(75)
+        expect(velocidadeDaQuery('100')).toBe(100)
+        expect(velocidadeDaQuery('60')).toBeNull()
+        expect(velocidadeDaQuery(undefined)).toBeNull()
+    })
+})
