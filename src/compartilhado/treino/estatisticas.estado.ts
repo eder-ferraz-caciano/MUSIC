@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { gravarJson, lerTexto, ouvirChave } from '../armazenamento'
 import { dataLocal, marcarDia, sequenciaDiaria } from './sequencia'
 import { itensParaHoje, lerCaixas, registrarResposta, type Caixas } from './revisao'
 
@@ -13,7 +14,10 @@ export interface Contagem {
     tentativas: number
 }
 
+export const VERSAO_ESTATISTICAS = 1
+
 export interface DadosEstatisticas {
+    versao: typeof VERSAO_ESTATISTICAS
     porModo: Record<ModoTreino, Contagem>
     melhorSequencia: number
     dias: string[]
@@ -41,6 +45,7 @@ export const CHAVE_ESTATISTICAS = 'music-site-treino'
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0)
 
 const vazio = (): DadosEstatisticas => ({
+    versao: VERSAO_ESTATISTICAS,
     porModo: {
         notas: { acertos: 0, tentativas: 0 },
         intervalos: { acertos: 0, tentativas: 0 },
@@ -60,6 +65,7 @@ export function lerEstatisticas(bruto: string | null): DadosEstatisticas {
     try {
         const s: unknown = JSON.parse(bruto ?? '{}')
         if (!s || typeof s !== 'object') return d
+        // Sem versão (v0) tem os mesmos campos da v1: só lê
         const o = s as Record<string, unknown>
         const pm = (o.porModo ?? {}) as Record<string, Record<string, unknown> | undefined>
         for (const m of MODOS_TREINO)
@@ -79,13 +85,72 @@ export function lerEstatisticas(bruto: string | null): DadosEstatisticas {
 
 // #endregion
 
+// #region Mescla entre abas
+
+/**
+ * Une as estatísticas salvas por outra aba com as locais. Contadores: salvo + o que
+ * esta aba somou desde `base` (sem base, o maior). Dias em união, recorde no máximo,
+ * caixa de cada item pela resposta mais recente; meta fica a local.
+ */
+export function mesclarEstatisticas(
+    salvo: DadosEstatisticas,
+    local: DadosEstatisticas,
+    base?: DadosEstatisticas,
+): DadosEstatisticas {
+    const somar = (s: number, l: number, b: number | undefined) =>
+        b === undefined ? Math.max(s, l) : s + Math.max(0, l - b)
+    const porModo = { ...vazio().porModo }
+    for (const m of MODOS_TREINO)
+        porModo[m] = {
+            acertos: somar(salvo.porModo[m].acertos, local.porModo[m].acertos, base?.porModo[m].acertos),
+            tentativas: somar(salvo.porModo[m].tentativas, local.porModo[m].tentativas, base?.porModo[m].tentativas),
+        }
+    const caixas: Caixas = { ...salvo.caixas }
+    for (const [k, v] of Object.entries(local.caixas)) if (!caixas[k] || v.ultima >= caixas[k].ultima) caixas[k] = v
+    const mesmoDia = salvo.respostasDia === local.respostasDia
+    const respostasDia = mesmoDia || local.respostasDia > salvo.respostasDia ? local.respostasDia : salvo.respostasDia
+    const baseHoje = base && base.respostasDia === respostasDia ? base.respostasHoje : 0
+    const respostasHoje = mesmoDia
+        ? somar(salvo.respostasHoje, local.respostasHoje, base ? baseHoje : undefined)
+        : respostasDia === local.respostasDia
+          ? local.respostasHoje
+          : salvo.respostasHoje
+    return {
+        versao: VERSAO_ESTATISTICAS,
+        porModo,
+        melhorSequencia: Math.max(salvo.melhorSequencia, local.melhorSequencia),
+        dias: [...new Set([...salvo.dias, ...local.dias])].sort(),
+        caixas,
+        meta: local.meta,
+        respostasHoje,
+        respostasDia,
+    }
+}
+
+const copiar = (d: DadosEstatisticas): DadosEstatisticas => JSON.parse(JSON.stringify(d)) as DadosEstatisticas
+
+// #endregion
+
 // #region Store de estatísticas do treino (salva no navegador)
 
 export const useEstatisticasTreino = defineStore('estatisticas-treino', () => {
-    const dados = ref<DadosEstatisticas>(lerEstatisticas(localStorage.getItem(CHAVE_ESTATISTICAS)))
+    const dados = ref<DadosEstatisticas>(lerEstatisticas(lerTexto(CHAVE_ESTATISTICAS)))
     const hoje = ref(dataLocal(new Date()))
+    /** Retrato da última sincronia: a diferença para ele é o que esta aba somou. */
+    let base = copiar(dados.value)
 
-    const salvar = () => localStorage.setItem(CHAVE_ESTATISTICAS, JSON.stringify(dados.value))
+    // Une com o salvo por outra aba e grava; sem storage, segue em memória
+    function salvar() {
+        dados.value = mesclarEstatisticas(lerEstatisticas(lerTexto(CHAVE_ESTATISTICAS)), dados.value, base)
+        base = copiar(dados.value)
+        gravarJson(CHAVE_ESTATISTICAS, dados.value)
+    }
+
+    ouvirChave(CHAVE_ESTATISTICAS, (novo) => {
+        const salvo = lerEstatisticas(novo)
+        dados.value = mesclarEstatisticas(salvo, dados.value, base)
+        base = salvo
+    })
 
     /** Registra uma resposta, a sequência da sessão e (opcional) o item para revisão espaçada. */
     function registrar(modo: ModoTreino, acerto: boolean, sequenciaAtual = 0, item?: string) {
@@ -108,6 +173,7 @@ export const useEstatisticasTreino = defineStore('estatisticas-treino', () => {
         salvar()
     }
 
+    /** Só os dias do treino. Para a sequência do app use `useJornada().diasSeguidos`. */
     const diasSeguidos = computed(() => sequenciaDiaria(dados.value.dias, hoje.value))
     const respostasHoje = computed(() => (dados.value.respostasDia === hoje.value ? dados.value.respostasHoje : 0))
     const revisaoHoje = computed(() => itensParaHoje(dados.value.caixas, hoje.value))

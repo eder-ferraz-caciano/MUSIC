@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { gravarJson, lerTexto, ouvirChave } from '../armazenamento'
 import { computed, ref } from 'vue'
 import { dataLocal, marcarDia, sequenciaDiaria } from '../treino/sequencia'
 import { useEstatisticasTreino } from '../treino/estatisticas.estado'
@@ -9,6 +10,7 @@ import {
     diaAtual,
     fraseSabe,
     lerJornada,
+    mesclarJornada,
     progressoNivel,
     type DadosJornada,
 } from './jornada'
@@ -22,18 +24,34 @@ export const XP_MUSICA = 50
 // #region Store da jornada (salva no navegador)
 
 export const useJornada = defineStore('jornada', () => {
-    const dados = ref<DadosJornada>(lerJornada(localStorage.getItem(CHAVE_JORNADA)))
+    const dados = ref<DadosJornada>(lerJornada(lerTexto(CHAVE_JORNADA)))
     const treino = useEstatisticasTreino()
     /** Último motivo de XP, para feedback. */
     const ultimoMotivo = ref('')
+    /** XP da última sincronia com o storage: o que passar disso foi ganho nesta aba. */
+    let xpBase = dados.value.xp
 
-    const salvar = () => localStorage.setItem(CHAVE_JORNADA, JSON.stringify(dados.value))
+    // Antes de gravar, une com o que outra aba salvou; sem storage, segue em memória
+    function salvar() {
+        dados.value = mesclarJornada(lerJornada(lerTexto(CHAVE_JORNADA)), dados.value, xpBase)
+        xpBase = dados.value.xp
+        gravarJson(CHAVE_JORNADA, dados.value)
+    }
 
-    // Sequência: dias da trilha somados aos do treino (mesma regra de sequência)
-    const diasSeguidos = computed(() => {
-        const hoje = dataLocal(new Date())
-        return sequenciaDiaria([...new Set([...dados.value.dias, ...treino.dados.dias])], hoje)
+    // Outra aba gravou: recarrega unindo, sem perder o que é desta aba
+    ouvirChave(CHAVE_JORNADA, (novo) => {
+        const salvo = lerJornada(novo)
+        dados.value = mesclarJornada(salvo, dados.value, xpBase)
+        xpBase = salvo.xp
     })
+
+    /**
+     * Fonte única da sequência de dias do app (trilha + treino unidos).
+     * Painel e chips devem usar este, não `useEstatisticasTreino().diasSeguidos`.
+     */
+    const diasSeguidos = computed(() =>
+        sequenciaDiaria([...new Set([...dados.value.dias, ...treino.dados.dias])], dataLocal(new Date())),
+    )
 
     const melhorTroca = computed(() => Math.max(0, ...Object.values(dados.value.recordesTroca)))
 
@@ -72,6 +90,9 @@ export const useJornada = defineStore('jornada', () => {
         dados.value.musicas.push(id)
         return ganharXp(XP_MUSICA, 'Música tocada')
     }
+
+    /** Música já tocada inteira (registrada por `registrarMusicaTocada`). */
+    const musicaConcluida = (id: string): boolean => dados.value.musicas.includes(id)
 
     function registrarAfinacao(): string[] {
         dados.value.afinou = true
@@ -117,6 +138,7 @@ export const useJornada = defineStore('jornada', () => {
         ganharXp,
         registrarAcordeAprendido,
         registrarMusicaTocada,
+        musicaConcluida,
         registrarAfinacao,
         registrarTroca,
         concluirPasso,

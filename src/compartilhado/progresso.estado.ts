@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { gravarJson, gravarTexto, lerTexto, ouvirChave } from './armazenamento'
 
 // #region Tipos e chaves de persistência
 
@@ -20,10 +21,10 @@ export function normalizarNome(bruto: string): string {
     return Array.from(bruto.trim()).slice(0, TAMANHO_MAX_NOME).join('').trim()
 }
 
-/** Lê o progresso salvo, tolerando JSON inválido ou ausente. */
-function lerProgresso(): MapaProgresso {
+/** Lê o progresso salvo, tolerando JSON inválido, ausente ou storage bloqueado. */
+export function lerProgresso(texto: string | null = lerTexto(CHAVE_PROGRESSO)): MapaProgresso {
     try {
-        const bruto: unknown = JSON.parse(localStorage.getItem(CHAVE_PROGRESSO) ?? '{}')
+        const bruto: unknown = JSON.parse(texto ?? '{}')
         if (!bruto || typeof bruto !== 'object') return {}
         const salvo = bruto as Record<string, unknown>
         return Object.fromEntries(LICOES.filter((id) => salvo[id] === true).map((id) => [id, true]))
@@ -37,20 +38,29 @@ function lerProgresso(): MapaProgresso {
 // #region Store de progresso do usuário (nome + lições concluídas, salvo no navegador)
 
 export const useProgressStore = defineStore('progress', () => {
-    const userName = ref(normalizarNome(localStorage.getItem(CHAVE_NOME) ?? ''))
+    const userName = ref(normalizarNome(lerTexto(CHAVE_NOME) ?? ''))
     const lessonsProgress = ref<MapaProgresso>(lerProgresso())
+
+    // Outra aba concluiu lição ou trocou o nome: une/recarrega (lição concluída nunca volta atrás)
+    ouvirChave(CHAVE_PROGRESSO, (novo) => {
+        lessonsProgress.value = { ...lessonsProgress.value, ...lerProgresso(novo) }
+    })
+    ouvirChave(CHAVE_NOME, (novo) => {
+        userName.value = normalizarNome(novo ?? '')
+    })
 
     /** Quantidade de lições concluídas. */
     const totalConcluidas = computed(() => LICOES.filter((id) => lessonsProgress.value[id]).length)
 
     const setUserName = (name: string) => {
         userName.value = normalizarNome(name)
-        localStorage.setItem(CHAVE_NOME, userName.value)
+        gravarTexto(CHAVE_NOME, userName.value)
     }
 
     const markLessonComplete = (lessonId: IdLicao) => {
-        lessonsProgress.value[lessonId] = true
-        localStorage.setItem(CHAVE_PROGRESSO, JSON.stringify(lessonsProgress.value))
+        // Une com o salvo por outra aba antes de gravar
+        lessonsProgress.value = { ...lerProgresso(), ...lessonsProgress.value, [lessonId]: true }
+        gravarJson(CHAVE_PROGRESSO, lessonsProgress.value)
     }
 
     const isLessonComplete = (lessonId: IdLicao) => !!lessonsProgress.value[lessonId]

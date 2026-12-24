@@ -2,8 +2,12 @@
 
 export const TOTAL_DIAS_TRILHA = 7
 
+/** Versão atual do formato salvo; sobe a cada mudança de schema. */
+export const VERSAO_JORNADA = 1
+
 /** Estado salvo da jornada. */
 export interface DadosJornada {
+    versao: typeof VERSAO_JORNADA
     xp: number
     /** Dias da trilha concluídos (1–7). */
     diasConcluidos: number[]
@@ -23,6 +27,7 @@ export interface DadosJornada {
 }
 
 export const jornadaVazia = (): DadosJornada => ({
+    versao: VERSAO_JORNADA,
     xp: 0,
     diasConcluidos: [],
     passosConcluidos: [],
@@ -38,13 +43,20 @@ const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v)
 const textos = (v: unknown): string[] =>
     Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && x.length > 0))] : []
 
+/** Migra o objeto salvo para a versão atual (sem versão = v0, mesmos campos da v1). */
+export function migrarJornada(o: Record<string, unknown>): Record<string, unknown> {
+    const v = typeof o.versao === 'number' ? o.versao : 0
+    if (v < 1) return { ...o, versao: 1 }
+    return o
+}
+
 /** Lê a jornada salva, tolerando JSON inválido ou campos ruins. */
 export function lerJornada(bruto: string | null): DadosJornada {
     const d = jornadaVazia()
     try {
         const s: unknown = JSON.parse(bruto ?? '{}')
         if (!s || typeof s !== 'object' || Array.isArray(s)) return d
-        const o = s as Record<string, unknown>
+        const o = migrarJornada(s as Record<string, unknown>)
         d.xp = num(o.xp)
         if (Array.isArray(o.diasConcluidos))
             d.diasConcluidos = [...new Set(o.diasConcluidos.map(num))].filter((n) => n >= 1 && n <= TOTAL_DIAS_TRILHA)
@@ -61,6 +73,38 @@ export function lerJornada(bruto: string | null): DadosJornada {
         /* mantém vazio */
     }
     return d
+}
+
+// #endregion
+
+// #region Mescla entre abas (nenhuma conclusão se perde)
+
+const unir = <T>(a: readonly T[], b: readonly T[]): T[] => [...new Set([...a, ...b])]
+
+/**
+ * Une a jornada salva (`salvo`, de outra aba) com a local. Listas viram união,
+ * conquistas ficam com a data mais antiga e recordes com o máximo.
+ * XP: `salvo.xp` + o que esta aba ganhou desde `xpBase` (XP lido na última sincronia);
+ * sem `xpBase`, fica o maior dos dois.
+ */
+export function mesclarJornada(salvo: DadosJornada, local: DadosJornada, xpBase?: number): DadosJornada {
+    const conquistas: Record<string, string> = { ...salvo.conquistas }
+    for (const [k, v] of Object.entries(local.conquistas)) if (!conquistas[k] || v < conquistas[k]) conquistas[k] = v
+    const recordesTroca: Record<string, number> = { ...salvo.recordesTroca }
+    for (const [k, v] of Object.entries(local.recordesTroca)) recordesTroca[k] = Math.max(v, recordesTroca[k] ?? 0)
+    const xp = xpBase === undefined ? Math.max(salvo.xp, local.xp) : salvo.xp + Math.max(0, local.xp - xpBase)
+    return {
+        versao: VERSAO_JORNADA,
+        xp,
+        diasConcluidos: unir(salvo.diasConcluidos, local.diasConcluidos).sort((a, b) => a - b),
+        passosConcluidos: unir(salvo.passosConcluidos, local.passosConcluidos),
+        acordes: unir(salvo.acordes, local.acordes),
+        musicas: unir(salvo.musicas, local.musicas),
+        recordesTroca,
+        afinou: salvo.afinou || local.afinou,
+        dias: unir(salvo.dias, local.dias).sort(),
+        conquistas,
+    }
 }
 
 // #endregion
