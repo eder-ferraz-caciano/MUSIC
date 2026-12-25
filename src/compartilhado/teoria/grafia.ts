@@ -39,9 +39,38 @@ export function chaveBusca(texto: string): string {
 
 // #region Casamento de busca por nome em português
 
-/** Palavras da chave de busca, sem pontuação ("Lá Menor (pestana)" → ["la", "menor", "pestana"]). */
+const SOLFEJO: Record<string, string> = { do: 'c', re: 'd', mi: 'e', fa: 'f', sol: 'g', la: 'a', si: 'b' }
+
+/**
+ * Forma única de nomes de nota para busca: sem acento, solfejo vira letra e acidentes
+ * (♯, #, "sustenido", ♭, b, "bemol") viram o sustenido equivalente.
+ * "Dó Sustenido", "do#", "réb" e "C♯" → "c#"; "Lá Menor" → "a menor".
+ */
+export function chaveFalada(texto: string): string {
+    return texto
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/♯/g, '#')
+        .replace(/♭/g, 'b')
+        .replace(
+            /(^|[^a-z])(do|re|mi|fa|sol|la|si)(?=[^a-z]|$|b(?![a-z]))/g,
+            (_, ini: string, n: string) => ini + SOLFEJO[n]!,
+        )
+        .replace(
+            /(^|[^a-z])([a-g])\s+(sustenido|bemol)(?![a-z])/g,
+            (_, ini: string, l: string, a: string) => ini + l + (a === 'bemol' ? 'b' : '#'),
+        )
+        .replace(/(^|[^a-z])([a-g])(#|b)(?![a-ln-z])/g, (_, ini: string, l: string, a: string) => {
+            const pc = parseNota(l + a)
+            return ini + (pc === undefined ? l + a : noteName(pc).toLowerCase())
+        })
+}
+
+/** Palavras da forma única ("Lá Menor (pestana)" → ["a", "menor", "pestana"]). */
 const palavras = (texto: string): string[] =>
-    chaveBusca(texto)
+    chaveFalada(texto)
         .split(/[\s(),]+/)
         .filter(Boolean)
 
@@ -54,7 +83,10 @@ export function casaNomeExtenso(consulta: string, nome: string): boolean {
     const alvo = palavras(nome)
     if (!q.length) return true
     for (let i = 0; i + q.length <= alvo.length; i++) {
-        if (q.every((p, j) => alvo[i + j]!.startsWith(p))) return true
+        // nota no meio da consulta casa inteira ("c" não pega "c#"); a última palavra pode estar pela metade
+        const casa = (p: string, j: number) =>
+            /^[a-g]#?$/.test(p) && j < q.length - 1 ? alvo[i + j] === p : alvo[i + j]!.startsWith(p)
+        if (q.every(casa)) return true
     }
     return false
 }

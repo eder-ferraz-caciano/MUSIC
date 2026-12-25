@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { casaNomeExtenso, chaveBusca } from '../../../src/compartilhado/teoria'
+import { casaNomeExtenso, chaveBusca, chaveFalada } from '../../../src/compartilhado/teoria'
 import { chordDictionary } from '../../../src/modulos/dicionario/dados/acordes'
 import { buscarAcordesPorTexto } from '../../../src/modulos/dicionario/dicionario.acordes'
 
@@ -24,13 +24,66 @@ describe('busca do Dicionário', () => {
 
     it('palavras precisam ser seguidas no nome', () => {
         expect(casaNomeExtenso('do maior', 'Dó Sustenido Maior (pestana)')).toBe(false)
-        expect(casaNomeExtenso('do sust', 'Dó Sustenido Maior (pestana)')).toBe(true)
+        expect(casaNomeExtenso('do sustenido', 'Dó Sustenido Maior (pestana)')).toBe(true)
         expect(casaNomeExtenso('mi men', 'Lá Menor com Mi no baixo')).toBe(false)
     })
 
     it('cifra continua funcionando', () => {
         expect(buscarAcordesPorTexto(chordDictionary, 'Cmaj7').map((c) => c.name)).toContain('Cmaj7')
         expect(buscarAcordesPorTexto(chordDictionary, 'Db').map((c) => c.name)).toContain('C♯')
+    })
+})
+
+describe('sustenidos e bemóis em todas as grafias', () => {
+    const ids = (busca: string): string[] =>
+        buscarAcordesPorTexto(chordDictionary, busca)
+            .map((c) => c.id)
+            .sort()
+    // [solfejo, cifra] de cada nota com acidente, nas duas grafias enarmônicas
+    const notas: [string, string, string, string][] = [
+        ['dó', 'C', 'ré', 'D'],
+        ['ré', 'D', 'mi', 'E'],
+        ['fá', 'F', 'sol', 'G'],
+        ['sol', 'G', 'lá', 'A'],
+        ['lá', 'A', 'si', 'B'],
+    ]
+    it('♯, #, "sustenido", ♭, b e "bemol" devolvem o mesmo conjunto nas 5 notas pretas (12 tons cobertos)', () => {
+        for (const [sol, cif, solSup, cifSup] of notas) {
+            const base = ids(`${cif}#`)
+            expect(base.length, cif).toBeGreaterThan(0)
+            for (const g of [
+                `${cif}♯`,
+                `${sol} sustenido`,
+                `${sol}#`,
+                `${sol}♯`,
+                `${cifSup}b`,
+                `${cifSup}♭`,
+                `${solSup} bemol`,
+                `${solSup}b`,
+            ])
+                expect(ids(g), g).toEqual(base)
+        }
+    })
+
+    it('notas naturais: solfejo e cifra são a mesma busca', () => {
+        const pares = [
+            ['do', 'C'],
+            ['re', 'D'],
+            ['mi', 'E'],
+            ['fa', 'F'],
+            ['sol', 'G'],
+            ['la', 'A'],
+            ['si', 'B'],
+        ]
+        for (const [sol, cif] of pares) expect(chaveFalada(sol!), sol).toBe(chaveFalada(cif!))
+        expect(ids('fá sustenido menor')).toEqual(ids('F# menor'))
+        expect(ids('fá sustenido menor').length).toBeGreaterThan(0)
+    })
+
+    it('palavras comuns não viram nota', () => {
+        expect(chaveFalada('Dominante')).toBe('dominante')
+        expect(chaveFalada('abafado')).toBe('abafado')
+        expect(chaveFalada('Dó Sustenido Maior')).toBe('c# maior')
     })
 })
 
