@@ -81,7 +81,7 @@ const grupos = computed(() => {
             <div v-if="grupos && grupos.length > 0" class="grupos">
                 <section v-for="g in grupos" :key="g.cat" class="grupo" :aria-labelledby="`grupo-${g.cat}`">
                     <div class="grupo__cabecalho">
-                        <span class="grupo__marca" :style="estiloMatiz(g.meta.matiz)" aria-hidden="true"></span>
+                        <span class="grupo__marca" :style="estiloMatiz('orange')" aria-hidden="true"></span>
                         <h2 :id="`grupo-${g.cat}`" class="grupo__titulo">{{ g.meta.label }}</h2>
                         <span class="grupo__contagem">{{ g.acordes.length }}</span>
                     </div>
@@ -143,7 +143,7 @@ const grupos = computed(() => {
 }
 /* #endregion */
 
-/* #region Grupos por categoria (matiz só na marca lateral) */
+/* #region Grupos por categoria (marca lateral na cor da marca, sem arco-íris) */
 .grupos {
     @apply flex flex-col gap-10;
 }

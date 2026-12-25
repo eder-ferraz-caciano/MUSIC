@@ -18,6 +18,8 @@ export type PassoTrilha =
     | (PassoBase & { tipo: 'musica'; rota: string })
     /** Treino de ritmo medido pelo app (calibra a latência e pontua os toques). */
     | (PassoBase & { tipo: 'ritmo'; meta: number })
+    /** Primeiro minuto: tocar a 6ª corda solta e ouvir o acerto. */
+    | (PassoBase & { tipo: 'primeiro-som' })
 
 export type TipoPasso = PassoTrilha['tipo']
 
@@ -36,8 +38,14 @@ export const TRILHA: readonly DiaTrilha[] = [
     {
         dia: 1,
         titulo: 'Conhecendo o violão',
-        minutos: 6,
+        minutos: 7,
         passos: [
+            {
+                tipo: 'primeiro-som',
+                titulo: 'Seu primeiro som',
+                xp: 10,
+                texto: ['Toque a corda mais grossa, solta, sem apertar nada. O app escuta e avisa quando ouviu.'],
+            },
             {
                 tipo: 'leitura',
                 titulo: 'Postura',

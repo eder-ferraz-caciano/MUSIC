@@ -86,7 +86,7 @@ defineExpose({ reiniciarDedos: iniciar })
                     :x="stringX(s)"
                     :y="PAD_TOP - 3"
                     text-anchor="middle"
-                    font-size="7"
+                    font-size="8"
                     font-weight="700"
                     fill="currentColor"
                     class="diagrama-acorde__numero-corda"
@@ -164,10 +164,10 @@ defineExpose({ reiniciarDedos: iniciar })
 
 /* #region Cartão (estados: tocando > selecionado > normal) */
 .diagrama-acorde {
-    @apply transicao flex w-32 cursor-pointer flex-col items-center gap-1 rounded-cartao border border-borda bg-superficie-1 p-2 select-none hover:-translate-y-0.5 hover:border-borda-forte hover:bg-superficie-2 active:translate-y-0;
+    @apply transicao flex w-36 cursor-pointer flex-col items-center gap-1 rounded-cartao border border-borda bg-superficie-1 p-2 select-none hover:-translate-y-0.5 hover:border-borda-forte hover:bg-superficie-2 active:translate-y-0;
 }
 .diagrama-acorde--md {
-    @apply w-40;
+    @apply w-52;
 }
 /* Selecionado: realce da marca */
 .diagrama-acorde--selecionado,

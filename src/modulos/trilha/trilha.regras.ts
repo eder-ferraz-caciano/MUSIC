@@ -1,3 +1,4 @@
+import { midiAt } from '../../compartilhado/teoria'
 import { idPasso, type DiaTrilha, type PassoTrilha } from './trilha.dados'
 
 // #region Passo da música: só conclui depois de tocar inteira
@@ -51,6 +52,16 @@ export const trocaConcluivel = (trocas: number): boolean => trocas >= MIN_TROCAS
 /** O passo conclui com trocas suficientes e sem clique em série (clique em série não dá XP). */
 export const passoTrocaConcluivel = (trocas: number, toquesRapidos: number): boolean =>
     trocaConcluivel(trocas) && toquesRapidos <= TOQUES_RAPIDOS_TOLERADOS
+
+// #endregion
+
+// #region Primeiro som: a 6ª corda solta ouvida pelo microfone
+
+/** Acerto do primeiro som: a nota ouvida é a 6ª corda solta (ou a oitava, que o microfone às vezes pega). */
+export function acertouPrimeiroSom(midiOuvido: number): boolean {
+    const alvo = midiAt(6, 0)!
+    return [alvo, alvo + 12].some((m) => Math.abs(midiOuvido - m) <= 1)
+}
 
 // #endregion
 

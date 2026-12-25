@@ -26,19 +26,19 @@ const itens = computed(() =>
             type="button"
             class="pilula"
             :class="{ 'pilula--ativa': ativa === 'todas' }"
-            :style="estiloMatiz('purple')"
+            :style="estiloMatiz('orange')"
             :aria-pressed="ativa === 'todas'"
             @click="ativa = 'todas'"
         >
             {{ rotuloTodas }}
         </button>
         <button
-            v-for="{ chave, label, matiz } in itens"
+            v-for="{ chave, label } in itens"
             :key="chave"
             type="button"
             class="pilula"
             :class="{ 'pilula--ativa': ativa === chave }"
-            :style="estiloMatiz(matiz)"
+            :style="estiloMatiz('orange')"
             :aria-pressed="ativa === chave"
             @click="ativa = chave"
         >

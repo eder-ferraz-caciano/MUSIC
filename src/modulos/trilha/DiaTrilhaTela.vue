@@ -15,6 +15,7 @@ import PassoMusica from './componentes/PassoMusica.vue'
 import PassosDia from './componentes/PassosDia.vue'
 import PassoTroca from './componentes/PassoTroca.vue'
 import PassoRitmo from './componentes/PassoRitmo.vue'
+import PassoPrimeiroSom from './componentes/PassoPrimeiroSom.vue'
 import { diaDaTrilha, idPasso } from './trilha.dados'
 import { concluirPassoDaTrilha, xpGanhoNoDia } from './trilha.regras'
 
@@ -144,6 +145,7 @@ function concluirPasso() {
                         :acordes="passo.acordes"
                         @concluir="concluirPasso"
                     />
+                    <PassoPrimeiroSom v-else-if="passo.tipo === 'primeiro-som'" @concluir="concluirPasso" />
                     <PassoRitmo v-else-if="passo.tipo === 'ritmo'" :meta="passo.meta" @concluir="concluirPasso" />
                     <PassoMusica v-else :texto="passo.texto" :rota="passo.rota" @concluir="concluirPasso" />
                 </Cartao>

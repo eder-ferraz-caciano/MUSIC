@@ -3,6 +3,7 @@ import { Check, Mic, Volume2 } from 'lucide-vue-next'
 import { computed } from 'vue'
 import Botao from '../../../componentes/Botao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
+import MaoNoBraco from '../../../componentes/MaoNoBraco.vue'
 import { audio } from '../../../compartilhado/audio'
 import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
 import { chordById } from '../../dicionario/dados/acordes'
@@ -34,8 +35,16 @@ function consigo() {
 
 <template>
     <div class="passo-acorde">
-        <div v-if="chord" class="passo-acorde__diagrama">
-            <DiagramaAcorde :chord="chord" size="md" animar-dedos :chave="acorde" />
+        <div v-if="chord" class="passo-acorde__figuras">
+            <div class="passo-acorde__diagrama">
+                <DiagramaAcorde :chord="chord" size="md" animar-dedos :chave="acorde" />
+            </div>
+            <figure class="passo-acorde__mao">
+                <MaoNoBraco :chord="chord" />
+                <figcaption class="passo-acorde__legenda">
+                    Sua mão, vista de cima: dedos arqueados, polegar atrás.
+                </figcaption>
+            </figure>
         </div>
         <div class="passo-acorde__lado">
             <ul class="passo-acorde__dicas">
@@ -66,8 +75,17 @@ function consigo() {
 .passo-acorde {
     @apply flex flex-col gap-5 sm:flex-row sm:items-start;
 }
+.passo-acorde__figuras {
+    @apply flex w-full flex-col items-center gap-3 sm:w-auto sm:shrink-0;
+}
 .passo-acorde__diagrama {
-    @apply mx-auto w-40 shrink-0 sm:mx-0;
+    @apply w-52 shrink-0;
+}
+.passo-acorde__mao {
+    @apply w-64 max-w-full;
+}
+.passo-acorde__legenda {
+    @apply text-center text-legenda text-texto-3;
 }
 .passo-acorde__lado {
     @apply flex flex-col items-start gap-4;

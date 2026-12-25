@@ -34,7 +34,7 @@ const itens = computed(() =>
             :key="it.chave"
             type="button"
             class="sumario__item"
-            :style="estiloMatiz(it.matiz)"
+            :style="estiloMatiz('orange')"
             :aria-current="ativa === it.chave ? 'true' : undefined"
             @click="ativa = it.chave"
         >

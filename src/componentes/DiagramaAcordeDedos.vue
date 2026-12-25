@@ -30,16 +30,10 @@ const pestanaVisivel = computed(() => {
 // Cordas soltas/abafadas só no fim
 const marcasVisiveis = computed(() => !animando.value || (props.passo ?? 0) >= props.passos.length)
 
-// Cor de cada função harmônica
-// Cor de cada função harmônica (tons de terra do tema Roda; a tônica usa a cor da marca)
-const roleFill: Record<NoteRole, string> = {
-    root: 'var(--color-marca)',
-    third: 'var(--color-rio-400)',
-    fifth: 'var(--color-pedra-500)',
-    seventh: 'var(--color-ocre-400)',
-    tension: 'var(--color-ameixa-400)',
-    ninth: 'var(--color-mata-400)',
-}
+// Duas cores só, com contraste forte: tônica na cor da marca, demais dedos em tinta clara
+const ehTonica = (r: NoteRole) => r === 'root'
+const roleFill = (r: NoteRole) => (ehTonica(r) ? 'var(--color-marca)' : 'var(--color-texto)')
+const numeroFill = (r: NoteRole) => (ehTonica(r) ? 'var(--color-papel)' : 'var(--color-fundo)')
 // #endregion
 </script>
 
@@ -81,7 +75,7 @@ const roleFill: Record<NoteRole, string> = {
         :width="Math.abs(cordaX(chord.barre.toString) - cordaX(chord.barre.fromString)) + 14"
         height="11"
         rx="5.5"
-        :fill="roleFill[chord.barre.role ?? 'root']"
+        :fill="roleFill(chord.barre.role ?? 'root')"
         class="dedos__pestana"
         :class="{ 'dedos__pousando--oculto': !pestanaVisivel }"
     />
@@ -98,19 +92,19 @@ const roleFill: Record<NoteRole, string> = {
         <circle
             :cx="cordaX(p.string)"
             :cy="casaY(p.fret)"
-            r="7.5"
-            :fill="roleFill[p.role]"
-            stroke="rgba(0,0,0,0.4)"
-            stroke-width="0.6"
+            r="8.5"
+            :fill="roleFill(p.role)"
+            stroke="var(--color-fundo)"
+            stroke-width="1"
         />
         <text
             v-if="p.finger"
             :x="cordaX(p.string)"
-            :y="casaY(p.fret) + 3.4"
+            :y="casaY(p.fret) + 3.6"
             text-anchor="middle"
-            font-size="9"
+            font-size="10"
             font-weight="800"
-            fill="white"
+            :fill="numeroFill(p.role)"
         >
             {{ p.finger }}
         </text>

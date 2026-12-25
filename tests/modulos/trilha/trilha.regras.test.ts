@@ -127,3 +127,13 @@ describe('ritmo medido na trilha', () => {
         expect(ritmoConcluivel(50, 50)).toBe(true)
     })
 })
+
+describe('primeiro som', () => {
+    it('aceita a 6ª corda solta e a oitava, recusa outra corda', async () => {
+        const { acertouPrimeiroSom } = await import('../../../src/modulos/trilha/trilha.regras')
+        expect(acertouPrimeiroSom(40)).toBe(true)
+        expect(acertouPrimeiroSom(41)).toBe(true)
+        expect(acertouPrimeiroSom(52)).toBe(true)
+        expect(acertouPrimeiroSom(45)).toBe(false)
+    })
+})

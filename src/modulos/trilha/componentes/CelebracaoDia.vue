@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Award, PartyPopper } from 'lucide-vue-next'
+import { Award } from 'lucide-vue-next'
+import LogoRoda from '../../../componentes/LogoRoda.vue'
 import Cartao from '../../../componentes/Cartao.vue'
 import type { Conquista } from '../../../compartilhado/jornada/jornada'
 
@@ -10,8 +11,9 @@ defineProps<{ dia: number; xp: number; conquistas: Conquista[]; ultimo: boolean 
 
 <template>
     <Cartao variante="destaque" class="celebracao" role="status" aria-live="polite">
-        <PartyPopper class="celebracao__icone" aria-hidden="true" />
-        <h2 class="celebracao__titulo">Dia {{ dia }} concluído!</h2>
+        <!-- Celebração com a identidade: a roseta da marca vibra como corda tocada -->
+        <LogoRoda class="celebracao__icone" :tamanho="56" />
+        <h2 class="celebracao__titulo">Dia {{ dia }} fechado na roda.</h2>
         <p class="celebracao__xp">+{{ xp }} XP</p>
         <ul v-if="conquistas.length" class="celebracao__conquistas" aria-label="Conquistas desbloqueadas">
             <li v-for="c in conquistas" :key="c.id" class="celebracao__conquista">
@@ -36,7 +38,27 @@ defineProps<{ dia: number; xp: number; conquistas: Conquista[]; ultimo: boolean 
     @apply items-center text-center motion-safe:animate-[surgir_400ms_ease-out];
 }
 .celebracao__icone {
-    @apply h-10 w-10 text-destaque;
+    animation: vibrar 0.9s ease-out 1;
+}
+@keyframes vibrar {
+    0%,
+    100% {
+        transform: scale(1);
+    }
+    20% {
+        transform: scale(1.12) rotate(-4deg);
+    }
+    45% {
+        transform: scale(0.96) rotate(3deg);
+    }
+    70% {
+        transform: scale(1.03) rotate(-1deg);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .celebracao__icone {
+        animation: none;
+    }
 }
 .celebracao__titulo {
     @apply text-display text-texto;
