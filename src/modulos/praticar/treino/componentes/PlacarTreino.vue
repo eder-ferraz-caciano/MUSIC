@@ -1,6 +1,8 @@
 <script setup lang="ts">
-// #region Placar: acertos, sequência e dias seguidos
+// #region Placar: acertos, sequência e semana flexível (fonte única: jornada)
 import { Flame } from 'lucide-vue-next'
+import { useJornada } from '../../../../compartilhado/jornada/jornada.estado'
+import { META_SEMANAL } from '../../../../compartilhado/treino/sequencia'
 import BarraMeta from '../../../../componentes/BarraMeta.vue'
 
 defineProps<{
@@ -8,10 +10,10 @@ defineProps<{
     tentativas: number
     sequencia: number
     melhor: number
-    diasSeguidos: number
     respostasHoje: number
     meta: number
 }>()
+const jornada = useJornada()
 // #endregion
 </script>
 
@@ -31,10 +33,10 @@ defineProps<{
                 <dd class="placar__valor">{{ melhor }}</dd>
             </div>
             <div class="placar__item">
-                <dt class="placar__rotulo">Prática diária</dt>
+                <dt class="placar__rotulo">Semana</dt>
                 <dd class="placar__valor placar__valor--fogo">
                     <Flame class="placar__icone" aria-hidden="true" />
-                    {{ diasSeguidos }} {{ diasSeguidos === 1 ? 'dia' : 'dias' }}
+                    {{ Math.min(jornada.diasNaSemanaAtual, META_SEMANAL) }}/{{ META_SEMANAL }} dias
                 </dd>
             </div>
         </dl>

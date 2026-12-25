@@ -125,7 +125,6 @@ watch([modo, nivel], () => {
             :tentativas="placar.tentativas.value"
             :sequencia="placar.sequencia.value"
             :melhor="placar.estatisticas.dados.melhorSequencia"
-            :dias-seguidos="placar.estatisticas.diasSeguidos"
             :respostas-hoje="placar.estatisticas.respostasHoje"
             :meta="placar.estatisticas.dados.meta"
         />
