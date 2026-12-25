@@ -57,6 +57,18 @@ describe('dicionário de acordes', () => {
         }
         expect(erros).toEqual([])
     })
+    it('acorde sem barra tem a fundamental no baixo (inversão precisa aparecer no nome)', () => {
+        const erros: string[] = []
+        for (const c of chordDictionary) {
+            const f = formulaDaCifra(c.name)
+            // °7 é simétrico (qualquer nota serve de baixo), exceto o C♯°7 de passagem, conferido abaixo
+            if (!f || f.baixo !== undefined || (c.name.includes('°7') && c.id !== 'Csdim7')) continue
+            const grave = [...posicoesSoando(c)].sort((a, b) => b.string - a.string)[0]!
+            if (pitchClassAt(grave.string, grave.fret) !== f.raiz)
+                erros.push(`${c.name}: baixo ${noteName(pitchClassAt(grave.string, grave.fret))}`)
+        }
+        expect(erros).toEqual([])
+    })
     it('não há acordes duplicados na mesma categoria', () => {
         const chaves = chordDictionary.map((c) => `${c.category}:${c.name}`)
         expect(chaves.filter((k, i) => chaves.indexOf(k) !== i)).toEqual([])
