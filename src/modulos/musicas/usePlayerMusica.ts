@@ -1,6 +1,7 @@
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { audio } from '../../compartilhado/audio'
 import { metronomo } from '../../compartilhado/metronomo'
+import { banda } from '../../compartilhado/banda'
 import { chordById } from '../dicionario/dados/acordes'
 import { registrarMusicaTocada } from '../../compartilhado/jornada/jornada.estado'
 import { criarPlayerMusica, type Velocidade } from './musicas.player'
@@ -79,15 +80,39 @@ export function usePlayerMusica(musica: Musica, velocidadeInicial: Velocidade = 
         if (acompanhamento.value) await audio.iniciar()
     }
 
+    /** Tocar junto: bateria e baixo seguem o acorde atual (mudos com o microfone ligado). */
+    const comBanda = ref(false)
+    const notasAtuais = () => {
+        const atual = player.atual.value
+        return comBanda.value && atual && !player.modoMicrofone.value ? notasParaTocar(atual.acorde) : []
+    }
+    async function alternarBanda() {
+        comBanda.value = !comBanda.value
+        if (!comBanda.value) return banda.desligarBanda()
+        await banda.ligar(() => (musica.compasso === 3 ? '3/4' : '4/4'), notasAtuais)
+    }
+
     // Velocidade nova vale na hora
     watch(player.bpm, (b) => metronomo.definirBpm(b))
 
     onUnmounted(() => {
+        banda.desligarBanda()
         desligar()
         metronomo.parar()
     })
 
-    return { ...player, acompanhamento, acompanhando, quadro, tocar, pausar, voltarAoInicio, alternarAcompanhamento }
+    return {
+        ...player,
+        acompanhamento,
+        acompanhando,
+        comBanda,
+        quadro,
+        tocar,
+        pausar,
+        voltarAoInicio,
+        alternarAcompanhamento,
+        alternarBanda,
+    }
 }
 
 export type UsoPlayerMusica = ReturnType<typeof usePlayerMusica>

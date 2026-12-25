@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Pause, Play, Repeat, RotateCcw, Volume2 } from 'lucide-vue-next'
+import { Drum, Pause, Play, Repeat, RotateCcw, Volume2 } from 'lucide-vue-next'
 import Botao from '../../../componentes/Botao.vue'
 import { VELOCIDADES } from '../musicas.player'
 import type { UsoPlayerMusica } from '../usePlayerMusica'
@@ -31,6 +31,15 @@ const alternar = () => (props.player.tocando.value ? props.player.pausar() : pro
             >
                 <Volume2 />
                 Acompanhamento
+            </Botao>
+            <Botao
+                :ativo="player.comBanda.value"
+                :aria-pressed="player.comBanda.value"
+                :disabled="player.modoMicrofone.value"
+                @click="player.alternarBanda()"
+            >
+                <Drum />
+                Banda
             </Botao>
             <span v-if="player.modoMicrofone.value" class="controles__aviso">
                 Acompanhamento mudo enquanto o microfone ouve
