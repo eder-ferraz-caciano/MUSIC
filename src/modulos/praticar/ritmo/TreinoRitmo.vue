@@ -1,0 +1,90 @@
+<script setup lang="ts">
+import Cartao from '../../../componentes/Cartao.vue'
+import Botao from '../../../componentes/Botao.vue'
+import { TOLERANCIA_MS, TOQUES_CALIBRAGEM } from './ritmo'
+import { useTreinoRitmo } from './useTreinoRitmo'
+
+// #region Cartão do treino de ritmo (fica na tela do metrônomo)
+const r = useTreinoRitmo()
+const ROTULO = { 'no-tempo': 'No tempo', adiantado: 'Adiantado', atrasado: 'Atrasado' } as const
+// #endregion
+</script>
+
+<template>
+    <Cartao titulo="Treino de ritmo" class="ritmo">
+        <p class="ritmo__texto">
+            Toque junto com o clique. Antes, calibre: o fone ou a caixa de som atrasa o áudio, e a Roda desconta esse
+            atraso para julgar só você (tolerância de {{ TOLERANCIA_MS }} ms).
+        </p>
+        <p class="ritmo__latencia">
+            {{
+                r.latencia.value === null
+                    ? 'Latência ainda não calibrada'
+                    : `Latência do aparelho: ${r.latencia.value} ms`
+            }}
+        </p>
+
+        <!-- #region Área de toque: clique, toque na tela ou tecla -->
+        <button
+            v-if="r.fase.value !== 'parado'"
+            type="button"
+            class="ritmo__pad"
+            :class="r.ultimo.value && `ritmo__pad--${r.ultimo.value}`"
+            @pointerdown.prevent="r.tocar"
+        >
+            <template v-if="r.fase.value === 'calibrando'">
+                Toque junto com o clique · {{ r.desviosCalibragem.value.length }}/{{ TOQUES_CALIBRAGEM }}
+            </template>
+            <template v-else>{{ r.ultimo.value ? ROTULO[r.ultimo.value] : 'Toque no tempo' }}</template>
+        </button>
+        <!-- #endregion -->
+
+        <p v-if="r.falhouCalibragem.value" class="ritmo__aviso">
+            Os toques variaram demais para medir. Tente de novo, acompanhando o clique com calma.
+        </p>
+        <p v-if="r.avaliacoes.value.length" class="ritmo__placar">
+            {{ r.percentual.value }}% no tempo em {{ r.avaliacoes.value.length }} toques
+        </p>
+
+        <div class="ritmo__acoes">
+            <Botao variante="secundario" @click="r.comecar('calibrando')">Calibrar</Botao>
+            <Botao v-if="r.fase.value !== 'treinando'" @click="r.comecar('treinando')">Treinar ritmo</Botao>
+            <Botao v-else variante="secundario" @click="r.parar">Parar treino</Botao>
+        </div>
+    </Cartao>
+</template>
+
+<style scoped>
+@reference "../../../estilos/principal.css";
+
+/* #region Textos */
+.ritmo__texto {
+    @apply max-w-2xl text-legenda text-texto-2;
+}
+.ritmo__latencia {
+    @apply font-mono text-sm text-destaque;
+}
+.ritmo__aviso {
+    @apply text-legenda text-erro;
+}
+.ritmo__placar {
+    @apply font-display text-subtitulo font-black text-texto;
+}
+/* #endregion */
+
+/* #region Pad grande de toque, colorido pelo último resultado */
+.ritmo__pad {
+    @apply transicao flex h-32 w-full touch-manipulation items-center justify-center rounded-cartao border-2 border-borda-forte bg-superficie-2 font-display text-xl font-black text-texto select-none active:scale-[0.99];
+}
+.ritmo__pad--no-tempo {
+    @apply border-sucesso text-sucesso;
+}
+.ritmo__pad--adiantado,
+.ritmo__pad--atrasado {
+    @apply border-destaque text-destaque;
+}
+.ritmo__acoes {
+    @apply flex flex-wrap gap-2;
+}
+/* #endregion */
+</style>

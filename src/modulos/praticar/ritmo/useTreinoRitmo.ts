@@ -1,0 +1,78 @@
+import { computed, onBeforeUnmount, ref } from 'vue'
+import { metronomo } from '../../../compartilhado/metronomo'
+import {
+    avaliarToque,
+    calibrarLatencia,
+    desvioMs,
+    lerLatencia,
+    precisao,
+    salvarLatencia,
+    TOQUES_CALIBRAGEM,
+    type Avaliacao,
+} from './ritmo'
+
+// #region Treino de ritmo: calibrar (toques junto do clique) e depois pontuar
+export type FaseRitmo = 'parado' | 'calibrando' | 'treinando'
+
+export function useTreinoRitmo() {
+    const fase = ref<FaseRitmo>('parado')
+    const latencia = ref<number | null>(lerLatencia())
+    const desviosCalibragem = ref<number[]>([])
+    const avaliacoes = ref<Avaliacao[]>([])
+    const ultimo = ref<Avaliacao | null>(null)
+    const falhouCalibragem = ref(false)
+    let cliques: number[] = []
+
+    // Guarda as horas dos últimos cliques no relógio do áudio
+    const cancelar = metronomo.aoTempo((_t, _c, hora) => {
+        cliques = [...cliques, hora].slice(-8)
+    })
+    onBeforeUnmount(cancelar)
+
+    async function comecar(qual: 'calibrando' | 'treinando') {
+        cliques = []
+        desviosCalibragem.value = []
+        avaliacoes.value = []
+        ultimo.value = null
+        falhouCalibragem.value = false
+        fase.value = qual
+        if (!metronomo.tocando.value) await metronomo.iniciar()
+    }
+
+    function tocar() {
+        const agora = metronomo.horaAudio()
+        const d = agora === null ? null : desvioMs(agora, cliques)
+        if (d === null || fase.value === 'parado') return
+        if (fase.value === 'calibrando') {
+            desviosCalibragem.value = [...desviosCalibragem.value, d]
+            if (desviosCalibragem.value.length < TOQUES_CALIBRAGEM) return
+            const lat = calibrarLatencia(desviosCalibragem.value)
+            falhouCalibragem.value = lat === null
+            if (lat !== null) {
+                latencia.value = lat
+                salvarLatencia(lat)
+            }
+            fase.value = 'parado'
+            return
+        }
+        ultimo.value = avaliarToque(d, latencia.value ?? 0)
+        avaliacoes.value = [...avaliacoes.value, ultimo.value]
+    }
+
+    const parar = () => (fase.value = 'parado')
+    const percentual = computed(() => precisao(avaliacoes.value))
+
+    return {
+        fase,
+        latencia,
+        desviosCalibragem,
+        avaliacoes,
+        ultimo,
+        falhouCalibragem,
+        percentual,
+        comecar,
+        tocar,
+        parar,
+    }
+}
+// #endregion

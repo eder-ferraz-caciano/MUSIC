@@ -8,6 +8,7 @@ import Botao from '../../../componentes/Botao.vue'
 import NavegacaoPratica from '../componentes/NavegacaoPratica.vue'
 import ControleBpm from './componentes/ControleBpm.vue'
 import IndicadorTempos from './componentes/IndicadorTempos.vue'
+import TreinoRitmo from '../ritmo/TreinoRitmo.vue'
 import { metronomo } from '../../../compartilhado/metronomo'
 import { COMPASSOS, criarTapTempo, limitarBpm, type Compasso } from '../../../compartilhado/metronomo-calculo'
 
@@ -87,6 +88,8 @@ onBeforeUnmount(() => {
             </div>
         </Cartao>
         <!-- #endregion -->
+
+        <TreinoRitmo />
     </Pagina>
 </template>
 

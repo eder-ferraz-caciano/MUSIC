@@ -85,6 +85,11 @@ class Metronomo implements RelogioMetronomo {
         return () => this.ouvintesGolpe.delete(cb)
     }
 
+    /** Hora atual no relógio do áudio (mesma base de `hora` dos ouvintes); null antes do áudio iniciar. */
+    horaAudio(): number | null {
+        return this.tone ? this.tone.immediate() : null
+    }
+
     // Desenhos de uma execução já parada são descartados pela sessão
     agendarVisual(fn: () => void, hora: number) {
         const sessao = this.sessao
