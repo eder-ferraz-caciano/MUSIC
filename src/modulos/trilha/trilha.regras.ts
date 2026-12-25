@@ -20,13 +20,13 @@ export const linkMusica = (rota: string) => ({ path: rota, query: { velocidade: 
 // #region Treino de troca: limites plausíveis
 
 /**
- * Uma troca completa (tirar os dedos, montar o outro acorde e tocar) leva ~1 s
- * para quem já toca bem; iniciante faz 10–30/min. Toque antes disso é clique, não troca.
+ * Uma troca completa (tirar os dedos, montar o outro acorde e tocar) leva 1,5 s ou mais
+ * para quem está na primeira semana; iniciante faz 10–30/min. Toque antes disso é clique, não troca.
  */
-export const INTERVALO_MIN_TROCA_MS = 1000
+export const INTERVALO_MIN_TROCA_MS = 1500
 
-/** Teto plausível por minuto (60 000 / 1000 = 60). */
-export const MAX_TROCAS_POR_MINUTO = 60
+/** Teto plausível por minuto na trilha de iniciante (60 000 / 1500 = 40). */
+export const MAX_TROCAS_POR_MINUTO = 40
 
 /** Toques rápidos demais aceitos por rodada (um toque duplo sem querer); acima disso, é clique em série. */
 export const TOQUES_RAPIDOS_TOLERADOS = 2
@@ -47,6 +47,10 @@ export const rodadaValeRecorde = (porMinuto: number, toquesRapidos: number): boo
     resultadoPlausivel(porMinuto) && toquesRapidos <= TOQUES_RAPIDOS_TOLERADOS
 
 export const trocaConcluivel = (trocas: number): boolean => trocas >= MIN_TROCAS_PARA_CONCLUIR
+
+/** O passo conclui com trocas suficientes e sem clique em série (clique em série não dá XP). */
+export const passoTrocaConcluivel = (trocas: number, toquesRapidos: number): boolean =>
+    trocaConcluivel(trocas) && toquesRapidos <= TOQUES_RAPIDOS_TOLERADOS
 
 // #endregion
 

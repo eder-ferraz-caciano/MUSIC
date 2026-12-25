@@ -5,7 +5,13 @@ import Botao from '../../../componentes/Botao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
 import { chaveTroca, trocasPorMinuto } from '../../../compartilhado/jornada/jornada'
 import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
-import { MIN_TROCAS_PARA_CONCLUIR, rodadaValeRecorde, toqueConta, trocaConcluivel } from '../trilha.regras'
+import {
+    MIN_TROCAS_PARA_CONCLUIR,
+    rodadaValeRecorde,
+    passoTrocaConcluivel,
+    toqueConta,
+    trocaConcluivel,
+} from '../trilha.regras'
 import { chordById } from '../../dicionario/dados/acordes'
 
 // #region Treino cronometrado: quantas trocas em 60 s
@@ -64,7 +70,8 @@ const troquei = () => {
     ultimaTroca = agora
     trocas.value++
 }
-const podeConcluir = computed(() => trocaConcluivel(trocas.value))
+// Clique em série não conclui o passo (nem dá XP); é preciso refazer com trocas reais
+const podeConcluir = computed(() => passoTrocaConcluivel(trocas.value, toquesRapidos.value))
 const naoValeu = computed(() => !rodadaValeRecorde(trocasPorMinuto(trocas.value, DURACAO), toquesRapidos.value))
 
 // Barra de espaço conta troca enquanto vale
@@ -129,9 +136,9 @@ onBeforeUnmount(() => {
             </Botao>
         </div>
         <p v-if="fase === 'fim' && naoValeu" class="passo-troca__dica">
-            Toques rápidos demais: este resultado não vale recorde. Toque uma vez a cada troca completa.
+            Toques rápidos demais: este resultado não vale. Toque uma vez a cada troca completa, devagar e limpo.
         </p>
-        <p v-if="fase === 'fim' && !podeConcluir" class="passo-troca__dica">
+        <p v-if="fase === 'fim' && !trocaConcluivel(trocas)" class="passo-troca__dica">
             Faça pelo menos {{ MIN_TROCAS_PARA_CONCLUIR }} trocas para concluir este passo.
         </p>
         <p class="passo-troca__dica">Toque o botão (ou a barra de espaço) a cada troca completa.</p>
