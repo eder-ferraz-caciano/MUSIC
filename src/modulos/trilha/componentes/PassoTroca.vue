@@ -13,6 +13,9 @@ import {
     trocaConcluivel,
 } from '../trilha.regras'
 import { chordById } from '../../dicionario/dados/acordes'
+import { valeRecorde } from '../troca-microfone'
+import { useTrocaPeloMicrofone } from '../useTrocaPeloMicrofone'
+import MicrofoneTroca from './MicrofoneTroca.vue'
 
 // #region Treino cronometrado: quantas trocas em 60 s
 const props = defineProps<{ de: string; para: string }>()
@@ -39,6 +42,7 @@ function comecar() {
     trocas.value = 0
     toquesRapidos.value = 0
     ultimaTroca = null
+    microfone.zerar()
     contagem.value = 3
     restante.value = DURACAO
     fase.value = 'contagem'
@@ -54,8 +58,10 @@ function terminar() {
     fase.value = 'fim'
     const porMinuto = trocasPorMinuto(trocas.value, DURACAO)
     // Ritmo implausível ou clique em série não vira recorde (nem conquista)
+    const regraBotao = rodadaValeRecorde(porMinuto, toquesRapidos.value)
     recorde.value =
-        rodadaValeRecorde(porMinuto, toquesRapidos.value) && jornada.registrarTroca(props.de, props.para, porMinuto)
+        valeRecorde(porMinuto, microfone.ligado.value, regraBotao) &&
+        jornada.registrarTroca(props.de, props.para, porMinuto)
 }
 
 // Uma troca real leva tempo: ignora toques rápidos demais (ver trilha.regras)
@@ -70,6 +76,13 @@ const troquei = () => {
     ultimaTroca = agora
     trocas.value++
 }
+// Com o microfone ligado, cada troca real é contada sozinha (One Minute Changes)
+const microfone = useTrocaPeloMicrofone(
+    () => props.de,
+    () => props.para,
+    () => fase.value === 'valendo' && trocas.value++,
+)
+
 // Clique em série não conclui o passo (nem dá XP); é preciso refazer com trocas reais
 const podeConcluir = computed(() => passoTrocaConcluivel(trocas.value, toquesRapidos.value))
 const naoValeu = computed(() => !rodadaValeRecorde(trocasPorMinuto(trocas.value, DURACAO), toquesRapidos.value))
@@ -116,8 +129,9 @@ onBeforeUnmount(() => {
             </template>
         </p>
 
+        <MicrofoneTroca :microfone="microfone" :de="de" :para="para" parte="status" />
         <button
-            v-if="fase === 'valendo' || fase === 'contagem'"
+            v-if="(fase === 'valendo' || fase === 'contagem') && !microfone.ligado.value"
             type="button"
             class="passo-troca__botao"
             :disabled="fase !== 'valendo'"
@@ -126,7 +140,7 @@ onBeforeUnmount(() => {
         >
             Troquei!
         </button>
-        <div v-else class="passo-troca__acoes">
+        <div v-else-if="fase === 'pronto' || fase === 'fim'" class="passo-troca__acoes">
             <Botao :variante="fase === 'fim' ? 'secundario' : 'primario'" @click="comecar">
                 <component :is="fase === 'fim' ? RotateCcw : Play" aria-hidden="true" />
                 {{ fase === 'fim' ? 'De novo' : 'Começar (60 s)' }}
@@ -141,7 +155,14 @@ onBeforeUnmount(() => {
         <p v-if="fase === 'fim' && !trocaConcluivel(trocas)" class="passo-troca__dica">
             Faça pelo menos {{ MIN_TROCAS_PARA_CONCLUIR }} trocas para concluir este passo.
         </p>
-        <p class="passo-troca__dica">Toque o botão (ou a barra de espaço) a cada troca completa.</p>
+        <MicrofoneTroca :microfone="microfone" :de="de" :para="para" parte="botao" />
+        <p class="passo-troca__dica">
+            {{
+                microfone.ligado.value
+                    ? 'Toque os dois acordes alternando: cada troca limpa é contada sozinha.'
+                    : 'Toque o botão (ou a barra de espaço) a cada troca completa.'
+            }}
+        </p>
         <!-- #endregion -->
     </div>
 </template>
