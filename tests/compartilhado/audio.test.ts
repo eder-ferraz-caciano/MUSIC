@@ -33,7 +33,10 @@ const ToneFalso = {
     Volume: No,
     Sampler: SamplerFalso,
 }
-vi.mock('../../src/compartilhado/tone-carregador', () => ({ carregarTone: () => Promise.resolve(ToneFalso) }))
+let toneFalha = false
+vi.mock('../../src/compartilhado/tone-carregador', () => ({
+    carregarTone: () => (toneFalha ? Promise.reject(new Error('offline')) : Promise.resolve(ToneFalso)),
+}))
 
 // #endregion
 
@@ -61,6 +64,14 @@ describe('audio: som disponível e acorde agendado', () => {
         expect(audio.somDisponivel.value).toBe(false)
         audio.tocarNota('E2')
         expect(ataques).toHaveLength(0)
+    })
+
+    it('motor de áudio não carrega (offline sem cache): indisponível, sem erro', async () => {
+        toneFalha = true
+        const { audio } = await import('../../src/compartilhado/audio')
+        await expect(audio.iniciar()).resolves.toBeUndefined()
+        expect(audio.somDisponivel.value).toBe(false)
+        toneFalha = false
     })
 
     it('nomes antigos continuam funcionando', async () => {

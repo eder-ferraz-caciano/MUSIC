@@ -57,6 +57,9 @@ export type EstadoSom = 'ocioso' | 'carregando' | 'pronto' | 'indisponivel'
 
 export const MENSAGEM_SOM_INDISPONIVEL = 'Som indisponível — verifique a conexão.'
 
+/** Avisos de som presos a uma tela; com zero, o aviso global da casca assume. */
+export const avisosSomNaTela = ref(0)
+
 // #endregion
 
 // #region Gerenciador de áudio (Tone.js carregado sob demanda: fora do chunk das telas)
@@ -135,13 +138,19 @@ class GerenciadorAudio {
 
     /** Liga o áudio (chamar dentro do gesto) e espera os samples do timbre atual. */
     async iniciar() {
-        if (!this.tone) {
-            const Tone = await carregarTone()
-            this.tone = Tone
-            this.cadeia = this.montarCadeia(Tone)
-            this.aplicarTimbre()
+        try {
+            if (!this.tone) {
+                const Tone = await carregarTone()
+                this.tone = Tone
+                this.cadeia = this.montarCadeia(Tone)
+                this.aplicarTimbre()
+            }
+            await this.tone.start()
+        } catch {
+            // motor de áudio não carregou (offline sem cache): avisa em vez de ficar mudo
+            this.estadoSom.value = 'indisponivel'
+            return
         }
-        await this.tone.start()
         const t = this.timbreAtual.value
         if (this.carregados.has(t)) return
         this.atualizarEstado()
