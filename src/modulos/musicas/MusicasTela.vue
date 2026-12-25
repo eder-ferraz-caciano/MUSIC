@@ -39,21 +39,21 @@ const visiveis = computed(() => MUSICAS.filter((m) => nivel.value === null || m.
                 {{ f.rotulo }}
             </Botao>
         </div>
-        <div class="musicas__grade">
-            <CartaoMusica v-for="m in visiveis" :key="m.id" :musica="m" />
-        </div>
+        <ol class="musicas__indice">
+            <CartaoMusica v-for="(m, i) in visiveis" :key="m.id" :musica="m" :numero="i + 1" />
+        </ol>
     </Pagina>
 </template>
 
 <style scoped>
 @reference "../../estilos/principal.css";
 
-/* #region Filtro e grade de cartões */
+/* #region Filtro e índice do caderno */
 .musicas__filtro {
     @apply -mt-4 flex flex-wrap gap-2;
 }
-.musicas__grade {
-    @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3;
+.musicas__indice {
+    @apply flex flex-col border-t border-borda-forte;
 }
 /* #endregion */
 </style>

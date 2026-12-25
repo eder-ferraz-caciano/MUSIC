@@ -1,85 +1,90 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { CircleCheck, Play } from 'lucide-vue-next'
-import Cartao from '../../../componentes/Cartao.vue'
+import { Check, Play } from 'lucide-vue-next'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { BATIDAS } from '../../../compartilhado/batidas'
 import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
 import type { Musica } from '../musicas.tipos'
 
-// #region Cartão de uma música da lista
-const props = defineProps<{ musica: Musica }>()
+// #region Linha do índice do caderno de cifras
+const props = defineProps<{ musica: Musica; numero: number }>()
 const preferencias = usePreferencias()
 const jornada = useJornada()
 // Já tocada inteira (registrada pelo player)
 const tocada = computed(() => jornada.dados.musicas.includes(props.musica.id))
 const NIVEIS = ['', 'Iniciante', 'Básico', 'Intermediário'] as const
+const numero = computed(() => String(props.numero).padStart(2, '0'))
 // #endregion
 </script>
 
 <template>
-    <Cartao class="cartao-musica">
-        <p class="cartao-musica__meta">{{ NIVEIS[musica.nivel] }} · {{ musica.compasso }}/4 · {{ musica.bpm }} bpm</p>
-        <h3 class="cartao-musica__titulo">{{ musica.titulo }}</h3>
-        <p v-if="tocada" class="cartao-musica__tocada"><CircleCheck aria-hidden="true" />Tocada inteira</p>
-        <p class="cartao-musica__origem">{{ musica.origem }}</p>
-        <ul class="cartao-musica__acordes">
-            <li v-for="a in musica.acordes" :key="a" class="cartao-musica__acorde">{{ preferencias.rotulo(a) }}</li>
-        </ul>
-        <footer class="cartao-musica__rodape">
-            <span class="cartao-musica__batida">Batida: {{ BATIDAS[musica.batida].nome }}</span>
-            <RouterLink :to="`/musicas/${musica.id}`" class="cartao-musica__tocar">
-                <Play />
-                Tocar
-            </RouterLink>
-        </footer>
-    </Cartao>
+    <li class="linha-musica" :class="{ 'linha-musica--tocada': tocada }">
+        <RouterLink :to="`/musicas/${musica.id}`" class="linha-musica__link">
+            <span class="linha-musica__numero">{{ numero }}</span>
+            <span class="linha-musica__corpo">
+                <span class="linha-musica__titulo">
+                    {{ musica.titulo }}
+                    <span v-if="tocada" class="linha-musica__selo"><Check aria-hidden="true" />Tocada inteira</span>
+                </span>
+                <span class="linha-musica__meta">
+                    {{ NIVEIS[musica.nivel] }} · {{ musica.compasso }}/4 · {{ musica.bpm }} bpm ·
+                    {{ BATIDAS[musica.batida].nome }} · {{ musica.origem }}
+                </span>
+            </span>
+            <span class="linha-musica__acordes" :aria-label="`Acordes: ${musica.acordes.join(', ')}`">
+                <span v-for="a in musica.acordes" :key="a" class="linha-musica__acorde">{{
+                    preferencias.rotulo(a)
+                }}</span>
+            </span>
+            <span class="linha-musica__tocar" aria-hidden="true"><Play /></span>
+        </RouterLink>
+    </li>
 </template>
 
 <style scoped>
 @reference "../../../estilos/principal.css";
 
-/* #region Textos */
-.cartao-musica {
-    @apply gap-2;
+/* #region Linha: número, título, acordes e play */
+.linha-musica {
+    @apply border-b border-borda;
 }
-.cartao-musica__meta {
-    @apply text-sobretitulo text-texto-3 tabular-nums;
+.linha-musica__link {
+    @apply transicao grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-4 gap-y-2 py-4 hover:bg-superficie-1 sm:grid-cols-[3.5rem_1fr_auto_auto] sm:px-2;
 }
-.cartao-musica__titulo {
-    @apply text-subtitulo text-texto;
+.linha-musica__numero {
+    @apply font-mono text-xl text-texto-3 sm:text-2xl;
 }
-.cartao-musica__tocada {
-    @apply inline-flex items-center gap-1 text-legenda font-semibold text-sucesso;
+.linha-musica__link:hover .linha-musica__numero {
+    @apply text-marca;
 }
-.cartao-musica__tocada :deep(svg) {
-    @apply h-4 w-4;
+.linha-musica__corpo {
+    @apply flex min-w-0 flex-col gap-1;
 }
-.cartao-musica__origem {
-    @apply text-legenda text-texto-2;
+.linha-musica__titulo {
+    @apply flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-xl leading-tight font-black tracking-tight text-texto sm:text-2xl;
+}
+.linha-musica__selo {
+    @apply inline-flex items-center gap-1 font-sans text-legenda font-bold text-sucesso;
+}
+.linha-musica__selo :deep(svg) {
+    @apply h-3.5 w-3.5;
+}
+.linha-musica__meta {
+    @apply truncate text-legenda text-texto-3;
 }
 /* #endregion */
 
-/* #region Acordes em pílulas */
-.cartao-musica__acordes {
-    @apply flex flex-wrap gap-2;
+/* #region Acordes como cifra (mono) e botão redondo de tocar */
+.linha-musica__acordes {
+    @apply col-start-2 flex gap-3 font-mono text-base text-destaque sm:col-start-3 sm:row-start-1;
 }
-.cartao-musica__acorde {
-    @apply rounded-full border border-borda-forte bg-superficie-2 px-3 py-0.5 text-legenda font-semibold text-texto;
+.linha-musica__tocar {
+    @apply transicao col-start-3 row-start-1 flex h-11 w-11 items-center justify-center rounded-full border border-borda-forte text-texto-2 sm:col-start-4 sm:row-start-1;
 }
-/* #endregion */
-
-/* #region Rodapé com ação de tocar */
-.cartao-musica__rodape {
-    @apply mt-auto flex items-center justify-between gap-3 border-t border-borda pt-3;
+.linha-musica__link:hover .linha-musica__tocar {
+    @apply border-marca bg-marca text-tinta;
 }
-.cartao-musica__batida {
-    @apply text-legenda text-texto-3;
-}
-.cartao-musica__tocar {
-    @apply transicao inline-flex h-9 items-center gap-2 rounded-controle bg-marca-escura px-3 text-legenda font-semibold text-white hover:bg-marca;
-}
-.cartao-musica__tocar :deep(svg) {
+.linha-musica__tocar :deep(svg) {
     @apply h-4 w-4;
 }
 /* #endregion */

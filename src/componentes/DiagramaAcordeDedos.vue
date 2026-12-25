@@ -31,13 +31,14 @@ const pestanaVisivel = computed(() => {
 const marcasVisiveis = computed(() => !animando.value || (props.passo ?? 0) >= props.passos.length)
 
 // Cor de cada função harmônica
+// Cor de cada função harmônica (tons de terra do tema Roda; a tônica usa a cor da marca)
 const roleFill: Record<NoteRole, string> = {
-    root: '#8b5cf6', // marca (violet-500)
-    third: '#38bdf8', // sky-400
-    fifth: '#71717a', // zinc-500
-    seventh: '#fbbf24', // amber-400
-    tension: '#f472b6', // pink-400
-    ninth: '#a78bfa', // violet-400
+    root: 'var(--color-marca)',
+    third: 'var(--color-rio-400)',
+    fifth: 'var(--color-pedra-500)',
+    seventh: 'var(--color-ocre-400)',
+    tension: 'var(--color-ameixa-400)',
+    ninth: 'var(--color-mata-400)',
 }
 // #endregion
 </script>
