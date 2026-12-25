@@ -5,17 +5,33 @@ import type { IdLicao } from '../../../compartilhado/progresso.estado'
 
 // #region Capítulos do curso: número, título, resumo e se já foi concluído
 const progresso = useProgressStore()
-const CAPITULOS: readonly { id: IdLicao; numero: string; rotulo: string; resumo: string; rota: string }[] = [
-    { id: 'intro', numero: '01', rotulo: 'Introdução', resumo: 'As 12 notas e o braço', rota: '/licoes/introducao' },
-    { id: 'chords', numero: '02', rotulo: 'Acordes', resumo: 'Abertos, CAGED e pestana', rota: '/licoes/acordes' },
-    {
-        id: 'scales',
-        numero: '03',
-        rotulo: 'Escalas',
-        resumo: 'Pentatônica e 3 notas por corda',
-        rota: '/licoes/escalas',
-    },
-]
+const CAPITULOS: readonly { id: IdLicao | 'guitarra'; numero: string; rotulo: string; resumo: string; rota: string }[] =
+    [
+        {
+            id: 'intro',
+            numero: '01',
+            rotulo: 'Introdução',
+            resumo: 'As 12 notas e o braço',
+            rota: '/licoes/introducao',
+        },
+        { id: 'chords', numero: '02', rotulo: 'Acordes', resumo: 'Abertos, CAGED e pestana', rota: '/licoes/acordes' },
+        {
+            id: 'scales',
+            numero: '03',
+            rotulo: 'Escalas',
+            resumo: 'Pentatônica e 3 notas por corda',
+            rota: '/licoes/escalas',
+        },
+        {
+            id: 'guitarra',
+            numero: '04',
+            rotulo: 'Guitarra',
+            resumo: 'Power chords, abafado e bends',
+            rota: '/licoes/guitarra',
+        },
+    ]
+// A lição de guitarra ainda não entra no progresso dos módulos
+const concluido = (id: IdLicao | 'guitarra') => id !== 'guitarra' && progresso.isLessonComplete(id)
 // #endregion
 </script>
 
@@ -33,7 +49,7 @@ const CAPITULOS: readonly { id: IdLicao; numero: string; rotulo: string; resumo:
                 <span class="capitulos__rotulo">{{ c.rotulo }}</span>
                 <span class="capitulos__resumo">{{ c.resumo }}</span>
             </span>
-            <span v-if="progresso.isLessonComplete(c.id)" class="capitulos__feito" aria-label="concluído">
+            <span v-if="concluido(c.id)" class="capitulos__feito" aria-label="concluído">
                 <Check aria-hidden="true" />
             </span>
         </RouterLink>
@@ -45,7 +61,7 @@ const CAPITULOS: readonly { id: IdLicao; numero: string; rotulo: string; resumo:
 
 /* #region Três capítulos lado a lado; o atual ganha filete laranja em cima */
 .capitulos {
-    @apply grid grid-cols-3 gap-px overflow-hidden rounded-cartao border border-borda bg-borda;
+    @apply grid grid-cols-2 gap-px sm:grid-cols-4 overflow-hidden rounded-cartao border border-borda bg-borda;
 }
 .capitulos__item {
     @apply transicao relative flex flex-col items-start gap-1 bg-superficie-1 p-3 hover:bg-superficie-2 sm:flex-row sm:gap-3 sm:p-4;

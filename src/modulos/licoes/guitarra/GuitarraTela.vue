@@ -1,0 +1,84 @@
+<script setup lang="ts">
+import { onMounted } from 'vue'
+import Pagina from '../../../componentes/Pagina.vue'
+import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
+import Cartao from '../../../componentes/Cartao.vue'
+import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
+import NavegacaoLicoes from '../componentes/NavegacaoLicoes.vue'
+import TreinoBend from './componentes/TreinoBend.vue'
+import { audio } from '../../../compartilhado/audio'
+import { chordById, type DictChord } from '../../dicionario/dados/acordes'
+
+// #region Guitarra: som distorcido, power chords, abafado e bends
+onMounted(() => audio.definirTimbre('dist'))
+
+// Power chords mais usados (fundamental na 6ª e na 5ª corda)
+const POWER = ['E5', 'A5', 'G5', 'D5', 'C5']
+    .map((n) => Object.values(chordById).find((c) => c.name === n))
+    .filter((c): c is DictChord => !!c)
+const tocar = (c: DictChord) =>
+    audio.tocarAcorde(
+        c.positions.filter((p) => !c.mutedStrings.includes(p.string)).map((p) => audio.notaDaCasa(p.string, p.fret)),
+    )
+// #endregion
+</script>
+
+<template>
+    <Pagina largura="ampla">
+        <CabecalhoPagina sobretitulo="Módulo 4 · Guitarra" titulo="Guitarra: distorção, power chords e bends">
+            <template #descricao>
+                Com distorção, menos é mais: dois ou três dedos, cordas abafadas e notas que cantam. O som do app mudou
+                para guitarra distorcida nesta lição.
+            </template>
+        </CabecalhoPagina>
+        <NavegacaoLicoes />
+
+        <!-- #region 1. Power chords -->
+        <Cartao titulo="1. Power chords" subtitulo="Só fundamental e quinta: soam limpos mesmo com muita distorção.">
+            <div class="guitarra__power">
+                <DiagramaAcorde v-for="c in POWER" :key="c.id" :chord="c" @click="tocar(c)" />
+            </div>
+            <p class="guitarra__texto">
+                A mesma forma anda pelo braço: o dedo 1 na corda 6 (ou 5) dá o nome do acorde. Abafe as outras cordas
+                encostando de leve os dedos da mão esquerda.
+            </p>
+        </Cartao>
+        <!-- #endregion -->
+
+        <!-- #region 2. Abafado com a palma -->
+        <Cartao titulo="2. Abafado com a palma (palm mute)">
+            <ol class="guitarra__passos">
+                <li>Apoie a lateral da mão da palheta sobre as cordas, bem em cima da ponte.</li>
+                <li>Toque o E5 em colcheias: o som fica curto e "gordo", não some.</li>
+                <li>Se a nota morrer, a mão está longe da ponte; se soar aberta, está em cima dela demais.</li>
+                <li>Alterne 4 golpes abafados e 4 abertos no metrônomo a 80 bpm.</li>
+            </ol>
+        </Cartao>
+        <!-- #endregion -->
+
+        <!-- #region 3. Bends medidos pelo microfone -->
+        <Cartao
+            titulo="3. Bends afinados"
+            subtitulo="Empurre a corda até a nota chegar ao alvo: o microfone mede quanto subiu."
+        >
+            <TreinoBend />
+        </Cartao>
+        <!-- #endregion -->
+    </Pagina>
+</template>
+
+<style scoped>
+@reference "../../../estilos/principal.css";
+
+/* #region Grade de power chords e textos */
+.guitarra__power {
+    @apply grid grid-cols-[repeat(auto-fill,minmax(136px,1fr))] gap-3;
+}
+.guitarra__texto {
+    @apply text-corpo text-texto-2;
+}
+.guitarra__passos {
+    @apply flex list-decimal flex-col gap-2 pl-5 text-corpo text-texto-2 marker:font-mono marker:text-marca;
+}
+/* #endregion */
+</style>
