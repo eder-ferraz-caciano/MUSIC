@@ -9,6 +9,7 @@ import { chordDictionary, CATEGORY_META, type ChordCategory, type DictChord } fr
 import { acordesComNotas, buscarAcordesPorTexto } from '../dicionario.acordes'
 import GradeAcordes from './GradeAcordes.vue'
 import PainelAcordeSelecionado from './PainelAcordeSelecionado.vue'
+import SumarioCategorias from './SumarioCategorias.vue'
 
 // #region Filtro por categoria e busca textual
 
@@ -40,62 +41,65 @@ const grupos = computed(() => {
 
 <template>
     <section class="aba-conteudo" aria-label="Acordes">
-        <!-- #region Busca e contagem -->
-        <div class="controles">
-            <label class="busca">
-                <span class="sr-only">Buscar acorde</span>
-                <Search class="busca__icone" aria-hidden="true" />
-                <input
-                    v-model="busca"
-                    type="search"
-                    placeholder="Buscar acorde (ex: Cmaj7, Hendrix, C E G…)"
-                    aria-describedby="busca-dica"
-                    class="busca__campo"
-                />
-            </label>
-            <div class="controles__contagem" aria-live="polite">
-                {{ filtrados.length }} acorde{{ filtrados.length === 1 ? '' : 's' }}
-            </div>
-            <p id="busca-dica" class="controles__dica">
-                {{
-                    notasBuscadas
-                        ? `Acordes que contêm ${notasBuscadas.join(' ')}`
-                        : 'Busque por nome (Cmaj7) ou por notas (C E G)'
-                }}
-            </p>
-        </div>
-        <!-- #endregion -->
-
-        <FiltroCategorias
-            v-model="categoria"
-            :categorias="CATEGORY_META"
-            rotulo-todas="Todos"
-            rotulo-grupo="Categorias de acordes"
-        />
-
-        <!-- #region Resultado: agrupado, filtrado ou vazio -->
-        <div v-if="grupos && grupos.length > 0" class="grupos">
-            <section v-for="g in grupos" :key="g.cat" class="grupo" :aria-labelledby="`grupo-${g.cat}`">
-                <div class="grupo__cabecalho">
-                    <span class="grupo__marca" :style="estiloMatiz(g.meta.matiz)" aria-hidden="true"></span>
-                    <h2 :id="`grupo-${g.cat}`" class="grupo__titulo">{{ g.meta.label }}</h2>
-                    <span class="grupo__contagem">{{ g.acordes.length }}</span>
+        <SumarioCategorias v-model="categoria" class="aba-conteudo__sumario" />
+        <div class="aba-conteudo__principal">
+            <!-- #region Busca e contagem -->
+            <div class="controles">
+                <label class="busca">
+                    <span class="sr-only">Buscar acorde</span>
+                    <Search class="busca__icone" aria-hidden="true" />
+                    <input
+                        v-model="busca"
+                        type="search"
+                        placeholder="Buscar acorde (ex: Cmaj7, Hendrix, C E G…)"
+                        aria-describedby="busca-dica"
+                        class="busca__campo"
+                    />
+                </label>
+                <div class="controles__contagem" aria-live="polite">
+                    {{ filtrados.length }} acorde{{ filtrados.length === 1 ? '' : 's' }}
                 </div>
-                <p class="grupo__resumo">{{ g.meta.blurb }}</p>
-                <GradeAcordes :acordes="g.acordes" class="grupo__grade" />
-            </section>
+                <p id="busca-dica" class="controles__dica">
+                    {{
+                        notasBuscadas
+                            ? `Acordes que contêm ${notasBuscadas.join(' ')}`
+                            : 'Busque por nome (Cmaj7) ou por notas (C E G)'
+                    }}
+                </p>
+            </div>
+            <!-- #endregion -->
+
+            <FiltroCategorias
+                class="aba-conteudo__chips"
+                v-model="categoria"
+                :categorias="CATEGORY_META"
+                rotulo-todas="Todos"
+                rotulo-grupo="Categorias de acordes"
+            />
+
+            <!-- #region Resultado: agrupado, filtrado ou vazio -->
+            <div v-if="grupos && grupos.length > 0" class="grupos">
+                <section v-for="g in grupos" :key="g.cat" class="grupo" :aria-labelledby="`grupo-${g.cat}`">
+                    <div class="grupo__cabecalho">
+                        <span class="grupo__marca" :style="estiloMatiz(g.meta.matiz)" aria-hidden="true"></span>
+                        <h2 :id="`grupo-${g.cat}`" class="grupo__titulo">{{ g.meta.label }}</h2>
+                        <span class="grupo__contagem">{{ g.acordes.length }}</span>
+                    </div>
+                    <p class="grupo__resumo">{{ g.meta.blurb }}</p>
+                    <GradeAcordes :acordes="g.acordes" class="grupo__grade" />
+                </section>
+            </div>
+
+            <GradeAcordes v-else-if="!grupos && filtrados.length > 0" :acordes="filtrados" />
+
+            <EstadoVazio
+                v-else
+                :icone="Search"
+                titulo="Nenhum acorde encontrado"
+                texto="Tente outro termo, como um nome (Am7), um apelido (Hendrix) ou escolha outra categoria."
+            />
+            <!-- #endregion -->
         </div>
-
-        <GradeAcordes v-else-if="!grupos && filtrados.length > 0" :acordes="filtrados" />
-
-        <EstadoVazio
-            v-else
-            :icone="Search"
-            titulo="Nenhum acorde encontrado"
-            texto="Tente outro termo, como um nome (Am7), um apelido (Hendrix) ou escolha outra categoria."
-        />
-        <!-- #endregion -->
-
         <PainelAcordeSelecionado />
     </section>
 </template>
@@ -103,9 +107,18 @@ const grupos = computed(() => {
 <style scoped>
 @reference "../../../estilos/principal.css";
 
-/* #region Contêiner da aba */
+/* #region Contêiner: sumário à esquerda no desktop, chips no celular */
 .aba-conteudo {
-    @apply flex flex-col gap-6;
+    @apply grid gap-8 lg:grid-cols-[15rem_1fr];
+}
+.aba-conteudo__sumario {
+    @apply hidden lg:flex;
+}
+.aba-conteudo__principal {
+    @apply flex min-w-0 flex-col gap-6;
+}
+.aba-conteudo__chips {
+    @apply lg:hidden;
 }
 /* #endregion */
 
