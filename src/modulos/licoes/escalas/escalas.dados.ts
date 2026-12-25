@@ -202,11 +202,14 @@ const templates: Record<string, ScaleTemplate> = {
     },
 }
 
+/** "Posição aberta" para a casa 0 (cordas soltas); "Casa N" nas demais. */
+export const rotuloCasa = (casa: number): string => (casa === 0 ? 'Posição aberta' : `Casa ${casa}`)
+
 /** Um shape por grau da escala, em ordem a partir da tônica na 6ª corda. */
 function desenhosTresPorCorda(root: number, rootFret6: number, tpl: ScaleTemplate): ScaleShape[] {
     return tpl.intervals.map((intervalo, i) => {
-        let inicio = rootFret6 + intervalo
-        if (inicio > 12) inicio -= 12
+        // posição mais baixa (casas 0–11); se não couber antes da pestana, sobe uma oitava
+        const inicio = (rootFret6 + intervalo) % 12
         let tons = tonesThreePerString(root, tpl.intervals, inicio)
         // desenho que cairia antes da pestana vai uma oitava acima
         if (tons.some((t) => t.fret < 0)) tons = tonesThreePerString(root, tpl.intervals, inicio + 12)
@@ -216,7 +219,7 @@ function desenhosTresPorCorda(root: number, rootFret6: number, tpl: ScaleTemplat
             especiais: tpl.specials,
         })
         const casa = Math.min(...notes.map((n) => n.fret))
-        return { name: `Shape ${i + 1} (Casa ${casa})`, notes }
+        return { name: `Shape ${i + 1} (${rotuloCasa(casa)})`, notes }
     })
 }
 
@@ -235,10 +238,8 @@ export function buildScalesForRoot(root: number): Record<string, ScaleDef> {
             ? desenhosTresPorCorda(root, rootFret6, tpl)
             : (tpl.shapeOffsets ?? [])
                   .map((so) => {
-                      let startFret = rootFret6 + so.offset
-                      // Wrap to valid range, prefer frets 0-15
-                      if (startFret < 0) startFret += 12
-                      if (startFret > 15) startFret -= 12
+                      // sempre a posição mais baixa tocável (casas 0–11), nunca a mesma uma oitava acima
+                      const startFret = (((rootFret6 + so.offset) % 12) + 12) % 12
                       const endFret = startFret + so.span
                       const notes = gen(
                           root,
@@ -250,7 +251,7 @@ export function buildScalesForRoot(root: number): Record<string, ScaleDef> {
                       )
                       // rótulo mostra a casa da nota mais grave do desenho, não o início da janela
                       const casa = notes.length ? Math.min(...notes.map((n) => n.fret)) : startFret
-                      return { name: `${so.label} (Casa ${casa})`, notes }
+                      return { name: `${so.label} (${rotuloCasa(casa)})`, notes }
                   })
                   .filter((s) => s.notes.length >= 4)
 

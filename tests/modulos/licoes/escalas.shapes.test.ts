@@ -4,7 +4,8 @@ import { buildScalesForRoot, scaleTemplateKeys } from '../../../src/modulos/lico
 // #region Shapes das escalas em todos os tons
 
 const TONS = Array.from({ length: 12 }, (_, i) => i)
-const casaDoRotulo = (nome: string): number => Number(/Casa (\d+)/.exec(nome)?.[1])
+const casaDoRotulo = (nome: string): number =>
+    nome.includes('Posição aberta') ? 0 : Number(/Casa (\d+)/.exec(nome)?.[1])
 
 describe('shapes das pentatônicas', () => {
     for (const chave of ['major_pentatonic', 'minor_pentatonic']) {
@@ -70,6 +71,26 @@ describe('escalas de 6+ notas: 3 notas por corda', () => {
         expect(sexta).toEqual([8, 10, 12])
         const naturais = new Set(['C', 'D', 'E', 'F', 'G', 'A', 'B'])
         for (const n of s.notes) expect(naturais.has(n.label), n.label).toBe(true)
+    })
+})
+
+describe('posição mais baixa tocável', () => {
+    it('nenhum shape começa na casa 12 ou acima (o mesmo desenho existe uma oitava abaixo)', () => {
+        for (const tom of TONS) {
+            const escalas = buildScalesForRoot(tom)
+            for (const chave of scaleTemplateKeys) {
+                for (const s of escalas[chave]!.shapes) {
+                    const menor = Math.min(...s.notes.map((n) => n.fret))
+                    expect(menor, `${chave} tom ${tom} ${s.name}`).toBeLessThan(12)
+                }
+            }
+        }
+    })
+
+    it('Dó: Shape 4 da pentatônica menor desce para a casa 3; Mi: Shape 1 é "Posição aberta"', () => {
+        const s4 = buildScalesForRoot(0).minor_pentatonic!.shapes[3]!
+        expect(casaDoRotulo(s4.name)).toBe(3)
+        expect(buildScalesForRoot(4).minor_pentatonic!.shapes[0]!.name).toBe('Shape 1 (Posição aberta)')
     })
 })
 
