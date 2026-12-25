@@ -6,11 +6,11 @@ import { chordById } from '../dicionario/dados/acordes'
 import { registrarMusicaTocada } from '../../compartilhado/jornada/jornada.estado'
 import { criarPlayerMusica, type Velocidade } from './musicas.player'
 import { deveAcompanhar, ligarPlayerAoRelogio, quadroDoPlayer, type QuadroVisual } from './musicas.sincronia'
-import type { ChordId, Musica } from './musicas.tipos'
+import type { AcordeTocavel, Musica } from './musicas.tipos'
 
 // #region Notas do acorde para o acompanhamento (local; não altera o dicionário)
 
-const notasParaTocar = (id: ChordId): string[] => {
+const notasParaTocar = (id: AcordeTocavel): string[] => {
     const acorde = chordById[id]
     if (!acorde) return []
     return acorde.positions

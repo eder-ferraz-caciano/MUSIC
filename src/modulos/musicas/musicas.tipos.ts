@@ -5,6 +5,12 @@ import type { IdBatida } from '../../compartilhado/batidas'
 /** Acordes permitidos no repertório inicial (ids do dicionário). */
 export type ChordId = 'Em' | 'Am' | 'G' | 'C' | 'D' | 'E' | 'A' | 'Dm'
 
+/** Power chords usados quando o aluno toca na guitarra. */
+export type PowerChordId = 'E5' | 'A5' | 'G5' | 'C5' | 'D5'
+
+/** Acorde que soa na tela: o da cifra ou o power chord equivalente. */
+export type AcordeTocavel = ChordId | PowerChordId
+
 export type OrigemMusica =
     | 'Domínio público — folclore brasileiro'
     | 'Domínio público — tradicional norte-americano'
@@ -16,7 +22,7 @@ export type NivelMusica = 1 | 2 | 3
 
 /** Um compasso da cifra: acorde que soa e trecho de letra (opcional). */
 export interface CompassoMusica {
-    acorde: ChordId
+    acorde: AcordeTocavel
     letra?: string
 }
 
@@ -37,7 +43,7 @@ export interface Musica {
     bpm: number
     compasso: 3 | 4
     batida: IdBatida
-    acordes: ChordId[]
+    acordes: AcordeTocavel[]
     secoes: SecaoMusica[]
 }
 

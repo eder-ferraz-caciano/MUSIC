@@ -8,10 +8,17 @@ import PlayerMusica from './componentes/PlayerMusica.vue'
 import MicrofoneMusica from './componentes/MicrofoneMusica.vue'
 import { musicaPorId } from './musicas.dados'
 import { velocidadeDaQuery } from './musicas.player'
+import { musicaNoInstrumento } from './musicas.instrumento'
+import { usePreferencias } from '../../compartilhado/preferencias.estado'
 
 // #region Rota /musicas/:id?velocidade=50|75|100; modoMicrofone liga o avanço por reconhecimento (beta)
 const props = defineProps<{ id: string; modoMicrofone?: boolean }>()
-const musica = computed(() => musicaPorId(props.id))
+const preferencias = usePreferencias()
+// Na guitarra a cifra, os diagramas e o acorde da vez viram power chords
+const musica = computed(() => {
+    const m = musicaPorId(props.id)
+    return m && musicaNoInstrumento(m, preferencias.instrumento)
+})
 const velocidade = velocidadeDaQuery(useRoute().query.velocidade) ?? 100
 const microfone = ref(!!props.modoMicrofone)
 // #endregion

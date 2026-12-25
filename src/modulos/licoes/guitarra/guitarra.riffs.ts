@@ -36,7 +36,7 @@ export const RIFFS_GUITARRA: readonly RiffGuitarra[] = [
         titulo: 'A quinta que volta',
         bpm: 84,
         dica: 'Três power chords com corda solta: abafado no A5, aberto no D5 e no E5. O contraste é o riff.',
-        notacao: 'A5. A5. A5. D5 E5 - D5 A5',
+        notacao: 'A5. A5. A5. D5 E5 - D5 A5.',
     },
 ]
 

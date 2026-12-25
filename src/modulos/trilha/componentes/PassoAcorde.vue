@@ -82,7 +82,7 @@ function consigo() {
     @apply w-52 shrink-0;
 }
 .passo-acorde__mao {
-    @apply w-52 max-w-full;
+    @apply w-56 min-w-[180px] max-w-full;
 }
 .passo-acorde__legenda {
     @apply text-center text-legenda text-texto-3;

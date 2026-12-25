@@ -6,7 +6,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 // #region PWA: app instalável e offline (precache do app + cache dos samples)
 const pwa = VitePWA({
     registerType: 'autoUpdate',
-    injectRegister: 'auto',
+    // Registro feito em main.ts, com tratamento de falha (navegadores que bloqueiam SW)
+    injectRegister: false,
     includeAssets: ['favicon.svg', 'icone.svg', 'apple-touch-icon.png'],
     manifest: {
         name: 'Roda — escola de violão e guitarra',

@@ -1,3 +1,4 @@
+import { lateralizar } from '../../compartilhado/texto'
 import type { InstrumentoAluno } from '../../compartilhado/preferencias'
 import { TRILHA_GUITARRA } from './trilha-guitarra.dados'
 import type { IdBatida } from '../../compartilhado/batidas'
@@ -137,7 +138,7 @@ export const TRILHA: readonly DiaTrilha[] = [
     },
     {
         dia: 3,
-        titulo: 'G e E: os acordes da primeira música',
+        titulo: 'Sol (G): o acorde que falta para a música',
         minutos: 9,
         passos: [
             {
@@ -145,16 +146,8 @@ export const TRILHA: readonly DiaTrilha[] = [
                 titulo: 'Sol maior (G)',
                 acorde: 'G',
                 xp: 20,
-                texto: ['Um acorde aberto e cheio, presente em milhares de músicas.'],
+                texto: ['O acorde mais difícil da primeira música: aberto, cheio, presente em milhares de músicas.'],
                 dicas: ['Comece pelo dedo da 6ª corda e vá descendo.', 'Todas as cordas tocam.'],
-            },
-            {
-                tipo: 'acorde',
-                titulo: 'Mi maior (E)',
-                acorde: 'E',
-                xp: 20,
-                texto: ['É o Am inteiro subindo uma corda: a mesma forma, agora com as seis cordas.'],
-                dicas: ['Dedo 1 na casa 1 da 3ª corda.', 'Todas as cordas tocam.'],
             },
             {
                 tipo: 'troca',
@@ -177,16 +170,17 @@ export const TRILHA: readonly DiaTrilha[] = [
     },
     {
         dia: 4,
-        titulo: 'Ré (D) e Lá (A)',
-        minutos: 9,
+        titulo: 'Lá (A), Ré (D) e Mi (E): a família de Lá',
+        minutos: 10,
         passos: [
             {
-                tipo: 'acorde',
-                titulo: 'Ré maior (D)',
-                acorde: 'D',
-                xp: 20,
-                texto: ['Um triângulo de dedos nas três cordas mais finas.'],
-                dicas: ['Toque só as 4 cordas mais finas.', 'Dedo 3 na casa 3 da 2ª corda.'],
+                tipo: 'leitura',
+                titulo: 'Para que servem',
+                xp: 10,
+                texto: [
+                    'A, D e E são os três acordes do tom de Lá: juntos tocam centenas de músicas, do forró ao rock.',
+                    'Eles abrem a próxima música do repertório depois da semana: hoje é só para a mão conhecer as formas.',
+                ],
             },
             {
                 tipo: 'acorde',
@@ -197,12 +191,28 @@ export const TRILHA: readonly DiaTrilha[] = [
                 dicas: ['Não toque a 6ª corda.', 'Incline os dedos para a 1ª corda soar.'],
             },
             {
+                tipo: 'acorde',
+                titulo: 'Ré maior (D)',
+                acorde: 'D',
+                xp: 20,
+                texto: ['Um triângulo de dedos nas três cordas mais finas.'],
+                dicas: ['Toque só as 4 cordas mais finas.', 'Dedo 3 na casa 3 da 2ª corda.'],
+            },
+            {
+                tipo: 'acorde',
+                titulo: 'Mi maior (E)',
+                acorde: 'E',
+                xp: 20,
+                texto: ['É o Em com o dedo 1 na casa 1 da 3ª corda: a forma você já conhece.'],
+                dicas: ['Todas as cordas tocam.', 'Dedos 2 e 3 como no Em.'],
+            },
+            {
                 tipo: 'troca',
-                titulo: 'Troca D → A cronometrada',
-                de: 'D',
-                para: 'A',
+                titulo: 'Troca A → D cronometrada',
+                de: 'A',
+                para: 'D',
                 xp: 30,
-                texto: ['Quantas trocas de D para A você faz em 1 minuto?'],
+                texto: ['A troca mais comum do tom de Lá. Quantas em 1 minuto?'],
             },
         ],
     },
@@ -312,6 +322,19 @@ export const trilhaDo = (instrumento: InstrumentoAluno = 'violao'): readonly Dia
 
 export const diaDaTrilha = (dia: number, instrumento: InstrumentoAluno = 'violao'): DiaTrilha | undefined =>
     trilhaDo(instrumento).find((d) => d.dia === dia)
+
+/** Dia com os textos de técnica no lado do aluno (canhoto troca direita ↔ esquerda). */
+export const diaLateralizado = (d: DiaTrilha, canhoto: boolean): DiaTrilha =>
+    canhoto
+        ? {
+              ...d,
+              passos: d.passos.map((p) => ({
+                  ...p,
+                  texto: p.texto.map((t) => lateralizar(t, true)),
+                  ...(p.tipo === 'acorde' ? { dicas: p.dicas.map((t) => lateralizar(t, true)) } : {}),
+              })),
+          }
+        : d
 
 /** Id estável de um passo ("d3-2"). */
 export const idPasso = (dia: number, indice: number): string => `d${dia}-${indice}`

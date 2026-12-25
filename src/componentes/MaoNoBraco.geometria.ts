@@ -77,7 +77,8 @@ export function desenharMao(chord: Pick<DictChord, 'positions' | 'baseFret'>, ca
         const ponta = alvo
             ? { x: cordaX(alvo.string), y: casaY(alvo.fret, inicial) }
             : { x: X_BORDA - 4, y: base.y + 6 }
-        const arco = alvo ? -10 : -4
+        // Dedo arqueado: as juntas sobem para fora da reta entre o nó e a ponta
+        const arco = alvo ? -18 : -6
         return {
             dedo,
             toca: !!alvo,

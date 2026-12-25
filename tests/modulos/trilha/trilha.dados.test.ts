@@ -33,8 +33,8 @@ describe('dados da trilha', () => {
         const acordes = (dia: number) =>
             diaDaTrilha(dia)!.passos.flatMap((p) => (p.tipo === 'acorde' ? [p.acorde] : []))
         expect(acordes(2)).toEqual(['Em', 'Am'])
-        expect(acordes(3)).toEqual(['G', 'E'])
-        expect(acordes(4)).toEqual(['D', 'A'])
+        expect(acordes(3)).toEqual(['G'])
+        expect(acordes(4)).toEqual(['A', 'D', 'E'])
         expect(TRILHA.flatMap((d) => d.passos).some((p) => p.tipo === 'acorde' && p.acorde === 'C')).toBe(false)
         expect(diaDaTrilha(2)?.passos.some((p) => p.tipo === 'batida' && p.batida === 'quatro-baixo')).toBe(true)
         // O ensaio do Dia 6 só usa os acordes da música
@@ -59,5 +59,16 @@ describe('trilha de guitarra', () => {
         expect(acordes(3)).toEqual(['G5', 'C5'])
         for (const p of g.flatMap((d) => d.passos)) if (p.tipo === 'acorde') expect(chordById[p.acorde]).toBeDefined()
         expect(JSON.stringify(g)).not.toMatch(/viol[ãa]o/i)
+    })
+})
+
+describe('canhoto', () => {
+    it('a postura do Dia 1 fala da perna esquerda', async () => {
+        const { diaLateralizado } = await import('../../../src/modulos/trilha/trilha.dados')
+        const t = diaLateralizado(diaDaTrilha(1)!, true)
+            .passos.flatMap((p) => p.texto)
+            .join(' ')
+        expect(t).toContain('perna esquerda')
+        expect(t).toContain('mão direita')
     })
 })

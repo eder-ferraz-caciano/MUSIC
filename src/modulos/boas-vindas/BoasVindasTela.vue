@@ -6,6 +6,7 @@ import LogoRoda from '../../componentes/LogoRoda.vue'
 import PerguntasDiagnostico from './componentes/PerguntasDiagnostico.vue'
 import { pontoDePartida, type RespostasDiagnostico } from './diagnostico'
 import { audio } from '../../compartilhado/audio'
+import { armazenamentoDisponivel } from '../../compartilhado/armazenamento'
 import { useJornada } from '../../compartilhado/jornada/jornada.estado'
 import { usePreferencias } from '../../compartilhado/preferencias.estado'
 import { TAMANHO_MAX_NOME, normalizarNome, useProgressStore } from '../../compartilhado/progresso.estado'
@@ -21,6 +22,8 @@ const respostas = ref<RespostasDiagnostico>({ instrumento: 'violao-nylon', exper
 
 // Salva o nome, aplica o diagnóstico (timbre e ponto de partida) e entra
 const erroNome = ref('')
+// Sem armazenamento, o rodapé não promete salvar
+const salva = armazenamentoDisponivel()
 // Some assim que o nome é corrigido
 watch(nome, (v) => normalizarNome(v) && (erroNome.value = ''))
 const entrar = () => {
@@ -94,7 +97,13 @@ const PROMESSAS = [
             <Botao tipo="submit" variante="primario" class="boas-vindas__botao">
                 {{ progresso.userName ? 'Voltar para a roda' : 'Puxar uma cadeira' }}
             </Botao>
-            <p class="boas-vindas__nota">Seu progresso fica só neste aparelho.</p>
+            <p class="boas-vindas__nota">
+                {{
+                    salva
+                        ? 'Seu progresso fica só neste aparelho.'
+                        : 'Neste navegador o progresso não fica salvo (veja o aviso no topo).'
+                }}
+            </p>
         </form>
         <!-- #endregion -->
     </main>

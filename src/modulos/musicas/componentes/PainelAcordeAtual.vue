@@ -3,12 +3,12 @@ import { computed } from 'vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { chordById } from '../../dicionario/dados/acordes'
-import type { ChordId } from '../musicas.tipos'
+import type { AcordeTocavel } from '../musicas.tipos'
 
 // #region Acorde atual em destaque + próximo em prévia
 const props = defineProps<{
-    atual: ChordId
-    proximo: ChordId | null
+    atual: AcordeTocavel
+    proximo: AcordeTocavel | null
     /** Tempos restantes da contagem (0 = já tocando). */
     contagem: number
     tempoNoCompasso: number
@@ -69,10 +69,27 @@ const acordeProximo = computed(() => (props.proximo ? chordById[props.proximo] :
     @apply text-legenda text-texto-2;
 }
 .painel-acorde__diagrama {
-    @apply w-20 shrink-0 sm:w-40 lg:w-64;
+    @apply w-28 shrink-0 sm:w-40 lg:w-64;
 }
 .painel-acorde__diagrama-proximo {
     @apply hidden opacity-60 lg:flex lg:w-36;
+}
+/* #endregion */
+
+/* #region Telas baixas (ex.: 1366×768): cartão mais baixo para a cifra aparecer sem rolar */
+@media (min-width: 64rem) and (max-height: 50rem) {
+    .painel-acorde {
+        @apply py-3;
+    }
+    .painel-acorde__diagrama {
+        @apply w-44;
+    }
+    .painel-acorde__diagrama-proximo {
+        @apply w-28;
+    }
+    .painel-acorde__nome {
+        @apply text-6xl;
+    }
 }
 /* #endregion */
 

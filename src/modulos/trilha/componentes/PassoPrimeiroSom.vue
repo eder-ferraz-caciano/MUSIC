@@ -49,7 +49,7 @@ const AVISO = computed(() =>
                     :y1="18 + (c - 1) * 11"
                     x2="260"
                     :y2="18 + (c - 1) * 11"
-                    :stroke-width="0.8 + c * 0.35"
+                    :stroke-width="0.8 + (c - 1) * 0.9"
                 />
                 <path
                     class="primeiro-som__vibra"

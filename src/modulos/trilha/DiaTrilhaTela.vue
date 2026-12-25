@@ -16,7 +16,7 @@ import PassosDia from './componentes/PassosDia.vue'
 import PassoTroca from './componentes/PassoTroca.vue'
 import PassoRitmo from './componentes/PassoRitmo.vue'
 import PassoPrimeiroSom from './componentes/PassoPrimeiroSom.vue'
-import { diaDaTrilha, idPasso } from './trilha.dados'
+import { diaDaTrilha, diaLateralizado, idPasso } from './trilha.dados'
 import { usePreferencias } from '../../compartilhado/preferencias.estado'
 import { concluirPassoDaTrilha, xpGanhoNoDia } from './trilha.regras'
 
@@ -27,7 +27,10 @@ const jornada = useJornada()
 // Só número inteiro puro ("2abc" não é dia)
 const numero = computed(() => (/^\d+$/.test(props.dia) ? Number(props.dia) : NaN))
 const preferencias = usePreferencias()
-const info = computed(() => diaDaTrilha(numero.value, preferencias.instrumento))
+const info = computed(() => {
+    const d = diaDaTrilha(numero.value, preferencias.instrumento)
+    return d && diaLateralizado(d, preferencias.canhoto)
+})
 const passo = computed(() => info.value?.passos[atual.value])
 const liberado = computed(() => diaLiberado(numero.value, jornada.vencidos))
 

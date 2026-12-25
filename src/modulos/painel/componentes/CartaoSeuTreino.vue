@@ -28,11 +28,12 @@ const trocarMeta = (e: Event) => estatisticas.definirMeta(Number((e.target as HT
     <Cartao titulo="Seu treino">
         <EstadoVazio
             v-if="!resumo.tentativas"
+            cena="notas"
             :icone="Target"
             titulo="Você ainda não treinou"
             texto="Alguns minutos por dia de notas e ouvido fazem diferença. Que tal começar agora?"
         >
-            <Botao variante="primario" @click="abrirTreino">Começar a treinar</Botao>
+            <Botao variante="secundario" @click="abrirTreino">Começar a treinar</Botao>
         </EstadoVazio>
         <div v-else class="seu-treino">
             <dl class="seu-treino__numeros">

@@ -66,7 +66,10 @@ export const TRILHA_GUITARRA: readonly DiaTrilha[] = [
                 acorde: 'A5',
                 xp: 20,
                 texto: ['A mesma forma do E5, uma corda abaixo.'],
-                dicas: ['A 6ª corda não toca: a ponta do dedo 1 encosta nela.', 'Toque a 5ª, a 4ª e a 3ª.'],
+                dicas: [
+                    'Dedos 2 e 3 na casa 2 das cordas 4 e 3; a 5ª corda soa solta.',
+                    'A 6ª corda não toca: encoste nela a ponta do dedo 2.',
+                ],
             },
             {
                 tipo: 'troca',
@@ -135,12 +138,14 @@ export const TRILHA_GUITARRA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'batida',
-                titulo: 'E5 abafado em colcheias',
-                batida: 'basica',
+                titulo: 'E5 abafado, tudo para baixo',
+                batida: 'quatro-baixo',
                 bpm: 70,
                 acordes: ['E5'],
                 xp: 25,
-                texto: ['Todas as palhetadas abafadas, sem parar a mão.'],
+                texto: [
+                    'Todas as palhetadas para baixo e abafadas: é o "chug" do rock. Baixo-cima abafado fica para depois.',
+                ],
             },
             {
                 tipo: 'troca',

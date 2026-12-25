@@ -10,10 +10,12 @@ import LegendaDiagrama from '../../../componentes/LegendaDiagrama.vue'
 import RiffsGuitarra from './componentes/RiffsGuitarra.vue'
 import IlustracaoTecnica from '../../../componentes/IlustracaoTecnica.vue'
 import { audio } from '../../../compartilhado/audio'
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { chordById, type DictChord } from '../../dicionario/dados/acordes'
 
 // #region Guitarra: som distorcido, power chords, abafado e bends
 onMounted(() => audio.definirTimbre('dist'))
+const preferencias = usePreferencias()
 
 // Power chords mais usados (fundamental na 6ª e na 5ª corda)
 const POWER = ['E5', 'A5', 'G5', 'D5', 'C5']
@@ -45,7 +47,7 @@ const tocar = (c: DictChord) =>
             <p class="guitarra__texto">
                 E5, A5 e D5 usam a corda solta como fundamental. G5 e C5 são a forma móvel: o dedo 1 na corda 6 (ou 5)
                 dá o nome do acorde, e a forma anda pelo braço. Abafe as outras cordas encostando de leve os dedos da
-                mão esquerda.
+                mão {{ preferencias.canhoto ? 'direita' : 'esquerda' }}.
             </p>
         </Cartao>
         <!-- #endregion -->

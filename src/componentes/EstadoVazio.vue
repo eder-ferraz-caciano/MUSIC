@@ -4,7 +4,12 @@ import type { Component } from 'vue'
 // #region Mensagem para listas sem resultado, com ilustração própria (braço em repouso)
 // `cena` escolhe o desenho: braço (padrão), metrônomo (ritmo) ou lupa (busca sem resultado)
 withDefaults(
-    defineProps<{ titulo: string; texto?: string; icone?: Component; cena?: 'braco' | 'metronomo' | 'lupa' }>(),
+    defineProps<{
+        titulo: string
+        texto?: string
+        icone?: Component
+        cena?: 'braco' | 'metronomo' | 'lupa' | 'notas'
+    }>(),
     {
         texto: undefined,
         icone: undefined,
@@ -33,6 +38,29 @@ const CORDAS = [0, 1, 2, 3, 4, 5]
                     transform="rotate(18 128 48)"
                 />
                 <path class="estado-vazio__onda" d="M150 40q8 10 0 20M162 34q12 16 0 32" />
+            </svg>
+            <svg v-else-if="cena === 'notas'" class="estado-vazio__ilustracao" viewBox="0 0 220 110">
+                <line
+                    v-for="i in 5"
+                    :key="i"
+                    class="estado-vazio__corda"
+                    x1="20"
+                    :y1="30 + i * 10"
+                    x2="200"
+                    :y2="30 + i * 10"
+                />
+                <g v-for="(n, i) in [55, 45, 65]" :key="i">
+                    <ellipse
+                        class="estado-vazio__palheta"
+                        :cx="70 + i * 40"
+                        :cy="n + 8"
+                        rx="8"
+                        ry="6"
+                        transform-origin="center"
+                    />
+                    <line class="estado-vazio__haste" :x1="78 + i * 40" :y1="n + 6" :x2="78 + i * 40" :y2="n - 26" />
+                </g>
+                <text class="estado-vazio__interrogacao" x="182" y="62">?</text>
             </svg>
             <svg v-else-if="cena === 'lupa'" class="estado-vazio__ilustracao" viewBox="0 0 220 110">
                 <rect class="estado-vazio__braco" x="40" y="30" width="110" height="60" rx="6" />
@@ -120,6 +148,10 @@ const CORDAS = [0, 1, 2, 3, 4, 5]
     stroke: var(--color-ocre-300);
     stroke-width: 2.5;
     stroke-linecap: round;
+}
+.estado-vazio__interrogacao {
+    @apply font-display text-3xl font-black;
+    fill: var(--color-ocre-300);
 }
 .estado-vazio__lente {
     fill: color-mix(in oklab, var(--color-fundo) 60%, transparent);

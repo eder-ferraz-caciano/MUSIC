@@ -23,6 +23,15 @@ const falanges = (d: DedoNaMao) => [
     { de: d.junta1, ate: d.junta2, largura: 13 },
     { de: d.junta2, ate: d.ponta, largura: 11 },
 ]
+/** Dobra da pele numa junta: traço curto atravessando o dedo. */
+function dobra(a: { x: number; y: number }, b: { x: number; y: number }, meia: number) {
+    const dx = b.x - a.x
+    const dy = b.y - a.y
+    const n = Math.hypot(dx, dy) || 1
+    const px = (-dy / n) * meia
+    const py = (dx / n) * meia
+    return { x1: b.x - px, y1: b.y - py, x2: b.x + px, y2: b.y + py }
+}
 const yTopo = computed(() => mao.value.trastesY[0]!)
 const yFim = computed(() => mao.value.trastesY[mao.value.trastesY.length - 1]!)
 const xBraco = computed(() => {
@@ -52,7 +61,14 @@ const xBraco = computed(() => {
             :y1="y"
             :y2="y"
         />
-        <text v-if="mao.casaInicial > 1" class="mao__casa" :x="xBraco.de - 4" :y="yTopo + 30" text-anchor="end">
+        <!-- Número da casa do lado oposto à palma (no canhoto, a palma fica à esquerda) -->
+        <text
+            v-if="mao.casaInicial > 1"
+            class="mao__casa"
+            :x="preferencias.canhoto ? xBraco.ate + 6 : xBraco.de - 4"
+            :y="yTopo + 30"
+            :text-anchor="preferencias.canhoto ? 'start' : 'end'"
+        >
             {{ mao.casaInicial }}ª
         </text>
         <line
@@ -89,8 +105,11 @@ const xBraco = computed(() => {
                 :y2="f.ate.y"
                 :stroke-width="d.toca ? f.largura : f.largura + 2"
             />
-            <circle class="mao__junta" :cx="d.junta1.x" :cy="d.junta1.y" r="2" />
-            <circle class="mao__junta" :cx="d.junta2.x" :cy="d.junta2.y" r="1.6" />
+            <!-- Dobras nas duas juntas: deixam as falanges visíveis -->
+            <line class="mao__junta" v-bind="dobra(d.base, d.junta1, d.toca ? 6 : 7)" />
+            <line class="mao__junta" v-bind="dobra(d.junta1, d.junta2, d.toca ? 5 : 6)" />
+            <!-- Ponta arredondada (polpa do dedo) apoiada na corda -->
+            <circle class="mao__polpa" :cx="d.ponta.x" :cy="d.ponta.y" :r="d.toca ? 6.5 : 7" />
             <template v-if="d.toca">
                 <circle class="mao__ponta" :cx="d.ponta.x" :cy="d.ponta.y" r="8.5" />
                 <text class="mao__numero" :x="d.ponta.x" :y="d.ponta.y + 3.8" text-anchor="middle">{{ d.dedo }}</text>
@@ -105,7 +124,7 @@ const xBraco = computed(() => {
 
 /* #region Traço quente: madeira escura, pele em ocre com sombra nas juntas, pontas na cor da marca */
 .mao {
-    @apply w-full;
+    @apply w-full min-w-[180px];
 }
 .mao__costas {
     fill: var(--color-ocre-400);
@@ -140,8 +159,13 @@ const xBraco = computed(() => {
     stroke: var(--color-ocre-500, var(--color-ocre-400));
 }
 .mao__junta {
-    fill: var(--color-barro-600, rgba(0, 0, 0, 0.35));
-    opacity: 0.45;
+    stroke: var(--color-barro-600, rgba(0, 0, 0, 0.45));
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    opacity: 0.7;
+}
+.mao__polpa {
+    fill: var(--color-ocre-300);
 }
 .mao__ponta {
     fill: var(--color-marca);

@@ -1,7 +1,7 @@
 import type { Ref } from 'vue'
 import type { RelogioMetronomo } from '../../compartilhado/metronomo'
 import type { PlayerMusica } from './musicas.player'
-import type { ChordId } from './musicas.tipos'
+import type { AcordeTocavel } from './musicas.tipos'
 
 // #region Contratos (metrônomo e som falsos nos testes)
 
@@ -21,7 +21,7 @@ export interface SomAcompanhamento {
 export interface OpcoesSincronia {
     /** Acompanhamento ligado agora (já considerando o microfone). */
     acompanhar: () => boolean
-    notasDoAcorde: (id: ChordId) => string[]
+    notasDoAcorde: (id: AcordeTocavel) => string[]
     /** Música chegou ao fim; `inteira` segue a regra "tocada inteira". */
     aoFim: (inteira: boolean) => void
 }

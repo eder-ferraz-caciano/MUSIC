@@ -41,7 +41,7 @@ interface Modulo {
 const MODULOS: readonly Modulo[] = [
     { id: 'intro', titulo: 'Introdução', descricao: 'O Básico do Instrumento e Teoria', rota: '/licoes/introducao' },
     { id: 'chords', titulo: 'Formação de Acordes', descricao: 'Acordes Básicos e Avançados', rota: '/licoes/acordes' },
-    { id: 'scales', titulo: 'Escalas Musicais', descricao: 'Mapeando o braço do violão', rota: '/licoes/escalas' },
+    { id: 'scales', titulo: 'Escalas Musicais', descricao: 'Mapeando o braço, casa a casa', rota: '/licoes/escalas' },
 ]
 
 // Próximo módulo = primeiro ainda não concluído
@@ -97,7 +97,7 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
         <section class="progresso" aria-label="Progresso das lições">
             <h2 class="progresso__titulo">Lições</h2>
             <p class="progresso__texto" aria-live="polite">
-                {{ store.totalConcluidas }} de {{ LICOES.length }} módulos concluídos
+                {{ store.totalConcluidas }} de {{ LICOES.length }} módulos de fundamentos concluídos
             </p>
             <div
                 class="progresso__trilho"
