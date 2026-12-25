@@ -62,3 +62,34 @@ export function calendarioPratica(
 }
 
 // #endregion
+
+// #region Dia 1 × hoje: primeira medição contra a mais recente, com frase de leitura
+
+export interface Comparacao {
+    primeiro: { data: string; valor: number }
+    hoje: { data: string; valor: number }
+    diferenca: number
+    dias: number
+    frase: string
+}
+
+const diasEntre = (a: string, b: string): number => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000)
+
+/** Compara o primeiro dia medido com o último; null com menos de dois dias. */
+export function diaUmXHoje(serie: readonly { data: string; valor: number }[], unidade: string): Comparacao | null {
+    if (serie.length < 2) return null
+    const primeiro = serie[0]!
+    const hoje = serie[serie.length - 1]!
+    const diferenca = hoje.valor - primeiro.valor
+    const dias = diasEntre(primeiro.data, hoje.data)
+    const periodo = dias >= 14 ? `${Math.round(dias / 7)} semanas` : `${dias} ${dias === 1 ? 'dia' : 'dias'}`
+    const frase =
+        diferenca > 0
+            ? `Subiu ${diferenca} ${unidade} em ${periodo}.`
+            : diferenca < 0
+              ? `Caiu ${-diferenca} ${unidade} em ${periodo}: normal em dia cansado, siga no ritmo.`
+              : `Mesmo valor depois de ${periodo}: hora de apertar um pouco a meta.`
+    return { primeiro, hoje, diferenca, dias, frase }
+}
+
+// #endregion

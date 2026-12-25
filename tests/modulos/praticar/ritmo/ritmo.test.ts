@@ -21,6 +21,8 @@ describe('ritmo', () => {
         expect(calibrarLatencia([110, 120, 115, 125, 118, 300, 122, 119])).toBe(120)
         expect(calibrarLatencia([0, 200, -150, 90, 10, 250, -100, 40])).toBeNull() // toques soltos
         expect(calibrarLatencia([100, 110])).toBeNull() // poucos toques
+        // Meio firme, pontas soltas: o IQR passa, mas o desvio padrão reprova (caso do QA, 287 ms)
+        expect(calibrarLatencia([180, 270, 280, 287, 290, 300, 380, -200])).toBeNull()
     })
 
     it('avalia descontando a latência e calcula a precisão', () => {

@@ -8,7 +8,8 @@ import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
 import { chordById } from '../../dicionario/dados/acordes'
 
 // #region Passo de acorde: diagrama, som, dicas e autoavaliação
-const props = defineProps<{ acorde: string; dicas: string[] }>()
+// `espiando`: dia ainda não liberado; o passo anda, mas o acorde não conta como aprendido
+const props = defineProps<{ acorde: string; dicas: string[]; espiando?: boolean }>()
 const emit = defineEmits<{ concluir: [] }>()
 const jornada = useJornada()
 const chord = computed(() => chordById[props.acorde])
@@ -25,7 +26,7 @@ async function ouvir() {
 }
 
 function consigo() {
-    jornada.registrarAcordeAprendido(props.acorde)
+    if (!props.espiando) jornada.registrarAcordeAprendido(props.acorde)
     emit('concluir')
 }
 // #endregion
@@ -52,7 +53,7 @@ function consigo() {
             </div>
             <Botao variante="primario" @click="consigo">
                 <Check aria-hidden="true" />
-                Consigo tocar limpo
+                {{ espiando ? 'Vi como é (ainda não conta)' : 'Consigo tocar limpo' }}
             </Botao>
         </div>
     </div>

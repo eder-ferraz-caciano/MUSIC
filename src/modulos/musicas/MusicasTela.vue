@@ -15,7 +15,10 @@ const FILTROS: { valor: NivelMusica | null; rotulo: string }[] = [
     { valor: 3, rotulo: 'Intermediário' },
 ]
 const nivel = ref<NivelMusica | null>(null)
-const visiveis = computed(() => MUSICAS.filter((m) => nivel.value === null || m.nivel === nivel.value))
+// Do mais fácil ao mais difícil (ordem estável dentro do nível)
+const visiveis = computed(() =>
+    [...MUSICAS.filter((m) => nivel.value === null || m.nivel === nivel.value)].sort((a, b) => a.nivel - b.nivel),
+)
 // #endregion
 </script>
 

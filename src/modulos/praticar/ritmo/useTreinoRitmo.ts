@@ -65,9 +65,13 @@ export function useTreinoRitmo() {
 
     const evolucao = useEvolucao()
     // Sessão com toques suficientes entra no histórico de evolução
+    /** Última sessão válida (≥ TOQUES_CALIBRAGEM toques): % no tempo; null se ainda não houve. */
+    const medido = ref<number | null>(null)
     const parar = () => {
-        if (fase.value === 'treinando' && avaliacoes.value.length >= TOQUES_CALIBRAGEM)
-            evolucao.medir('ritmo', 'ritmo', precisao(avaliacoes.value))
+        if (fase.value === 'treinando' && avaliacoes.value.length >= TOQUES_CALIBRAGEM) {
+            medido.value = precisao(avaliacoes.value)
+            evolucao.medir('ritmo', 'ritmo', medido.value)
+        }
         fase.value = 'parado'
     }
     const percentual = computed(() => precisao(avaliacoes.value))
@@ -83,6 +87,7 @@ export function useTreinoRitmo() {
         comecar,
         tocar,
         parar,
+        medido,
     }
 }
 // #endregion

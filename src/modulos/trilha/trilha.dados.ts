@@ -16,6 +16,8 @@ export type PassoTrilha =
     | (PassoBase & { tipo: 'troca'; de: string; para: string })
     | (PassoBase & { tipo: 'batida'; batida: IdBatida; bpm: number; acordes: string[] })
     | (PassoBase & { tipo: 'musica'; rota: string })
+    /** Treino de ritmo medido pelo app (calibra a latência e pontua os toques). */
+    | (PassoBase & { tipo: 'ritmo'; meta: number })
 
 export type TipoPasso = PassoTrilha['tipo']
 
@@ -79,8 +81,8 @@ export const TRILHA: readonly DiaTrilha[] = [
     },
     {
         dia: 2,
-        titulo: 'Primeiros acordes: Em e Am',
-        minutos: 8,
+        titulo: 'Uma forma, três acordes: Em, Am e E',
+        minutos: 9,
         passos: [
             {
                 tipo: 'acorde',
@@ -99,6 +101,14 @@ export const TRILHA: readonly DiaTrilha[] = [
                 dicas: ['Não toque a 6ª corda (marcada com X).', 'Arqueie os dedos para não abafar a 1ª corda.'],
             },
             {
+                tipo: 'acorde',
+                titulo: 'Mi maior (E)',
+                acorde: 'E',
+                xp: 20,
+                texto: ['É o Am inteiro subindo uma corda: a mesma forma, agora com as seis cordas.'],
+                dicas: ['Dedo 1 na casa 1 da 3ª corda.', 'Todas as cordas tocam.'],
+            },
+            {
                 tipo: 'troca',
                 titulo: 'Troca Em → Am',
                 de: 'Em',
@@ -110,8 +120,39 @@ export const TRILHA: readonly DiaTrilha[] = [
     },
     {
         dia: 3,
-        titulo: 'G e C',
+        titulo: 'D e A',
         minutos: 9,
+        passos: [
+            {
+                tipo: 'acorde',
+                titulo: 'Ré maior (D)',
+                acorde: 'D',
+                xp: 20,
+                texto: ['Um triângulo de dedos nas três cordas mais finas.'],
+                dicas: ['Toque só as 4 cordas mais finas.', 'Dedo 3 na casa 3 da 2ª corda.'],
+            },
+            {
+                tipo: 'acorde',
+                titulo: 'Lá maior (A)',
+                acorde: 'A',
+                xp: 20,
+                texto: ['Três dedos lado a lado na casa 2: cabe apertado, e é assim mesmo.'],
+                dicas: ['Não toque a 6ª corda.', 'Incline os dedos para a 1ª corda soar.'],
+            },
+            {
+                tipo: 'troca',
+                titulo: 'Troca D → A cronometrada',
+                de: 'D',
+                para: 'A',
+                xp: 30,
+                texto: ['Quantas trocas de D para A você faz em 1 minuto? Devagar e limpo vale mais.'],
+            },
+        ],
+    },
+    {
+        dia: 4,
+        titulo: 'G, C e a primeira batida',
+        minutos: 10,
         passos: [
             {
                 tipo: 'acorde',
@@ -126,7 +167,7 @@ export const TRILHA: readonly DiaTrilha[] = [
                 titulo: 'Dó maior (C)',
                 acorde: 'C',
                 xp: 20,
-                texto: ['Forma em "escada": cada dedo uma casa à frente.'],
+                texto: ['Forma em "escada": cada dedo uma casa à frente. É o primeiro acorde que pede paciência.'],
                 dicas: ['Não toque a 6ª corda.', 'O dedo 1 precisa deixar a 1ª corda soar.'],
             },
             {
@@ -135,38 +176,9 @@ export const TRILHA: readonly DiaTrilha[] = [
                 de: 'G',
                 para: 'C',
                 xp: 30,
-                texto: ['Quantas trocas de G para C você faz em 1 minuto? Devagar e limpo vale mais.'],
-            },
-        ],
-    },
-    {
-        dia: 4,
-        titulo: 'D e a primeira batida',
-        minutos: 9,
-        passos: [
-            {
-                tipo: 'acorde',
-                titulo: 'Ré maior (D)',
-                acorde: 'D',
-                xp: 20,
-                texto: ['Um triângulo de dedos nas três cordas mais finas.'],
-                dicas: ['Toque só as 4 cordas mais finas.', 'Dedo 3 na casa 3 da 2ª corda.'],
-            },
-            {
-                tipo: 'troca',
-                titulo: 'Troca D → G',
-                de: 'D',
-                para: 'G',
-                xp: 20,
-                texto: ['Uma das trocas mais comuns do violão popular.'],
-            },
-            {
-                tipo: 'troca',
-                titulo: 'Troca C → D',
-                de: 'C',
-                para: 'D',
-                xp: 20,
-                texto: ['Pense na forma do D antes de tirar os dedos do C.'],
+                texto: [
+                    'Quantas trocas de G para C você faz em 1 minuto? Pense na forma do C antes de tirar os dedos do G.',
+                ],
             },
             {
                 tipo: 'batida',
@@ -181,9 +193,18 @@ export const TRILHA: readonly DiaTrilha[] = [
     },
     {
         dia: 5,
-        titulo: 'Batidas guiadas',
-        minutos: 8,
+        titulo: 'Batidas guiadas e o seu tempo medido',
+        minutos: 10,
         passos: [
+            {
+                tipo: 'ritmo',
+                titulo: 'Seu tempo, medido',
+                meta: 50,
+                xp: 25,
+                texto: [
+                    'Primeiro calibre: toque junto com 8 cliques. Depois treine: o app mede quanto dos seus toques cai no tempo.',
+                ],
+            },
             {
                 tipo: 'batida',
                 titulo: 'Baixo-cima',
@@ -209,6 +230,13 @@ export const TRILHA: readonly DiaTrilha[] = [
         titulo: 'Trocas no tempo',
         minutos: 10,
         passos: [
+            {
+                tipo: 'ritmo',
+                titulo: 'Ritmo medido: meta 60%',
+                meta: 60,
+                xp: 25,
+                texto: ['Treine no tempo até 60% dos toques caírem na janela. Se o fone mudou, calibre de novo.'],
+            },
             {
                 tipo: 'batida',
                 titulo: 'Em → G no metrônomo lento',

@@ -7,6 +7,10 @@ export const TOQUES_CALIBRAGEM = 8
 export const TOLERANCIA_MS = 40
 /** Calibragem só vale se os toques forem consistentes (dispersão menor que isto). */
 export const DISPERSAO_MAX_MS = 60
+/** Desvio padrão máximo dos toques (fora o pior) para aceitar a calibragem. */
+export const DESVIO_PADRAO_MAX_MS = 30
+/** Nenhum toque (fora o pior) pode ficar mais longe que isto da mediana. */
+export const AFASTAMENTO_MAX_MS = 70
 /** Latência fora disto indica toque fora do clique, não atraso do aparelho. */
 export const LATENCIA_MAX_MS = 300
 
@@ -36,7 +40,14 @@ export function calibrarLatencia(desvios: readonly number[]): number | null {
     const q1 = o[Math.floor(o.length / 4)]!
     const q3 = o[Math.floor((o.length * 3) / 4)]!
     if (q3 - q1 > DISPERSAO_MAX_MS) return null
-    const lat = Math.round(mediana(o))
+    const med = mediana(o)
+    // Descarta só o toque mais distante (um escorregão); o resto precisa ser firme
+    const pior = o.reduce((p, d, i) => (Math.abs(d - med) > Math.abs(o[p]! - med) ? i : p), 0)
+    const resto = o.filter((_, i) => i !== pior)
+    const media = resto.reduce((t, d) => t + d, 0) / resto.length
+    const dp = Math.sqrt(resto.reduce((t, d) => t + (d - media) ** 2, 0) / resto.length)
+    if (dp > DESVIO_PADRAO_MAX_MS || resto.some((d) => Math.abs(d - med) > AFASTAMENTO_MAX_MS)) return null
+    const lat = Math.round(med)
     return Math.abs(lat) <= LATENCIA_MAX_MS ? lat : null
 }
 

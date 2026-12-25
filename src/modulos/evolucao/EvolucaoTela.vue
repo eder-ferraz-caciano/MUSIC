@@ -10,7 +10,8 @@ import { useEstatisticasTreino } from '../../compartilhado/treino/estatisticas.e
 import { dataLocal } from '../../compartilhado/treino/sequencia'
 import GraficoLinha from './componentes/GraficoLinha.vue'
 import CalendarioPratica from './componentes/CalendarioPratica.vue'
-import { ganho, paresMedidos, seriePorDia } from './evolucao'
+import DiaUmHoje from './componentes/DiaUmHoje.vue'
+import { diaUmXHoje, ganho, paresMedidos, seriePorDia } from './evolucao'
 import { useEvolucao } from './evolucao.estado'
 
 // #region Dados da tela: dias praticados, par escolhido e séries
@@ -29,6 +30,8 @@ const par = computed(() => parEscolhido.value ?? pares.value[0] ?? null)
 const serieTroca = computed(() => (par.value ? seriePorDia(historico.value, 'troca', par.value) : []))
 const serieRitmo = computed(() => seriePorDia(historico.value, 'ritmo'))
 const ganhoTroca = computed(() => ganho(serieTroca.value))
+const comparaTroca = computed(() => diaUmXHoje(serieTroca.value, 'trocas/min'))
+const comparaRitmo = computed(() => diaUmXHoje(serieRitmo.value, 'pontos de precisão'))
 // #endregion
 </script>
 
@@ -39,6 +42,13 @@ const ganhoTroca = computed(() => ganho(serieTroca.value))
             titulo="Evolução"
             descricao="Números medidos pelo app: trocas de acorde por minuto, precisão no ritmo e dias de prática."
         />
+
+        <!-- #region Dia 1 × hoje: a primeira coisa que o aluno vê -->
+        <div v-if="comparaTroca || comparaRitmo" class="evolucao__dia-um">
+            <DiaUmHoje v-if="comparaTroca" :comparacao="comparaTroca" unidade="trocas/min" :titulo="`Troca ${par}`" />
+            <DiaUmHoje v-if="comparaRitmo" :comparacao="comparaRitmo" unidade="% no tempo" titulo="Ritmo" />
+        </div>
+        <!-- #endregion -->
 
         <Cartao titulo="Dias de prática">
             <CalendarioPratica :dias="dias" :hoje="hoje" />
@@ -69,7 +79,7 @@ const ganhoTroca = computed(() => ganho(serieTroca.value))
                 v-else
                 :icone="TrendingUp"
                 titulo="Nenhuma troca medida ainda"
-                texto="Faça o treino de 1 minuto na trilha (Dia 6) e o gráfico começa aqui."
+                texto="Faça o treino de 1 minuto na trilha (Dias 2 a 4) e o gráfico começa aqui."
             />
         </Cartao>
         <!-- #endregion -->
@@ -93,6 +103,12 @@ const ganhoTroca = computed(() => ganho(serieTroca.value))
 
 <style scoped>
 @reference "../../estilos/principal.css";
+
+/* #region Dia 1 × hoje lado a lado no desktop */
+.evolucao__dia-um {
+    @apply grid gap-6 sm:grid-cols-2;
+}
+/* #endregion */
 
 /* #region Seletor de par e frase de ganho */
 .evolucao__pares {

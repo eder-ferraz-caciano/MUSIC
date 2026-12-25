@@ -8,10 +8,10 @@ describe('pontoDePartida', () => {
         const p = pontoDePartida({ instrumento: 'violao-nylon', experiencia: 'nunca' })
         expect(p).toMatchObject({ timbre: 'nylon', dia: 1, rota: '/trilha/dia/1' })
     })
-    it('quem sabe alguns acordes pula para o dia do D e da batida', () => {
+    it('quem sabe alguns acordes pula para as batidas', () => {
         const p = pontoDePartida({ instrumento: 'guitarra', experiencia: 'alguns-acordes' })
         expect(p.timbre).toBe('electric')
-        expect(TRILHA.find((d) => d.dia === p.dia)?.titulo).toContain('batida')
+        expect(TRILHA.find((d) => d.dia === p.dia)?.titulo).toMatch(/batida/i)
     })
     it('quem já toca vai calibrar o ritmo', () => {
         expect(pontoDePartida({ instrumento: 'violao-aco', experiencia: 'toco-musicas' }).rota).toBe('/trilha/dia/6')

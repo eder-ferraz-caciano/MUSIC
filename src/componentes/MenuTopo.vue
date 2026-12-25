@@ -114,7 +114,7 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
     @apply fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-borda bg-fundo/90 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl md:static md:flex md:gap-1 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none;
 }
 .menu-topo__link {
-    @apply transicao flex flex-col items-center gap-1 rounded-controle px-1 py-1.5 text-legenda font-medium text-texto-3 hover:text-texto md:h-9 md:flex-row md:gap-2 md:px-3 md:py-0 md:text-sm md:hover:bg-superficie-2;
+    @apply transicao flex flex-col items-center gap-1 rounded-controle px-1 py-1.5 text-legenda font-medium text-texto-3 hover:text-texto md:h-9 md:flex-row md:gap-1.5 md:px-2 md:py-0 md:text-xs lg:gap-2 lg:px-3 lg:text-sm md:hover:bg-superficie-2;
 }
 .menu-topo__link--ativo,
 .menu-topo__link--ativo:hover {
@@ -123,9 +123,9 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
 .menu-topo__link-icone {
     @apply h-5 w-5 md:h-4 md:w-4;
 }
-/* Em tablet (md) só ícones, para o topo caber; o rótulo segue para leitores de tela */
+/* Em tablet (md) rótulo menor ao lado do ícone; no desktop (lg) tamanho normal */
 .menu-topo__link-rotulo {
-    @apply leading-none md:max-lg:sr-only;
+    @apply leading-none;
 }
 /* #endregion */
 

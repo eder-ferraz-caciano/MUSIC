@@ -12,7 +12,7 @@ export interface RespostasDiagnostico {
 
 export interface PontoDePartida {
     timbre: Timbre
-    /** Primeiro dia da trilha recomendado (quem já sabe Em, Am, G e C começa nas batidas). */
+    /** Primeiro dia da trilha recomendado (quem já sabe os acordes abertos começa nas batidas). */
     dia: number
     rota: string
     explicacao: string
@@ -27,9 +27,10 @@ export function pontoDePartida(r: RespostasDiagnostico): PontoDePartida {
     if (r.experiencia === 'alguns-acordes')
         return {
             timbre,
-            dia: 4,
-            rota: '/trilha/dia/4',
-            explicacao: 'Você já tem os primeiros acordes: vamos direto ao D e à primeira batida.',
+            dia: 5,
+            rota: '/trilha/dia/5',
+            explicacao:
+                'Você já tem os acordes abertos: começamos nas batidas. Os dias 1 a 4 ficam abertos para revisar, e a troca G → C vira seu aquecimento.',
         }
     return {
         timbre,

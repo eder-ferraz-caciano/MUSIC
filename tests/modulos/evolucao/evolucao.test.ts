@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
     calendarioPratica,
+    diaUmXHoje,
     ganho,
     paresMedidos,
     registrar,
@@ -48,3 +49,29 @@ describe('evolução', () => {
     })
 })
 // #endregion
+
+describe('dia 1 × hoje', () => {
+    it('compara o primeiro dia com o último e escreve a frase', () => {
+        const c = diaUmXHoje(
+            [
+                { data: '2026-11-01', valor: 12 },
+                { data: '2026-11-20', valor: 20 },
+                { data: '2026-12-13', valor: 30 },
+            ],
+            'trocas/min',
+        )!
+        expect(c.diferenca).toBe(18)
+        expect(c.frase).toBe('Subiu 18 trocas/min em 6 semanas.')
+        expect(diaUmXHoje([{ data: '2026-11-01', valor: 1 }], 'x')).toBeNull()
+    })
+    it('usa singular para um dia', () => {
+        const c = diaUmXHoje(
+            [
+                { data: '2026-11-01', valor: 5 },
+                { data: '2026-11-02', valor: 5 },
+            ],
+            '%',
+        )!
+        expect(c.frase).toContain('1 dia:')
+    })
+})

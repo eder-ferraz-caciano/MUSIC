@@ -54,6 +54,13 @@ export const passoTrocaConcluivel = (trocas: number, toquesRapidos: number): boo
 
 // #endregion
 
+// #region Ritmo medido
+
+/** Passo de ritmo fecha quando a melhor sessão bate a meta (%). */
+export const ritmoConcluivel = (melhor: number | null, meta: number): boolean => melhor !== null && melhor >= meta
+
+// #endregion
+
 // #region XP do dia a partir dos passos salvos (não só desde que a página abriu)
 
 export const xpGanhoNoDia = (d: DiaTrilha, concluidos: readonly string[]): number =>

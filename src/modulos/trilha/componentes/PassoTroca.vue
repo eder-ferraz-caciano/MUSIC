@@ -14,6 +14,7 @@ import {
 } from '../trilha.regras'
 import { chordById } from '../../dicionario/dados/acordes'
 import { valeRecorde } from '../troca-microfone'
+import { contar } from '../../../compartilhado/texto'
 import { useEvolucao } from '../../evolucao/evolucao.estado'
 import { useTrocaPeloMicrofone } from '../useTrocaPeloMicrofone'
 import MicrofoneTroca from './MicrofoneTroca.vue'
@@ -123,14 +124,24 @@ onBeforeUnmount(() => {
 
         <!-- #region Placar e ação -->
         <p class="passo-troca__placar" aria-live="polite">
-            <template v-if="fase === 'pronto'">Recorde {{ de }}→{{ para }}: {{ melhor }} trocas/min</template>
+            <template v-if="fase === 'pronto'">{{
+                melhor > 0 ? `Recorde ${de}→${para}: ${melhor} trocas/min` : `Primeira medição de ${de}→${para}`
+            }}</template>
             <template v-else-if="fase === 'contagem'">Prepare-se… {{ contagem }}</template>
             <template v-else-if="fase === 'valendo'"
-                >{{ trocas }} trocas · <span aria-hidden="true">{{ restante }} s</span></template
+                >{{ contar(trocas, 'troca', 'trocas') }} · <span aria-hidden="true">{{ restante }} s</span></template
             >
             <template v-else>
-                {{ trocas }} trocas de {{ de }} para {{ para }} em 1 minuto.
-                {{ recorde ? 'Novo recorde!' : `Recorde: ${melhor}.` }}
+                {{ contar(trocas, 'troca', 'trocas') }} de {{ de }} para {{ para }} em 1 minuto.
+                {{
+                    naoValeu
+                        ? 'Esta rodada não conta.'
+                        : recorde
+                          ? 'Novo recorde!'
+                          : melhor > 0
+                            ? `Recorde: ${melhor}/min.`
+                            : ''
+                }}
             </template>
         </p>
 

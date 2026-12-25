@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Drum, Pause, Play, Repeat, RotateCcw, Volume2 } from 'lucide-vue-next'
+import { ref } from 'vue'
+import { Drum, Pause, Play, Repeat, RotateCcw, SlidersHorizontal, Volume2 } from 'lucide-vue-next'
 import Botao from '../../../componentes/Botao.vue'
 import { VELOCIDADES } from '../musicas.player'
 import type { UsoPlayerMusica } from '../usePlayerMusica'
@@ -8,6 +9,8 @@ import SeletorLoop from './SeletorLoop.vue'
 // #region Controles de transporte, velocidade, loop e acompanhamento
 const props = defineProps<{ player: UsoPlayerMusica }>()
 
+// No celular os controles viram rodapé fixo; velocidade e loop abrem sob demanda
+const ajustesAbertos = ref(false)
 const alternar = () => (props.player.tocando.value ? props.player.pausar() : props.player.tocar())
 // #endregion
 </script>
@@ -41,11 +44,20 @@ const alternar = () => (props.player.tocando.value ? props.player.pausar() : pro
                 <Drum />
                 Banda
             </Botao>
+            <Botao
+                class="controles__abrir-ajustes"
+                variante="fantasma"
+                :aria-expanded="ajustesAbertos"
+                aria-label="Velocidade e loop"
+                @click="ajustesAbertos = !ajustesAbertos"
+            >
+                <SlidersHorizontal />
+            </Botao>
             <span v-if="player.modoMicrofone.value" class="controles__aviso">
                 Acompanhamento mudo enquanto o microfone ouve
             </span>
         </div>
-        <div class="controles__ajustes">
+        <div class="controles__ajustes" :class="{ 'controles__ajustes--aberto': ajustesAbertos }">
             <div class="controles__grupo" role="group" aria-label="Velocidade">
                 <Botao
                     v-for="v in VELOCIDADES"
@@ -74,11 +86,24 @@ const alternar = () => (props.player.tocando.value ? props.player.pausar() : pro
 .controles {
     @apply flex flex-col gap-3;
 }
+/* Celular: rodapé fixo acima da barra de navegação, para a cifra ficar na tela */
+@media (width < 40rem) {
+    .controles {
+        @apply fixed inset-x-0 z-30 border-t border-borda bg-fundo/95 px-3 py-2 backdrop-blur-xl;
+        bottom: calc(3.9rem + env(safe-area-inset-bottom));
+    }
+}
 .controles__transporte {
-    @apply flex flex-wrap items-center gap-2;
+    @apply flex items-center gap-2 overflow-x-auto sm:flex-wrap;
+}
+.controles__abrir-ajustes {
+    @apply ml-auto sm:hidden;
 }
 .controles__ajustes {
-    @apply flex flex-wrap items-center gap-x-6 gap-y-3;
+    @apply hidden flex-wrap items-center gap-x-6 gap-y-3 sm:flex;
+}
+.controles__ajustes--aberto {
+    @apply flex;
 }
 .controles__grupo {
     @apply flex flex-wrap items-center gap-2;

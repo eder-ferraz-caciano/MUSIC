@@ -20,8 +20,10 @@ const novo = !progresso.userName
 const respostas = ref<RespostasDiagnostico>({ instrumento: 'violao-nylon', experiencia: 'nunca' })
 
 // Salva o nome, aplica o diagnóstico (timbre e ponto de partida) e entra
+const erroNome = ref('')
 const entrar = () => {
     const nomeLimpo = normalizarNome(nome.value)
+    erroNome.value = nomeLimpo ? '' : 'Escreva um nome ou apelido com pelo menos uma letra.'
     if (!nomeLimpo) return
     progresso.setUserName(nomeLimpo)
     if (!novo) return void roteador.push('/painel')
@@ -81,7 +83,10 @@ const PROMESSAS = [
                 autocomplete="nickname"
                 :maxlength="TAMANHO_MAX_NOME"
                 required
+                :aria-invalid="!!erroNome"
+                aria-describedby="boas-vindas-erro"
             />
+            <p v-if="erroNome" id="boas-vindas-erro" class="boas-vindas__erro" role="alert">{{ erroNome }}</p>
             <PerguntasDiagnostico v-if="novo" v-model="respostas" />
             <p v-if="novo" class="boas-vindas__nota">{{ pontoDePartida(respostas).explicacao }}</p>
             <Botao tipo="submit" variante="primario" class="boas-vindas__botao">
@@ -95,6 +100,12 @@ const PROMESSAS = [
 
 <style scoped>
 @reference "../../estilos/principal.css";
+
+/* #region Aviso de nome inválido */
+.boas-vindas__erro {
+    @apply -mt-2 text-legenda text-erro;
+}
+/* #endregion */
 
 /* #region Página em duas colunas no desktop */
 .boas-vindas {

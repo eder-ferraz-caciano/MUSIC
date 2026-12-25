@@ -118,3 +118,12 @@ describe('XP do dia', () => {
     })
 })
 // #endregion
+
+describe('ritmo medido na trilha', () => {
+    it('só conclui quando a melhor sessão bate a meta', async () => {
+        const { ritmoConcluivel } = await import('../../../src/modulos/trilha/trilha.regras')
+        expect(ritmoConcluivel(null, 50)).toBe(false)
+        expect(ritmoConcluivel(49, 50)).toBe(false)
+        expect(ritmoConcluivel(50, 50)).toBe(true)
+    })
+})

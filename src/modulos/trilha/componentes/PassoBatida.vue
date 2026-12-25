@@ -57,8 +57,16 @@ onBeforeUnmount(() => {
 <template>
     <div class="passo-batida">
         <p class="passo-batida__info">
-            {{ padrao.nome }} · {{ bpm }} BPM · Acorde:
-            <strong class="passo-batida__acorde" aria-live="polite">{{ acordeAtual }}</strong>
+            {{ padrao.nome }} · {{ bpm }} BPM · {{ acordes.length > 1 ? 'Acordes' : 'Acorde' }}:
+            <template v-for="(a, i) in acordes" :key="a">
+                <span v-if="i" aria-hidden="true"> → </span>
+                <strong
+                    class="passo-batida__acorde"
+                    :class="{ 'passo-batida__acorde--agora': tocando && a === acordeAtual }"
+                    >{{ a }}</strong
+                >
+            </template>
+            <span class="sr-only" aria-live="polite">{{ tocando ? `Agora: ${acordeAtual}` : '' }}</span>
         </p>
         <BatidaAnimada :padrao="padrao" :bpm="bpm" :tocando="tocando" :golpe-atual="golpe" />
         <p class="passo-batida__meta" aria-live="polite">
@@ -95,6 +103,9 @@ onBeforeUnmount(() => {
 }
 .passo-batida__acorde {
     @apply text-titulo text-destaque;
+}
+.passo-batida__acorde--agora {
+    @apply underline decoration-marca decoration-4 underline-offset-8;
 }
 .passo-batida__meta {
     @apply text-legenda font-semibold text-texto-2;

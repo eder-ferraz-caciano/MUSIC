@@ -48,7 +48,7 @@ const acorde = computed(() => chordById[props.atual])
 
 /* #region Bloco de destaque (holofote âmbar no que soa agora) */
 .painel-acorde {
-    @apply flex items-center justify-between gap-4 rounded-painel border border-borda bg-superficie-1 p-4 sm:p-6;
+    @apply flex items-center justify-between gap-4 rounded-painel border border-borda bg-superficie-1 p-3 sm:p-6;
 }
 .painel-acorde__textos {
     @apply flex flex-col gap-1;
@@ -60,13 +60,13 @@ const acorde = computed(() => chordById[props.atual])
     @apply text-sobretitulo text-texto-3 uppercase tracking-wider;
 }
 .painel-acorde__nome {
-    @apply text-6xl leading-none font-bold text-destaque sm:text-7xl;
+    @apply text-5xl leading-none font-bold text-destaque sm:text-7xl;
 }
 .painel-acorde__proximo {
     @apply text-legenda text-texto-2;
 }
 .painel-acorde__diagrama {
-    @apply w-24 shrink-0 sm:w-32;
+    @apply w-20 shrink-0 sm:w-32;
 }
 /* #endregion */
 

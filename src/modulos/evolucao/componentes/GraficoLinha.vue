@@ -1,16 +1,29 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 // #region Linha de uma série (um valor por dia), com dica ao passar o mouse e tabela
 const props = defineProps<{ pontos: readonly { data: string; valor: number }[]; unidade: string; rotulo: string }>()
-const L = 600
-const A = 180
-const M = { topo: 16, dir: 16, base: 28, esq: 36 }
+// Largura real do contêiner: o SVG não é encolhido, então o texto fica sempre com 12 px
+const caixa = ref<HTMLElement | null>(null)
+const largura = ref(600)
+const A = 200
+const M = { topo: 28, dir: 16, base: 28, esq: 40 }
 const foco = ref<number | null>(null)
+let observador: ResizeObserver | null = null
+onMounted(() => {
+    if (!caixa.value || typeof ResizeObserver === 'undefined') return
+    observador = new ResizeObserver(([e]) => (largura.value = Math.max(280, Math.round(e!.contentRect.width))))
+    observador.observe(caixa.value)
+})
+onBeforeUnmount(() => observador?.disconnect())
+const L = computed(() => largura.value)
 
 const maximo = computed(() => Math.max(10, ...props.pontos.map((p) => p.valor)) * 1.15)
 const x = (i: number) =>
-    M.esq + (props.pontos.length < 2 ? (L - M.esq - M.dir) / 2 : (i * (L - M.esq - M.dir)) / (props.pontos.length - 1))
+    M.esq +
+    (props.pontos.length < 2
+        ? (L.value - M.esq - M.dir) / 2
+        : (i * (L.value - M.esq - M.dir)) / (props.pontos.length - 1))
 const y = (v: number) => A - M.base - (v / maximo.value) * (A - M.topo - M.base)
 const caminho = computed(() => props.pontos.map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p.valor)}`).join(' '))
 const grade = computed(() => [0, 0.5, 1].map((f) => Math.round(f * maximo.value)))
@@ -19,8 +32,9 @@ const curta = (d: string) => d.slice(8, 10) + '/' + d.slice(5, 7)
 </script>
 
 <template>
-    <figure class="grafico">
+    <figure ref="caixa" class="grafico">
         <svg :viewBox="`0 0 ${L} ${A}`" class="grafico__svg" role="img" :aria-label="rotulo" @mouseleave="foco = null">
+            <text :x="M.esq - 6" :y="12" class="grafico__eixo" text-anchor="start">{{ unidade }}</text>
             <g v-for="g in grade" :key="g">
                 <line :x1="M.esq" :x2="L - M.dir" :y1="y(g)" :y2="y(g)" class="grafico__grade" />
                 <text :x="M.esq - 6" :y="y(g) + 4" class="grafico__eixo" text-anchor="end">{{ g }}</text>
@@ -34,6 +48,7 @@ const curta = (d: string) => d.slice(8, 10) + '/' + d.slice(5, 7)
                     :height="A - M.topo - M.base"
                     class="grafico__alvo"
                     @mouseenter="foco = i"
+                    @click="foco = foco === i ? null : i"
                 />
                 <circle :cx="x(i)" :cy="y(p.valor)" :r="foco === i ? 6 : 4" class="grafico__ponto" />
                 <text
@@ -48,7 +63,12 @@ const curta = (d: string) => d.slice(8, 10) + '/' + d.slice(5, 7)
             </g>
             <g v-if="foco !== null" class="grafico__dica">
                 <line :x1="x(foco)" :x2="x(foco)" :y1="M.topo" :y2="A - M.base" class="grafico__mira" />
-                <text :x="x(foco)" :y="M.topo - 2" text-anchor="middle" class="grafico__valor">
+                <text
+                    :x="Math.min(Math.max(x(foco), 90), L - 90)"
+                    :y="M.topo - 10"
+                    text-anchor="middle"
+                    class="grafico__valor"
+                >
                     {{ curta(pontos[foco]!.data) }} · {{ pontos[foco]!.valor }} {{ unidade }}
                 </text>
             </g>
@@ -76,7 +96,7 @@ const curta = (d: string) => d.slice(8, 10) + '/' + d.slice(5, 7)
     stroke: var(--color-borda);
 }
 .grafico__eixo {
-    @apply font-mono text-[11px];
+    @apply font-mono text-[12px];
     fill: var(--color-texto-3);
 }
 .grafico__linha {
@@ -97,7 +117,7 @@ const curta = (d: string) => d.slice(8, 10) + '/' + d.slice(5, 7)
     stroke: var(--color-borda-forte);
 }
 .grafico__valor {
-    @apply font-mono text-[12px] font-bold;
+    @apply font-mono text-[13px] font-bold;
     fill: var(--color-texto);
 }
 .grafico__tabela {

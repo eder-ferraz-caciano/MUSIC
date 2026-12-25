@@ -40,10 +40,10 @@ defineExpose({ player })
                 :tempo-no-compasso="quadro.tempoNoCompasso"
                 :tempos="musica.compasso"
             />
-            <AvisoSom />
             <ControlesPlayer :player="player" />
-            <slot name="microfone" :player="player" />
         </div>
+        <AvisoSom />
+        <slot name="microfone" :player="player" />
         <div class="player-musica__corpo">
             <CifraMusica
                 class="player-musica__cifra"
@@ -80,14 +80,20 @@ defineExpose({ player })
 .player-musica__palco {
     @apply flex flex-col gap-3;
 }
+/* Celular: o acorde da vez fica preso no topo enquanto a cifra rola */
+@media (width < 40rem) {
+    .player-musica__palco {
+        @apply sticky top-14 z-20 -mx-4 bg-fundo px-4 py-2;
+    }
+}
 .player-musica__corpo {
-    @apply grid gap-4 lg:grid-cols-[1fr_20rem];
+    @apply grid gap-4 pb-28 sm:pb-0 lg:grid-cols-[1fr_20rem] lg:items-start;
 }
 .player-musica__cifra {
     @apply order-2 lg:order-1;
 }
 .player-musica__batida {
-    @apply order-1 lg:order-2;
+    @apply order-1 self-start lg:sticky lg:top-20 lg:order-2;
 }
 /* #endregion */
 </style>

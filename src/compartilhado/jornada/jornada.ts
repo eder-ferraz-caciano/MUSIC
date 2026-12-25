@@ -1,3 +1,4 @@
+import { contar } from '../texto'
 // #region Jornada do iniciante: regras puras (XP, níveis, conquistas, trilha)
 
 export const TOTAL_DIAS_TRILHA = 7
@@ -226,11 +227,9 @@ export const diaAtual = (concluidos: readonly number[]): number => {
     return TOTAL_DIAS_TRILHA
 }
 
-const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
-
 /** "Você já sabe N acordes e M músicas". */
 export const fraseSabe = (acordes: number, musicas: number): string =>
-    `Você já sabe ${plural(acordes, 'acorde', 'acordes')} e ${plural(musicas, 'música', 'músicas')}`
+    `Você já sabe ${contar(acordes, 'acorde', 'acordes')} e ${contar(musicas, 'música', 'músicas')}`
 
 /** Trocas por minuto, dado o total e a duração em segundos. */
 export const trocasPorMinuto = (trocas: number, segundos: number): number =>
