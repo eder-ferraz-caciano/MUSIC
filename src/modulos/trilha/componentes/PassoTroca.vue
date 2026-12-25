@@ -5,7 +5,7 @@ import Botao from '../../../componentes/Botao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
 import { chaveTroca, trocasPorMinuto } from '../../../compartilhado/jornada/jornada'
 import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
-import { MIN_TROCAS_PARA_CONCLUIR, resultadoPlausivel, toqueConta, trocaConcluivel } from '../trilha.regras'
+import { MIN_TROCAS_PARA_CONCLUIR, rodadaValeRecorde, toqueConta, trocaConcluivel } from '../trilha.regras'
 import { chordById } from '../../dicionario/dados/acordes'
 
 // #region Treino cronometrado: quantas trocas em 60 s
@@ -20,6 +20,7 @@ const contagem = ref(3)
 const restante = ref(DURACAO)
 const trocas = ref(0)
 const recorde = ref(false)
+const toquesRapidos = ref(0)
 let relogio: ReturnType<typeof setInterval> | undefined
 
 const melhor = computed(() => jornada.dados.recordesTroca[chaveTroca(props.de, props.para)] ?? 0)
@@ -30,6 +31,7 @@ const parar = () => clearInterval(relogio)
 function comecar() {
     parar()
     trocas.value = 0
+    toquesRapidos.value = 0
     ultimaTroca = null
     contagem.value = 3
     restante.value = DURACAO
@@ -45,19 +47,25 @@ function terminar() {
     parar()
     fase.value = 'fim'
     const porMinuto = trocasPorMinuto(trocas.value, DURACAO)
-    // Resultado acima do plausível não vira recorde (nem conquista)
-    recorde.value = resultadoPlausivel(porMinuto) && jornada.registrarTroca(props.de, props.para, porMinuto)
+    // Ritmo implausível ou clique em série não vira recorde (nem conquista)
+    recorde.value =
+        rodadaValeRecorde(porMinuto, toquesRapidos.value) && jornada.registrarTroca(props.de, props.para, porMinuto)
 }
 
 // Uma troca real leva tempo: ignora toques rápidos demais (ver trilha.regras)
 let ultimaTroca: number | null = null
 const troquei = () => {
     const agora = performance.now()
-    if (fase.value !== 'valendo' || !toqueConta(agora, ultimaTroca)) return
+    if (fase.value !== 'valendo') return
+    if (!toqueConta(agora, ultimaTroca)) {
+        toquesRapidos.value++
+        return
+    }
     ultimaTroca = agora
     trocas.value++
 }
 const podeConcluir = computed(() => trocaConcluivel(trocas.value))
+const naoValeu = computed(() => !rodadaValeRecorde(trocasPorMinuto(trocas.value, DURACAO), toquesRapidos.value))
 
 // Barra de espaço conta troca enquanto vale
 function tecla(e: KeyboardEvent) {
@@ -120,6 +128,9 @@ onBeforeUnmount(() => {
                 Continuar
             </Botao>
         </div>
+        <p v-if="fase === 'fim' && naoValeu" class="passo-troca__dica">
+            Toques rápidos demais: este resultado não vale recorde. Toque uma vez a cada troca completa.
+        </p>
         <p v-if="fase === 'fim' && !podeConcluir" class="passo-troca__dica">
             Faça pelo menos {{ MIN_TROCAS_PARA_CONCLUIR }} trocas para concluir este passo.
         </p>

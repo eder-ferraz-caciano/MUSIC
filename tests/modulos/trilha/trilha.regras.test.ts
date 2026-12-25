@@ -8,6 +8,7 @@ import {
     MAX_TROCAS_POR_MINUTO,
     musicaConcluivel,
     resultadoPlausivel,
+    rodadaValeRecorde,
     toqueConta,
     trocaConcluivel,
     xpGanhoNoDia,
@@ -58,7 +59,23 @@ describe('treino de troca', () => {
         expect(toqueConta(1000 + INTERVALO_MIN_TROCA_MS, 1000)).toBe(true)
     })
 
-    it('o intervalo mínimo limita a ~90 trocas/min', () => {
+    it('clique em série a cada 300 ms (65/min no QA) não vale recorde', () => {
+        // simula 60 s de cliques a cada 300 ms
+        let ultima: number | null = null
+        let trocas = 0
+        let rapidos = 0
+        for (let t = 0; t < 60_000; t += 300) {
+            if (toqueConta(t, ultima)) {
+                ultima = t
+                trocas++
+            } else rapidos++
+        }
+        expect(rodadaValeRecorde(trocas, rapidos)).toBe(false)
+        expect(rodadaValeRecorde(25, 1)).toBe(true)
+        expect(rodadaValeRecorde(MAX_TROCAS_POR_MINUTO + 1, 0)).toBe(false)
+    })
+
+    it('o intervalo mínimo limita a 60 trocas/min', () => {
         expect(Math.floor(60_000 / INTERVALO_MIN_TROCA_MS)).toBeLessThanOrEqual(MAX_TROCAS_POR_MINUTO + 2)
         expect(resultadoPlausivel(143)).toBe(false)
         expect(resultadoPlausivel(MAX_TROCAS_POR_MINUTO)).toBe(true)
