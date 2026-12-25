@@ -11,6 +11,7 @@ import CartaoSeuTreino from './componentes/CartaoSeuTreino.vue'
 import CartaoJornada from './componentes/CartaoJornada.vue'
 import CartaoGuitarra from './componentes/CartaoGuitarra.vue'
 import { usePreferencias } from '../../compartilhado/preferencias.estado'
+import { useJornada } from '../../compartilhado/jornada/jornada.estado'
 import PlanoDoDia from './componentes/PlanoDoDia.vue'
 import CartaoModulo, { type Situacao } from './componentes/CartaoModulo.vue'
 import { useProgressStore, type IdLicao } from '../../compartilhado/progresso.estado'
@@ -21,6 +22,8 @@ import { CATEGORY_META as CATEGORIAS_PROGRESSAO, progressions } from '../diciona
 
 const store = useProgressStore()
 const preferencias = usePreferencias()
+const jornada = useJornada()
+const guitarraDepois = computed(() => jornada.vencidos.length < 3)
 const router = useRouter()
 
 // #endregion
@@ -103,8 +106,10 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
             <RouterLink to="/evolucao" class="painel__evolucao">Ver sua evolução →</RouterLink>
         </div>
         <PlanoDoDia />
-        <CartaoGuitarra v-if="preferencias.instrumento === 'guitarra'" />
+        <CartaoGuitarra v-if="preferencias.instrumento === 'guitarra' && !guitarraDepois" />
         <CartaoJornada />
+        <!-- Nos Dias 1–3 a jornada vem primeiro: power chords e bends ficam para depois -->
+        <CartaoGuitarra v-if="preferencias.instrumento === 'guitarra' && guitarraDepois" />
 
         <section class="progresso" aria-label="Progresso das lições">
             <h2 class="progresso__titulo">Lições</h2>

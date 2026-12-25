@@ -23,6 +23,14 @@ describe('fluxo da trilha', () => {
         setActivePinia(createPinia())
     })
 
+    it('Dia 4 do violão fecha sem o E (passo opcional)', () => {
+        const j = useJornada()
+        const d4 = TRILHA[3]!
+        const r = d4.passos.map((p, i) => (p.opcional ? 'pulado' : concluirPassoDaTrilha(j, d4, i)))
+        expect(r).toContain('pulado')
+        expect(j.dados.diasConcluidos).toContain(4)
+    })
+
     it('Dia 7 só conclui depois de tocar a música', () => {
         useProgressStore().setUserName('Ana')
         expect(useProgressStore().userName).toBe('Ana')

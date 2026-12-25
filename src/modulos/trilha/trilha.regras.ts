@@ -99,7 +99,8 @@ export function concluirPassoDaTrilha(j: JornadaConclusao, d: DiaTrilha, indice:
     const p = d.passos[indice]
     if (!p || !passoConcluivel(p, j.dados.musicas)) return 'bloqueado'
     j.concluirPasso(idPasso(d.dia, indice), p.xp)
-    const todos = d.passos.every((_, i) => j.dados.passosConcluidos.includes(idPasso(d.dia, i)))
+    // Passos opcionais não seguram o fim do dia
+    const todos = d.passos.every((q, i) => q.opcional || j.dados.passosConcluidos.includes(idPasso(d.dia, i)))
     if (!todos) return 'passo'
     j.concluirDia(d.dia)
     return 'dia'

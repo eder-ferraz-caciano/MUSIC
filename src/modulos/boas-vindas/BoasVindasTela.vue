@@ -33,10 +33,12 @@ const entrar = () => {
     progresso.setUserName(nomeLimpo)
     if (!novo) return void roteador.push('/painel')
     const ponto = pontoDePartida(respostas.value)
-    audio.definirTimbre(ponto.timbre)
     // Dias antes do ponto de partida ficam "pulados": liberam a trilha sem fingir que foram feitos
     useJornada().pularAte(ponto.dia)
-    usePreferencias().instrumento = respostas.value.instrumento === 'guitarra' ? 'guitarra' : 'violao'
+    const preferencias = usePreferencias()
+    preferencias.instrumento = respostas.value.instrumento === 'guitarra' ? 'guitarra' : 'violao'
+    preferencias.timbre = ponto.timbre
+    audio.definirTimbre(ponto.timbre)
     roteador.push(ponto.rota)
 }
 // #endregion
@@ -86,14 +88,15 @@ const PROMESSAS = [
                 placeholder="Seu nome ou apelido"
                 class="boas-vindas__campo"
                 autocomplete="nickname"
-                :maxlength="TAMANHO_MAX_NOME"
                 required
                 :aria-invalid="!!erroNome"
                 aria-describedby="boas-vindas-erro"
             />
             <!-- Contador perto do limite: o corte não acontece em silêncio -->
             <p v-if="Array.from(nome).length >= TAMANHO_MAX_NOME - 6" class="boas-vindas__contador" aria-live="polite">
-                {{ Array.from(nome).length }}/{{ TAMANHO_MAX_NOME }} caracteres: nomes maiores não cabem.
+                {{ Array.from(nome).length }}/{{ TAMANHO_MAX_NOME }} caracteres{{
+                    Array.from(nome).length > TAMANHO_MAX_NOME ? `: fica “${normalizarNome(nome)}”` : ''
+                }}.
             </p>
             <p v-if="erroNome" id="boas-vindas-erro" class="boas-vindas__erro" role="alert">{{ erroNome }}</p>
             <PerguntasDiagnostico v-if="novo" v-model="respostas" />
@@ -118,7 +121,8 @@ const PROMESSAS = [
 
 /* #region Aviso de nome inválido */
 .boas-vindas__contador {
-    @apply -mt-2 text-legenda text-texto-3;
+    /* tinta sobre o creme do cartão: contraste acima de 4,5:1 */
+    @apply -mt-2 text-legenda text-tinta;
 }
 .boas-vindas__erro {
     @apply -mt-2 text-legenda text-erro;

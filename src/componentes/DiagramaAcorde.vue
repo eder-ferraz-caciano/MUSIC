@@ -26,7 +26,10 @@ const PAD_TOP = 34
 const PAD_BOT = 14
 const GRID_H = H - PAD_TOP - PAD_BOT
 /** Folga lateral do viewBox: cabe o número da casa-base ("12fr") à esquerda da grade. */
-const MARGEM = 16
+const MARGEM = 22
+
+/** Fim do rótulo "3fr": antes da bolinha da 6ª corda (raio 8,5), para o ponto não cobrir o "r". */
+const X_CASA_BASE = PAD_X - 11
 
 // #endregion
 
@@ -135,7 +138,7 @@ defineExpose({ reiniciarDedos: iniciar })
             <!-- Fret number (baseFret > 1) -->
             <text
                 v-if="chord.baseFret > 1"
-                :x="PAD_X - 4"
+                :x="X_CASA_BASE"
                 :y="PAD_TOP + 13"
                 text-anchor="end"
                 font-size="10"

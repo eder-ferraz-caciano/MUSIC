@@ -14,6 +14,8 @@ interface PassoBase {
     /** Parágrafos curtos de explicação. */
     texto: string[]
     xp: number
+    /** Passo extra: o dia fecha sem ele. */
+    opcional?: boolean
 }
 
 export type PassoTrilha =
@@ -200,8 +202,9 @@ export const TRILHA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'acorde',
-                titulo: 'Mi maior (E)',
+                titulo: 'Mi maior (E) — opcional',
                 acorde: 'E',
+                opcional: true,
                 xp: 20,
                 texto: ['É o Em com o dedo 1 na casa 1 da 3ª corda: a forma você já conhece.'],
                 dicas: ['Todas as cordas tocam.', 'Dedos 2 e 3 como no Em.'],

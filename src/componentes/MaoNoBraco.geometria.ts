@@ -14,6 +14,8 @@ const ALTURA_CASA = 48
 /** Borda do braço do lado da 1ª corda: onde os dedos "entram". */
 const X_BORDA = X_CORDA_6 + 5 * ESPACO_CORDAS + 14
 const X_PALMA = X_BORDA + 34
+/** Vão mínimo entre os nós de dedos vizinhos: os dedos 3 e 4 não se fundem numa faixa. */
+export const VAO_NOS = 17
 
 export interface Ponto {
     x: number
@@ -71,11 +73,16 @@ export function desenharMao(chord: Pick<DictChord, 'positions' | 'baseFret'>, ca
     const centro = ys.length ? (Math.min(...ys) + Math.max(...ys)) / 2 : casaY(inicial + 1, inicial)
     // Nós dos dedos em leque, do indicador (em cima, perto da pestana) ao mínimo: dedos não se cruzam
     const baseY = (dedo: number) => centro + (dedo - 2.5) * 22
+    // Nó de cada dedo: quem toca vem quase na altura da ponta; depois garante um vão mínimo entre nós vizinhos
+    const nos: number[] = []
+    for (const dedo of [1, 2, 3, 4]) {
+        const alvo = porDedo.get(dedo)
+        const y = alvo ? baseY(dedo) * 0.3 + casaY(alvo.fret, inicial) * 0.7 : baseY(dedo)
+        nos.push(dedo === 1 ? y : Math.max(y, nos[dedo - 2]! + VAO_NOS))
+    }
     const dedos: DedoNaMao[] = [1, 2, 3, 4].map((dedo) => {
         const alvo = porDedo.get(dedo)
-        // Dedo que toca: o nó vem quase na altura da ponta (dedo paralelo aos trastes, sem diagonal)
-        const yAlvo = alvo ? casaY(alvo.fret, inicial) : baseY(dedo)
-        const base = { x: X_PALMA - 14, y: alvo ? baseY(dedo) * 0.3 + yAlvo * 0.7 : baseY(dedo) }
+        const base = { x: X_PALMA - 14, y: nos[dedo - 1]! }
         const ponta = alvo
             ? { x: cordaX(alvo.string), y: casaY(alvo.fret, inicial) }
             : { x: X_BORDA - 4, y: base.y + 6 }

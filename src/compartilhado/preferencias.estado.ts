@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { gravarJson, lerTexto } from './armazenamento'
-import type { Timbre } from './audio'
+import { audio, type Timbre } from './audio'
 import { formatarAcidentes } from './teoria/grafia'
-import { CHAVE_PREFERENCIAS, lerPreferencias, NOME_INSTRUMENTO, rotuloNota } from './preferencias'
+import { CHAVE_PREFERENCIAS, lerPreferencias, NOME_INSTRUMENTO, rotuloNota, timbreDoAluno } from './preferencias'
 
 export { NOME_INSTRUMENTO, rotuloNota, type InstrumentoAluno, type Notacao, type Preferencias } from './preferencias'
 
@@ -14,12 +14,14 @@ export const usePreferencias = defineStore('preferencias', () => {
     const canhoto = ref(inicial.canhoto)
     const notacao = ref(inicial.notacao)
     const instrumento = ref(inicial.instrumento)
+    const timbre = ref<Timbre | undefined>(inicial.timbre)
 
-    watch([canhoto, notacao, instrumento], () =>
+    watch([canhoto, notacao, instrumento, timbre], () =>
         gravarJson(CHAVE_PREFERENCIAS, {
             canhoto: canhoto.value,
             notacao: notacao.value,
             instrumento: instrumento.value,
+            timbre: timbre.value,
         }),
     )
 
@@ -36,10 +38,14 @@ export const usePreferencias = defineStore('preferencias', () => {
         }
     })
 
-    /** Timbre das lições: aço para violão, elétrica limpa para guitarra. */
-    const timbreDasLicoes = computed<Timbre>(() => (instrumento.value === 'guitarra' ? 'electric' : 'steel'))
+    /** Timbre das lições: o escolhido pelo aluno, se combina com o instrumento. */
+    const timbreDasLicoes = computed<Timbre>(() =>
+        timbreDoAluno({ instrumento: instrumento.value, timbre: timbre.value }),
+    )
+    // O som segue o timbre salvo desde o carregamento da página
+    watch(timbreDasLicoes, (t) => audio.definirTimbre(t), { immediate: true })
 
-    return { canhoto, notacao, instrumento, textoInstrumento, timbreDasLicoes, rotulo }
+    return { canhoto, notacao, instrumento, timbre, textoInstrumento, timbreDasLicoes, rotulo }
 })
 
 // #endregion

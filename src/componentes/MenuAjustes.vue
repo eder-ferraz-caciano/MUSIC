@@ -4,6 +4,7 @@ import { Guitar, LoaderCircle, Settings } from 'lucide-vue-next'
 import IconeGuitarra from './IconeGuitarra.vue'
 import { audio, TIMBRES, META_TIMBRE } from '../compartilhado/audio'
 import type { Timbre } from '../compartilhado/audio'
+import { usePreferencias } from '../compartilhado/preferencias.estado'
 import OpcoesPreferencias from './OpcoesPreferencias.vue'
 
 // #region Estado do popover: abre/fecha, Esc e clique fora
@@ -20,7 +21,12 @@ const ICONE: Record<Timbre, typeof Guitar | typeof IconeGuitarra> = {
 }
 
 // Aplica o timbre escolhido (mantém aberto para ajustar o resto)
-const escolher = (timbre: Timbre) => audio.definirTimbre(timbre)
+const preferencias = usePreferencias()
+// Grava o timbre (volta igual ao recarregar) e aplica já, mesmo fora das lições
+const escolher = (timbre: Timbre) => {
+    preferencias.timbre = timbre
+    audio.definirTimbre(timbre)
+}
 
 // Fecha ao clicar fora do componente
 const aoClicarFora = (e: PointerEvent) => {

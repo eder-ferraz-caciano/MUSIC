@@ -45,7 +45,9 @@ const VERBO: Record<TipoBloco, string> = { aquecer: 'Aquecer', aprender: 'Aprend
                 <button type="button" class="plano__bloco" @click="roteador.push(b.rota)">
                     <span class="plano__numero">{{ i + 1 }}</span>
                     <span class="plano__textos">
-                        <span class="plano__verbo">{{ VERBO[b.tipo] }} · {{ b.minutos }} min</span>
+                        <span class="plano__verbo"
+                            >{{ VERBO[b.tipo] }} · <span class="plano__minutos">{{ b.minutos }} min</span></span
+                        >
                         <span class="plano__nome">{{ b.titulo }}</span>
                         <span class="plano__detalhe">{{ b.detalhe }}</span>
                     </span>
@@ -80,7 +82,7 @@ const VERBO: Record<TipoBloco, string> = { aquecer: 'Aquecer', aprender: 'Aprend
 
 /* #region Blocos: número grande, verbo, nome e detalhe */
 .plano__lista {
-    @apply grid gap-2 md:grid-cols-3 md:gap-4;
+    @apply grid gap-2 lg:grid-cols-3 lg:gap-4;
 }
 .plano__bloco {
     @apply transicao flex w-full items-start gap-3 rounded-controle p-3 text-left hover:bg-tinta/5 active:translate-y-px;
@@ -92,7 +94,11 @@ const VERBO: Record<TipoBloco, string> = { aquecer: 'Aquecer', aprender: 'Aprend
     @apply flex min-w-0 flex-1 flex-col gap-0.5;
 }
 .plano__verbo {
-    @apply text-sobretitulo text-tinta/55 uppercase whitespace-nowrap;
+    @apply text-sobretitulo text-tinta/55 uppercase;
+}
+/* "7 min" nunca se separa; a seta fica fora do texto */
+.plano__minutos {
+    @apply whitespace-nowrap;
 }
 .plano__nome {
     @apply font-display text-subtitulo leading-tight font-black text-tinta;

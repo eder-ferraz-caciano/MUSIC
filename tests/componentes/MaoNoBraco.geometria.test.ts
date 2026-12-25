@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { casaY, cordaX, desenharMao, LARGURA } from '../../src/componentes/MaoNoBraco.geometria'
+import { casaY, cordaX, desenharMao, LARGURA, VAO_NOS } from '../../src/componentes/MaoNoBraco.geometria'
 import { chordById } from '../../src/modulos/dicionario/dados/acordes'
 
 const cruzam = (a: { base: { y: number }; ponta: { y: number } }, b: typeof a) =>
@@ -27,5 +27,9 @@ describe('mão no braço (vertical, como o diagrama)', () => {
         const e = desenharMao(chordById['C']!, true).dedos[0]!
         expect(e.ponta.x).toBe(LARGURA - d.ponta.x)
         expect(e.ponta.y).toBe(d.ponta.y)
+    })
+    it('no G5 os dedos 3 e 4 ficam separados (nós com vão mínimo)', () => {
+        const g5 = desenharMao(chordById['G5']!).dedos
+        expect(g5[3]!.base.y - g5[2]!.base.y).toBeGreaterThanOrEqual(VAO_NOS)
     })
 })

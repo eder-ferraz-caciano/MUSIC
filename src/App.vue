@@ -6,6 +6,15 @@ import AjudaAtalhos from './componentes/AjudaAtalhos.vue'
 import AvisoSom from './componentes/AvisoSom.vue'
 import AvisoArmazenamento from './componentes/AvisoArmazenamento.vue'
 
+// #region Pular para o conteúdo: foca o <main> da tela atual
+const pularParaConteudo = () => {
+    const main = document.querySelector<HTMLElement>('main')
+    if (!main) return
+    main.setAttribute('tabindex', '-1')
+    main.focus()
+}
+// #endregion
+
 // #region Atalhos globais: "?" abre a ajuda, "g + letra" navega
 const roteador = useRouter()
 const ajudaAberta = ref(false)
@@ -27,6 +36,8 @@ usarAtalhos((acao) => {
 <template>
     <!-- #region Casca do app: rota atual, ajuda de atalhos e aviso de som -->
     <div class="app">
+        <!-- Primeiro Tab: pula o menu e leva o foco ao conteúdo (o href não muda a rota do hash router) -->
+        <a href="#conteudo" class="pular-conteudo" @click.prevent="pularParaConteudo">Pular para o conteúdo</a>
         <AvisoArmazenamento />
         <RouterView />
         <AjudaAtalhos v-model="ajudaAberta" />
@@ -41,6 +52,12 @@ usarAtalhos((acao) => {
 /* #region Fundo e tipografia globais */
 .app {
     @apply min-h-screen;
+}
+/* #endregion */
+
+/* #region Link de pular: invisível até receber foco pelo teclado */
+.pular-conteudo {
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-controle focus:bg-marca focus:px-4 focus:py-2 focus:font-bold focus:text-papel;
 }
 /* #endregion */
 </style>
