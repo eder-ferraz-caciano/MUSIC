@@ -108,12 +108,12 @@ function blocoAprender(e: EntradaPlano): BlocoPlano {
     }
 }
 
-/** Acordes já ensinados: os que o aluno marcou e os dos dias da trilha até o de hoje (aprendido no bloco anterior). */
+/** Acordes já ensinados: os que o aluno marcou e os dos dias anteriores ao de hoje (o de hoje ainda não foi aprendido). */
 export function acordesEnsinados(e: EntradaPlano): Set<string> {
     const vencidos = diasVencidos(e.jornada)
     const hoje = e.trilha.find((d) => !vencidos.includes(d.dia))?.dia ?? Infinity
     const daTrilha = e.trilha
-        .filter((d) => d.dia <= hoje)
+        .filter((d) => d.dia < hoje)
         .flatMap((d) => d.passos.flatMap((p) => (p.tipo === 'acorde' ? [p.acorde] : [])))
     return new Set([...e.jornada.acordes, ...daTrilha])
 }
@@ -122,7 +122,7 @@ export function acordesEnsinados(e: EntradaPlano): Set<string> {
 export function palmMuteEnsinado(e: EntradaPlano): boolean {
     const vencidos = diasVencidos(e.jornada)
     const hoje = e.trilha.find((d) => !vencidos.includes(d.dia))?.dia ?? Infinity
-    return e.trilha.some((d) => d.dia <= hoje && d.passos.some((p) => p.ilustracao === 'palm-mute'))
+    return e.trilha.some((d) => d.dia < hoje && d.passos.some((p) => p.ilustracao === 'palm-mute'))
 }
 
 /** Sem acorde ensinado ainda: tocar é a corda solta no tempo (o "Seu primeiro som" do Dia 1). */

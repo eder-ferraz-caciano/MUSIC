@@ -41,6 +41,13 @@ describe('plano do dia', () => {
                 if (riff && lerNotacao(riff.notacao).some((g) => g.abafado))
                     expect(palmMuteEnsinado(e), `Dia ${d.dia}: abafado antes do palm mute`).toBe(true)
                 if (d.dia === 1) expect(tocar.titulo).toBe('Corda solta no tempo')
+                // Nada do próprio dia (ainda não aprendido) entra no Tocar
+                const deHoje = d.passos.flatMap((p) => (p.tipo === 'acorde' ? [p.acorde] : []))
+                const anteriores = trilha
+                    .filter((x) => x.dia < d.dia)
+                    .flatMap((x) => x.passos.flatMap((p) => (p.tipo === 'acorde' ? [p.acorde] : [])))
+                for (const a of usados)
+                    if (deHoje.includes(a)) expect(anteriores, `Dia ${d.dia}: ${a} é de hoje`).toContain(a)
             }
         },
     )

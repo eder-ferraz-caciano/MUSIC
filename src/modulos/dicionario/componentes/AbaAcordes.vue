@@ -52,7 +52,7 @@ const grupos = computed(() => {
                     <input
                         v-model="busca"
                         type="search"
-                        placeholder="Buscar acorde (ex: Cmaj7, Hendrix, C E G…)"
+                        placeholder="Buscar acorde ou notas"
                         aria-describedby="busca-dica"
                         class="busca__campo"
                     />

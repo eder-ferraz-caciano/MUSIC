@@ -61,7 +61,7 @@ export const CATEGORY_META: Record<ChordCategory, { label: string; matiz: Matiz;
     triad_open: {
         label: 'Tríades Abertas',
         matiz: 'emerald',
-        blurb: 'Cordas soltas e ressonância natural — a base de todo violão.',
+        blurb: 'Cordas soltas e ressonância natural — a base do violão e da guitarra.',
     },
     triad_barre: {
         label: 'Tríades com Pestana',
