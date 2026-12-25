@@ -70,8 +70,8 @@ const grupos = computed(() => {
             <!-- #endregion -->
 
             <FiltroCategorias
-                class="aba-conteudo__chips"
                 v-model="categoria"
+                class="aba-conteudo__chips"
                 :categorias="CATEGORY_META"
                 rotulo-todas="Todos"
                 rotulo-grupo="Categorias de acordes"
