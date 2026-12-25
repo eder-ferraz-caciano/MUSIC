@@ -2,11 +2,11 @@
 import { computed, ref } from 'vue'
 import { Search } from 'lucide-vue-next'
 import EstadoVazio from '../../../componentes/EstadoVazio.vue'
-import { chaveBusca, parseListaNotas } from '../../../compartilhado/teoria'
+import { parseListaNotas } from '../../../compartilhado/teoria'
 import { estiloMatiz } from '../../../compartilhado/tema/matizes'
 import FiltroCategorias from '../../../componentes/FiltroCategorias.vue'
 import { chordDictionary, CATEGORY_META, type ChordCategory, type DictChord } from '../dados/acordes'
-import { acordesComNotas } from '../dicionario.acordes'
+import { acordesComNotas, buscarAcordesPorTexto } from '../dicionario.acordes'
 import GradeAcordes from './GradeAcordes.vue'
 import PainelAcordeSelecionado from './PainelAcordeSelecionado.vue'
 
@@ -18,16 +18,13 @@ const busca = ref('')
 /** Notas buscadas, quando o texto é uma lista ("C E G", "c,e,g"). */
 const notasBuscadas = computed(() => parseListaNotas(busca.value))
 
-/** Acordes que passam na categoria e na busca (por notas, ou por nome/nome completo/id). */
+/** Acordes que passam na categoria e na busca (por notas, ou por cifra/nome por extenso). */
 const filtrados = computed<DictChord[]>(() => {
-    const q = chaveBusca(busca.value)
-    const base = notasBuscadas.value ? acordesComNotas(chordDictionary, notasBuscadas.value) : chordDictionary
-    return base.filter((c) => {
-        if (categoria.value !== 'todas' && c.category !== categoria.value) return false
-        if (!q || notasBuscadas.value) return true
-        // Chave normaliza # ↔ ♯, b ↔ ♭ e enarmônicos (Gb = F♯) dos dois lados
-        return [c.name, c.fullName, c.id].some((t) => chaveBusca(t).includes(q))
-    })
+    const porNotas = notasBuscadas.value
+    const base = porNotas
+        ? acordesComNotas(chordDictionary, porNotas)
+        : buscarAcordesPorTexto(chordDictionary, busca.value)
+    return base.filter((c) => categoria.value === 'todas' || c.category === categoria.value)
 })
 
 /** Agrupamento por categoria, só quando "Todos" está ativo. */

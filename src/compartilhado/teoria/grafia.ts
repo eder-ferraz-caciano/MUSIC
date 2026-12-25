@@ -24,6 +24,8 @@ const NOTA_BUSCA = /(^|\/)([a-g])(#|b)/gi
 export function chaveBusca(texto: string): string {
     return texto
         .trim()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '') // sem acentos: "lá" = "la"
         .replace(/♯/g, '#')
         .replace(/♭/g, 'b')
         .replace(NOTA_BUSCA, (_, ini: string, letra: string, ac: string) => {
@@ -31,6 +33,30 @@ export function chaveBusca(texto: string): string {
             return ini + (pc === undefined ? letra + ac : noteName(pc))
         })
         .toLowerCase()
+}
+
+// #endregion
+
+// #region Casamento de busca por nome em português
+
+/** Palavras da chave de busca, sem pontuação ("Lá Menor (pestana)" → ["la", "menor", "pestana"]). */
+const palavras = (texto: string): string[] =>
+    chaveBusca(texto)
+        .split(/[\s(),]+/)
+        .filter(Boolean)
+
+/**
+ * A consulta casa com o nome por extenso quando suas palavras começam palavras seguidas do nome:
+ * "la men" acha "Lá Menor", mas "do maior" não acha "Dó Sustenido Maior".
+ */
+export function casaNomeExtenso(consulta: string, nome: string): boolean {
+    const q = palavras(consulta)
+    const alvo = palavras(nome)
+    if (!q.length) return true
+    for (let i = 0; i + q.length <= alvo.length; i++) {
+        if (q.every((p, j) => alvo[i + j]!.startsWith(p))) return true
+    }
+    return false
 }
 
 // #endregion

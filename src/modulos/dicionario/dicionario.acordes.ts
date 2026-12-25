@@ -6,6 +6,7 @@ import {
     type NoteName,
     type PitchClass,
 } from '../../compartilhado/teoria'
+import { casaNomeExtenso, chaveBusca } from '../../compartilhado/teoria'
 import { transporNomeAcorde } from '../../compartilhado/teoria/transposicao'
 import type { DictChord, Position } from './dados/acordes'
 
@@ -74,6 +75,19 @@ export function aplicarCapo(c: DictChord, semitons: number): DictChord {
         positions: c.positions.map((p) => ({ ...p, fret: p.fret + capo })),
         barre: c.barre ? { ...c.barre, fret: c.barre.fret + capo } : undefined,
     }
+}
+
+// #endregion
+
+// #region Busca textual por cifra ou nome por extenso
+
+/** Acordes cuja cifra/id contém a busca, ou cujo nome por extenso casa palavra a palavra (sem acento). */
+export function buscarAcordesPorTexto(lista: readonly DictChord[], busca: string): DictChord[] {
+    const q = chaveBusca(busca)
+    if (!q) return [...lista]
+    return lista.filter(
+        (c) => [c.name, c.id].some((t) => chaveBusca(t).includes(q)) || casaNomeExtenso(busca, c.fullName),
+    )
 }
 
 // #endregion
