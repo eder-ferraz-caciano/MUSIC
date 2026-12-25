@@ -37,7 +37,8 @@ const ativa = defineModel<Id>({ required: true })
 }
 .abas__aba--ativa,
 .abas__aba--ativa:hover {
-    @apply bg-marca-escura text-white shadow-marca;
+    /* neutro: o laranja fica só para a ação principal da tela */
+    @apply bg-superficie-3 text-texto ring-1 ring-borda;
 }
 .abas__icone {
     @apply h-3.5 w-3.5;

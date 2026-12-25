@@ -18,4 +18,11 @@ describe('música no instrumento', () => {
         for (const a of ['Em', 'Am', 'G', 'C', 'D', 'E', 'A', 'Dm'] as const)
             expect(chordById[acordeNaGuitarra(a)]).toBeDefined()
     })
+    it('na guitarra a letra não fala de violão nem de Mi menor', () => {
+        const letra = musicaNoInstrumento(m, 'guitarra')
+            .secoes.flatMap((s) => s.linhas.flatMap((l) => l.compassos.map((c) => c.letra ?? '')))
+            .join(' ')
+        expect(letra).not.toMatch(/violão|Mi menor/)
+        expect(letra).toContain('minha guitarra')
+    })
 })

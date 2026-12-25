@@ -52,15 +52,26 @@ describe('plano do dia', () => {
         },
     )
 
-    it('aquece na troca de pior recorde, levando ao dia que a treina', () => {
-        const par = TRILHA.flatMap((d) => d.passos).find((p) => p.tipo === 'troca')!
-        const chave = (p: typeof par) => (p.tipo === 'troca' ? `${p.de}→${p.para}` : '')
-        const jornada = { ...jornadaVazia(), recordesTroca: { [chave(par)]: 12, 'X→Y': 30 } }
+    it('aquece na troca mais recente da trilha, não na de pior recorde', () => {
+        const trocas = TRILHA.flatMap((d) =>
+            d.passos.flatMap((p) => (p.tipo === 'troca' ? [{ dia: d.dia, par: `${p.de}→${p.para}` }] : [])),
+        )
+        const antiga = trocas[0]!
+        const recente = trocas.at(-1)!
+        const jornada = { ...jornadaVazia(), recordesTroca: { [antiga.par]: 8, [recente.par]: 20 } }
         const [aquecer] = planoDoDia({ ...base, jornada })
-        expect(aquecer!.titulo).toContain(chave(par))
-        expect(aquecer!.detalhe).toContain('15')
-        expect(aquecer!.rota).toMatch(/^\/trilha\/dia\/\d$/)
+        expect(aquecer!.titulo).toContain(recente.par)
+        expect(aquecer!.detalhe).toContain('23')
+        // A rota leva ao primeiro dia que treina esse par
+        expect(aquecer!.rota).toBe(`/trilha/dia/${trocas.find((t) => t.par === recente.par)!.dia}`)
         expect(trocaMaisFraca({})).toBeNull()
+    })
+
+    it('guitarra no Dia 3: riff aberto com E5 e A5 (sem abafado)', () => {
+        const trilha = trilhaDo('guitarra')
+        const jornada = { ...jornadaVazia(), diasConcluidos: [1, 2] }
+        const tocar = planoDoDia({ ...base, trilha, jornada, instrumento: 'guitarra' })[2]!
+        expect(tocar.titulo).toBe('Riff: Mi e Lá abertos')
     })
 
     it('dias pulados pelo diagnóstico: aprende o dia do ponto de partida e mede a troca pulada', () => {

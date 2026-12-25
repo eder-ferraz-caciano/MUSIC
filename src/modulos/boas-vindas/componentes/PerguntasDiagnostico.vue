@@ -19,6 +19,7 @@ const GRUPOS = [
                 type="radio"
                 :name="g.chave"
                 :value="o.valor"
+                :aria-label="o.rotulo"
                 class="diagnostico__radio"
             />
             {{ o.rotulo }}

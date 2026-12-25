@@ -18,6 +18,13 @@ export interface RiffGuitarra {
 
 export const RIFFS_GUITARRA: readonly RiffGuitarra[] = [
     {
+        id: 'mi-e-la-abertos',
+        titulo: 'Mi e Lá abertos',
+        bpm: 70,
+        dica: 'Sem abafar: quatro golpes de E5 e quatro de A5, deixando cada um soar inteiro.',
+        notacao: 'E5 - E5 - A5 - A5 -',
+    },
+    {
         id: 'pulso-em-mi',
         titulo: 'Pulso em Mi',
         bpm: 90,

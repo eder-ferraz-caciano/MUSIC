@@ -35,6 +35,18 @@ export function trocaMaisFraca(recordes: Record<string, number>): { par: string;
     return { par, recorde }
 }
 
+/** Troca medida mais recente na trilha (a do dia mais avançado): aquece no que acabou de aprender. */
+export function trocaMaisRecente(
+    recordes: Record<string, number>,
+    trilha: readonly DiaTrilha[],
+): { par: string; recorde: number } | null {
+    const pares = Object.entries(recordes)
+    if (!pares.length) return null
+    const dia = (par: string) => diaDaTroca(trilha, par) ?? 0
+    const [par, recorde] = pares.reduce((rec, atual) => (dia(atual[0]) > dia(rec[0]) ? atual : rec))
+    return { par, recorde }
+}
+
 /** Dia da trilha onde o par "de→para" é treinado (para levar o aluno direto a ele). */
 const diaDaTroca = (trilha: readonly DiaTrilha[], par: string): number | undefined =>
     trilha.find((d) => d.passos.some((p) => p.tipo === 'troca' && `${p.de}→${p.para}` === par))?.dia
@@ -46,7 +58,7 @@ const artigoNome = (e: EntradaPlano) => {
 
 /** Aquecer: troca mais fraca > revisão vencida > afinar (quem nunca afinou). */
 function blocoAquecer(e: EntradaPlano): BlocoPlano {
-    const fraca = trocaMaisFraca(e.jornada.recordesTroca)
+    const fraca = trocaMaisRecente(e.jornada.recordesTroca, e.trilha)
     const dia = fraca && diaDaTroca(e.trilha, fraca.par)
     if (fraca && dia)
         return {

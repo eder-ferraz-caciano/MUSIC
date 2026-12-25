@@ -65,7 +65,10 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
                 <MenuAjustes />
                 <div v-if="progresso.userName" class="menu-topo__usuario">
                     <span class="menu-topo__usuario-nome" :title="progresso.userName">{{ progresso.userName }}</span>
-                    <span class="menu-topo__avatar" aria-hidden="true">{{ inicialUsuario }}</span>
+                    <!-- Avatar leva à sua evolução (antes parecia botão e não fazia nada) -->
+                    <RouterLink to="/evolucao" class="menu-topo__avatar" aria-label="Sua evolução">{{
+                        inicialUsuario
+                    }}</RouterLink>
                 </div>
                 <button v-else type="button" class="menu-topo__entrar" @click="roteador.push('/boas-vindas')">
                     Entrar

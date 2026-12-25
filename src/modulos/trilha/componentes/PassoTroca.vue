@@ -177,7 +177,8 @@ onBeforeUnmount(() => {
         <p v-if="fase === 'fim' && naoValeu" class="passo-troca__dica">
             Toques rápidos demais: este resultado não vale. Toque uma vez a cada troca completa, devagar e limpo.
         </p>
-        <p v-if="fase === 'fim' && !trocaConcluivel(trocas)" class="passo-troca__dica">
+        <!-- Uma mensagem só: rodada anulada já explica por que não dá para concluir -->
+        <p v-else-if="fase === 'fim' && !trocaConcluivel(trocas)" class="passo-troca__dica">
             Faça pelo menos {{ MIN_TROCAS_PARA_CONCLUIR }} trocas para concluir este passo.
         </p>
         <MicrofoneTroca :microfone="microfone" :de="de" :para="para" parte="botao" />
