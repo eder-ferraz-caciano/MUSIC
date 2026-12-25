@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { META_SEMANAL } from '../../../compartilhado/treino/sequencia'
 import { rotuloMetaDiaria } from '../../../compartilhado/treino/meta'
 import { Flame, RotateCcw, Target } from 'lucide-vue-next'
 import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
@@ -15,7 +16,7 @@ const jornada = useJornada()
     <RouterLink to="/praticar/treino" class="resumo-topo" aria-label="Seu treino de hoje: abrir o treino">
         <span class="resumo-topo__item resumo-topo__item--sequencia">
             <Flame class="resumo-topo__icone" aria-hidden="true" />
-            {{ jornada.diasSeguidos }} {{ jornada.diasSeguidos === 1 ? 'dia seguido' : 'dias seguidos' }}
+            {{ Math.min(jornada.diasNaSemanaAtual, META_SEMANAL) }}/{{ META_SEMANAL }} dias na semana
         </span>
         <span class="resumo-topo__item">
             <Target class="resumo-topo__icone" aria-hidden="true" />

@@ -22,6 +22,21 @@ export function sequenciaDiaria(dias: readonly string[], hoje: string): number {
     return n
 }
 
+/** Meta padrão da semana flexível: dias de prática em 7 (perder um dia não zera nada). */
+export const META_SEMANAL = 3
+
+/** Dias praticados na janela dos últimos 7 dias (hoje incluído). */
+export function diasNaSemana(dias: readonly string[], hoje: string): number {
+    const set = new Set(dias)
+    let dia = hoje
+    let n = 0
+    for (let i = 0; i < 7; i++) {
+        if (set.has(dia)) n++
+        dia = diaAnterior(dia)
+    }
+    return n
+}
+
 /** Acrescenta o dia sem duplicar, mantendo os últimos 400. */
 export const marcarDia = (dias: readonly string[], hoje: string): string[] =>
     dias.includes(hoje) ? [...dias] : [...dias, hoje].sort().slice(-400)

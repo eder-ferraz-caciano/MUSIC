@@ -22,3 +22,14 @@ describe('sequência diária', () => {
     })
 })
 // #endregion
+
+// #region Semana flexível
+import { diasNaSemana } from '../../../src/compartilhado/treino/sequencia'
+describe('diasNaSemana', () => {
+    it('conta dias praticados nos últimos 7, sem zerar por um dia perdido', () => {
+        const dias = ['2026-12-17', '2026-12-18', '2026-12-20', '2026-12-22', '2026-12-24']
+        expect(diasNaSemana(dias, '2026-12-24')).toBe(4) // 17 está fora da janela (18–24)
+        expect(diasNaSemana([], '2026-12-24')).toBe(0)
+    })
+})
+// #endregion

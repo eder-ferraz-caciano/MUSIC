@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { gravarJson, lerTexto, ouvirChave } from '../armazenamento'
 import { computed, ref } from 'vue'
-import { dataLocal, marcarDia, sequenciaDiaria } from '../treino/sequencia'
+import { dataLocal, marcarDia, sequenciaDiaria, diasNaSemana } from '../treino/sequencia'
 import { useEstatisticasTreino } from '../treino/estatisticas.estado'
 import {
     avaliarConquistas,
@@ -51,6 +51,11 @@ export const useJornada = defineStore('jornada', () => {
      */
     const diasSeguidos = computed(() =>
         sequenciaDiaria([...new Set([...dados.value.dias, ...treino.dados.dias])], dataLocal(new Date())),
+    )
+
+    /** Semana flexível: dias praticados nos últimos 7 (meta: META_SEMANAL). */
+    const diasNaSemanaAtual = computed(() =>
+        diasNaSemana([...new Set([...dados.value.dias, ...treino.dados.dias])], dataLocal(new Date())),
     )
 
     const melhorTroca = computed(() => Math.max(0, ...Object.values(dados.value.recordesTroca)))
@@ -127,6 +132,7 @@ export const useJornada = defineStore('jornada', () => {
     const recentes = computed(() => conquistasRecentes(dados.value.conquistas))
 
     return {
+        diasNaSemanaAtual,
         dados,
         ultimoMotivo,
         diasSeguidos,
