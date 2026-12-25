@@ -6,6 +6,8 @@ import LogoRoda from '../../componentes/LogoRoda.vue'
 import PerguntasDiagnostico from './componentes/PerguntasDiagnostico.vue'
 import { pontoDePartida, type RespostasDiagnostico } from './diagnostico'
 import { audio } from '../../compartilhado/audio'
+import { useJornada } from '../../compartilhado/jornada/jornada.estado'
+import { usePreferencias } from '../../compartilhado/preferencias.estado'
 import { TAMANHO_MAX_NOME, normalizarNome, useProgressStore } from '../../compartilhado/progresso.estado'
 
 const roteador = useRouter()
@@ -25,6 +27,9 @@ const entrar = () => {
     if (!novo) return void roteador.push('/painel')
     const ponto = pontoDePartida(respostas.value)
     audio.definirTimbre(ponto.timbre)
+    // Dias antes do ponto de partida ficam "pulados": liberam a trilha sem fingir que foram feitos
+    useJornada().pularAte(ponto.dia)
+    usePreferencias().instrumento = respostas.value.instrumento === 'guitarra' ? 'guitarra' : 'violao'
     roteador.push(ponto.rota)
 }
 // #endregion

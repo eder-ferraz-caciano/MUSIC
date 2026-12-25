@@ -1,6 +1,8 @@
-import type { DadosJornada } from '../../compartilhado/jornada/jornada'
+import { diasVencidos, type DadosJornada } from '../../compartilhado/jornada/jornada'
 import type { DiaTrilha } from '../trilha/trilha.dados'
 import type { Musica } from '../musicas/musicas.tipos'
+import { NOME_INSTRUMENTO, type InstrumentoAluno } from '../../compartilhado/preferencias'
+import { RIFFS_GUITARRA } from '../licoes/guitarra/guitarra.riffs'
 
 // #region Plano do dia: aquecer → aprender → tocar (prática deliberada em sessão curta)
 
@@ -15,11 +17,13 @@ export interface BlocoPlano {
 }
 
 export interface EntradaPlano {
-    jornada: Pick<DadosJornada, 'diasConcluidos' | 'acordes' | 'musicas' | 'recordesTroca' | 'afinou'>
+    jornada: Pick<DadosJornada, 'diasConcluidos' | 'diasPulados' | 'acordes' | 'musicas' | 'recordesTroca' | 'afinou'>
     trilha: readonly DiaTrilha[]
     musicas: readonly Musica[]
     /** Itens do treino com revisão espaçada vencida hoje. */
     revisoesHoje: number
+    /** Guitarra troca o bloco "tocar" por um riff e ajusta os textos. */
+    instrumento?: InstrumentoAluno
 }
 
 /** Par de troca com o pior recorde (onde a prática rende mais). */
@@ -34,6 +38,11 @@ export function trocaMaisFraca(recordes: Record<string, number>): { par: string;
 const diaDaTroca = (trilha: readonly DiaTrilha[], par: string): number | undefined =>
     trilha.find((d) => d.passos.some((p) => p.tipo === 'troca' && `${p.de}→${p.para}` === par))?.dia
 
+const artigoNome = (e: EntradaPlano) => {
+    const n = NOME_INSTRUMENTO[e.instrumento ?? 'violao']
+    return `${n.artigo} ${n.nome}`
+}
+
 /** Aquecer: troca mais fraca > revisão vencida > afinar (quem nunca afinou). */
 function blocoAquecer(e: EntradaPlano): BlocoPlano {
     const fraca = trocaMaisFraca(e.jornada.recordesTroca)
@@ -46,6 +55,20 @@ function blocoAquecer(e: EntradaPlano): BlocoPlano {
             minutos: 3,
             rota: `/trilha/dia/${dia}`,
         }
+    // Quem pulou dias pelo diagnóstico mede a troca do último dia pulado, em vez de "afinar"
+    const trocaPulada = [...e.trilha]
+        .reverse()
+        .filter((d) => e.jornada.diasPulados.includes(d.dia))
+        .flatMap((d) => d.passos.map((p) => ({ dia: d.dia, p })))
+        .find((x) => x.p.tipo === 'troca')
+    if (!fraca && trocaPulada && trocaPulada.p.tipo === 'troca')
+        return {
+            tipo: 'aquecer',
+            titulo: `Troca ${trocaPulada.p.de}→${trocaPulada.p.para}`,
+            detalhe: 'Você pulou este dia: meça em 1 minuto o seu ponto de partida.',
+            minutos: 3,
+            rota: `/trilha/dia/${trocaPulada.dia}`,
+        }
     if (e.revisoesHoje > 0)
         return {
             tipo: 'aquecer',
@@ -56,8 +79,8 @@ function blocoAquecer(e: EntradaPlano): BlocoPlano {
         }
     return {
         tipo: 'aquecer',
-        titulo: e.jornada.afinou ? 'Afinar antes de tocar' : 'Afinar o violão',
-        detalhe: 'Violão desafinado engana o ouvido e o microfone.',
+        titulo: e.jornada.afinou ? 'Afinar antes de tocar' : `Afinar ${artigoNome(e)}`,
+        detalhe: `Com ${artigoNome(e)} fora do tom, o ouvido e o microfone se enganam.`,
         minutos: 2,
         rota: '/praticar/afinador',
     }
@@ -65,7 +88,8 @@ function blocoAquecer(e: EntradaPlano): BlocoPlano {
 
 /** Aprender: próximo dia da trilha; trilha completa → lições de acordes. */
 function blocoAprender(e: EntradaPlano): BlocoPlano {
-    const proximo = e.trilha.find((d) => !e.jornada.diasConcluidos.includes(d.dia))
+    const vencidos = diasVencidos(e.jornada)
+    const proximo = e.trilha.find((d) => !vencidos.includes(d.dia))
     if (proximo)
         return {
             tipo: 'aprender',
@@ -80,6 +104,18 @@ function blocoAprender(e: EntradaPlano): BlocoPlano {
         detalhe: 'Trilha concluída: siga para as formas com pestana.',
         minutos: 8,
         rota: '/licoes/acordes',
+    }
+}
+
+/** Tocar (guitarra): um riff autoral por vez, girando conforme o avanço na trilha. */
+function blocoRiff(e: EntradaPlano): BlocoPlano {
+    const r = RIFFS_GUITARRA[diasVencidos(e.jornada).length % RIFFS_GUITARRA.length]!
+    return {
+        tipo: 'tocar',
+        titulo: `Riff: ${r.titulo}`,
+        detalhe: `${r.dica} ${r.bpm} bpm.`,
+        minutos: 5,
+        rota: '/licoes/guitarra#riffs',
     }
 }
 
@@ -102,7 +138,11 @@ function blocoTocar(e: EntradaPlano): BlocoPlano {
 }
 
 /** Os três blocos da sessão de hoje. */
-export const planoDoDia = (e: EntradaPlano): BlocoPlano[] => [blocoAquecer(e), blocoAprender(e), blocoTocar(e)]
+export const planoDoDia = (e: EntradaPlano): BlocoPlano[] => [
+    blocoAquecer(e),
+    blocoAprender(e),
+    e.instrumento === 'guitarra' ? blocoRiff(e) : blocoTocar(e),
+]
 
 /** Duração total sugerida (minutos). */
 export const minutosDoPlano = (plano: readonly BlocoPlano[]): number => plano.reduce((t, b) => t + b.minutos, 0)

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowUpRight } from 'lucide-vue-next'
 import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { useEstatisticasTreino } from '../../../compartilhado/treino/estatisticas.estado'
 import { TRILHA } from '../../trilha/trilha.dados'
 import { MUSICAS } from '../../musicas/musicas.dados'
@@ -12,6 +13,7 @@ import { minutosDoPlano, planoDoDia, type TipoBloco } from '../painel.plano'
 const roteador = useRouter()
 const jornada = useJornada()
 const estatisticas = useEstatisticasTreino()
+const preferencias = usePreferencias()
 
 const plano = computed(() =>
     planoDoDia({
@@ -19,6 +21,7 @@ const plano = computed(() =>
         trilha: TRILHA,
         musicas: MUSICAS,
         revisoesHoje: estatisticas.revisaoHoje.length,
+        instrumento: preferencias.instrumento,
     }),
 )
 const minutos = computed(() => minutosDoPlano(plano.value))

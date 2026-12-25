@@ -1,3 +1,4 @@
+import { armazemSeguro } from '../../../compartilhado/armazenamento'
 // #region Ritmo: desvio dos toques em relação ao clique, com latência calibrada
 
 /** Toques para calibrar a latência (toque junto com o clique). */
@@ -54,10 +55,10 @@ export const precisao = (avaliacoes: readonly Avaliacao[]): number =>
 
 // #region Latência guardada no aparelho (cada fone/caixa tem a sua)
 const CHAVE = 'roda:latencia-ms'
-export const lerLatencia = (armazem: Pick<Storage, 'getItem'> = localStorage): number | null => {
+export const lerLatencia = (armazem: Pick<Storage, 'getItem'> = armazemSeguro): number | null => {
     const v = Number(armazem.getItem(CHAVE))
     return armazem.getItem(CHAVE) !== null && Number.isFinite(v) ? v : null
 }
-export const salvarLatencia = (ms: number, armazem: Pick<Storage, 'setItem'> = localStorage) =>
+export const salvarLatencia = (ms: number, armazem: Pick<Storage, 'setItem'> = armazemSeguro) =>
     armazem.setItem(CHAVE, String(ms))
 // #endregion

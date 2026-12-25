@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
@@ -15,7 +16,7 @@ import PainelShape from './componentes/PainelShape.vue'
 
 // #region Estado
 
-audio.definirTimbre('steel')
+audio.definirTimbre(usePreferencias().timbreDasLicoes)
 
 const roteador = useRouter()
 const progresso = useProgressStore()

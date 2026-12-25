@@ -1,3 +1,4 @@
+import { armazemSeguro } from '../../compartilhado/armazenamento'
 import { ref, watch } from 'vue'
 import { chordById } from './dados/acordes'
 
@@ -48,7 +49,7 @@ export function moverItem<T>(lista: readonly T[], i: number, passo: number): T[]
 
 /** Lista editável da progressão do usuário, salva a cada mudança. */
 export function criarMinhaProgressao(
-    armazenamento: Pick<Storage, 'getItem' | 'setItem'> = localStorage,
+    armazenamento: Pick<Storage, 'getItem' | 'setItem'> = armazemSeguro,
     agora: () => number = () => Date.now(),
 ) {
     const itens = ref<ItemProgressao[]>(lerMinhaProgressao(armazenamento.getItem(CHAVE_MINHA_PROGRESSAO)))

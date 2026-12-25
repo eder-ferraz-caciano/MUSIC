@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
+    diaAtual as _diaAtual,
+    diaLiberado as _diaLiberado,
+    diasAntesDe,
+    diasVencidos,
+    lerJornada as _ler,
+} from '../../../src/compartilhado/jornada/jornada'
+import {
     avaliarConquistas,
     conquistasRecentes,
     diaAtual,
@@ -76,6 +83,25 @@ describe('jornada', () => {
         expect(fraseSabe(5, 1)).toBe('Você já sabe 5 acordes e 1 música')
         expect(trocasPorMinuto(10, 30)).toBe(20)
         expect(trocasPorMinuto(3, 0)).toBe(0)
+    })
+})
+// #endregion
+
+// #region Dias pulados pelo diagnóstico
+
+describe('dias pulados pelo diagnóstico', () => {
+    it('diasAntesDe lista 1..dia-1, limitado à trilha', () => {
+        expect(diasAntesDe(1)).toEqual([])
+        expect(diasAntesDe(4)).toEqual([1, 2, 3])
+        expect(diasAntesDe(99)).toEqual([1, 2, 3, 4, 5, 6, 7])
+    })
+    it('pulados liberam o dia seguinte e movem o dia atual', () => {
+        const v = diasVencidos({ diasConcluidos: [], diasPulados: [1, 2, 3] })
+        expect(_diaLiberado(4, v)).toBe(true)
+        expect(_diaAtual(v)).toBe(4)
+    })
+    it('lê e filtra diasPulados salvos', () => {
+        expect(_ler('{"diasPulados":[1,2,99,"x"]}').diasPulados).toEqual([1, 2])
     })
 })
 // #endregion

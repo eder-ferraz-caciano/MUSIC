@@ -25,7 +25,7 @@ const jornada = useJornada()
 const numero = computed(() => (/^\d+$/.test(props.dia) ? Number(props.dia) : NaN))
 const info = computed(() => diaDaTrilha(numero.value))
 const passo = computed(() => info.value?.passos[atual.value])
-const liberado = computed(() => diaLiberado(numero.value, jornada.dados.diasConcluidos))
+const liberado = computed(() => diaLiberado(numero.value, jornada.vencidos))
 
 const atual = ref(0)
 // XP do dia vem dos passos salvos (vale ao reabrir a página)

@@ -12,10 +12,12 @@ import NavegacaoPratica from '../componentes/NavegacaoPratica.vue'
 import BarraCroma from './componentes/BarraCroma.vue'
 import { chordById } from '../../dicionario/dados/acordes'
 import { formulaDaCifra, mod12 } from '../../../compartilhado/teoria'
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { useReconhecimentoAcorde, type Verificacao } from './useReconhecimentoAcorde'
 
 // #region Acorde-alvo (sorteado ou escolhido)
 const OPCOES = ['Em', 'Am', 'G', 'C', 'D', 'E', 'A', 'Dm'] as const
+const instrumento = usePreferencias()
 type Opcao = (typeof OPCOES)[number]
 const sortear = (atual?: Opcao): Opcao => {
     const resto = OPCOES.filter((o) => o !== atual)
@@ -79,7 +81,10 @@ const erro = computed(() => (estado.value in ERROS ? ERROS[estado.value as keyof
         <p class="reconhecer-aviso">
             <span class="reconhecer-aviso__selo">Beta</span>
             <span class="reconhecer-aviso__texto"
-                >Funciona melhor em ambiente silencioso e com o violão afinado —
+                >Funciona melhor em ambiente silencioso e com {{ instrumento.textoInstrumento.comArtigo }} afinad{{
+                    instrumento.instrumento === 'guitarra' ? 'a' : 'o'
+                }}
+                —
                 <RouterLink to="/praticar/afinador" class="reconhecer-aviso__link">abrir o afinador</RouterLink>.</span
             >
         </p>

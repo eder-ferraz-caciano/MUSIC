@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import FechamentoLicao from '../componentes/FechamentoLicao.vue'
 import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -16,7 +17,7 @@ import SeletorShape from './componentes/SeletorShape.vue'
 import PainelBraco from './componentes/PainelBraco.vue'
 
 // #region Configuração de áudio e dependências
-audio.definirTimbre('steel')
+audio.definirTimbre(usePreferencias().timbreDasLicoes)
 
 const router = useRouter()
 const progresso = useProgressStore()

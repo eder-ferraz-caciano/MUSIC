@@ -9,6 +9,8 @@ import CartaoAtalho from './componentes/CartaoAtalho.vue'
 import ResumoTreinoTopo from './componentes/ResumoTreinoTopo.vue'
 import CartaoSeuTreino from './componentes/CartaoSeuTreino.vue'
 import CartaoJornada from './componentes/CartaoJornada.vue'
+import CartaoGuitarra from './componentes/CartaoGuitarra.vue'
+import { usePreferencias } from '../../compartilhado/preferencias.estado'
 import PlanoDoDia from './componentes/PlanoDoDia.vue'
 import CartaoModulo, { type Situacao } from './componentes/CartaoModulo.vue'
 import { LICOES, useProgressStore, type IdLicao } from '../../compartilhado/progresso.estado'
@@ -89,6 +91,7 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
             <RouterLink to="/evolucao" class="painel__evolucao">Ver sua evolução →</RouterLink>
         </div>
         <PlanoDoDia />
+        <CartaoGuitarra v-if="usePreferencias().instrumento === 'guitarra'" />
         <CartaoJornada />
 
         <section class="progresso" aria-label="Progresso das lições">

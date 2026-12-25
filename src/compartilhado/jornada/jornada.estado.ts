@@ -8,6 +8,8 @@ import {
     chaveTroca,
     conquistasRecentes,
     diaAtual,
+    diasAntesDe,
+    diasVencidos,
     fraseSabe,
     lerJornada,
     mesclarJornada,
@@ -126,8 +128,18 @@ export const useJornada = defineStore('jornada', () => {
         return atualizar()
     }
 
+    /** Aplica o ponto de partida do diagnóstico: os dias antes dele ficam "pulados" (sem XP). */
+    function pularAte(dia: number): void {
+        const pulados = diasAntesDe(dia).filter((d) => !dados.value.diasConcluidos.includes(d))
+        dados.value.diasPulados = [...new Set([...dados.value.diasPulados, ...pulados])].sort((a, b) => a - b)
+        salvar()
+    }
+
+    /** Concluídos + pulados: o que já não bloqueia a trilha. */
+    const vencidos = computed(() => diasVencidos(dados.value))
+
     const nivel = computed(() => progressoNivel(dados.value.xp))
-    const proximoDia = computed(() => diaAtual(dados.value.diasConcluidos))
+    const proximoDia = computed(() => diaAtual(vencidos.value))
     const frase = computed(() => fraseSabe(dados.value.acordes.length, dados.value.musicas.length))
     const recentes = computed(() => conquistasRecentes(dados.value.conquistas))
 
@@ -149,6 +161,8 @@ export const useJornada = defineStore('jornada', () => {
         registrarTroca,
         concluirPasso,
         concluirDia,
+        pularAte,
+        vencidos,
     }
 })
 

@@ -39,6 +39,16 @@ describe('store da jornada', () => {
         expect(j.dados.conquistas['dia-1']).toBeTruthy()
     })
 
+    it('pularAte marca os dias anteriores como pulados, sem XP, e o próximo dia é o ponto de partida', () => {
+        const j = useJornada()
+        j.pularAte(4)
+        expect(j.dados.diasPulados).toEqual([1, 2, 3])
+        expect(j.dados.diasConcluidos).toEqual([])
+        expect(j.dados.xp).toBe(0)
+        expect(j.proximoDia).toBe(4)
+        expect(JSON.parse(memoria.get(CHAVE_JORNADA)!).diasPulados).toEqual([1, 2, 3])
+    })
+
     it('guarda recorde de troca por par', () => {
         const j = useJornada()
         expect(j.registrarTroca('G', 'C', 12)).toBe(true)

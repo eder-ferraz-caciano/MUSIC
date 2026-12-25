@@ -34,8 +34,8 @@ export function pontoDePartida(r: RespostasDiagnostico): PontoDePartida {
     return {
         timbre,
         dia: 6,
-        rota: '/praticar/metronomo',
-        explicacao: 'Primeiro calibramos seu ritmo; depois as trocas no tempo e as músicas.',
+        rota: '/trilha/dia/6',
+        explicacao: 'Você já toca: medimos seu ritmo com o microfone e seguimos para as trocas no tempo e as músicas.',
     }
 }
 

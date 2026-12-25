@@ -12,15 +12,17 @@ import ConquistasJornada from './ConquistasJornada.vue'
 const jornada = useJornada()
 
 // Dias nunca trancam: os seguintes só são "recomendados depois"
-type SituacaoDia = 'concluido' | 'hoje' | 'liberado' | 'depois'
+type SituacaoDia = 'concluido' | 'pulado' | 'hoje' | 'liberado' | 'depois'
 const situacao = (dia: number): SituacaoDia => {
     const feitos = jornada.dados.diasConcluidos
     if (feitos.includes(dia)) return 'concluido'
+    if (jornada.dados.diasPulados.includes(dia)) return 'pulado'
     if (dia === jornada.proximoDia) return 'hoje'
-    return diaLiberado(dia, feitos) ? 'liberado' : 'depois'
+    return diaLiberado(dia, jornada.vencidos) ? 'liberado' : 'depois'
 }
 const ROTULO: Record<SituacaoDia, string> = {
     concluido: 'concluído',
+    pulado: 'pulado pelo diagnóstico (pode revisar)',
     hoje: 'próximo',
     liberado: 'liberado',
     depois: 'recomendado depois do dia anterior',
@@ -49,7 +51,11 @@ const percentualXp = computed(() => Math.round((jornada.nivel.atual / jornada.ni
                     :aria-label="`Dia ${d.dia}: ${d.titulo} (${ROTULO[situacao(d.dia)]})`"
                     :title="d.titulo"
                 >
-                    <Check v-if="situacao(d.dia) === 'concluido'" class="jornada__icone" aria-hidden="true" />
+                    <Check
+                        v-if="situacao(d.dia) === 'concluido' || situacao(d.dia) === 'pulado'"
+                        class="jornada__icone"
+                        aria-hidden="true"
+                    />
                     <span v-else>{{ d.dia }}</span>
                 </RouterLink>
             </li>
@@ -105,6 +111,9 @@ const percentualXp = computed(() => Math.round((jornada.nivel.atual / jornada.ni
 }
 .jornada__dia--concluido {
     @apply border-sucesso/50 bg-sucesso/15 text-sucesso;
+}
+.jornada__dia--pulado {
+    @apply border-dashed border-tinta/30 text-tinta/50;
 }
 .jornada__dia--hoje {
     @apply border-marca bg-marca/25 text-texto;

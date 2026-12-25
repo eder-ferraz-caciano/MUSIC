@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { LoaderCircle, Settings } from 'lucide-vue-next'
+import { Guitar, LoaderCircle, Settings } from 'lucide-vue-next'
+import IconeGuitarra from './IconeGuitarra.vue'
 import { audio, TIMBRES, META_TIMBRE } from '../compartilhado/audio'
 import type { Timbre } from '../compartilhado/audio'
 import OpcoesPreferencias from './OpcoesPreferencias.vue'
@@ -9,6 +10,14 @@ import OpcoesPreferencias from './OpcoesPreferencias.vue'
 const aberto = ref(false)
 const raiz = ref<HTMLElement | null>(null)
 const botao = ref<HTMLButtonElement | null>(null)
+
+// Ícone desenhado por timbre (violão acústico ou guitarra elétrica), no lugar de emoji
+const ICONE: Record<Timbre, typeof Guitar | typeof IconeGuitarra> = {
+    nylon: Guitar,
+    steel: Guitar,
+    electric: IconeGuitarra,
+    dist: IconeGuitarra,
+}
 
 // Aplica o timbre escolhido (mantém aberto para ajustar o resto)
 const escolher = (timbre: Timbre) => audio.definirTimbre(timbre)
@@ -52,9 +61,7 @@ onBeforeUnmount(() => {
             @click="aberto = !aberto"
         >
             <LoaderCircle v-if="audio.carregando.value" class="menu-ajustes__spinner" aria-hidden="true" />
-            <span v-else class="menu-ajustes__icone" aria-hidden="true">{{
-                META_TIMBRE[audio.timbreAtual.value].icon
-            }}</span>
+            <component :is="ICONE[audio.timbreAtual.value]" v-else class="menu-ajustes__icone" aria-hidden="true" />
             <Settings class="menu-ajustes__engrenagem" aria-hidden="true" />
         </button>
 
@@ -69,7 +76,7 @@ onBeforeUnmount(() => {
                 :aria-pressed="audio.timbreAtual.value === chave"
                 @click="escolher(chave)"
             >
-                <span class="menu-ajustes__icone" aria-hidden="true">{{ META_TIMBRE[chave].icon }}</span>
+                <component :is="ICONE[chave]" class="menu-ajustes__icone" aria-hidden="true" />
                 {{ META_TIMBRE[chave].label }}
             </button>
             <OpcoesPreferencias />
@@ -99,7 +106,7 @@ onBeforeUnmount(() => {
     @apply border-marca/60 bg-marca/15 text-marca-clara;
 }
 .menu-ajustes__icone {
-    @apply text-sm;
+    @apply size-4 shrink-0;
 }
 .menu-ajustes__spinner {
     @apply h-3.5 w-3.5 animate-spin text-marca-clara;

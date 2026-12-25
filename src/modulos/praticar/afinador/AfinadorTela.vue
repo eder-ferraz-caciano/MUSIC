@@ -13,10 +13,12 @@ import CordasReferencia from './componentes/CordasReferencia.vue'
 import { useAfinador } from './useAfinador'
 import { afinacaoConcluida, cordaMaisProxima, sentidoAfinacao } from '../../../compartilhado/afinacao-mic'
 import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import type { StringNumber } from '../../../compartilhado/teoria'
 
 // #region Estado e textos derivados
 const { estado, leitura, iniciar, parar } = useAfinador()
+const instrumento = usePreferencias()
 
 const ROTULO = { afinado: 'Afinado', aperte: 'Aperte', afrouxe: 'Afrouxe' } as const
 const sentido = computed(() => (leitura.value ? sentidoAfinacao(leitura.value.cents) : null))
@@ -65,7 +67,10 @@ watch([afinadas, ouvidas], () => {
             <p class="afinador__sentido">Afine de ouvido: toque uma corda para ouvir a nota certa</p>
             <AvisoSom />
             <CordasReferencia :destaque="null" @ouviu="ouvidas.add($event)" />
-            <p v-if="concluiu" class="afinador__detalhe" role="status">Violão afinado — conquista registrada!</p>
+            <p v-if="concluiu" class="afinador__detalhe" role="status">
+                {{ instrumento.textoInstrumento.Nome }} afinad{{ instrumento.instrumento === 'guitarra' ? 'a' : 'o' }} —
+                conquista registrada!
+            </p>
         </Cartao>
         <!-- #endregion -->
 
@@ -92,7 +97,12 @@ watch([afinadas, ouvidas], () => {
                 </p>
                 <AvisoSom />
                 <CordasReferencia :destaque="corda" @ouviu="ouvidas.add($event)" />
-                <p v-if="concluiu" class="afinador__detalhe" role="status">Violão afinado — conquista registrada!</p>
+                <p v-if="concluiu" class="afinador__detalhe" role="status">
+                    {{ instrumento.textoInstrumento.Nome }} afinad{{
+                        instrumento.instrumento === 'guitarra' ? 'a' : 'o'
+                    }}
+                    — conquista registrada!
+                </p>
                 <Botao v-if="estado === 'ouvindo'" variante="secundario" @click="parar"><Square />Parar</Botao>
                 <Botao v-else variante="primario" :disabled="estado === 'pedindo'" @click="iniciar"
                     ><Mic />Ativar microfone</Botao

@@ -6,6 +6,7 @@ import Cartao from '../../../componentes/Cartao.vue'
 import Pagina from '../../../componentes/Pagina.vue'
 import { audio } from '../../../compartilhado/audio'
 import { useProgressStore } from '../../../compartilhado/progresso.estado'
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import FechamentoLicao from '../componentes/FechamentoLicao.vue'
 import CartaoBracoCompleto from './componentes/CartaoBracoCompleto.vue'
 import CartaoEscalaNatural from './componentes/CartaoEscalaNatural.vue'
@@ -13,10 +14,10 @@ import NotasCromaticas from './componentes/NotasCromaticas.vue'
 
 // #region Estado e ações
 
-audio.definirTimbre('steel')
-
 const roteador = useRouter()
 const progresso = useProgressStore()
+const instrumento = usePreferencias()
+audio.definirTimbre(instrumento.timbreDasLicoes)
 
 /** Marca a lição como concluída e volta ao painel. */
 const concluirLicao = () => {
@@ -30,12 +31,16 @@ const concluirLicao = () => {
 <template>
     <Pagina largura="ampla">
         <!-- #region Cabeçalho -->
-        <CabecalhoPagina sobretitulo="Módulo 1 · Fundamentos" titulo="Introdução ao violão e às notas musicais">
+        <CabecalhoPagina
+            sobretitulo="Módulo 1 · Fundamentos"
+            :titulo="`Introdução ${instrumento.instrumento === 'guitarra' ? 'à guitarra' : 'ao violão'} e às notas musicais`"
+        >
             <template #descricao>
                 Bem-vindo ao início da sua jornada<template v-if="progresso.userName"
                     >, <strong>{{ progresso.userName }}</strong></template
-                >! O braço do violão é basicamente uma tabela matemática de frequências: existem
-                <strong>12 notas musicais no total</strong> na música ocidental.
+                >! O braço {{ instrumento.instrumento === 'guitarra' ? 'da guitarra' : 'do violão' }} é basicamente uma
+                tabela matemática de frequências: existem <strong>12 notas musicais no total</strong> na música
+                ocidental.
             </template>
         </CabecalhoPagina>
         <NavegacaoLicoes />
@@ -46,8 +51,9 @@ const concluirLicao = () => {
             <NotasCromaticas />
             <p class="observacao-notas">
                 Repare que entre Mi (E) e Fá (F), e entre Si (B) e Dó (C), <strong>não há nota intermediária</strong>: a
-                distância é de meio-tom (uma casa). No violão, avançar UMA casa significa pular para a PRÓXIMA nota
-                desta lista.
+                distância é de meio-tom (uma casa).
+                {{ instrumento.instrumento === 'guitarra' ? 'Na guitarra' : 'No violão' }}, avançar UMA casa significa
+                pular para a PRÓXIMA nota desta lista.
             </p>
         </Cartao>
         <!-- #endregion -->

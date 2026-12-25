@@ -34,9 +34,22 @@ describe('preferências', () => {
     })
 
     it('tolera JSON inválido e campos ruins', () => {
-        expect(lerPreferencias('{oops')).toEqual({ canhoto: false, notacao: 'letras' })
-        expect(lerPreferencias('{"canhoto":"sim","notacao":"x"}')).toEqual({ canhoto: false, notacao: 'letras' })
-        expect(lerPreferencias('{"canhoto":true,"notacao":"solfejo"}')).toEqual({ canhoto: true, notacao: 'solfejo' })
+        expect(lerPreferencias('{oops')).toEqual({ canhoto: false, notacao: 'letras', instrumento: 'violao' })
+        expect(lerPreferencias('{"canhoto":"sim","notacao":"x"}')).toEqual({
+            canhoto: false,
+            notacao: 'letras',
+            instrumento: 'violao',
+        })
+        expect(lerPreferencias('{"canhoto":true,"notacao":"solfejo"}')).toEqual({
+            canhoto: true,
+            notacao: 'solfejo',
+            instrumento: 'violao',
+        })
+    })
+
+    it('lê o instrumento guitarra', () => {
+        expect(lerPreferencias('{"instrumento":"guitarra"}').instrumento).toBe('guitarra')
+        expect(lerPreferencias('{"instrumento":"banjo"}').instrumento).toBe('violao')
     })
 
     it('salva alterações', async () => {
@@ -44,7 +57,11 @@ describe('preferências', () => {
         p.canhoto = true
         p.notacao = 'solfejo'
         await nextTick()
-        expect(JSON.parse(memoria.get(CHAVE_PREFERENCIAS)!)).toEqual({ canhoto: true, notacao: 'solfejo' })
+        expect(JSON.parse(memoria.get(CHAVE_PREFERENCIAS)!)).toEqual({
+            canhoto: true,
+            notacao: 'solfejo',
+            instrumento: 'violao',
+        })
         expect(p.rotulo('E')).toBe('Mi')
     })
 })

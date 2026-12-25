@@ -33,6 +33,12 @@ export function gravarTexto(chave: string, valor: string): boolean {
 /** Grava um valor como JSON; devolve se conseguiu. */
 export const gravarJson = (chave: string, valor: unknown): boolean => gravarTexto(chave, JSON.stringify(valor))
 
+/** Armazém com a forma do Storage que nunca lança: padrão seguro para parâmetros injetáveis. */
+export const armazemSeguro: Pick<Storage, 'getItem' | 'setItem'> = {
+    getItem: lerTexto,
+    setItem: (chave, valor) => void gravarTexto(chave, valor),
+}
+
 // #endregion
 
 // #region Sincronia entre abas (evento storage)

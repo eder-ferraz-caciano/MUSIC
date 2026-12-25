@@ -11,6 +11,8 @@ export interface DadosJornada {
     xp: number
     /** Dias da trilha concluídos (1–7). */
     diasConcluidos: number[]
+    /** Dias pulados pelo diagnóstico inicial: liberam os seguintes, mas não dão XP nem contam como feitos. */
+    diasPulados: number[]
     /** Passos concluídos ("d2-1"): cada um dá XP só uma vez. */
     passosConcluidos: string[]
     /** Ids de acordes (chordById) aprendidos. */
@@ -30,6 +32,7 @@ export const jornadaVazia = (): DadosJornada => ({
     versao: VERSAO_JORNADA,
     xp: 0,
     diasConcluidos: [],
+    diasPulados: [],
     passosConcluidos: [],
     acordes: [],
     musicas: [],
@@ -60,6 +63,8 @@ export function lerJornada(bruto: string | null): DadosJornada {
         d.xp = num(o.xp)
         if (Array.isArray(o.diasConcluidos))
             d.diasConcluidos = [...new Set(o.diasConcluidos.map(num))].filter((n) => n >= 1 && n <= TOTAL_DIAS_TRILHA)
+        if (Array.isArray(o.diasPulados))
+            d.diasPulados = [...new Set(o.diasPulados.map(num))].filter((n) => n >= 1 && n <= TOTAL_DIAS_TRILHA)
         d.passosConcluidos = textos(o.passosConcluidos)
         d.acordes = textos(o.acordes)
         d.musicas = textos(o.musicas)
@@ -97,6 +102,7 @@ export function mesclarJornada(salvo: DadosJornada, local: DadosJornada, xpBase?
         versao: VERSAO_JORNADA,
         xp,
         diasConcluidos: unir(salvo.diasConcluidos, local.diasConcluidos).sort((a, b) => a - b),
+        diasPulados: unir(salvo.diasPulados, local.diasPulados).sort((a, b) => a - b),
         passosConcluidos: unir(salvo.passosConcluidos, local.passosConcluidos),
         acordes: unir(salvo.acordes, local.acordes),
         musicas: unir(salvo.musicas, local.musicas),
@@ -200,6 +206,15 @@ export const conquistasRecentes = (salvas: Record<string, string>, limite = 3): 
 
 /** Chave do recorde de troca de um par ("G→C"). */
 export const chaveTroca = (de: string, para: string): string => `${de}→${para}`
+
+/** Dias que já não bloqueiam a trilha: concluídos ou pulados pelo diagnóstico. */
+export const diasVencidos = (d: Pick<DadosJornada, 'diasConcluidos' | 'diasPulados'>): number[] => [
+    ...new Set([...d.diasConcluidos, ...d.diasPulados]),
+]
+
+/** Dias anteriores ao ponto de partida (1..dia-1), para marcar como pulados. */
+export const diasAntesDe = (dia: number): number[] =>
+    Array.from({ length: Math.max(0, Math.min(dia, TOTAL_DIAS_TRILHA + 1) - 1) }, (_, i) => i + 1)
 
 /** Dia liberado: o 1º, um já concluído (revisão) ou o seguinte a um concluído. */
 export const diaLiberado = (dia: number, concluidos: readonly number[]): boolean =>

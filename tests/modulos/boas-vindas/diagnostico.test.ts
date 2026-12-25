@@ -14,9 +14,7 @@ describe('pontoDePartida', () => {
         expect(TRILHA.find((d) => d.dia === p.dia)?.titulo).toContain('batida')
     })
     it('quem já toca vai calibrar o ritmo', () => {
-        expect(pontoDePartida({ instrumento: 'violao-aco', experiencia: 'toco-musicas' }).rota).toBe(
-            '/praticar/metronomo',
-        )
+        expect(pontoDePartida({ instrumento: 'violao-aco', experiencia: 'toco-musicas' }).rota).toBe('/trilha/dia/6')
     })
 })
 // #endregion

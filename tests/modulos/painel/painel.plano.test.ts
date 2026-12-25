@@ -27,6 +27,21 @@ describe('plano do dia', () => {
         expect(trocaMaisFraca({})).toBeNull()
     })
 
+    it('dias pulados pelo diagnóstico: aprende o dia do ponto de partida e mede a troca pulada', () => {
+        const jornada = { ...jornadaVazia(), diasPulados: [1, 2, 3] }
+        const [aquecer, aprender] = planoDoDia({ ...base, jornada })
+        expect(aprender!.rota).toBe('/trilha/dia/4')
+        expect(aquecer!.rota).toMatch(/^\/trilha\/dia\/[1-3]$/)
+        expect(aquecer!.detalhe).toContain('pulou')
+    })
+
+    it('guitarra: afina "a guitarra" e toca um riff', () => {
+        const [aquecer, , tocar] = planoDoDia({ ...base, jornada: jornadaVazia(), instrumento: 'guitarra' })
+        expect(aquecer!.titulo).toBe('Afinar a guitarra')
+        expect(tocar!.titulo).toMatch(/^Riff: /)
+        expect(tocar!.rota).toBe('/licoes/guitarra#riffs')
+    })
+
     it('com revisões vencidas e sem trocas, aquece no treino', () => {
         expect(planoDoDia({ ...base, revisoesHoje: 3, jornada: jornadaVazia() })[0]!.rota).toBe('/praticar/treino')
     })

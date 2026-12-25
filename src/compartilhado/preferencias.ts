@@ -3,13 +3,23 @@
 /** Notação dos nomes de nota: cifra (C) ou solfejo (Dó). */
 export type Notacao = 'letras' | 'solfejo'
 
+/** Instrumento do aluno: muda textos, plano e repertório. */
+export type InstrumentoAluno = 'violao' | 'guitarra'
+
 /** Preferências do usuário guardadas no navegador. */
 export interface Preferencias {
     canhoto: boolean
     notacao: Notacao
+    instrumento: InstrumentoAluno
 }
 
-export const PREFERENCIAS_PADRAO: Preferencias = { canhoto: false, notacao: 'letras' }
+export const PREFERENCIAS_PADRAO: Preferencias = { canhoto: false, notacao: 'letras', instrumento: 'violao' }
+
+/** Nome do instrumento para textos ("Afinar o violão" / "Afinar a guitarra"). */
+export const NOME_INSTRUMENTO: Record<InstrumentoAluno, { artigo: string; nome: string }> = {
+    violao: { artigo: 'o', nome: 'violão' },
+    guitarra: { artigo: 'a', nome: 'guitarra' },
+}
 
 export const CHAVE_PREFERENCIAS = 'music-site-preferencias'
 
@@ -35,6 +45,7 @@ export function lerPreferencias(bruto: string | null): Preferencias {
         const r = o as Record<string, unknown>
         if (typeof r.canhoto === 'boolean') p.canhoto = r.canhoto
         if (r.notacao === 'letras' || r.notacao === 'solfejo') p.notacao = r.notacao
+        if (r.instrumento === 'violao' || r.instrumento === 'guitarra') p.instrumento = r.instrumento
     } catch {
         /* mantém o padrão */
     }

@@ -6,6 +6,7 @@ import Cartao from '../../../componentes/Cartao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
 import NavegacaoLicoes from '../componentes/NavegacaoLicoes.vue'
 import TreinoBend from './componentes/TreinoBend.vue'
+import RiffsGuitarra from './componentes/RiffsGuitarra.vue'
 import { audio } from '../../../compartilhado/audio'
 import { chordById, type DictChord } from '../../dicionario/dados/acordes'
 
@@ -39,8 +40,9 @@ const tocar = (c: DictChord) =>
                 <DiagramaAcorde v-for="c in POWER" :key="c.id" :chord="c" @click="tocar(c)" />
             </div>
             <p class="guitarra__texto">
-                A mesma forma anda pelo braço: o dedo 1 na corda 6 (ou 5) dá o nome do acorde. Abafe as outras cordas
-                encostando de leve os dedos da mão esquerda.
+                E5, A5 e D5 usam a corda solta como fundamental. G5 e C5 são a forma móvel: o dedo 1 na corda 6 (ou 5)
+                dá o nome do acorde, e a forma anda pelo braço. Abafe as outras cordas encostando de leve os dedos da
+                mão esquerda.
             </p>
         </Cartao>
         <!-- #endregion -->
@@ -56,9 +58,19 @@ const tocar = (c: DictChord) =>
         </Cartao>
         <!-- #endregion -->
 
-        <!-- #region 3. Bends medidos pelo microfone -->
+        <!-- #region 3. Riffs -->
         <Cartao
-            titulo="3. Bends afinados"
+            id="riffs"
+            titulo="3. Riffs para tocar junto"
+            subtitulo="Oito colcheias, duas voltas. Toque junto com o app."
+        >
+            <RiffsGuitarra />
+        </Cartao>
+        <!-- #endregion -->
+
+        <!-- #region 4. Bends medidos pelo microfone -->
+        <Cartao
+            titulo="4. Bends afinados"
             subtitulo="Empurre a corda até a nota chegar ao alvo: o microfone mede quanto subiu."
         >
             <TreinoBend />
