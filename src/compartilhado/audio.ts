@@ -16,8 +16,8 @@ export const META_TIMBRE: Record<Timbre, { label: string; icon: string }> = {
     dist: { label: 'Elétrica Distorcida', icon: '🎸' },
 }
 
-// Samples reais (gleitz/midi-js-soundfonts, CORS aberto); o PWA guarda em cache (CacheFirst)
-const GLEITZ = 'https://gleitz.github.io/midi-js-soundfonts/MusyngKite/'
+// Samples reais: banco FluidR3_GM (Frank Wen, CC BY 3.0) via gleitz/midi-js-soundfonts; créditos em /creditos
+const GLEITZ = 'https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/'
 
 // 11 notas de E2 a E5; o Sampler transpõe o que fica entre elas
 const SAMPLE_URLS: Record<string, string> = {

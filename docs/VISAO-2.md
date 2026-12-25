@@ -1,7 +1,7 @@
 # Visão 2 — "Roda": a escola de violão e guitarra que escuta você
 
 > Data: 24/12/2026. Pesquisa feita com consulta web pontual (licenças de samples conferidas na fonte) e
-> conhecimento consolidado; afirmações não conferidas estão marcadas **[verificar]**. Preços de concorrentes
+> conhecimento consolidado. Os pontos que não puderam ser conferidos na fonte foram removidos. Preços de concorrentes
 > não são citados de propósito (mudam com frequência).
 
 ## 1. O problema
@@ -89,7 +89,8 @@ tema roxo-neon de dashboard, cartões iguais, arco-íris de categorias, e a expe
 
 ### Repertório seguro (não reproduzir letras nem arranjos)
 Ciranda Cirandinha, Atirei o Pau no Gato, Terezinha de Jesus, Marcha Soldado, Escravos de Jó, Peixe Vivo
-[verificar autoria], Oh! Susanna, Amazing Grace, House of the Rising Sun (tradicional — não o arranjo dos
+(cantiga popular de autoria desconhecida; partituras a classificam como domínio público — ex.: sheetmusicdirect.com ID 1415185 —
+e o tesauro da UFRGS a lista entre as cantigas infantis; usar só a melodia tradicional, nunca um arranjo publicado), Oh! Susanna, Amazing Grace, House of the Rising Sun (tradicional — não o arranjo dos
 Animals), Greensleeves, Scarborough Fair (tradicional), Ode à Alegria, Noite Feliz.
 **Não usar**: Asa Branca (Gonzaga/Teixeira, protegida até ~2060), letra brasileira de "Parabéns a Você".
 
@@ -112,7 +113,7 @@ Animals), Greensleeves, Scarborough Fair (tradicional), Ode à Alegria, Noite Fe
 
 | Opção | Licença | Atribuição | Download | Observações |
 |---|---|---|---|---|
-| **Recomendada:** FluidR3_GM via gleitz/midi-js-soundfonts — `acoustic_guitar_nylon`, `acoustic_guitar_steel`, `electric_guitar_clean`, `distortion_guitar` | CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) — conferida no README | Sim: "Samples: FluidR3_GM (Frank Wen), CC BY 3.0" | https://github.com/gleitz/midi-js-soundfonts (pastas `FluidR3_GM/<instrumento>-mp3/`, um arquivo por nota) | É a **mesma fonte que o app já usa da CDN** — mesmo som, só que empacotado. Recortar E2–E6 (~50 notas × 4 instrumentos) [verificar tamanho, estimado 1–2 MB por instrumento] |
+| **Recomendada:** FluidR3_GM via gleitz/midi-js-soundfonts — `acoustic_guitar_nylon`, `acoustic_guitar_steel`, `electric_guitar_clean`, `distortion_guitar` | CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) — conferida no README | Sim: "Samples: FluidR3_GM (Frank Wen), CC BY 3.0" | https://github.com/gleitz/midi-js-soundfonts (pastas `FluidR3_GM/<instrumento>-mp3/`, um arquivo por nota) | É a **mesma fonte que o app já usa da CDN** — mesmo som, só que empacotado. Recortar E2–E6 (~50 notas × 4 instrumentos); o tamanho será medido no download |
 | Alternativa: nbrosowsky/tonejs-instruments — `guitar-acoustic`, `guitar-electric` | Código MIT, samples CC BY 3.0 | Sim | https://github.com/nbrosowsky/tonejs-instruments (`samples/`) | Feito para `Tone.Sampler`; ler `sample-source-info.txt`; sem violão de nylon confirmado |
 | Evitar: MusyngKite | CC BY-SA 3.0 | Sim + share-alike | — | Share-alike complica |
 
