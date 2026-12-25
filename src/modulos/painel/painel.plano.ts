@@ -118,6 +118,13 @@ export function acordesEnsinados(e: EntradaPlano): Set<string> {
     return new Set([...e.jornada.acordes, ...daTrilha])
 }
 
+/** O palm mute já foi ensinado (passo com a ilustração dele em algum dia até hoje)? */
+export function palmMuteEnsinado(e: EntradaPlano): boolean {
+    const vencidos = diasVencidos(e.jornada)
+    const hoje = e.trilha.find((d) => !vencidos.includes(d.dia))?.dia ?? Infinity
+    return e.trilha.some((d) => d.dia <= hoje && d.passos.some((p) => p.ilustracao === 'palm-mute'))
+}
+
 /** Sem acorde ensinado ainda: tocar é a corda solta no tempo (o "Seu primeiro som" do Dia 1). */
 const blocoCordaSolta = (e: EntradaPlano): BlocoPlano => ({
     tipo: 'tocar',
@@ -130,8 +137,10 @@ const blocoCordaSolta = (e: EntradaPlano): BlocoPlano => ({
 /** Tocar (guitarra): riff autoral só com power chords já ensinados, girando conforme o avanço. */
 function blocoRiff(e: EntradaPlano): BlocoPlano {
     const sabe = acordesEnsinados(e)
+    // Golpe abafado só depois do dia que ensina o palm mute
+    const abafaOk = palmMuteEnsinado(e)
     const possiveis = RIFFS_GUITARRA.filter((r) =>
-        lerNotacao(r.notacao).every((g) => g.acorde === null || sabe.has(g.acorde)),
+        lerNotacao(r.notacao).every((g) => g.acorde === null || (sabe.has(g.acorde) && (abafaOk || !g.abafado))),
     )
     const r = possiveis[diasVencidos(e.jornada).length % (possiveis.length || 1)]
     if (!r) return blocoTocar(e)

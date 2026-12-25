@@ -125,7 +125,7 @@ const PROMESSAS = [
     @apply -mt-2 text-legenda text-tinta;
 }
 .boas-vindas__erro {
-    @apply -mt-2 text-legenda text-erro;
+    @apply -mt-2 text-legenda font-bold text-barro-600;
 }
 /* #endregion */
 

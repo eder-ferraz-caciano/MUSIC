@@ -57,7 +57,7 @@ usarAtalhos((acao) => {
 
 /* #region Link de pular: invisível até receber foco pelo teclado */
 .pular-conteudo {
-    @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-controle focus:bg-marca focus:px-4 focus:py-2 focus:font-bold focus:text-papel;
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-[0.75rem] focus:left-[0.75rem] focus:z-[60] focus:rounded-controle focus:bg-marca focus:px-[1rem] focus:py-[0.5rem] focus:font-bold focus:text-papel;
 }
 /* #endregion */
 </style>

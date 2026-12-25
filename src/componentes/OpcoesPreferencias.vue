@@ -17,7 +17,12 @@ const NOTACOES: readonly { valor: Notacao; rotulo: string }[] = [
         <!-- #region Canhoto -->
         <label class="opcoes-preferencias__linha">
             <span>Modo canhoto</span>
-            <input v-model="preferencias.canhoto" type="checkbox" class="opcoes-preferencias__caixa" />
+            <input
+                v-model="preferencias.canhoto"
+                type="checkbox"
+                aria-label="Modo canhoto"
+                class="opcoes-preferencias__caixa"
+            />
         </label>
         <!-- #endregion -->
 

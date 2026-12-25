@@ -3,7 +3,7 @@ import { jornadaVazia } from '../../../src/compartilhado/jornada/jornada'
 import { MUSICAS } from '../../../src/modulos/musicas/musicas.dados'
 import { minutosDoPlano, planoDoDia, trocaMaisFraca } from '../../../src/modulos/painel/painel.plano'
 import { TRILHA, trilhaDo } from '../../../src/modulos/trilha/trilha.dados'
-import { acordesEnsinados } from '../../../src/modulos/painel/painel.plano'
+import { acordesEnsinados, palmMuteEnsinado } from '../../../src/modulos/painel/painel.plano'
 import { RIFFS_GUITARRA, lerNotacao } from '../../../src/modulos/licoes/guitarra/guitarra.riffs'
 import { musicaNoInstrumento } from '../../../src/modulos/musicas/musicas.instrumento'
 
@@ -38,6 +38,8 @@ describe('plano do dia', () => {
                       ? musicaNoInstrumento(musica, instrumento).acordes
                       : []
                 for (const a of usados) expect(ensinados.has(a), `Dia ${d.dia}: ${a}`).toBe(true)
+                if (riff && lerNotacao(riff.notacao).some((g) => g.abafado))
+                    expect(palmMuteEnsinado(e), `Dia ${d.dia}: abafado antes do palm mute`).toBe(true)
                 if (d.dia === 1) expect(tocar.titulo).toBe('Corda solta no tempo')
             }
         },

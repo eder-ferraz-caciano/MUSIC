@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
 import Pagina from '../../../componentes/Pagina.vue'
 import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
 import Cartao from '../../../componentes/Cartao.vue'
@@ -17,8 +17,10 @@ import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { chordById, type DictChord } from '../../dicionario/dados/acordes'
 
 // #region Guitarra: som distorcido, power chords, abafado e bends
-onMounted(() => audio.definirTimbre('dist'))
 const preferencias = usePreferencias()
+// Distorção só nesta tela; ao sair, volta o timbre do aluno
+onMounted(() => audio.definirTimbre('dist'))
+onUnmounted(() => audio.definirTimbre(preferencias.timbreDasLicoes))
 const progresso = useProgressStore()
 const router = useRouter()
 /** Marca o módulo como concluído e volta ao painel. */
