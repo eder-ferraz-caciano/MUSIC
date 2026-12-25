@@ -62,7 +62,8 @@
 /* #endregion */
 
 /* #region Tokens do tema "Roda" — ver docs/DESIGN.md */
-@theme {
+/* static: as paletas de terra são lidas via var() pelos matizes e diagramas; sem isso o Tailwind as descarta */
+@theme static {
     /* Famílias: texto, títulos, destaque editorial (itálico serifado) e cifras */
     --font-sans: 'Roda Texto', ui-sans-serif, system-ui, sans-serif;
     --font-display: 'Roda Display', 'Roda Texto', ui-sans-serif, sans-serif;
