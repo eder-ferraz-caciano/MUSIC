@@ -11,6 +11,8 @@ export interface ItemProgressao {
 
 export const CHAVE_MINHA_PROGRESSAO = 'music-site-minha-progressao'
 const MAX_ITENS = 32
+/** Mesmo acorde adicionado de novo antes disso é clique duplo, não repetição. */
+export const JANELA_CLIQUE_DUPLO_MS = 800
 
 /** Lê a progressão salva, descartando JSON inválido, ids inexistentes e campos ruins. */
 export function lerMinhaProgressao(bruto: string | null): ItemProgressao[] {
@@ -45,14 +47,25 @@ export function moverItem<T>(lista: readonly T[], i: number, passo: number): T[]
 // #region Estado reativo salvo no localStorage
 
 /** Lista editável da progressão do usuário, salva a cada mudança. */
-export function criarMinhaProgressao(armazenamento: Pick<Storage, 'getItem' | 'setItem'> = localStorage) {
+export function criarMinhaProgressao(
+    armazenamento: Pick<Storage, 'getItem' | 'setItem'> = localStorage,
+    agora: () => number = () => Date.now(),
+) {
     const itens = ref<ItemProgressao[]>(lerMinhaProgressao(armazenamento.getItem(CHAVE_MINHA_PROGRESSAO)))
     watch(itens, (v) => armazenamento.setItem(CHAVE_MINHA_PROGRESSAO, JSON.stringify(v)), { deep: true, flush: 'sync' })
 
+    let ultimo: { id: string; semitons: number; ms: number } | null = null
+
     return {
         itens,
-        adicionar: (id: string, semitons = 0) => {
-            if (itens.value.length < MAX_ITENS) itens.value = [...itens.value, { id, semitons }]
+        /** Adiciona ao fim; devolve false se foi ignorado (lista cheia ou clique duplo). */
+        adicionar: (id: string, semitons = 0): boolean => {
+            const ms = agora()
+            const duplo = ultimo?.id === id && ultimo.semitons === semitons && ms - ultimo.ms < JANELA_CLIQUE_DUPLO_MS
+            if (duplo || itens.value.length >= MAX_ITENS) return false
+            ultimo = { id, semitons, ms }
+            itens.value = [...itens.value, { id, semitons }]
+            return true
         },
         remover: (i: number) => (itens.value = itens.value.filter((_, k) => k !== i)),
         mover: (i: number, passo: number) => (itens.value = moverItem(itens.value, i, passo)),

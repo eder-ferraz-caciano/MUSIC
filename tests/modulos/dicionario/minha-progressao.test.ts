@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
     CHAVE_MINHA_PROGRESSAO,
     criarMinhaProgressao,
+    JANELA_CLIQUE_DUPLO_MS,
     lerMinhaProgressao,
     moverItem,
 } from '../../../src/modulos/dicionario/minha-progressao.estado'
@@ -44,6 +45,26 @@ describe('criarMinhaProgressao', () => {
     })
     it('moverItem ignora limites', () => {
         expect(moverItem([1, 2], 0, -1)).toEqual([1, 2])
+    })
+})
+// #endregion
+
+// #region Clique duplo em "Adicionar"
+describe('adicionar com clique duplo', () => {
+    it('três cliques rápidos no mesmo acorde adicionam uma vez; repetir depois continua valendo', () => {
+        const mem = { getItem: () => null, setItem: () => undefined }
+        let t = 0
+        const p = criarMinhaProgressao(mem, () => t)
+        expect(p.adicionar('G')).toBe(true)
+        t = 100
+        expect(p.adicionar('G')).toBe(false)
+        t = 200
+        expect(p.adicionar('G')).toBe(false)
+        expect(p.itens.value).toHaveLength(1)
+        t = 200 + JANELA_CLIQUE_DUPLO_MS
+        expect(p.adicionar('G')).toBe(true)
+        expect(p.adicionar('C')).toBe(true)
+        expect(p.itens.value.map((i) => i.id)).toEqual(['G', 'G', 'C'])
     })
 })
 // #endregion

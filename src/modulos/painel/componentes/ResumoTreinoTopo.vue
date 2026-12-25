@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { rotuloMetaDiaria } from '../../../compartilhado/treino/meta'
 import { Flame, RotateCcw, Target } from 'lucide-vue-next'
 import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
 import { useEstatisticasTreino } from '../../../compartilhado/treino/estatisticas.estado'
@@ -18,7 +19,7 @@ const jornada = useJornada()
         </span>
         <span class="resumo-topo__item">
             <Target class="resumo-topo__icone" aria-hidden="true" />
-            Meta diária: {{ estatisticas.respostasHoje }}/{{ estatisticas.dados.meta }} respostas no treino
+            {{ rotuloMetaDiaria(estatisticas.respostasHoje, estatisticas.dados.meta) }}
         </span>
         <span v-if="estatisticas.revisaoHoje.length" class="resumo-topo__item">
             <RotateCcw class="resumo-topo__icone" aria-hidden="true" />
