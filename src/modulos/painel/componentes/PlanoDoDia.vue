@@ -88,7 +88,8 @@ const VERBO: Record<TipoBloco, string> = { aquecer: 'Aquecer', aprender: 'Aprend
     @apply transicao flex w-full items-start gap-3 rounded-controle p-3 text-left hover:bg-tinta/5 active:translate-y-px;
 }
 .plano__numero {
-    @apply font-display text-5xl leading-[0.8] font-black text-marca;
+    /* largura fixa: o "1" estreito não desalinha o texto dos itens */
+    @apply w-8 shrink-0 text-center font-display text-5xl leading-[0.8] font-black text-marca;
 }
 .plano__textos {
     @apply flex min-w-0 flex-1 flex-col gap-0.5;

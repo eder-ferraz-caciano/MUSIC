@@ -5,10 +5,13 @@ import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { BATIDAS } from '../../../compartilhado/batidas'
 import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
 import type { Musica } from '../musicas.tipos'
+import { musicaNoInstrumento } from '../musicas.instrumento'
 
 // #region Linha do índice do caderno de cifras
 const props = defineProps<{ musica: Musica; numero: number }>()
+// Acordes no instrumento do aluno (E5/G5 na guitarra), iguais aos da página da música
 const preferencias = usePreferencias()
+const acordes = computed(() => musicaNoInstrumento(props.musica, preferencias.instrumento).acordes)
 const jornada = useJornada()
 // Já tocada inteira (registrada pelo player)
 const tocada = computed(() => jornada.dados.musicas.includes(props.musica.id))
@@ -31,10 +34,8 @@ const numero = computed(() => String(props.numero).padStart(2, '0'))
                     {{ BATIDAS[musica.batida].nome }} · {{ musica.origem }}
                 </span>
             </span>
-            <span class="linha-musica__acordes" :aria-label="`Acordes: ${musica.acordes.join(', ')}`">
-                <span v-for="a in musica.acordes" :key="a" class="linha-musica__acorde">{{
-                    preferencias.rotulo(a)
-                }}</span>
+            <span class="linha-musica__acordes" :aria-label="`Acordes: ${acordes.join(', ')}`">
+                <span v-for="a in acordes" :key="a" class="linha-musica__acorde">{{ preferencias.rotulo(a) }}</span>
             </span>
             <span class="linha-musica__tocar" aria-hidden="true"><Play /></span>
         </RouterLink>

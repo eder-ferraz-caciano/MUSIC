@@ -11,6 +11,8 @@ export const acordeNaGuitarra = (a: AcordeTocavel): AcordeTocavel => POWER[a.cha
 /** Letra na guitarra: os versos que citam o violão ou o acorde menor seguem o instrumento. */
 const LETRA_GUITARRA: [RegExp, string][] = [
     [/meu violão/gi, 'minha guitarra'],
+    // Concordância do verso seguinte ("minha guitarra / não está sozinha")
+    [/não está sozinho/g, 'não está sozinha'],
     [/\bviolão\b/gi, 'guitarra'],
     [/Mi menor/g, 'Mi'],
     [/Lá menor/g, 'Lá'],

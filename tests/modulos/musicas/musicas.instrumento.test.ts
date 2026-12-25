@@ -24,5 +24,6 @@ describe('música no instrumento', () => {
             .join(' ')
         expect(letra).not.toMatch(/violão|Mi menor/)
         expect(letra).toContain('minha guitarra')
+        expect(letra).not.toContain('sozinho')
     })
 })
