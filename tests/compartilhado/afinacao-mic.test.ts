@@ -66,3 +66,16 @@ describe('conversões', () => {
     })
 })
 // #endregion
+
+// #region Conquista do afinador
+describe('afinacaoConcluida', () => {
+    it('só conclui com as 6 cordas afinadas no microfone ou as 6 referências ouvidas', async () => {
+        const { afinacaoConcluida } = await import('../../src/compartilhado/afinacao-mic')
+        const todas = new Set([1, 2, 3, 4, 5, 6] as const)
+        expect(afinacaoConcluida(new Set(), new Set())).toBe(false)
+        expect(afinacaoConcluida(new Set([6, 5]), new Set([1, 2, 3]))).toBe(false)
+        expect(afinacaoConcluida(todas, new Set())).toBe(true)
+        expect(afinacaoConcluida(new Set(), todas)).toBe(true)
+    })
+})
+// #endregion

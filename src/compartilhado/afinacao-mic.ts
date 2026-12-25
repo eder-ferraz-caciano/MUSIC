@@ -116,3 +116,13 @@ export const mediana = (valores: readonly number[]): number => {
 }
 
 // #endregion
+
+// #region Conquista "Afinou o violão": só vale usando o afinador
+
+/** Afinou de verdade: as 6 cordas chegaram a "afinado" no microfone, ou as 6 referências foram ouvidas. */
+export const afinacaoConcluida = (
+    afinadasNoMic: ReadonlySet<StringNumber>,
+    ouvidas: ReadonlySet<StringNumber>,
+): boolean => afinadasNoMic.size >= 6 || ouvidas.size >= 6
+
+// #endregion

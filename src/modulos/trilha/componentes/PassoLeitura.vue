@@ -1,17 +1,12 @@
 <script setup lang="ts">
 import { Gauge, Check } from 'lucide-vue-next'
 import Botao from '../../../componentes/Botao.vue'
-import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
 
 // #region Passo de leitura (e de afinar, com atalho ao afinador)
-const props = defineProps<{ texto: string[]; afinar?: boolean }>()
 const emit = defineEmits<{ concluir: [] }>()
-const jornada = useJornada()
-
-function concluir() {
-    if (props.afinar) jornada.registrarAfinacao()
-    emit('concluir')
-}
+// A conquista "Afinou o violão" vem do próprio afinador, não deste botão
+defineProps<{ texto: string[]; afinar?: boolean }>()
+const concluir = () => emit('concluir')
 // #endregion
 </script>
 

@@ -5,6 +5,7 @@ import { audio } from '../../../../compartilhado/audio'
 
 // Linha das 6 cordas (grave → aguda); destaca a corda mais próxima
 defineProps<{ destaque: StringNumber | null }>()
+const emit = defineEmits<{ ouviu: [corda: StringNumber] }>()
 
 const cordas = [...STRING_NUMBERS].reverse()
 
@@ -12,6 +13,7 @@ const cordas = [...STRING_NUMBERS].reverse()
 const ouvir = async (s: StringNumber) => {
     await audio.iniciar()
     audio.tocarNota(notaDaCorda(s))
+    emit('ouviu', s)
 }
 </script>
 

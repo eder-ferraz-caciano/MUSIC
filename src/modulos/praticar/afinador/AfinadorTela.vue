@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { Mic, MicOff, Square } from 'lucide-vue-next'
 import Pagina from '../../../componentes/Pagina.vue'
 import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
@@ -11,7 +11,9 @@ import AvisoSom from '../../../componentes/AvisoSom.vue'
 import MedidorCents from './componentes/MedidorCents.vue'
 import CordasReferencia from './componentes/CordasReferencia.vue'
 import { useAfinador } from './useAfinador'
-import { cordaMaisProxima, sentidoAfinacao } from '../../../compartilhado/afinacao-mic'
+import { afinacaoConcluida, cordaMaisProxima, sentidoAfinacao } from '../../../compartilhado/afinacao-mic'
+import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
+import type { StringNumber } from '../../../compartilhado/teoria'
 
 // #region Estado e textos derivados
 const { estado, leitura, iniciar, parar } = useAfinador()
@@ -34,6 +36,19 @@ const ERROS = {
 } as const
 const erro = computed(() => (estado.value in ERROS ? ERROS[estado.value as keyof typeof ERROS] : null))
 // #endregion
+
+// #region Conquista: cordas afinadas no microfone ou referências ouvidas
+const jornada = useJornada()
+const afinadas = reactive(new Set<StringNumber>())
+const ouvidas = reactive(new Set<StringNumber>())
+const concluiu = ref(false)
+watch(sentido, (s) => s === 'afinado' && corda.value && afinadas.add(corda.value))
+watch([afinadas, ouvidas], () => {
+    if (concluiu.value || !afinacaoConcluida(afinadas, ouvidas)) return
+    concluiu.value = true
+    jornada.registrarAfinacao()
+})
+// #endregion
 </script>
 
 <template>
@@ -49,7 +64,8 @@ const erro = computed(() => (estado.value in ERROS ? ERROS[estado.value as keyof
         <Cartao v-if="erro" class="afinador__referencia">
             <p class="afinador__sentido">Afine de ouvido: toque uma corda para ouvir a nota certa</p>
             <AvisoSom />
-            <CordasReferencia :destaque="null" />
+            <CordasReferencia :destaque="null" @ouviu="ouvidas.add($event)" />
+            <p v-if="concluiu" class="afinador__detalhe" role="status">Violão afinado — conquista registrada!</p>
         </Cartao>
         <!-- #endregion -->
 
@@ -75,7 +91,8 @@ const erro = computed(() => (estado.value in ERROS ? ERROS[estado.value as keyof
                     }}
                 </p>
                 <AvisoSom />
-                <CordasReferencia :destaque="corda" />
+                <CordasReferencia :destaque="corda" @ouviu="ouvidas.add($event)" />
+                <p v-if="concluiu" class="afinador__detalhe" role="status">Violão afinado — conquista registrada!</p>
                 <Botao v-if="estado === 'ouvindo'" variante="secundario" @click="parar"><Square />Parar</Botao>
                 <Botao v-else variante="primario" :disabled="estado === 'pedindo'" @click="iniciar"
                     ><Mic />Ativar microfone</Botao
