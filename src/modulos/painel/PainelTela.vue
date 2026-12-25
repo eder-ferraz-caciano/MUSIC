@@ -9,6 +9,7 @@ import CartaoAtalho from './componentes/CartaoAtalho.vue'
 import ResumoTreinoTopo from './componentes/ResumoTreinoTopo.vue'
 import CartaoSeuTreino from './componentes/CartaoSeuTreino.vue'
 import CartaoJornada from './componentes/CartaoJornada.vue'
+import PlanoDoDia from './componentes/PlanoDoDia.vue'
 import CartaoModulo, { type Situacao } from './componentes/CartaoModulo.vue'
 import { LICOES, useProgressStore, type IdLicao } from '../../compartilhado/progresso.estado'
 import { CATEGORY_META, chordDictionary } from '../dicionario/dados/acordes'
@@ -19,6 +20,11 @@ import { CATEGORY_META as CATEGORIAS_PROGRESSAO, progressions } from '../diciona
 const store = useProgressStore()
 const router = useRouter()
 
+// #endregion
+
+// #region Saudação pela hora do dia
+const hora = new Date().getHours()
+const saudacao = hora < 5 ? 'Boa madrugada' : hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite'
 // #endregion
 
 // #region Trilha de lições
@@ -74,11 +80,12 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
     <Pagina largura="ampla">
         <!-- #region Cabeçalho e progresso -->
         <CabecalhoPagina
-            :sobretitulo="`Olá, ${store.userName}`"
-            titulo="Seu painel"
-            descricao="Comece pela jornada de 7 dias; lições e ferramentas ficam logo abaixo."
+            :sobretitulo="`${saudacao}, ${store.userName}.`"
+            titulo="Hoje na roda"
+            descricao="Uma sessão curta por dia vale mais que uma maratona no fim de semana."
         />
         <ResumoTreinoTopo />
+        <PlanoDoDia />
         <CartaoJornada />
 
         <section class="progresso" aria-label="Progresso das lições">

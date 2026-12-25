@@ -1,0 +1,107 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { ArrowUpRight } from 'lucide-vue-next'
+import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
+import { useEstatisticasTreino } from '../../../compartilhado/treino/estatisticas.estado'
+import { TRILHA } from '../../trilha/trilha.dados'
+import { MUSICAS } from '../../musicas/musicas.dados'
+import { minutosDoPlano, planoDoDia, type TipoBloco } from '../painel.plano'
+
+// #region Plano de hoje montado a partir do que o aluno já fez
+const roteador = useRouter()
+const jornada = useJornada()
+const estatisticas = useEstatisticasTreino()
+
+const plano = computed(() =>
+    planoDoDia({
+        jornada: jornada.dados,
+        trilha: TRILHA,
+        musicas: MUSICAS,
+        revisoesHoje: estatisticas.revisaoHoje.length,
+    }),
+)
+const minutos = computed(() => minutosDoPlano(plano.value))
+
+const VERBO: Record<TipoBloco, string> = { aquecer: 'Aquecer', aprender: 'Aprender', tocar: 'Tocar' }
+// #endregion
+</script>
+
+<template>
+    <section class="plano" aria-labelledby="plano-titulo">
+        <!-- #region Cabeçalho da folha -->
+        <header class="plano__cabecalho">
+            <h2 id="plano-titulo" class="plano__titulo">Plano de hoje</h2>
+            <p class="plano__tempo">≈ {{ minutos }} min</p>
+        </header>
+        <!-- #endregion -->
+
+        <!-- #region Três blocos: aquecer, aprender, tocar -->
+        <ol class="plano__lista">
+            <li v-for="(b, i) in plano" :key="b.tipo" class="plano__item">
+                <button type="button" class="plano__bloco" @click="roteador.push(b.rota)">
+                    <span class="plano__numero">{{ i + 1 }}</span>
+                    <span class="plano__textos">
+                        <span class="plano__verbo">{{ VERBO[b.tipo] }} · {{ b.minutos }} min</span>
+                        <span class="plano__nome">{{ b.titulo }}</span>
+                        <span class="plano__detalhe">{{ b.detalhe }}</span>
+                    </span>
+                    <ArrowUpRight class="plano__seta" aria-hidden="true" />
+                </button>
+            </li>
+        </ol>
+        <!-- #endregion -->
+    </section>
+</template>
+
+<style scoped>
+@reference "../../../estilos/principal.css";
+
+/* #region Folha de caderno com margem laranja */
+.plano {
+    @apply relative flex flex-col gap-4 rounded-cartao bg-papel px-5 py-6 text-tinta shadow-elevada sm:px-8;
+    background-image:
+        linear-gradient(90deg, transparent 1.6rem, rgb(255 106 61 / 0.4) 1.6rem 1.7rem, transparent 1.7rem),
+        repeating-linear-gradient(180deg, transparent 0 31px, rgb(29 23 18 / 0.07) 31px 32px);
+}
+.plano__cabecalho {
+    @apply flex items-baseline justify-between gap-4 pl-6;
+}
+.plano__titulo {
+    @apply font-serifa text-3xl text-tinta italic;
+}
+.plano__tempo {
+    @apply font-mono text-sm text-tinta/60;
+}
+/* #endregion */
+
+/* #region Blocos: número grande, verbo, nome e detalhe */
+.plano__lista {
+    @apply grid gap-2 md:grid-cols-3 md:gap-4;
+}
+.plano__bloco {
+    @apply transicao flex w-full items-start gap-3 rounded-controle p-3 text-left hover:bg-tinta/5 active:translate-y-px;
+}
+.plano__numero {
+    @apply font-display text-5xl leading-[0.8] font-black text-marca;
+}
+.plano__textos {
+    @apply flex min-w-0 flex-1 flex-col gap-0.5;
+}
+.plano__verbo {
+    @apply text-sobretitulo text-tinta/55 uppercase;
+}
+.plano__nome {
+    @apply font-display text-subtitulo leading-tight font-black text-tinta;
+}
+.plano__detalhe {
+    @apply text-legenda text-tinta/70;
+}
+.plano__seta {
+    @apply h-5 w-5 shrink-0 text-tinta/40;
+}
+.plano__bloco:hover .plano__seta {
+    @apply text-marca;
+}
+/* #endregion */
+</style>
