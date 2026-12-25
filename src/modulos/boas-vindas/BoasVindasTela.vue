@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { Music } from 'lucide-vue-next'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import Botao from '../../componentes/Botao.vue'
+import LogoRoda from '../../componentes/LogoRoda.vue'
 import { TAMANHO_MAX_NOME, normalizarNome, useProgressStore } from '../../compartilhado/progresso.estado'
 
 const roteador = useRouter()
@@ -11,7 +11,7 @@ const progresso = useProgressStore()
 // #region Formulário de nome
 const nome = ref(progresso.userName)
 
-// Salva o nome e entra no dicionário
+// Salva o nome e entra no painel
 const entrar = () => {
     const nomeLimpo = normalizarNome(nome.value)
     if (!nomeLimpo) return
@@ -19,39 +19,59 @@ const entrar = () => {
     roteador.push('/painel')
 }
 // #endregion
+
+// #region Promessas do app (o que o aluno ganha, em frases curtas)
+const PROMESSAS = [
+    { numero: '01', texto: 'Escuta você tocar pelo microfone — e nada sai do seu aparelho.' },
+    { numero: '02', texto: 'Plano curto por dia: aquecer, aprender uma coisa nova, tocar uma música.' },
+    { numero: '03', texto: 'Mostra sua evolução de verdade: trocas por minuto, tempo e ritmo.' },
+]
+// #endregion
 </script>
 
 <template>
     <main class="boas-vindas">
-        <!-- #region Marca e título -->
-        <div class="boas-vindas__heroi">
-            <div class="boas-vindas__marca" aria-hidden="true">
-                <Music class="boas-vindas__icone" />
+        <!-- #region Capa: manchete com as seis cordas ao fundo -->
+        <section class="boas-vindas__capa">
+            <div class="boas-vindas__cordas" aria-hidden="true">
+                <span v-for="c in 6" :key="c" class="boas-vindas__corda" :style="{ '--i': c }" />
             </div>
-            <h1 class="boas-vindas__titulo">Master Strings</h1>
-            <p class="boas-vindas__subtitulo">Entre na jornada para dominar o braço do seu violão.</p>
-        </div>
+            <div class="boas-vindas__marca">
+                <LogoRoda :tamanho="44" />
+                <span class="boas-vindas__nome">roda</span>
+            </div>
+            <h1 class="boas-vindas__titulo">
+                Aprenda violão e guitarra <em class="boas-vindas__enfase">tocando</em>, não decorando.
+            </h1>
+            <p class="boas-vindas__subtitulo">
+                Uma escola que cabe no seu celular, funciona sem internet e não pede cadastro.
+            </p>
+            <ol class="boas-vindas__promessas">
+                <li v-for="p in PROMESSAS" :key="p.numero" class="boas-vindas__promessa">
+                    <span class="boas-vindas__numero">{{ p.numero }}</span>
+                    {{ p.texto }}
+                </li>
+            </ol>
+        </section>
         <!-- #endregion -->
 
-        <!-- #region Formulário de entrada -->
-        <form class="boas-vindas__painel" @submit.prevent="entrar">
-            <div class="boas-vindas__grupo">
-                <label for="boas-vindas-nome" class="boas-vindas__rotulo">Qual seu nome ou apelido?</label>
-                <input
-                    id="boas-vindas-nome"
-                    v-model="nome"
-                    type="text"
-                    placeholder="Ex: João Silva"
-                    class="boas-vindas__campo"
-                    autocomplete="nickname"
-                    :maxlength="TAMANHO_MAX_NOME"
-                    required
-                />
-            </div>
-
+        <!-- #region Formulário de entrada (folha de caderno) -->
+        <form class="boas-vindas__folha" @submit.prevent="entrar">
+            <label for="boas-vindas-nome" class="boas-vindas__rotulo">Como a roda te chama?</label>
+            <input
+                id="boas-vindas-nome"
+                v-model="nome"
+                type="text"
+                placeholder="Seu nome ou apelido"
+                class="boas-vindas__campo"
+                autocomplete="nickname"
+                :maxlength="TAMANHO_MAX_NOME"
+                required
+            />
             <Botao tipo="submit" variante="primario" class="boas-vindas__botao">
-                {{ progresso.userName ? 'Continuar jornada' : 'Começar agora' }}
+                {{ progresso.userName ? 'Voltar para a roda' : 'Puxar uma cadeira' }}
             </Botao>
+            <p class="boas-vindas__nota">Seu progresso fica só neste aparelho.</p>
         </form>
         <!-- #endregion -->
     </main>
@@ -60,45 +80,74 @@ const entrar = () => {
 <style scoped>
 @reference "../../estilos/principal.css";
 
-/* #region Tela (fundo vem da luz de palco do body) */
+/* #region Página em duas colunas no desktop */
 .boas-vindas {
-    @apply flex min-h-screen flex-col items-center justify-center gap-8 px-4 py-12;
+    @apply mx-auto grid min-h-screen w-full max-w-6xl items-center gap-10 px-5 py-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16;
+}
+.boas-vindas__capa {
+    @apply relative flex flex-col gap-6;
 }
 /* #endregion */
 
-/* #region Marca e textos */
-.boas-vindas__heroi {
-    @apply flex max-w-md flex-col items-center gap-3 text-center;
+/* #region Cordas que vibram atrás da manchete */
+.boas-vindas__cordas {
+    @apply pointer-events-none absolute -inset-x-10 top-24 -z-10 flex flex-col gap-5 opacity-40;
 }
+.boas-vindas__corda {
+    @apply block bg-destaque;
+    height: calc(0.5px + var(--i) * 0.35px);
+    animation: vibrar 2.4s var(--ease-corda) calc(var(--i) * 0.12s) infinite;
+}
+/* #endregion */
+
+/* #region Marca e manchete */
 .boas-vindas__marca {
-    @apply mb-2 flex h-14 w-14 items-center justify-center rounded-cartao fundo-marca shadow-marca;
+    @apply flex items-center gap-3;
 }
-.boas-vindas__icone {
-    @apply h-7 w-7 text-white;
+.boas-vindas__nome {
+    @apply font-display text-4xl font-black tracking-[-0.05em] text-texto italic;
 }
 .boas-vindas__titulo {
-    @apply text-display text-texto;
+    @apply font-display text-[2.6rem] leading-[0.95] font-black tracking-[-0.045em] text-texto sm:text-[3.75rem];
+}
+.boas-vindas__enfase {
+    @apply font-serifa font-normal text-marca;
 }
 .boas-vindas__subtitulo {
-    @apply text-corpo text-texto-2;
+    @apply max-w-xl text-lg text-texto-2;
 }
 /* #endregion */
 
-/* #region Painel do formulário */
-.boas-vindas__painel {
-    @apply flex w-full max-w-md flex-col gap-6 rounded-painel border border-borda bg-superficie-1 p-6 shadow-elevada sm:p-8;
+/* #region Promessas numeradas */
+.boas-vindas__promessas {
+    @apply flex flex-col gap-3 border-t border-borda pt-6;
 }
-.boas-vindas__grupo {
-    @apply flex flex-col gap-2;
+.boas-vindas__promessa {
+    @apply flex items-baseline gap-4 text-corpo text-texto-2;
+}
+.boas-vindas__numero {
+    @apply font-mono text-sm text-destaque;
+}
+/* #endregion */
+
+/* #region Folha de caderno com o formulário */
+.boas-vindas__folha {
+    @apply flex -rotate-1 flex-col gap-4 rounded-cartao bg-papel p-7 text-tinta shadow-elevada;
+    background-image:
+        linear-gradient(90deg, transparent 2.2rem, rgb(255 106 61 / 0.35) 2.2rem 2.3rem, transparent 2.3rem),
+        repeating-linear-gradient(180deg, transparent 0 31px, rgb(29 23 18 / 0.08) 31px 32px);
 }
 .boas-vindas__rotulo {
-    @apply text-sm font-medium text-texto-2;
+    @apply pl-8 font-serifa text-2xl text-tinta italic;
 }
 .boas-vindas__campo {
-    @apply transicao h-11 w-full rounded-controle border border-borda bg-superficie-2 px-4 text-texto placeholder:text-texto-3 hover:border-borda-forte focus:border-marca focus:ring-2 focus:ring-marca/40 focus:outline-none;
+    @apply h-12 rounded-controle border-2 border-tinta/20 bg-white/60 px-4 text-lg font-semibold text-tinta placeholder:text-tinta/40 focus:border-marca focus:outline-none;
 }
 .boas-vindas__botao {
-    @apply h-11 w-full;
+    @apply h-12 w-full text-base;
+}
+.boas-vindas__nota {
+    @apply text-center text-legenda text-tinta/60;
 }
 /* #endregion */
 </style>

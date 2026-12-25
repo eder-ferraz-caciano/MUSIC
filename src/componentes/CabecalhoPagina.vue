@@ -29,13 +29,19 @@ defineProps<{ titulo: string; sobretitulo?: string; descricao?: string }>()
 .cabecalho-pagina__textos {
     @apply flex max-w-3xl min-w-0 flex-col gap-2;
 }
-/* Sobretítulo em uma linha, com reticências (ex.: "Olá, <nome longo>") */
+/* Sobretítulo: voz do professor, itálico serifado (ex.: "Olá, <nome longo>") */
 .cabecalho-pagina__sobretitulo {
-    @apply truncate text-sobretitulo text-marca-clara uppercase;
+    @apply truncate font-serifa text-lg text-marca-clara italic;
 }
-/* Título display: menor no celular para não quebrar em muitas linhas */
+/* Título display pesado; as seis cordas sublinham o título */
 .cabecalho-pagina__titulo {
-    @apply text-[1.75rem] leading-[1.15] font-extrabold tracking-tight text-texto sm:text-display;
+    @apply relative pb-4 font-display text-[2.1rem] leading-[0.95] font-black tracking-[-0.04em] text-texto sm:text-display;
+}
+.cabecalho-pagina__titulo::after {
+    @apply absolute bottom-0 left-0 h-[11px] w-24;
+    content: '';
+    background-image: repeating-linear-gradient(180deg, var(--color-destaque) 0 1px, transparent 1px 2px);
+    opacity: 0.6;
 }
 .cabecalho-pagina__descricao {
     @apply text-corpo text-texto-2;

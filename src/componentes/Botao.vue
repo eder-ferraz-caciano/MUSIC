@@ -46,9 +46,9 @@ withDefaults(
 /* #endregion */
 
 /* #region Variantes */
-/* Primário: ação principal (branco sobre violeta 600 = 5.7:1) */
+/* Primário: tinta sobre laranja-sol (6.9:1); "afunda" ao pressionar como tecla */
 .botao--primario {
-    @apply bg-marca-escura text-white shadow-marca hover:bg-marca;
+    @apply bg-marca font-bold text-tinta shadow-marca hover:bg-marca-clara active:translate-y-[2px] active:scale-100 active:shadow-none;
 }
 .botao--secundario {
     @apply border border-borda bg-superficie-2 text-texto hover:border-borda-forte hover:bg-superficie-3;
@@ -62,7 +62,7 @@ withDefaults(
     @apply border-marca/60 bg-marca/15 text-marca-clara;
 }
 .botao--primario.botao--ativo {
-    @apply bg-marca text-white;
+    @apply bg-marca text-tinta;
 }
 /* #endregion */
 </style>

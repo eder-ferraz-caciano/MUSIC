@@ -19,7 +19,7 @@ export const MUSICAS: readonly Musica[] = [
     {
         id: 'primeiros-passos',
         titulo: 'Primeiros Passos',
-        origem: 'Composição original do Master Strings',
+        origem: 'Composição original do Roda',
         nivel: 1,
         bpm: 70,
         compasso: 4,
@@ -241,7 +241,7 @@ export const MUSICAS: readonly Musica[] = [
     {
         id: 'noite-de-lua',
         titulo: 'Noite de Lua',
-        origem: 'Composição original do Master Strings',
+        origem: 'Composição original do Roda',
         nivel: 3,
         bpm: 84,
         compasso: 3,
@@ -257,7 +257,7 @@ export const MUSICAS: readonly Musica[] = [
     {
         id: 'estrada-aberta',
         titulo: 'Estrada Aberta',
-        origem: 'Composição original do Master Strings',
+        origem: 'Composição original do Roda',
         nivel: 3,
         bpm: 96,
         compasso: 4,

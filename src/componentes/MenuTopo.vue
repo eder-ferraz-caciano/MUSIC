@@ -4,6 +4,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useProgressStore } from '../compartilhado/progresso.estado'
 import { BookOpen, Dumbbell, GraduationCap, LayoutDashboard, Music } from 'lucide-vue-next'
 import MenuAjustes from './MenuAjustes.vue'
+import LogoRoda from './LogoRoda.vue'
 
 const roteador = useRouter()
 const rota = useRoute()
@@ -39,9 +40,9 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
     <!-- #region Cabeçalho fixo -->
     <header class="menu-topo">
         <div class="menu-topo__conteudo">
-            <button type="button" class="menu-topo__marca" @click="roteador.push('/dicionario')">
-                <BookOpen class="menu-topo__marca-icone" aria-hidden="true" />
-                <h1 class="menu-topo__titulo">Master Strings</h1>
+            <button type="button" class="menu-topo__marca" aria-label="Roda — início" @click="navegar('/painel')">
+                <LogoRoda :tamanho="30" />
+                <span class="menu-topo__titulo">roda</span>
             </button>
 
             <nav class="menu-topo__nav" aria-label="Principal">
@@ -93,15 +94,18 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
 }
 /* #endregion */
 
-/* #region Marca: selo com gradiente + nome */
+/* #region Marca: roseta + "roda" em display pesado; gira de leve no hover */
 .menu-topo__marca {
-    @apply transicao flex shrink-0 items-center gap-2.5 rounded-controle;
+    @apply transicao flex shrink-0 items-center gap-2 rounded-controle;
 }
-.menu-topo__marca-icone {
-    @apply fundo-marca h-8 w-8 rounded-[0.625rem] p-1.5 text-white shadow-marca;
+.menu-topo__marca :deep(svg) {
+    transition: transform 0.6s var(--ease-corda);
+}
+.menu-topo__marca:hover :deep(svg) {
+    transform: rotate(30deg);
 }
 .menu-topo__titulo {
-    @apply md:max-lg:sr-only text-subtitulo font-bold tracking-tight text-texto;
+    @apply font-display text-[1.6rem] leading-none font-black tracking-[-0.05em] text-texto italic md:max-lg:sr-only;
 }
 /* #endregion */
 
@@ -114,7 +118,7 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
 }
 .menu-topo__link--ativo,
 .menu-topo__link--ativo:hover {
-    @apply text-marca-clara md:bg-marca/15;
+    @apply text-texto md:bg-transparent md:shadow-[inset_0_-2px_0_var(--color-marca)] md:rounded-none;
 }
 .menu-topo__link-icone {
     @apply h-5 w-5 md:h-4 md:w-4;
@@ -137,10 +141,10 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
     @apply hidden max-w-[10rem] min-w-0 truncate text-sm text-texto-2 sm:block md:max-lg:hidden;
 }
 .menu-topo__avatar {
-    @apply flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-violet-500/30 to-fuchsia-500/30 text-sm font-bold text-texto ring-1 ring-borda-forte;
+    @apply flex h-8 w-8 items-center justify-center rounded-full bg-destaque font-display text-sm font-black text-tinta;
 }
 .menu-topo__entrar {
-    @apply transicao h-9 rounded-controle bg-marca-escura px-4 text-sm font-semibold text-white shadow-marca hover:bg-marca;
+    @apply transicao h-9 rounded-controle bg-marca px-4 text-sm font-bold text-tinta hover:bg-marca-clara;
 }
 /* #endregion */
 </style>

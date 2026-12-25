@@ -4,7 +4,7 @@ withDefaults(
     defineProps<{
         titulo?: string
         subtitulo?: string
-        variante?: 'padrao' | 'destaque' | 'interativo'
+        variante?: 'padrao' | 'destaque' | 'interativo' | 'papel'
         espacamento?: 'md' | 'lg'
         tag?: string
     }>(),
@@ -39,10 +39,21 @@ withDefaults(
 .cartao--lg {
     @apply p-5 sm:p-6;
 }
-/* Destaque: leve brilho da marca no topo */
+/* Destaque: filete laranja à esquerda (marcador de página), sem brilho */
 .cartao--destaque {
-    @apply border-marca/30;
-    background-image: linear-gradient(180deg, rgb(139 92 246 / 0.1), transparent 60%);
+    @apply border-borda-forte;
+    box-shadow: inset 3px 0 0 var(--color-marca);
+}
+/* Papel: folha de caderno de cifras (creme, tinta escura) para o que é do aluno */
+.cartao--papel {
+    @apply border-transparent bg-papel text-tinta;
+    background-image: repeating-linear-gradient(180deg, transparent 0 27px, rgb(29 23 18 / 0.07) 27px 28px);
+}
+.cartao--papel .cartao__titulo {
+    @apply text-tinta;
+}
+.cartao--papel .cartao__subtitulo {
+    @apply text-tinta/70;
 }
 /* Interativo: sobe 2px e realça a borda no hover (o clique fica no botão interno) */
 .cartao--interativo {
@@ -58,7 +69,7 @@ withDefaults(
     @apply flex min-w-0 flex-col gap-1;
 }
 .cartao__titulo {
-    @apply text-titulo text-texto;
+    @apply font-display text-titulo text-texto;
 }
 .cartao__subtitulo {
     @apply text-legenda text-texto-3;
