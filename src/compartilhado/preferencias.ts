@@ -58,11 +58,9 @@ export function lerPreferencias(bruto: string | null): Preferencias {
     return p
 }
 
-/** Timbre das lições: o escolhido, se combina com o instrumento; senão aço (violão) ou elétrica (guitarra). */
+/** Timbre das lições: o que o aluno escolheu (qualquer um, inclusive violão no perfil guitarra); senão o padrão do instrumento. */
 export function timbreDoAluno(p: Pick<Preferencias, 'instrumento' | 'timbre'>): Timbre {
-    const doViolao = p.timbre === 'nylon' || p.timbre === 'steel'
-    if (p.timbre && (p.instrumento === 'violao') === doViolao) return p.timbre
-    return p.instrumento === 'guitarra' ? 'electric' : 'steel'
+    return p.timbre ?? (p.instrumento === 'guitarra' ? 'electric' : 'steel')
 }
 
 // #endregion

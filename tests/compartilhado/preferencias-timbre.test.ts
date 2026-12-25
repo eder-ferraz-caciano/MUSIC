@@ -9,9 +9,10 @@ describe('timbre salvo nas preferências', () => {
         expect(lido.timbre).toBe(timbre)
         expect(timbreDoAluno(lido)).toBe(timbre)
     })
-    it('timbre inválido ou de outro instrumento cai no padrão', () => {
+    it('escolha vale em qualquer perfil; inválido ou ausente cai no padrão', () => {
         expect(lerPreferencias(JSON.stringify({ timbre: 'banjo' })).timbre).toBeUndefined()
-        expect(timbreDoAluno({ instrumento: 'guitarra', timbre: 'nylon' })).toBe('electric')
+        expect(timbreDoAluno({ instrumento: 'guitarra', timbre: 'steel' })).toBe('steel')
+        expect(timbreDoAluno({ instrumento: 'guitarra' })).toBe('electric')
         expect(timbreDoAluno({ instrumento: 'violao' })).toBe('steel')
     })
 })
