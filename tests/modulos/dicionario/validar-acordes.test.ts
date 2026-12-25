@@ -30,6 +30,33 @@ describe('dicionário de acordes', () => {
         const erros = chordDictionary.map((c) => [c.id, problemas(c.id)] as const).filter(([, e]) => e.length)
         expect(Object.fromEntries(erros)).toEqual({})
     })
+    it('a função marcada em cada nota bate com o intervalo real até a fundamental', () => {
+        // funções aceitas por intervalo (semitons a partir da fundamental)
+        const aceitas: Record<number, string[]> = {
+            0: ['root'],
+            1: ['ninth', 'tension'],
+            2: ['ninth', 'tension'],
+            3: ['third', 'tension'],
+            4: ['third'],
+            5: ['third', 'tension'],
+            6: ['fifth', 'tension'],
+            7: ['fifth'],
+            8: ['fifth', 'tension'],
+            9: ['seventh', 'tension'],
+            10: ['seventh'],
+            11: ['seventh'],
+        }
+        const erros: string[] = []
+        for (const c of chordDictionary) {
+            const f = formulaDaCifra(c.name)
+            if (!f) continue
+            for (const p of posicoesSoando(c)) {
+                const i = mod12(pitchClassAt(p.string, p.fret) - f.raiz)
+                if (!aceitas[i]!.includes(p.role)) erros.push(`${c.id} corda ${p.string}: ${p.role} (intervalo ${i})`)
+            }
+        }
+        expect(erros).toEqual([])
+    })
     it('não há acordes duplicados na mesma categoria', () => {
         const chaves = chordDictionary.map((c) => `${c.category}:${c.name}`)
         expect(chaves.filter((k, i) => chaves.indexOf(k) !== i)).toEqual([])

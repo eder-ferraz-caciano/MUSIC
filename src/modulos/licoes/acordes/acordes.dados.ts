@@ -108,7 +108,7 @@ export interface OpenChordDef {
 export const openChordDefinitions: Record<string, OpenChordDef> = {
     E_open: {
         name: 'Mi Maior (E) — Aberto',
-        desc: 'Um dos primeiros acordes de todo guitarrista. Tônica na 6ª corda, todas as cordas soam.',
+        desc: 'Um dos primeiros acordes de todo violonista. Tônica na 6ª corda, todas as cordas soam.',
         tip: 'Dedo 1 na 1ª casa da 3ª corda (G#), dedo 2 na 2ª casa da 5ª corda (B), dedo 3 na 2ª casa da 4ª corda (E). Todas as 6 cordas soam!',
         notes: [
             { string: 6, fret: 0, label: 'E', ...R },
@@ -135,7 +135,7 @@ export const openChordDefinitions: Record<string, OpenChordDef> = {
     Am_open: {
         name: 'Lá Menor (Am) — Aberto',
         desc: 'O acorde triste por excelência. Tônica na 5ª corda, 5 cordas soam.',
-        tip: 'Dedo 1 na 1ª casa da 2ª corda (C), dedo 2 na 2ª casa da 4ª corda (E), dedo 3 na 2ª casa da 3ª corda (A). Corde 6ª (E grave) não toca.',
+        tip: 'Dedo 1 na 1ª casa da 2ª corda (C), dedo 2 na 2ª casa da 4ª corda (E), dedo 3 na 2ª casa da 3ª corda (A). A 6ª corda (E grave) não toca.',
         notes: [
             { string: 5, fret: 0, label: 'A', ...R },
             { string: 4, fret: 2, label: 'E', ...N5 },
@@ -147,7 +147,7 @@ export const openChordDefinitions: Record<string, OpenChordDef> = {
     C_open: {
         name: 'Dó Maior (C) — Aberto',
         desc: 'Um dos acordes mais usados em toda música popular. Base do sistema CAGED.',
-        tip: 'Dedo 1 na 1ª casa da 2ª corda (C), dedo 2 na 2ª casa da 4ª corda (E), dedo 3 na 3ª casa da 5ª corda (C). Cordes 6ª não toca. 1ª corda (E) soa solta.',
+        tip: 'Dedo 1 na 1ª casa da 2ª corda (C), dedo 2 na 2ª casa da 4ª corda (E), dedo 3 na 3ª casa da 5ª corda (C). A 6ª corda não toca. 1ª corda (E) soa solta.',
         notes: [
             { string: 5, fret: 3, label: 'C', ...R },
             { string: 4, fret: 2, label: 'E', ...T3 },
@@ -172,7 +172,7 @@ export const openChordDefinitions: Record<string, OpenChordDef> = {
     D_open: {
         name: 'Ré Maior (D) — Aberto',
         desc: 'Posição compacta e brilhante na região das casas 2-3. Muito comum em pop e rock.',
-        tip: 'Dedo 1 na 2ª casa da 3ª corda (F#), dedo 2 na 2ª casa da 1ª corda (E), dedo 3 na 3ª casa da 2ª corda (D). Apenas as 4 cordas agudas soam.',
+        tip: 'Dedo 1 na 2ª casa da 3ª corda (A), dedo 2 na 2ª casa da 1ª corda (F#), dedo 3 na 3ª casa da 2ª corda (D). Apenas as 4 cordas agudas soam.',
         notes: [
             { string: 4, fret: 0, label: 'D', ...R },
             { string: 3, fret: 2, label: 'F#', ...T3 },
@@ -196,7 +196,7 @@ export const chordDefinitions: Record<string, ChordDef> = {
         shapes: cagedShapes(C, MIN, R, T3, N5),
     },
     C_maj7: {
-        name: 'Dó Maior com 7ª (Cmaj7)',
+        name: 'Dó com 7ª Maior (Cmaj7)',
         desc: 'Acorde jazz elegante: Dó + Mi + Sol + Si (1 + 3 + 5 + 7M).',
         shapes: cagedShapes(C, MAJ7, R, T3, N5, [{ interval: 11, estilo: S7 }]),
     },
@@ -286,7 +286,7 @@ export const chordDefinitions: Record<string, ChordDef> = {
         shapes: cagedShapes(A, MIN, R, T3, N5),
     },
     A_maj7: {
-        name: 'Lá Maior com 7ª (Amaj7)',
+        name: 'Lá com 7ª Maior (Amaj7)',
         desc: 'Acorde jazz: Lá + Dó# + Mi + Sol#.',
         shapes: cagedShapes(A, MAJ7, R, T3, N5, [{ interval: 11, estilo: S7 }]),
     },
@@ -376,7 +376,7 @@ export const chordDefinitions: Record<string, ChordDef> = {
     },
     Ab_min: {
         name: 'Lá♭ Menor (A♭m/G#m)',
-        desc: 'Tríade menor: Lá♭ + Si + Mi♭.',
+        desc: 'Tríade menor: Lá♭ + Dó♭ + Mi♭.',
         shapes: cagedShapes(8, MIN, R, T3, N5),
     },
     Ab_dom7: {

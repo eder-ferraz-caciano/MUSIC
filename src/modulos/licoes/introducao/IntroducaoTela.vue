@@ -44,8 +44,9 @@ const concluirLicao = () => {
         <Cartao titulo="As 12 notas" subtitulo="Dó, Dó#, Ré, Ré#, Mi, Fá, Fá#, Sol, Sol#, Lá, Lá#, Si">
             <NotasCromaticas />
             <p class="observacao-notas">
-                Repare que Mi (E) para Fá (F), e Si (B) para Dó (C) <strong>não têm sustenido (#)</strong>. No violão,
-                avançar UMA casa significa pular para a PRÓXIMA nota desta lista.
+                Repare que entre Mi (E) e Fá (F), e entre Si (B) e Dó (C), <strong>não há nota intermediária</strong>: a
+                distância é de meio-tom (uma casa). No violão, avançar UMA casa significa pular para a PRÓXIMA nota
+                desta lista.
             </p>
         </Cartao>
         <!-- #endregion -->

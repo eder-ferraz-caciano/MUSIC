@@ -39,7 +39,7 @@ export const TEORIA_ESCALAS: Record<string, TeoriaEscala> = {
         carater: 'Alegre · Estável · Luminoso',
         usadaEm: 'Pop, Rock, Sertanejo, Clássico, MPB',
         segredo:
-            'A escala-mãe de toda harmonia ocidental. Padrão de tons e semitons: T-T-S-T-T-T-S. Todo acorde de uma tonalidade maior nasce dela. Domine os 5 shapes desta e você entende de onde todos os outros modos vêm.',
+            'A escala-mãe de toda harmonia ocidental. Padrão de tons e semitons: T-T-S-T-T-T-S. Todo acorde de uma tonalidade maior nasce dela. Domine os 7 desenhos desta e você entende de onde todos os outros modos vêm.',
     },
     dorian: {
         formula: '1 – 2 – b3 – 4 – 5 – 6 – b7',
@@ -81,7 +81,7 @@ export const TEORIA_ESCALAS: Record<string, TeoriaEscala> = {
         carater: 'Dramático · Oriental · Neoclássico',
         usadaEm: 'Metal neoclássico, Música árabe, Bach, Yngwie Malmsteen',
         segredo:
-            'A menor natural com a 7ª elevada. Isso cria um intervalo de 3 semitons entre b6 e 7 — o "salto árabe" característico. A motivação é harmônica: com a 7ª elevada, o acorde V vira um V7 (dominante), resolvendo muito mais fortemente para o Im.',
+            'A menor natural com a 7ª elevada. Isso cria um intervalo de 3 semitons entre b6 e 7 — o "salto árabe" característico. A motivação é harmônica: com a 7ª elevada, o acorde V vira um V7 (dominante), resolvendo muito mais fortemente para o i.',
     },
     melodic_minor: {
         formula: '1 – 2 – b3 – 4 – 5 – 6 – 7',
@@ -93,7 +93,7 @@ export const TEORIA_ESCALAS: Record<string, TeoriaEscala> = {
     diminished: {
         formula: '1 – 2 – b3 – 4 – b5 – b6 – 6 – 7',
         carater: 'Tenso · Instável · Suspense',
-        usadaEm: 'Jazz (sobre dim7 e 7b9), Metal, Trilhas sonoras',
+        usadaEm: 'Jazz (sobre acordes dim7), Metal, Trilhas sonoras',
         segredo:
             'Escala simétrica de 8 notas com padrão fixo de Tom-Semitom. Essa simetria tem uma consequência prática enorme: a escala se repete a cada 3 casas no braço. Existem apenas 3 formas únicas da escala diminuta — cada uma cobre 4 tônicas diferentes.',
     },

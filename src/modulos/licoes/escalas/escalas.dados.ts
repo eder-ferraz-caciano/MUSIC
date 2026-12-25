@@ -112,7 +112,7 @@ const templates: Record<string, ScaleTemplate> = {
     },
     blues: {
         name: 'Pentatônica Blues',
-        desc: 'A Pentatônica Menor turbinada com a famosa "Blue Note" (b5) — aquela nota tensa e chorosa que define o Blues, Jazz e o Soul.',
+        desc: 'A Pentatônica Menor turbinada com a famosa "Blue Note" (♭5) — aquela nota tensa e chorosa que define o Blues, Jazz e o Soul.',
         intervals: BLUES,
         matiz: 'sky',
         specials: [{ interval: 6, estilo: BLUE_NOTE }],
@@ -126,7 +126,7 @@ const templates: Record<string, ScaleTemplate> = {
     },
     major: {
         name: 'Maior Natural (Diatônica)',
-        desc: 'A escala-mãe de toda a harmonia ocidental. Sete notas, cinco shapes no sistema CAGED. Domine-a e entenderá qualquer música!',
+        desc: 'A escala-mãe de toda a harmonia ocidental. Sete notas, sete desenhos de 3 notas por corda. Domine-a e entenderá qualquer música!',
         intervals: MAJOR,
         matiz: 'blue',
         tresPorCorda: true,
@@ -161,7 +161,7 @@ const templates: Record<string, ScaleTemplate> = {
         tresPorCorda: true,
     },
     minor: {
-        name: 'Menor Natural (Eólia)',
+        name: 'Menor Natural (Eólio)',
         desc: 'O relativo menor da escala Maior — mesmas notas, porém iniciando na sexta nota. Produz um som melancólico e introspectivo.',
         intervals: MINOR_NAT,
         matiz: 'emerald',
@@ -169,7 +169,7 @@ const templates: Record<string, ScaleTemplate> = {
     },
     harmonic_minor: {
         name: 'Menor Harmônica',
-        desc: 'A Menor Natural com a 7ª elevada — aquele salto "árabe/neoclássico" exótico. Base do Metal neoclássico e da música oriental.',
+        desc: 'A Menor Natural com a 7ª elevada — cria a 2ª aumentada (salto "árabe") entre a 6ª e a 7ª. Base do Metal neoclássico e da música oriental.',
         intervals: HARM_MIN,
         matiz: 'purple',
         specials: [{ interval: 11, estilo: SPECIAL }],
