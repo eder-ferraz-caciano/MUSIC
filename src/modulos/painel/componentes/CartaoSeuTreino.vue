@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { META_SEMANAL } from '../../../compartilhado/treino/sequencia'
 // #region "Seu treino": sequência, precisão, meta de hoje e itens para revisar
 import { Flame, RotateCcw, Target } from 'lucide-vue-next'
 import { computed } from 'vue'
@@ -39,7 +40,7 @@ const trocarMeta = (e: Event) => estatisticas.definirMeta(Number((e.target as HT
                     <dt class="seu-treino__rotulo">Sequência</dt>
                     <dd class="seu-treino__valor seu-treino__valor--fogo">
                         <Flame class="seu-treino__icone" aria-hidden="true" />
-                        {{ jornada.diasSeguidos }} {{ jornada.diasSeguidos === 1 ? 'dia seguido' : 'dias seguidos' }}
+                        {{ Math.min(jornada.diasNaSemanaAtual, META_SEMANAL) }}/{{ META_SEMANAL }} dias na semana
                     </dd>
                 </div>
                 <div class="seu-treino__item">

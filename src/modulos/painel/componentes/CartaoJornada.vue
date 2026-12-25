@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { META_SEMANAL } from '../../../compartilhado/treino/sequencia'
 import { Check, Flame, Play } from 'lucide-vue-next'
 import { computed } from 'vue'
 import Cartao from '../../../componentes/Cartao.vue'
@@ -71,7 +72,7 @@ const percentualXp = computed(() => Math.round((jornada.nivel.atual / jornada.ni
             <span class="jornada__xp">{{ jornada.nivel.atual }}/{{ jornada.nivel.necessario }} XP</span>
             <span class="jornada__sequencia">
                 <Flame class="jornada__icone" aria-hidden="true" />
-                {{ jornada.diasSeguidos }} {{ jornada.diasSeguidos === 1 ? 'dia seguido' : 'dias seguidos' }}
+                {{ Math.min(jornada.diasNaSemanaAtual, META_SEMANAL) }}/{{ META_SEMANAL }} dias na semana
             </span>
         </div>
         <!-- #endregion -->
