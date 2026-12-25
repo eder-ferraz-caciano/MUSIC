@@ -1,4 +1,4 @@
-import { tonesInRange, type Intervals } from '../../../compartilhado/teoria'
+import { tonesInRange, tonesThreePerString, type Intervals } from '../../../compartilhado/teoria'
 import type { Matiz } from '../../../compartilhado/tema/matizes'
 import { pintarTons, type EstiloNota, type NotaBraco } from '../../../componentes/BracoGuitarra.tipos'
 
@@ -77,8 +77,10 @@ interface ScaleTemplate {
     matiz: Matiz // cor de destaque da escala (raiz, botões, brilho)
     intervals: number[]
     specials?: { interval: number; estilo: EstiloNota }[]
-    // Each shape: [name suffix, fret offset from root6, span]
-    shapeOffsets: { label: string; offset: number; span: number }[]
+    // Caixas (pentatônicas): deslocamento da casa da tônica na 6ª corda e largura em casas
+    shapeOffsets?: { label: string; offset: number; span: number }[]
+    // Escalas de 6+ notas: um desenho de 3 notas por corda a partir de cada grau na 6ª corda
+    tresPorCorda?: boolean
 }
 
 const templates: Record<string, ScaleTemplate> = {
@@ -88,11 +90,11 @@ const templates: Record<string, ScaleTemplate> = {
         intervals: PENTA_MAJ,
         matiz: 'fuchsia',
         shapeOffsets: [
-            { label: 'Shape 1', offset: -2, span: 3 },
-            { label: 'Shape 2', offset: 0, span: 3 },
-            { label: 'Shape 3', offset: 2, span: 4 },
-            { label: 'Shape 4', offset: 5, span: 3 },
-            { label: 'Shape 5', offset: -5, span: 3 },
+            { label: 'Shape 1', offset: -1, span: 3 },
+            { label: 'Shape 2', offset: 1, span: 4 },
+            { label: 'Shape 3', offset: 4, span: 3 },
+            { label: 'Shape 4', offset: 6, span: 3 },
+            { label: 'Shape 5', offset: -3, span: 3 },
         ],
     },
     minor_pentatonic: {
@@ -105,7 +107,7 @@ const templates: Record<string, ScaleTemplate> = {
             { label: 'Shape 2', offset: 2, span: 3 },
             { label: 'Shape 3', offset: 4, span: 4 },
             { label: 'Shape 4', offset: 7, span: 3 },
-            { label: 'Shape 5', offset: -5, span: 3 },
+            { label: 'Shape 5', offset: -3, span: 3 },
         ],
     },
     blues: {
@@ -119,7 +121,7 @@ const templates: Record<string, ScaleTemplate> = {
             { label: 'Shape 2', offset: 2, span: 4 },
             { label: 'Shape 3', offset: 4, span: 4 },
             { label: 'Shape 4', offset: 7, span: 4 },
-            { label: 'Shape 5', offset: -5, span: 4 },
+            { label: 'Shape 5', offset: -3, span: 4 },
         ],
     },
     major: {
@@ -127,52 +129,28 @@ const templates: Record<string, ScaleTemplate> = {
         desc: 'A escala-mãe de toda a harmonia ocidental. Sete notas, cinco shapes no sistema CAGED. Domine-a e entenderá qualquer música!',
         intervals: MAJOR,
         matiz: 'blue',
-        shapeOffsets: [
-            { label: 'Shape 1', offset: -4, span: 4 },
-            { label: 'Shape 2', offset: -2, span: 3 },
-            { label: 'Shape 3', offset: 0, span: 5 },
-            { label: 'Shape 4', offset: 3, span: 3 },
-            { label: 'Shape 5', offset: 5, span: 4 },
-        ],
+        tresPorCorda: true,
     },
     dorian: {
         name: 'Dórico (2º Modo)',
         desc: 'Menor com a 6ª elevada — aquela nota que dá o toque "jazzy" e suave. O modo favorito do rock e do jazz: Carlos Santana, Miles Davis e praticamente todo o funk moram aqui. Toque sobre acordes m7.',
         intervals: DORIAN,
         matiz: 'cyan',
-        shapeOffsets: [
-            { label: 'Shape 1', offset: 0, span: 4 },
-            { label: 'Shape 2', offset: 2, span: 3 },
-            { label: 'Shape 3', offset: 4, span: 4 },
-            { label: 'Shape 4', offset: 7, span: 3 },
-            { label: 'Shape 5', offset: -5, span: 4 },
-        ],
+        tresPorCorda: true,
     },
     mixolydian: {
         name: 'Mixolídio (5º Modo)',
         desc: 'Maior com a 7ª abaixada — o modo do Blues, do Rock e do Funk. Toda progressão I7 pede Mixolídio. Jimi Hendrix, Eric Clapton, Led Zeppelin. Também a base dos riffs de blues sobre acorde dominante.',
         intervals: MIXOLYDIAN,
         matiz: 'amber',
-        shapeOffsets: [
-            { label: 'Shape 1', offset: -4, span: 4 },
-            { label: 'Shape 2', offset: -2, span: 3 },
-            { label: 'Shape 3', offset: 0, span: 5 },
-            { label: 'Shape 4', offset: 3, span: 3 },
-            { label: 'Shape 5', offset: 5, span: 4 },
-        ],
+        tresPorCorda: true,
     },
     phrygian: {
         name: 'Frígio (3º Modo)',
         desc: 'Menor com a 2ª abaixada — aquele semitom descendente que define o flamenco, o metal e a música oriental. O riff de "Wherever I May Roam" do Metallica? Frígio puro.',
         intervals: PHRYGIAN,
         matiz: 'rose',
-        shapeOffsets: [
-            { label: 'Shape 1', offset: 0, span: 4 },
-            { label: 'Shape 2', offset: 3, span: 3 },
-            { label: 'Shape 3', offset: 5, span: 4 },
-            { label: 'Shape 4', offset: 8, span: 4 },
-            { label: 'Shape 5', offset: -4, span: 3 },
-        ],
+        tresPorCorda: true,
     },
     lydian: {
         name: 'Lídio (4º Modo)',
@@ -180,26 +158,14 @@ const templates: Record<string, ScaleTemplate> = {
         intervals: LYDIAN,
         matiz: 'violet',
         specials: [{ interval: 6, estilo: SPECIAL }],
-        shapeOffsets: [
-            { label: 'Shape 1', offset: -4, span: 4 },
-            { label: 'Shape 2', offset: -2, span: 4 },
-            { label: 'Shape 3', offset: 1, span: 4 },
-            { label: 'Shape 4', offset: 3, span: 3 },
-            { label: 'Shape 5', offset: 5, span: 5 },
-        ],
+        tresPorCorda: true,
     },
     minor: {
         name: 'Menor Natural (Eólia)',
         desc: 'O relativo menor da escala Maior — mesmas notas, porém iniciando na sexta nota. Produz um som melancólico e introspectivo.',
         intervals: MINOR_NAT,
         matiz: 'emerald',
-        shapeOffsets: [
-            { label: 'Shape 1', offset: 0, span: 4 },
-            { label: 'Shape 2', offset: 2, span: 3 },
-            { label: 'Shape 3', offset: 4, span: 4 },
-            { label: 'Shape 4', offset: 7, span: 3 },
-            { label: 'Shape 5', offset: -5, span: 4 },
-        ],
+        tresPorCorda: true,
     },
     harmonic_minor: {
         name: 'Menor Harmônica',
@@ -207,13 +173,7 @@ const templates: Record<string, ScaleTemplate> = {
         intervals: HARM_MIN,
         matiz: 'purple',
         specials: [{ interval: 11, estilo: SPECIAL }],
-        shapeOffsets: [
-            { label: 'Shape 1', offset: -1, span: 5 },
-            { label: 'Shape 2', offset: 2, span: 4 },
-            { label: 'Shape 3', offset: 4, span: 4 },
-            { label: 'Shape 4', offset: 7, span: 4 },
-            { label: 'Shape 5', offset: -5, span: 4 },
-        ],
+        tresPorCorda: true,
     },
     melodic_minor: {
         name: 'Menor Melódica',
@@ -224,35 +184,40 @@ const templates: Record<string, ScaleTemplate> = {
             { interval: 9, estilo: SPECIAL },
             { interval: 11, estilo: SPECIAL },
         ],
-        shapeOffsets: [
-            { label: 'Shape 1', offset: -1, span: 5 },
-            { label: 'Shape 2', offset: 2, span: 4 },
-            { label: 'Shape 3', offset: 4, span: 4 },
-            { label: 'Shape 4', offset: 7, span: 4 },
-            { label: 'Shape 5', offset: -5, span: 4 },
-        ],
+        tresPorCorda: true,
     },
     diminished: {
         name: 'Diminuta (Tom-Semitom)',
         desc: 'Escala simétrica de 8 notas alternando Tom e Semitom. Gera altíssima tensão. Repete-se a cada 3 casas!',
         intervals: DIMINISHED,
         matiz: 'orange',
-        shapeOffsets: [
-            { label: 'Shape 1', offset: -1, span: 5 },
-            { label: 'Shape 2', offset: 2, span: 4 },
-            { label: 'Shape 3', offset: 5, span: 4 },
-        ],
+        tresPorCorda: true,
     },
     whole_tone: {
         name: 'Tons Inteiros (Hexafônica)',
         desc: 'Cada nota separada por 1 tom inteiro — sem semitons! Cria aquele efeito "sonho" usado em trilhas de cinema e jazz impressionista.',
         intervals: WHOLE_TONE,
         matiz: 'teal',
-        shapeOffsets: [
-            { label: 'Shape 1', offset: -4, span: 6 },
-            { label: 'Shape 2', offset: 2, span: 6 },
-        ],
+        tresPorCorda: true,
     },
+}
+
+/** Um shape por grau da escala, em ordem a partir da tônica na 6ª corda. */
+function desenhosTresPorCorda(root: number, rootFret6: number, tpl: ScaleTemplate): ScaleShape[] {
+    return tpl.intervals.map((intervalo, i) => {
+        let inicio = rootFret6 + intervalo
+        if (inicio > 12) inicio -= 12
+        let tons = tonesThreePerString(root, tpl.intervals, inicio)
+        // desenho que cairia antes da pestana vai uma oitava acima
+        if (tons.some((t) => t.fret < 0)) tons = tonesThreePerString(root, tpl.intervals, inicio + 12)
+        const notes = pintarTons(tons, {
+            raiz: { matiz: tpl.matiz, enfase: 'raiz' },
+            outras: G,
+            especiais: tpl.specials,
+        })
+        const casa = Math.min(...notes.map((n) => n.fret))
+        return { name: `Shape ${i + 1} (Casa ${casa})`, notes }
+    })
 }
 
 /**
@@ -266,27 +231,28 @@ export function buildScalesForRoot(root: number): Record<string, ScaleDef> {
     const result: Record<string, ScaleDef> = {}
 
     for (const [key, tpl] of Object.entries(templates)) {
-        const shapes: ScaleShape[] = tpl.shapeOffsets
-            .map((so) => {
-                let startFret = rootFret6 + so.offset
-                // Wrap to valid range, prefer frets 0-15
-                if (startFret < 0) startFret += 12
-                if (startFret > 15) startFret -= 12
-                const endFret = startFret + so.span
-
-                return {
-                    name: `${so.label} (Casa ${startFret})`,
-                    notes: gen(
-                        root,
-                        tpl.intervals,
-                        [startFret, endFret],
-                        { matiz: tpl.matiz, enfase: 'raiz' },
-                        G,
-                        tpl.specials,
-                    ),
-                }
-            })
-            .filter((s) => s.notes.length >= 4)
+        const shapes: ScaleShape[] = tpl.tresPorCorda
+            ? desenhosTresPorCorda(root, rootFret6, tpl)
+            : (tpl.shapeOffsets ?? [])
+                  .map((so) => {
+                      let startFret = rootFret6 + so.offset
+                      // Wrap to valid range, prefer frets 0-15
+                      if (startFret < 0) startFret += 12
+                      if (startFret > 15) startFret -= 12
+                      const endFret = startFret + so.span
+                      const notes = gen(
+                          root,
+                          tpl.intervals,
+                          [startFret, endFret],
+                          { matiz: tpl.matiz, enfase: 'raiz' },
+                          G,
+                          tpl.specials,
+                      )
+                      // rótulo mostra a casa da nota mais grave do desenho, não o início da janela
+                      const casa = notes.length ? Math.min(...notes.map((n) => n.fret)) : startFret
+                      return { name: `${so.label} (Casa ${casa})`, notes }
+                  })
+                  .filter((s) => s.notes.length >= 4)
 
         result[key] = {
             name: tpl.name,

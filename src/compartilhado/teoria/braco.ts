@@ -1,5 +1,5 @@
 import { noteName, type NoteName, type PitchClass } from './notas'
-import { pitchClassAt, type StringNumber } from './afinacao'
+import { midiAt, pitchClassAt, type StringNumber } from './afinacao'
 
 // #region Modelo único de posição e nota no braço
 
@@ -35,6 +35,31 @@ export function tonesInRange(root: PitchClass, intervals: Intervals, range: read
             const pc = pitchClassAt(s, fret)
             const idx = pcs.indexOf(pc)
             if (idx !== -1) out.push({ string: s, fret, pitchClass: pc, name: noteName(pc), interval: intervals[idx]! })
+        }
+    }
+    return out
+}
+
+// #endregion
+
+// #region Desenho de 3 notas por corda
+
+/**
+ * Desenho "3 notas por corda" de uma escala, começando na casa `casaInicial` da 6ª corda
+ * (que deve ser nota da escala). Sobe a escala em ordem e põe 3 notas seguidas em cada corda.
+ */
+export function tonesThreePerString(root: PitchClass, intervals: Intervals, casaInicial: number): FretTone[] {
+    const pcs = intervals.map((i) => (root + i) % 12)
+    const out: FretTone[] = []
+    let midi = midiAt(6, casaInicial)!
+    for (const s of LOW_TO_HIGH) {
+        const solta = midiAt(s, 0)!
+        for (let n = 0; n < 3; n++) {
+            while (!pcs.includes(midi % 12)) midi++
+            const pc = midi % 12
+            const fret = midi - solta
+            out.push({ string: s, fret, pitchClass: pc, name: noteName(pc), interval: intervals[pcs.indexOf(pc)]! })
+            midi++
         }
     }
     return out
