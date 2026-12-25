@@ -10,6 +10,7 @@ import {
     TOQUES_CALIBRAGEM,
     type Avaliacao,
 } from './ritmo'
+import { useEvolucao } from '../../evolucao/evolucao.estado'
 
 // #region Treino de ritmo: calibrar (toques junto do clique) e depois pontuar
 export type FaseRitmo = 'parado' | 'calibrando' | 'treinando'
@@ -27,7 +28,10 @@ export function useTreinoRitmo() {
     const cancelar = metronomo.aoTempo((_t, _c, hora) => {
         cliques = [...cliques, hora].slice(-8)
     })
-    onBeforeUnmount(cancelar)
+    onBeforeUnmount(() => {
+        parar()
+        cancelar()
+    })
 
     async function comecar(qual: 'calibrando' | 'treinando') {
         cliques = []
@@ -59,7 +63,13 @@ export function useTreinoRitmo() {
         avaliacoes.value = [...avaliacoes.value, ultimo.value]
     }
 
-    const parar = () => (fase.value = 'parado')
+    const evolucao = useEvolucao()
+    // Sessão com toques suficientes entra no histórico de evolução
+    const parar = () => {
+        if (fase.value === 'treinando' && avaliacoes.value.length >= TOQUES_CALIBRAGEM)
+            evolucao.medir('ritmo', 'ritmo', precisao(avaliacoes.value))
+        fase.value = 'parado'
+    }
     const percentual = computed(() => precisao(avaliacoes.value))
 
     return {

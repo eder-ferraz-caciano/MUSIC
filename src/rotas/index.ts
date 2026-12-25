@@ -16,6 +16,7 @@ const rotas: RouteRecordRaw[] = [
     { path: '/praticar/afinador', component: () => import('../modulos/praticar/afinador/AfinadorTela.vue') },
     { path: '/praticar/metronomo', component: () => import('../modulos/praticar/metronomo/MetronomoTela.vue') },
     { path: '/praticar/reconhecer', component: () => import('../modulos/praticar/reconhecer/ReconhecerTela.vue') },
+    { path: '/evolucao', component: () => import('../modulos/evolucao/EvolucaoTela.vue') },
     { path: '/creditos', component: () => import('../modulos/creditos/CreditosTela.vue') },
     { path: '/musicas', component: () => import('../modulos/musicas/MusicasTela.vue') },
     { path: '/musicas/:id', component: () => import('../modulos/musicas/TocarMusicaTela.vue'), props: true },

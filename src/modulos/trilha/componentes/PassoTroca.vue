@@ -14,6 +14,7 @@ import {
 } from '../trilha.regras'
 import { chordById } from '../../dicionario/dados/acordes'
 import { valeRecorde } from '../troca-microfone'
+import { useEvolucao } from '../../evolucao/evolucao.estado'
 import { useTrocaPeloMicrofone } from '../useTrocaPeloMicrofone'
 import MicrofoneTroca from './MicrofoneTroca.vue'
 
@@ -21,6 +22,7 @@ import MicrofoneTroca from './MicrofoneTroca.vue'
 const props = defineProps<{ de: string; para: string }>()
 const emit = defineEmits<{ concluir: [] }>()
 const jornada = useJornada()
+const evolucao = useEvolucao()
 
 const DURACAO = 60
 type Fase = 'pronto' | 'contagem' | 'valendo' | 'fim'
@@ -59,6 +61,9 @@ function terminar() {
     const porMinuto = trocasPorMinuto(trocas.value, DURACAO)
     // Ritmo implausível ou clique em série não vira recorde (nem conquista)
     const regraBotao = rodadaValeRecorde(porMinuto, toquesRapidos.value)
+    // Rodada válida entra no histórico de evolução (mesmo sem recorde)
+    if (valeRecorde(porMinuto, microfone.ligado.value, regraBotao))
+        evolucao.medir('troca', chaveTroca(props.de, props.para), porMinuto)
     recorde.value =
         valeRecorde(porMinuto, microfone.ligado.value, regraBotao) &&
         jornada.registrarTroca(props.de, props.para, porMinuto)

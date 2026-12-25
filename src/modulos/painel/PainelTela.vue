@@ -84,7 +84,10 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
             titulo="Hoje na roda"
             descricao="Uma sessão curta por dia vale mais que uma maratona no fim de semana."
         />
-        <ResumoTreinoTopo />
+        <div class="painel__resumo">
+            <ResumoTreinoTopo />
+            <RouterLink to="/evolucao" class="painel__evolucao">Ver sua evolução →</RouterLink>
+        </div>
         <PlanoDoDia />
         <CartaoJornada />
 
@@ -180,6 +183,14 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
 /* #region Grade de módulos (1/2/3 colunas) */
 .grade-modulos {
     @apply grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3;
+}
+/* #endregion */
+/* #region Resumo do topo + link para a evolução */
+.painel__resumo {
+    @apply flex flex-wrap items-center gap-3;
+}
+.painel__evolucao {
+    @apply alvo-toque text-legenda font-semibold text-marca-clara hover:underline;
 }
 /* #endregion */
 </style>

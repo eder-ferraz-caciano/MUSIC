@@ -48,7 +48,7 @@ const CAPITULOS: readonly { id: IdLicao; numero: string; rotulo: string; resumo:
     @apply grid grid-cols-3 gap-px overflow-hidden rounded-cartao border border-borda bg-borda;
 }
 .capitulos__item {
-    @apply transicao relative flex items-start gap-3 bg-superficie-1 p-3 hover:bg-superficie-2 sm:p-4;
+    @apply transicao relative flex flex-col items-start gap-1 bg-superficie-1 p-3 hover:bg-superficie-2 sm:flex-row sm:gap-3 sm:p-4;
 }
 .capitulos__item--ativo {
     @apply bg-superficie-2 shadow-[inset_0_3px_0_var(--color-marca)];
