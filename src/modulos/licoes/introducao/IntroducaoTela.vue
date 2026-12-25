@@ -32,9 +32,10 @@ const concluirLicao = () => {
         <!-- #region Cabeçalho -->
         <CabecalhoPagina sobretitulo="Módulo 1 · Fundamentos" titulo="Introdução ao violão e às notas musicais">
             <template #descricao>
-                Bem-vindo ao início da sua jornada, <strong>{{ progresso.userName }}</strong>! O braço do violão é
-                basicamente uma tabela matemática de frequências: existem <strong>12 notas musicais no total</strong> na
-                música ocidental.
+                Bem-vindo ao início da sua jornada<template v-if="progresso.userName"
+                    >, <strong>{{ progresso.userName }}</strong></template
+                >! O braço do violão é basicamente uma tabela matemática de frequências: existem
+                <strong>12 notas musicais no total</strong> na música ocidental.
             </template>
         </CabecalhoPagina>
         <NavegacaoLicoes />

@@ -1,26 +1,41 @@
 <script setup lang="ts">
-import { GraduationCap, Grid3x3, Music2 } from 'lucide-vue-next'
+import { Check } from 'lucide-vue-next'
+import { useProgressStore } from '../../../compartilhado/progresso.estado'
+import type { IdLicao } from '../../../compartilhado/progresso.estado'
 
-// #region Lições da trilha (links entre as telas irmãs)
-const licoes = [
-    { rotulo: 'Introdução', rota: '/licoes/introducao', icone: GraduationCap },
-    { rotulo: 'Acordes', rota: '/licoes/acordes', icone: Music2 },
-    { rotulo: 'Escalas', rota: '/licoes/escalas', icone: Grid3x3 },
-] as const
+// #region Capítulos do curso: número, título, resumo e se já foi concluído
+const progresso = useProgressStore()
+const CAPITULOS: readonly { id: IdLicao; numero: string; rotulo: string; resumo: string; rota: string }[] = [
+    { id: 'intro', numero: '01', rotulo: 'Introdução', resumo: 'As 12 notas e o braço', rota: '/licoes/introducao' },
+    { id: 'chords', numero: '02', rotulo: 'Acordes', resumo: 'Abertos, CAGED e pestana', rota: '/licoes/acordes' },
+    {
+        id: 'scales',
+        numero: '03',
+        rotulo: 'Escalas',
+        resumo: 'Pentatônica e 3 notas por corda',
+        rota: '/licoes/escalas',
+    },
+]
 // #endregion
 </script>
 
 <template>
-    <nav class="navegacao-licoes" aria-label="Lições">
+    <nav class="capitulos" aria-label="Capítulos das lições">
         <RouterLink
-            v-for="l in licoes"
-            :key="l.rota"
-            :to="l.rota"
-            class="navegacao-licoes__link"
-            active-class="navegacao-licoes__link--ativo"
+            v-for="c in CAPITULOS"
+            :key="c.id"
+            :to="c.rota"
+            class="capitulos__item"
+            active-class="capitulos__item--ativo"
         >
-            <component :is="l.icone" class="navegacao-licoes__icone" aria-hidden="true" />
-            <span>{{ l.rotulo }}</span>
+            <span class="capitulos__numero">{{ c.numero }}</span>
+            <span class="capitulos__textos">
+                <span class="capitulos__rotulo">{{ c.rotulo }}</span>
+                <span class="capitulos__resumo">{{ c.resumo }}</span>
+            </span>
+            <span v-if="progresso.isLessonComplete(c.id)" class="capitulos__feito" aria-label="concluído">
+                <Check aria-hidden="true" />
+            </span>
         </RouterLink>
     </nav>
 </template>
@@ -28,19 +43,36 @@ const licoes = [
 <style scoped>
 @reference "../../../estilos/principal.css";
 
-/* #region Trilho de links em pílula (mesmo visual de Abas) */
-.navegacao-licoes {
-    @apply inline-flex gap-1 self-start max-w-full scrollbar-none overflow-x-auto rounded-full border border-borda bg-superficie-1 p-1;
+/* #region Três capítulos lado a lado; o atual ganha filete laranja em cima */
+.capitulos {
+    @apply grid grid-cols-3 gap-px overflow-hidden rounded-cartao border border-borda bg-borda;
 }
-.navegacao-licoes__link {
-    @apply transicao flex h-8 shrink-0 items-center gap-2 rounded-full px-4 text-legenda font-semibold text-texto-2 hover:text-texto;
+.capitulos__item {
+    @apply transicao relative flex items-start gap-3 bg-superficie-1 p-3 hover:bg-superficie-2 sm:p-4;
 }
-.navegacao-licoes__link--ativo,
-.navegacao-licoes__link--ativo:hover {
-    @apply bg-marca-escura text-white shadow-marca;
+.capitulos__item--ativo {
+    @apply bg-superficie-2 shadow-[inset_0_3px_0_var(--color-marca)];
 }
-.navegacao-licoes__icone {
-    @apply h-3.5 w-3.5;
+.capitulos__numero {
+    @apply font-display text-2xl leading-none font-black text-texto-3 sm:text-3xl;
+}
+.capitulos__item--ativo .capitulos__numero {
+    @apply text-marca;
+}
+.capitulos__textos {
+    @apply flex min-w-0 flex-col;
+}
+.capitulos__rotulo {
+    @apply truncate text-sm font-bold text-texto;
+}
+.capitulos__resumo {
+    @apply hidden text-legenda text-texto-3 sm:block;
+}
+.capitulos__feito {
+    @apply absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-sucesso/20 text-sucesso;
+}
+.capitulos__feito :deep(svg) {
+    @apply h-3 w-3;
 }
 /* #endregion */
 </style>
