@@ -92,7 +92,7 @@ const VERBO: Record<TipoBloco, string> = { aquecer: 'Aquecer', aprender: 'Aprend
     @apply flex min-w-0 flex-1 flex-col gap-0.5;
 }
 .plano__verbo {
-    @apply text-sobretitulo text-tinta/55 uppercase;
+    @apply text-sobretitulo text-tinta/55 uppercase whitespace-nowrap;
 }
 .plano__nome {
     @apply font-display text-subtitulo leading-tight font-black text-tinta;

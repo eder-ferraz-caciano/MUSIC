@@ -23,6 +23,16 @@ const falanges = (d: DedoNaMao) => [
     { de: d.junta1, ate: d.junta2, largura: 13 },
     { de: d.junta2, ate: d.ponta, largura: 11 },
 ]
+/** Falange em arco: curva quadrática que estufa para fora (o dedo dobra, não é reto). */
+function arcoFalange(a: { x: number; y: number }, b: { x: number; y: number }, toca: boolean) {
+    const dx = b.x - a.x
+    const dy = b.y - a.y
+    const n = Math.hypot(dx, dy) || 1
+    const lado = (preferencias.canhoto ? 1 : -1) * (toca ? 5 : 3)
+    const cx = (a.x + b.x) / 2 + (-dy / n) * lado
+    const cy = (a.y + b.y) / 2 + (dx / n) * lado
+    return `M${a.x} ${a.y} Q${cx} ${cy} ${b.x} ${b.y}`
+}
 /** Dobra da pele numa junta: traço curto atravessando o dedo. */
 function dobra(a: { x: number; y: number }, b: { x: number; y: number }, meia: number) {
     const dx = b.x - a.x
@@ -95,14 +105,19 @@ const xBraco = computed(() => {
             rx="26"
         />
         <g v-for="d in mao.dedos" :key="'d' + d.dedo" :class="d.toca ? 'mao__dedo' : 'mao__dedo mao__dedo--dobrado'">
-            <line
+            <!-- Contorno por baixo e pele por cima: cada falange é um arco -->
+            <path
+                v-for="(f, i) in falanges(d)"
+                :key="'c' + i"
+                class="mao__contorno"
+                :d="arcoFalange(f.de, f.ate, d.toca)"
+                :stroke-width="(d.toca ? f.largura : f.largura + 2) + 2.5"
+            />
+            <path
                 v-for="(f, i) in falanges(d)"
                 :key="i"
                 class="mao__falange"
-                :x1="f.de.x"
-                :y1="f.de.y"
-                :x2="f.ate.x"
-                :y2="f.ate.y"
+                :d="arcoFalange(f.de, f.ate, d.toca)"
                 :stroke-width="d.toca ? f.largura : f.largura + 2"
             />
             <!-- Dobras nas duas juntas: deixam as falanges visíveis -->
@@ -154,6 +169,12 @@ const xBraco = computed(() => {
 .mao__falange {
     stroke: var(--color-ocre-400);
     stroke-linecap: round;
+    fill: none;
+}
+.mao__contorno {
+    stroke: var(--color-barro-600, rgba(0, 0, 0, 0.5));
+    stroke-linecap: round;
+    fill: none;
 }
 .mao__dedo--dobrado .mao__falange {
     stroke: var(--color-ocre-500, var(--color-ocre-400));

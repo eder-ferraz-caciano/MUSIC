@@ -173,6 +173,15 @@ export const TRILHA_GUITARRA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'batida',
+                titulo: 'Palm mute em colcheias',
+                batida: 'oito-baixo',
+                bpm: 70,
+                acordes: ['E5'],
+                xp: 25,
+                texto: ['Mão apoiada na ponte, oito golpes para baixo por compasso, todos abafados.'],
+            },
+            {
+                tipo: 'batida',
                 titulo: 'Baixo-cima com A5',
                 batida: 'basica',
                 bpm: 70,

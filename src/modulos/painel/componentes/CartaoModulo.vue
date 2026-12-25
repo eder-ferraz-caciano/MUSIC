@@ -39,7 +39,7 @@ const ROTULO_ACAO: Record<Situacao, string> = {
         </div>
         <Botao
             class="modulo__acao"
-            :variante="situacao === 'proximo' ? 'primario' : 'secundario'"
+            variante="secundario"
             :aria-label="`${ROTULO_ACAO[situacao]} ${titulo}`"
             @click="$emit('abrir')"
         >

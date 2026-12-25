@@ -51,7 +51,7 @@ const acordeProximo = computed(() => (props.proximo ? chordById[props.proximo] :
 
 /* #region Bloco de destaque (holofote âmbar no que soa agora) */
 .painel-acorde {
-    @apply flex items-center justify-between gap-4 rounded-painel border border-borda bg-superficie-1 p-3 sm:p-6 lg:grid lg:grid-cols-[1fr_auto_auto] lg:gap-10;
+    @apply flex items-center justify-between gap-4 rounded-painel border border-borda bg-superficie-1 p-3 sm:p-6 lg:grid lg:grid-cols-[minmax(12rem,auto)_auto_auto] lg:justify-center lg:gap-16;
 }
 .painel-acorde__textos {
     @apply flex flex-col gap-1;
@@ -69,7 +69,7 @@ const acordeProximo = computed(() => (props.proximo ? chordById[props.proximo] :
     @apply text-legenda text-texto-2;
 }
 .painel-acorde__diagrama {
-    @apply w-28 shrink-0 sm:w-40 lg:w-64;
+    @apply w-[8.5rem] shrink-0 sm:w-40 lg:w-64;
 }
 .painel-acorde__diagrama-proximo {
     @apply hidden opacity-60 lg:flex lg:w-36;

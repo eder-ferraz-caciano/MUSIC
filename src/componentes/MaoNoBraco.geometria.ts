@@ -73,7 +73,9 @@ export function desenharMao(chord: Pick<DictChord, 'positions' | 'baseFret'>, ca
     const baseY = (dedo: number) => centro + (dedo - 2.5) * 22
     const dedos: DedoNaMao[] = [1, 2, 3, 4].map((dedo) => {
         const alvo = porDedo.get(dedo)
-        const base = { x: X_PALMA - 14, y: baseY(dedo) }
+        // Dedo que toca: o nó vem quase na altura da ponta (dedo paralelo aos trastes, sem diagonal)
+        const yAlvo = alvo ? casaY(alvo.fret, inicial) : baseY(dedo)
+        const base = { x: X_PALMA - 14, y: alvo ? baseY(dedo) * 0.3 + yAlvo * 0.7 : baseY(dedo) }
         const ponta = alvo
             ? { x: cordaX(alvo.string), y: casaY(alvo.fret, inicial) }
             : { x: X_BORDA - 4, y: base.y + 6 }

@@ -91,6 +91,10 @@ const PROMESSAS = [
                 :aria-invalid="!!erroNome"
                 aria-describedby="boas-vindas-erro"
             />
+            <!-- Contador perto do limite: o corte não acontece em silêncio -->
+            <p v-if="Array.from(nome).length >= TAMANHO_MAX_NOME - 6" class="boas-vindas__contador" aria-live="polite">
+                {{ Array.from(nome).length }}/{{ TAMANHO_MAX_NOME }} caracteres: nomes maiores não cabem.
+            </p>
             <p v-if="erroNome" id="boas-vindas-erro" class="boas-vindas__erro" role="alert">{{ erroNome }}</p>
             <PerguntasDiagnostico v-if="novo" v-model="respostas" />
             <p v-if="novo" class="boas-vindas__nota">{{ pontoDePartida(respostas).explicacao }}</p>
@@ -113,6 +117,9 @@ const PROMESSAS = [
 @reference "../../estilos/principal.css";
 
 /* #region Aviso de nome inválido */
+.boas-vindas__contador {
+    @apply -mt-2 text-legenda text-texto-3;
+}
 .boas-vindas__erro {
     @apply -mt-2 text-legenda text-erro;
 }

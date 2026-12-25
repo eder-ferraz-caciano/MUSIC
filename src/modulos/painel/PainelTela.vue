@@ -13,13 +13,14 @@ import CartaoGuitarra from './componentes/CartaoGuitarra.vue'
 import { usePreferencias } from '../../compartilhado/preferencias.estado'
 import PlanoDoDia from './componentes/PlanoDoDia.vue'
 import CartaoModulo, { type Situacao } from './componentes/CartaoModulo.vue'
-import { LICOES, useProgressStore, type IdLicao } from '../../compartilhado/progresso.estado'
+import { useProgressStore, type IdLicao } from '../../compartilhado/progresso.estado'
 import { CATEGORY_META, chordDictionary } from '../dicionario/dados/acordes'
 import { CATEGORY_META as CATEGORIAS_PROGRESSAO, progressions } from '../dicionario/dados/progressoes'
 
 // #region Estado (a guarda de rota já garante que há nome salvo)
 
 const store = useProgressStore()
+const preferencias = usePreferencias()
 const router = useRouter()
 
 // #endregion
@@ -38,14 +39,25 @@ interface Modulo {
     rota: string
 }
 
-const MODULOS: readonly Modulo[] = [
+const MODULOS_BASE: readonly Modulo[] = [
     { id: 'intro', titulo: 'Introdução', descricao: 'O Básico do Instrumento e Teoria', rota: '/licoes/introducao' },
     { id: 'chords', titulo: 'Formação de Acordes', descricao: 'Acordes Básicos e Avançados', rota: '/licoes/acordes' },
     { id: 'scales', titulo: 'Escalas Musicais', descricao: 'Mapeando o braço, casa a casa', rota: '/licoes/escalas' },
 ]
+// Quem escolheu guitarra tem o módulo Guitarra na conta
+const MODULO_GUITARRA: Modulo = {
+    id: 'guitar',
+    titulo: 'Guitarra',
+    descricao: 'Power chords, abafado e bends',
+    rota: '/licoes/guitarra',
+}
+const MODULOS = computed(() =>
+    preferencias.instrumento === 'guitarra' ? [...MODULOS_BASE, MODULO_GUITARRA] : MODULOS_BASE,
+)
+const concluidos = computed(() => MODULOS.value.filter((m) => store.isLessonComplete(m.id)).length)
 
 // Próximo módulo = primeiro ainda não concluído
-const idProximo = computed<IdLicao | undefined>(() => MODULOS.find((m) => !store.isLessonComplete(m.id))?.id)
+const idProximo = computed<IdLicao | undefined>(() => MODULOS.value.find((m) => !store.isLessonComplete(m.id))?.id)
 
 const situacao = (id: IdLicao): Situacao =>
     store.isLessonComplete(id) ? 'concluido' : id === idProximo.value ? 'proximo' : 'pendente'
@@ -54,7 +66,7 @@ const situacao = (id: IdLicao): Situacao =>
 const numero = (indice: number): string => String(indice + 1).padStart(2, '0')
 
 // Percentual concluído para a barra de progresso
-const percentual = computed(() => Math.round((store.totalConcluidas / LICOES.length) * 100))
+const percentual = computed(() => Math.round((concluidos.value / MODULOS.value.length) * 100))
 
 // #endregion
 
@@ -91,21 +103,21 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
             <RouterLink to="/evolucao" class="painel__evolucao">Ver sua evolução →</RouterLink>
         </div>
         <PlanoDoDia />
-        <CartaoGuitarra v-if="usePreferencias().instrumento === 'guitarra'" />
+        <CartaoGuitarra v-if="preferencias.instrumento === 'guitarra'" />
         <CartaoJornada />
 
         <section class="progresso" aria-label="Progresso das lições">
             <h2 class="progresso__titulo">Lições</h2>
             <p class="progresso__texto" aria-live="polite">
-                {{ store.totalConcluidas }} de {{ LICOES.length }} módulos de fundamentos concluídos
+                {{ concluidos }} de {{ MODULOS.length }} módulos concluídos
             </p>
             <div
                 class="progresso__trilho"
                 role="progressbar"
                 aria-label="Módulos concluídos"
-                :aria-valuenow="store.totalConcluidas"
+                :aria-valuenow="concluidos"
                 aria-valuemin="0"
-                :aria-valuemax="LICOES.length"
+                :aria-valuemax="MODULOS.length"
             >
                 <div class="progresso__barra" :style="{ width: `${percentual}%` }"></div>
             </div>

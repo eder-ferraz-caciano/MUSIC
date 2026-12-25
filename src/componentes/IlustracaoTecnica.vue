@@ -39,21 +39,23 @@ const CORDAS = [1, 2, 3, 4, 5, 6]
                     <circle class="tecnica__pele" cx="128" cy="36" r="15" />
                     <path class="tecnica__roupa" d="M116 54h24l8 70h-40z" />
                     <path class="tecnica__roupa" d="M112 120h52l6 40h-12l-6-28h-28z" />
-                    <path
-                        v-if="guitarra"
-                        class="tecnica__madeira"
-                        d="M128 96c-6-14 6-26 18-22 6-8 22-10 28 0 10 4 10 18 2 24 6 12-4 26-18 22-10 8-26 4-28-8-8-2-8-12-2-16z"
-                    />
-                    <g v-else>
-                        <ellipse
-                            class="tecnica__madeira"
-                            cx="150"
-                            cy="104"
-                            rx="30"
-                            ry="24"
-                            transform="rotate(-18 150 104)"
-                        />
-                        <circle class="tecnica__boca" cx="150" cy="104" r="7" />
+                    <!-- Corpo no eixo do braço (inclinado): guitarra sólida com dois recortes; violão em 8 com boca -->
+                    <g transform="translate(146 104) rotate(-24)">
+                        <g v-if="guitarra">
+                            <path
+                                class="tecnica__madeira"
+                                d="M-36 0C-36-22-14-26 0-18 8-14 14-27 25-25 31-23 27-12 21-8V8C27 12 31 23 25 25 14 27 8 14 0 18-14 26-36 22-36 0Z"
+                            />
+                            <rect class="tecnica__captador" x="-4" y="-9" width="5" height="18" rx="1.5" />
+                            <rect class="tecnica__captador" x="6" y="-9" width="5" height="18" rx="1.5" />
+                            <rect class="tecnica__ponte-corpo" x="-20" y="-8" width="5" height="16" rx="1" />
+                        </g>
+                        <g v-else>
+                            <ellipse class="tecnica__madeira" cx="-14" cy="0" rx="22" ry="24" />
+                            <ellipse class="tecnica__madeira" cx="13" cy="0" rx="16" ry="18" />
+                            <circle class="tecnica__boca" cx="8" cy="0" r="6" />
+                            <rect class="tecnica__ponte-corpo" x="-22" y="-7" width="4" height="14" rx="1" />
+                        </g>
                     </g>
                     <line class="tecnica__braco-inst" x1="166" y1="94" x2="262" y2="52" />
                     <path class="tecnica__membro" d="M124 64c-10 22 4 36 28 40" />
@@ -205,7 +207,13 @@ const CORDAS = [1, 2, 3, 4, 5, 6]
     fill: var(--color-pedra-500);
 }
 .tecnica__madeira {
-    fill: color-mix(in oklab, var(--color-barro-600) 55%, var(--color-superficie-2));
+    fill: color-mix(in oklab, var(--color-barro-500) 70%, var(--color-superficie-2));
+}
+.tecnica__captador {
+    fill: var(--color-pedra-300, var(--color-pedra-400));
+}
+.tecnica__ponte-corpo {
+    fill: var(--color-pedra-500);
 }
 .tecnica__boca {
     fill: var(--color-fundo);

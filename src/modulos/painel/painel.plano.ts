@@ -2,7 +2,8 @@ import { diasVencidos, type DadosJornada } from '../../compartilhado/jornada/jor
 import type { DiaTrilha } from '../trilha/trilha.dados'
 import type { Musica } from '../musicas/musicas.tipos'
 import { NOME_INSTRUMENTO, type InstrumentoAluno } from '../../compartilhado/preferencias'
-import { RIFFS_GUITARRA } from '../licoes/guitarra/guitarra.riffs'
+import { RIFFS_GUITARRA, lerNotacao } from '../licoes/guitarra/guitarra.riffs'
+import { musicaNoInstrumento } from '../musicas/musicas.instrumento'
 
 // #region Plano do dia: aquecer → aprender → tocar (prática deliberada em sessão curta)
 
@@ -107,9 +108,33 @@ function blocoAprender(e: EntradaPlano): BlocoPlano {
     }
 }
 
-/** Tocar (guitarra): um riff autoral por vez, girando conforme o avanço na trilha. */
+/** Acordes já ensinados: os que o aluno marcou e os dos dias da trilha até o de hoje (aprendido no bloco anterior). */
+export function acordesEnsinados(e: EntradaPlano): Set<string> {
+    const vencidos = diasVencidos(e.jornada)
+    const hoje = e.trilha.find((d) => !vencidos.includes(d.dia))?.dia ?? Infinity
+    const daTrilha = e.trilha
+        .filter((d) => d.dia <= hoje)
+        .flatMap((d) => d.passos.flatMap((p) => (p.tipo === 'acorde' ? [p.acorde] : [])))
+    return new Set([...e.jornada.acordes, ...daTrilha])
+}
+
+/** Sem acorde ensinado ainda: tocar é a corda solta no tempo (o "Seu primeiro som" do Dia 1). */
+const blocoCordaSolta = (e: EntradaPlano): BlocoPlano => ({
+    tipo: 'tocar',
+    titulo: 'Corda solta no tempo',
+    detalhe: `Toque a 6ª corda solta d${NOME_INSTRUMENTO[e.instrumento ?? 'violao'].artigo === 'a' ? 'a' : 'o'} ${NOME_INSTRUMENTO[e.instrumento ?? 'violao'].nome}, 4 vezes por compasso, junto com o metrônomo a 60 bpm.`,
+    minutos: 3,
+    rota: '/praticar/metronomo',
+})
+
+/** Tocar (guitarra): riff autoral só com power chords já ensinados, girando conforme o avanço. */
 function blocoRiff(e: EntradaPlano): BlocoPlano {
-    const r = RIFFS_GUITARRA[diasVencidos(e.jornada).length % RIFFS_GUITARRA.length]!
+    const sabe = acordesEnsinados(e)
+    const possiveis = RIFFS_GUITARRA.filter((r) =>
+        lerNotacao(r.notacao).every((g) => g.acorde === null || sabe.has(g.acorde)),
+    )
+    const r = possiveis[diasVencidos(e.jornada).length % (possiveis.length || 1)]
+    if (!r) return blocoTocar(e)
     return {
         tipo: 'tocar',
         titulo: `Riff: ${r.titulo}`,
@@ -119,12 +144,13 @@ function blocoRiff(e: EntradaPlano): BlocoPlano {
     }
 }
 
-/** Tocar: música mais fácil ainda não tocada, preferindo as que só usam acordes já aprendidos. */
+/** Tocar: música mais fácil só com acordes já ensinados (no instrumento do aluno); senão, corda solta. */
 function blocoTocar(e: EntradaPlano): BlocoPlano {
-    const naoTocadas = [...e.musicas].filter((m) => !e.jornada.musicas.includes(m.id)).sort((a, b) => a.nivel - b.nivel)
-    const sabe = (m: Musica) => m.acordes.every((a) => e.jornada.acordes.includes(a))
-    const escolha = naoTocadas.find(sabe) ?? naoTocadas[0] ?? e.musicas[0]
-    if (!escolha) return { tipo: 'tocar', titulo: 'Repertório', detalhe: '', minutos: 5, rota: '/musicas' }
+    const sabe = acordesEnsinados(e)
+    const noInstrumento = e.musicas.map((m) => musicaNoInstrumento(m, e.instrumento ?? 'violao'))
+    const possiveis = noInstrumento.filter((m) => m.acordes.every((a) => sabe.has(a))).sort((a, b) => a.nivel - b.nivel)
+    const escolha = possiveis.find((m) => !e.jornada.musicas.includes(m.id)) ?? possiveis[0]
+    if (!escolha) return blocoCordaSolta(e)
     const novaMusica = !e.jornada.musicas.includes(escolha.id)
     return {
         tipo: 'tocar',

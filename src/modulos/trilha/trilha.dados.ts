@@ -207,12 +207,12 @@ export const TRILHA: readonly DiaTrilha[] = [
                 dicas: ['Todas as cordas tocam.', 'Dedos 2 e 3 como no Em.'],
             },
             {
-                tipo: 'troca',
-                titulo: 'Troca A → D cronometrada',
-                de: 'A',
-                para: 'D',
-                xp: 30,
-                texto: ['A troca mais comum do tom de Lá. Quantas em 1 minuto?'],
+                tipo: 'leitura',
+                titulo: 'Sem pressa hoje',
+                xp: 10,
+                texto: [
+                    'Três formas novas já é bastante: hoje não tem cronômetro. Monte cada uma três vezes, devagar, e toque corda por corda.',
+                ],
             },
         ],
     },

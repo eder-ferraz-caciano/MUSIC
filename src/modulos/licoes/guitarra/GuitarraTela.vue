@@ -10,12 +10,22 @@ import LegendaDiagrama from '../../../componentes/LegendaDiagrama.vue'
 import RiffsGuitarra from './componentes/RiffsGuitarra.vue'
 import IlustracaoTecnica from '../../../componentes/IlustracaoTecnica.vue'
 import { audio } from '../../../compartilhado/audio'
+import { useRouter } from 'vue-router'
+import { useProgressStore } from '../../../compartilhado/progresso.estado'
+import Botao from '../../../componentes/Botao.vue'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { chordById, type DictChord } from '../../dicionario/dados/acordes'
 
 // #region Guitarra: som distorcido, power chords, abafado e bends
 onMounted(() => audio.definirTimbre('dist'))
 const preferencias = usePreferencias()
+const progresso = useProgressStore()
+const router = useRouter()
+/** Marca o módulo como concluído e volta ao painel. */
+const concluir = () => {
+    progresso.markLessonComplete('guitar')
+    router.push('/painel')
+}
 
 // Power chords mais usados (fundamental na 6ª e na 5ª corda)
 const POWER = ['E5', 'A5', 'G5', 'D5', 'C5']
@@ -83,11 +93,20 @@ const tocar = (c: DictChord) =>
             <TreinoBend />
         </Cartao>
         <!-- #endregion -->
+
+        <!-- Fecha o módulo: conta no progresso de lições do Painel -->
+        <Botao class="guitarra__concluir" variante="primario" @click="concluir">Concluir módulo Guitarra</Botao>
     </Pagina>
 </template>
 
 <style scoped>
 @reference "../../../estilos/principal.css";
+
+/* #region Botão de conclusão, alinhado à direita */
+.guitarra__concluir {
+    @apply self-end;
+}
+/* #endregion */
 
 /* #region Grade de power chords e textos */
 .guitarra__power {

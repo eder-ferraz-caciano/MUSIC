@@ -14,7 +14,7 @@ export interface PadraoBatida {
     golpes: readonly Golpe[]
 }
 
-export type IdBatida = 'quatro-baixo' | 'basica' | 'pop' | 'valsa' | 'balada'
+export type IdBatida = 'quatro-baixo' | 'oito-baixo' | 'basica' | 'pop' | 'valsa' | 'balada'
 
 const B = 'baixo' as const
 const C = 'cima' as const
@@ -27,6 +27,13 @@ export const BATIDAS: Record<IdBatida, PadraoBatida> = {
         descricao: 'Um golpe para baixo em cada tempo — a primeira batida de todo iniciante.',
         tempos: 4,
         golpes: [B, P, B, P, B, P, B, P],
+    },
+    'oito-baixo': {
+        id: 'oito-baixo',
+        nome: 'Colcheias para baixo',
+        descricao: 'Oito golpes para baixo por compasso: o "chug" abafado do rock.',
+        tempos: 4,
+        golpes: [B, B, B, B, B, B, B, B],
     },
     basica: {
         id: 'basica',

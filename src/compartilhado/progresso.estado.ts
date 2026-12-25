@@ -5,7 +5,7 @@ import { gravarJson, gravarTexto, lerTexto, ouvirChave } from './armazenamento'
 // #region Tipos e chaves de persistência
 
 /** Identificadores das lições da trilha. */
-export const LICOES = ['intro', 'chords', 'scales'] as const
+export const LICOES = ['intro', 'chords', 'scales', 'guitar'] as const
 export type IdLicao = (typeof LICOES)[number]
 
 type MapaProgresso = Partial<Record<IdLicao, boolean>>
@@ -18,7 +18,14 @@ export const TAMANHO_MAX_NOME = 30
 
 /** Limpa espaços e corta o nome no limite, sem partir emojis/acentos compostos. */
 export function normalizarNome(bruto: string): string {
-    return Array.from(bruto.trim()).slice(0, TAMANHO_MAX_NOME).join('').trim()
+    // Corta no limite; se cortou, volta até o último espaço ou hífen e tira o que sobrar no fim
+    const letras = Array.from(bruto.trim())
+    let nome = letras.slice(0, TAMANHO_MAX_NOME).join('')
+    if (letras.length > TAMANHO_MAX_NOME) {
+        const fronteira = Math.max(nome.lastIndexOf(' '), nome.lastIndexOf('-'))
+        if (fronteira > 0) nome = nome.slice(0, fronteira)
+    }
+    return nome.trim().replace(/[\s\-–—.,;:_]+$/u, '')
 }
 
 /** Lê o progresso salvo, tolerando JSON inválido, ausente ou storage bloqueado. */

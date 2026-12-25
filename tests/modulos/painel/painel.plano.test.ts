@@ -2,19 +2,46 @@ import { describe, expect, it } from 'vitest'
 import { jornadaVazia } from '../../../src/compartilhado/jornada/jornada'
 import { MUSICAS } from '../../../src/modulos/musicas/musicas.dados'
 import { minutosDoPlano, planoDoDia, trocaMaisFraca } from '../../../src/modulos/painel/painel.plano'
-import { TRILHA } from '../../../src/modulos/trilha/trilha.dados'
+import { TRILHA, trilhaDo } from '../../../src/modulos/trilha/trilha.dados'
+import { acordesEnsinados } from '../../../src/modulos/painel/painel.plano'
+import { RIFFS_GUITARRA, lerNotacao } from '../../../src/modulos/licoes/guitarra/guitarra.riffs'
+import { musicaNoInstrumento } from '../../../src/modulos/musicas/musicas.instrumento'
 
 // #region Plano do dia adaptativo
 const base = { trilha: TRILHA, musicas: MUSICAS, revisoesHoje: 0 }
 
 describe('plano do dia', () => {
-    it('iniciante: afinar → Dia 1 → música mais fácil em 50%', () => {
+    it('iniciante: afinar → Dia 1 → corda solta (nenhum acorde ensinado ainda)', () => {
         const [aquecer, aprender, tocar] = planoDoDia({ ...base, jornada: jornadaVazia() })
         expect(aquecer!.rota).toBe('/praticar/afinador')
         expect(aprender!.rota).toBe('/trilha/dia/1')
-        expect(tocar!.rota).toMatch(/velocidade=50$/)
-        expect(MUSICAS.find((m) => tocar!.rota.includes(m.id))!.nivel).toBe(1)
+        expect(tocar!.titulo).toBe('Corda solta no tempo')
     })
+
+    it.each(['violao', 'guitarra'] as const)(
+        '%s: em cada dia, o bloco Tocar usa só acordes já ensinados',
+        (instrumento) => {
+            const trilha = trilhaDo(instrumento)
+            for (const d of trilha) {
+                const jornada = {
+                    ...jornadaVazia(),
+                    diasConcluidos: trilha.filter((x) => x.dia < d.dia).map((x) => x.dia),
+                }
+                const e = { ...base, trilha, jornada, instrumento }
+                const ensinados = acordesEnsinados(e)
+                const tocar = planoDoDia(e)[2]!
+                const riff = RIFFS_GUITARRA.find((r) => tocar.titulo === `Riff: ${r.titulo}`)
+                const musica = MUSICAS.find((m) => tocar.rota.startsWith(`/musicas/${m.id}?`))
+                const usados = riff
+                    ? lerNotacao(riff.notacao).flatMap((g) => (g.acorde ? [g.acorde] : []))
+                    : musica
+                      ? musicaNoInstrumento(musica, instrumento).acordes
+                      : []
+                for (const a of usados) expect(ensinados.has(a), `Dia ${d.dia}: ${a}`).toBe(true)
+                if (d.dia === 1) expect(tocar.titulo).toBe('Corda solta no tempo')
+            }
+        },
+    )
 
     it('aquece na troca de pior recorde, levando ao dia que a treina', () => {
         const par = TRILHA.flatMap((d) => d.passos).find((p) => p.tipo === 'troca')!
@@ -35,11 +62,10 @@ describe('plano do dia', () => {
         expect(aquecer!.detalhe).toContain('pulou')
     })
 
-    it('guitarra: afina "a guitarra" e toca um riff', () => {
+    it('guitarra: afina "a guitarra" e, no Dia 1, toca corda solta', () => {
         const [aquecer, , tocar] = planoDoDia({ ...base, jornada: jornadaVazia(), instrumento: 'guitarra' })
         expect(aquecer!.titulo).toBe('Afinar a guitarra')
-        expect(tocar!.titulo).toMatch(/^Riff: /)
-        expect(tocar!.rota).toBe('/licoes/guitarra#riffs')
+        expect(tocar!.titulo).toBe('Corda solta no tempo')
     })
 
     it('com revisões vencidas e sem trocas, aquece no treino', () => {
