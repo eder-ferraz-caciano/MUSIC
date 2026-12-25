@@ -27,6 +27,8 @@ const alternar = () => (props.player.tocando.value ? props.player.pausar() : pro
                 <RotateCcw />
             </Botao>
             <Botao
+                class="controles__extra"
+                :class="{ 'controles__extra--aberto': ajustesAbertos }"
                 :ativo="player.acompanhamento.value"
                 :aria-pressed="player.acompanhamento.value"
                 :disabled="player.modoMicrofone.value"
@@ -36,6 +38,8 @@ const alternar = () => (props.player.tocando.value ? props.player.pausar() : pro
                 Acompanhamento
             </Botao>
             <Botao
+                class="controles__extra"
+                :class="{ 'controles__extra--aberto': ajustesAbertos }"
                 :ativo="player.comBanda.value"
                 :aria-pressed="player.comBanda.value"
                 :disabled="player.modoMicrofone.value"
@@ -48,10 +52,11 @@ const alternar = () => (props.player.tocando.value ? props.player.pausar() : pro
                 class="controles__abrir-ajustes"
                 variante="fantasma"
                 :aria-expanded="ajustesAbertos"
-                aria-label="Velocidade e loop"
+                aria-label="Acompanhamento, banda, velocidade e loop"
                 @click="ajustesAbertos = !ajustesAbertos"
             >
                 <SlidersHorizontal />
+                {{ ajustesAbertos ? 'Fechar' : 'Mais' }}
             </Botao>
             <span v-if="player.modoMicrofone.value" class="controles__aviso">
                 Acompanhamento mudo enquanto o microfone ouve
@@ -94,7 +99,14 @@ const alternar = () => (props.player.tocando.value ? props.player.pausar() : pro
     }
 }
 .controles__transporte {
-    @apply flex items-center gap-2 overflow-x-auto sm:flex-wrap;
+    @apply flex flex-wrap items-center gap-2;
+}
+/* Celular: acompanhamento e banda ficam atrás do botão "Mais", sem barra que rola escondida */
+.controles__extra {
+    @apply max-sm:hidden;
+}
+.controles__extra--aberto {
+    @apply max-sm:inline-flex;
 }
 .controles__abrir-ajustes {
     @apply ml-auto sm:hidden;

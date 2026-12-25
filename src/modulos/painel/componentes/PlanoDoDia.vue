@@ -5,7 +5,7 @@ import { ArrowUpRight } from 'lucide-vue-next'
 import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { useEstatisticasTreino } from '../../../compartilhado/treino/estatisticas.estado'
-import { TRILHA } from '../../trilha/trilha.dados'
+import { trilhaDo } from '../../trilha/trilha.dados'
 import { MUSICAS } from '../../musicas/musicas.dados'
 import { minutosDoPlano, planoDoDia, type TipoBloco } from '../painel.plano'
 
@@ -18,7 +18,7 @@ const preferencias = usePreferencias()
 const plano = computed(() =>
     planoDoDia({
         jornada: jornada.dados,
-        trilha: TRILHA,
+        trilha: trilhaDo(preferencias.instrumento),
         musicas: MUSICAS,
         revisoesHoje: estatisticas.revisaoHoje.length,
         instrumento: preferencias.instrumento,

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
     calendarioPratica,
     diaUmXHoje,
+    topoDoEixo,
+    rotulosCalendario,
     ganho,
     paresMedidos,
     registrar,
@@ -73,5 +75,25 @@ describe('dia 1 × hoje', () => {
             '%',
         )!
         expect(c.frase).toContain('1 dia:')
+    })
+})
+
+describe('eixo', () => {
+    it('ritmo usa 0 a 100%; trocas se ajustam aos dados', () => {
+        expect(topoDoEixo([40, 76], 100)).toBe(100)
+        expect(topoDoEixo([20])).toBeCloseTo(23)
+        expect(topoDoEixo([])).toBeCloseTo(11.5)
+    })
+})
+
+describe('rótulos do calendário', () => {
+    it('dias da semana nas linhas e mês quando muda', () => {
+        const q = calendarioPratica([], '2026-12-25', 12)
+        const r = rotulosCalendario(q)
+        expect(r.linhas).toHaveLength(7)
+        expect(r.linhas[6]).toBe('sex') // 25/12/2026 é sexta, última linha
+        expect(r.colunas).toHaveLength(12)
+        expect(r.colunas[0]).toBe('out')
+        expect(r.colunas.filter(Boolean)).toEqual(['out', 'nov', 'dez'])
     })
 })

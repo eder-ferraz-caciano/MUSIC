@@ -30,13 +30,14 @@ export function pontoDePartida(r: RespostasDiagnostico): PontoDePartida {
             dia: 5,
             rota: '/trilha/dia/5',
             explicacao:
-                'Você já tem os acordes abertos: começamos nas batidas. Os dias 1 a 4 ficam abertos para revisar, e a troca G → C vira seu aquecimento.',
+                'Você já tem os acordes abertos: começamos nas batidas. Os dias 1 a 4 ficam abertos para revisar, e uma troca cronometrada vira seu aquecimento.',
         }
     return {
         timbre,
         dia: 6,
         rota: '/trilha/dia/6',
-        explicacao: 'Você já toca: medimos seu ritmo com o microfone e seguimos para as trocas no tempo e as músicas.',
+        explicacao:
+            'Você já toca: medimos seu ritmo pelos seus toques na tela, no clique do metrônomo, e seguimos para as trocas no tempo e as músicas.',
     }
 }
 

@@ -18,25 +18,25 @@ export interface RiffGuitarra {
 
 export const RIFFS_GUITARRA: readonly RiffGuitarra[] = [
     {
-        id: 'galope-em-mi',
-        titulo: 'Galope em Mi',
+        id: 'pulso-em-mi',
+        titulo: 'Pulso em Mi',
         bpm: 90,
-        dica: 'Só E5 abafado, com acento no 1º golpe: a base de todo riff de rock.',
+        dica: 'E5 abafado em colcheias; o 1º e o 5º golpes soam abertos, como acento: a base de todo riff de rock.',
         notacao: 'E5 E5. E5. E5. E5 E5. E5. E5.',
     },
     {
         id: 'subida-de-garagem',
         titulo: 'Subida de garagem',
         bpm: 100,
-        dica: 'A forma de G5 anda duas casas: o desenho da mão não muda.',
-        notacao: 'E5. E5. G5 G5 A5. A5. G5 -',
+        dica: 'G5 e C5 têm o mesmo desenho: a mão só desce uma corda.',
+        notacao: 'E5. E5. G5 G5 C5. C5. G5 -',
     },
     {
         id: 'quinta-que-volta',
         titulo: 'A quinta que volta',
         bpm: 84,
-        dica: 'Abafado nos graves, aberto no D5: o contraste é o riff.',
-        notacao: 'A5. A5. A5. C5 D5 - C5 A5',
+        dica: 'Três power chords com corda solta: abafado no A5, aberto no D5 e no E5. O contraste é o riff.',
+        notacao: 'A5. A5. A5. D5 E5 - D5 A5',
     },
 ]
 

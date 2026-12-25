@@ -5,6 +5,7 @@ import EstadoVazio from '../../../componentes/EstadoVazio.vue'
 import { parseListaNotas } from '../../../compartilhado/teoria'
 import { estiloMatiz } from '../../../compartilhado/tema/matizes'
 import FiltroCategorias from '../../../componentes/FiltroCategorias.vue'
+import LegendaDiagrama from '../../../componentes/LegendaDiagrama.vue'
 import { chordDictionary, CATEGORY_META, type ChordCategory, type DictChord } from '../dados/acordes'
 import { acordesComNotas, buscarAcordesPorTexto } from '../dicionario.acordes'
 import GradeAcordes from './GradeAcordes.vue'
@@ -76,6 +77,7 @@ const grupos = computed(() => {
                 rotulo-todas="Todos"
                 rotulo-grupo="Categorias de acordes"
             />
+            <LegendaDiagrama />
 
             <!-- #region Resultado: agrupado, filtrado ou vazio -->
             <div v-if="grupos && grupos.length > 0" class="grupos">
@@ -94,6 +96,7 @@ const grupos = computed(() => {
 
             <EstadoVazio
                 v-else
+                cena="lupa"
                 :icone="Search"
                 titulo="Nenhum acorde encontrado"
                 texto="Tente outro termo, como um nome (Am7), um apelido (Hendrix) ou escolha outra categoria."

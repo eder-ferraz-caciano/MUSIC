@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { chordById } from '../../../src/modulos/dicionario/dados/acordes'
 import { BATIDAS } from '../../../src/compartilhado/batidas'
-import { diaDaTrilha, idPasso, TRILHA, xpDoDia } from '../../../src/modulos/trilha/trilha.dados'
+import { diaDaTrilha, idPasso, TRILHA, trilhaDo, xpDoDia } from '../../../src/modulos/trilha/trilha.dados'
 
 // #region Integridade da trilha
 describe('dados da trilha', () => {
@@ -26,16 +26,20 @@ describe('dados da trilha', () => {
             }
     })
 
-    it('termina na primeira música e segue a ordem do VISAO-2 (Em/Am/E → D/A → G/C)', () => {
+    it('termina na primeira música e violão: G cedo, C depois da música; batida desde o Dia 2', () => {
         expect(diaDaTrilha(7)?.passos.some((p) => p.tipo === 'musica' && p.rota === '/musicas/primeiros-passos')).toBe(
             true,
         )
         const acordes = (dia: number) =>
             diaDaTrilha(dia)!.passos.flatMap((p) => (p.tipo === 'acorde' ? [p.acorde] : []))
-        expect(acordes(2)).toEqual(['Em', 'Am', 'E'])
-        expect(acordes(3)).toEqual(['D', 'A'])
-        expect(acordes(4)).toEqual(['G', 'C'])
-        expect(diaDaTrilha(4)?.passos.some((p) => p.tipo === 'troca' && p.de === 'G' && p.para === 'C')).toBe(true)
+        expect(acordes(2)).toEqual(['Em', 'Am'])
+        expect(acordes(3)).toEqual(['G', 'E'])
+        expect(acordes(4)).toEqual(['D', 'A'])
+        expect(TRILHA.flatMap((d) => d.passos).some((p) => p.tipo === 'acorde' && p.acorde === 'C')).toBe(false)
+        expect(diaDaTrilha(2)?.passos.some((p) => p.tipo === 'batida' && p.batida === 'quatro-baixo')).toBe(true)
+        // O ensaio do Dia 6 só usa os acordes da música
+        const ensaio = diaDaTrilha(6)!.passos.flatMap((p) => (p.tipo === 'batida' ? p.acordes : []))
+        expect(ensaio.every((a) => a === 'Em' || a === 'G')).toBe(true)
         // Dias 5 e 6 têm ritmo medido, não só autoavaliação
         expect(diaDaTrilha(5)?.passos.some((p) => p.tipo === 'ritmo')).toBe(true)
         expect(diaDaTrilha(6)?.passos.some((p) => p.tipo === 'ritmo')).toBe(true)
@@ -44,3 +48,16 @@ describe('dados da trilha', () => {
     })
 })
 // #endregion
+
+describe('trilha de guitarra', () => {
+    it('tem 7 dias com power chords nos dias 2 e 3, e todos os acordes existem', () => {
+        const g = trilhaDo('guitarra')
+        expect(g.map((d) => d.dia)).toEqual([1, 2, 3, 4, 5, 6, 7])
+        const acordes = (dia: number) =>
+            diaDaTrilha(dia, 'guitarra')!.passos.flatMap((p) => (p.tipo === 'acorde' ? [p.acorde] : []))
+        expect(acordes(2)).toEqual(['E5', 'A5'])
+        expect(acordes(3)).toEqual(['G5', 'C5'])
+        for (const p of g.flatMap((d) => d.passos)) if (p.tipo === 'acorde') expect(chordById[p.acorde]).toBeDefined()
+        expect(JSON.stringify(g)).not.toMatch(/viol[ãa]o/i)
+    })
+})

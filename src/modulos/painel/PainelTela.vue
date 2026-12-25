@@ -134,12 +134,7 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
             titulo="Praticar"
             texto="Treine notas e ouvido, afine o instrumento e toque no tempo."
         >
-            <Botao
-                v-for="(f, i) in FERRAMENTAS_PRATICA"
-                :key="f.rota"
-                :variante="i === 0 ? 'primario' : 'secundario'"
-                @click="router.push(f.rota)"
-            >
+            <Botao v-for="f in FERRAMENTAS_PRATICA" :key="f.rota" variante="secundario" @click="router.push(f.rota)">
                 <component :is="f.icone" aria-hidden="true" />
                 {{ f.rotulo }}
             </Botao>
@@ -153,7 +148,7 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
                 {{ totalProgressoes }} progressões em {{ totalCategoriasProgressoes }} categorias — pop, blues, jazz,
                 brasileira, funk, modal, reggae e mais.
             </template>
-            <Botao variante="primario" @click="router.push('/dicionario')">
+            <Botao variante="secundario" @click="router.push('/dicionario')">
                 <BookOpen aria-hidden="true" />
                 Abrir dicionário
             </Botao>

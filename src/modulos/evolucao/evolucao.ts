@@ -63,6 +63,27 @@ export function calendarioPratica(
 
 // #endregion
 
+// #region Rótulos do calendário: mês no topo de cada coluna que começa um mês, dia da semana nas linhas
+
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
+const diaDaSemana = (iso: string) => new Date(`${iso}T12:00:00`).getDay()
+
+/** Rótulos das 7 linhas (dia da semana) e das colunas (mês quando muda). */
+export function rotulosCalendario(quadros: readonly { data: string }[]): { linhas: string[]; colunas: string[] } {
+    const linhas = quadros.slice(0, 7).map((q) => SEMANA[diaDaSemana(q.data)]!)
+    const colunas: string[] = []
+    let anterior = -1
+    for (let c = 0; c * 7 < quadros.length; c++) {
+        const mes = Number(quadros[c * 7]!.data.slice(5, 7)) - 1
+        colunas.push(mes !== anterior ? MESES[mes]! : '')
+        anterior = mes
+    }
+    return { linhas, colunas }
+}
+
+// #endregion
+
 // #region Dia 1 × hoje: primeira medição contra a mais recente, com frase de leitura
 
 export interface Comparacao {
@@ -91,5 +112,12 @@ export function diaUmXHoje(serie: readonly { data: string; valor: number }[], un
               : `Mesmo valor depois de ${periodo}: hora de apertar um pouco a meta.`
     return { primeiro, hoje, diferenca, dias, frase }
 }
+
+// #endregion
+
+// #region Eixo dos gráficos
+
+/** Topo do eixo Y: fixo (ex.: 100%) ou os dados com folga de 15% (mínimo 10). */
+export const topoDoEixo = (valores: readonly number[], fixo?: number): number => fixo ?? Math.max(10, ...valores) * 1.15
 
 // #endregion

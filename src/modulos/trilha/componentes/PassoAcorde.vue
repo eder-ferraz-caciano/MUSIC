@@ -42,7 +42,7 @@ function consigo() {
             <figure class="passo-acorde__mao">
                 <MaoNoBraco :chord="chord" />
                 <figcaption class="passo-acorde__legenda">
-                    Sua mão, vista de cima: dedos arqueados, polegar atrás.
+                    Sua mão, na mesma posição do diagrama: dedos arqueados, polegar atrás do braço.
                 </figcaption>
             </figure>
         </div>
@@ -76,13 +76,13 @@ function consigo() {
     @apply flex flex-col gap-5 sm:flex-row sm:items-start;
 }
 .passo-acorde__figuras {
-    @apply flex w-full flex-col items-center gap-3 sm:w-auto sm:shrink-0;
+    @apply flex w-full flex-wrap items-start justify-center gap-3 sm:w-auto sm:shrink-0;
 }
 .passo-acorde__diagrama {
     @apply w-52 shrink-0;
 }
 .passo-acorde__mao {
-    @apply w-64 max-w-full;
+    @apply w-52 max-w-full;
 }
 .passo-acorde__legenda {
     @apply text-center text-legenda text-texto-3;

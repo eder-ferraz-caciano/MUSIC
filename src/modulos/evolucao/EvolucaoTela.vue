@@ -88,14 +88,16 @@ const comparaRitmo = computed(() => diaUmXHoje(serieRitmo.value, 'pontos de prec
             <GraficoLinha
                 v-if="serieRitmo.length"
                 :pontos="serieRitmo"
-                unidade="%"
+                unidade="% no tempo"
+                :maximo-fixo="100"
                 rotulo="Precisão no ritmo por dia"
             />
             <EstadoVazio
                 v-else
+                cena="metronomo"
                 :icone="TrendingUp"
                 titulo="Nenhum treino de ritmo ainda"
-                texto="No Metrônomo, calibre e faça o treino de ritmo: a precisão de cada sessão aparece aqui."
+                texto="Faça o ritmo medido da trilha (Dias 5 e 6): a precisão de cada sessão aparece aqui."
             />
         </Cartao>
     </Pagina>

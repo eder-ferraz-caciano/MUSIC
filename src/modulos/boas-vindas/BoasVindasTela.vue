@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import Botao from '../../componentes/Botao.vue'
 import LogoRoda from '../../componentes/LogoRoda.vue'
@@ -21,6 +21,8 @@ const respostas = ref<RespostasDiagnostico>({ instrumento: 'violao-nylon', exper
 
 // Salva o nome, aplica o diagnóstico (timbre e ponto de partida) e entra
 const erroNome = ref('')
+// Some assim que o nome é corrigido
+watch(nome, (v) => normalizarNome(v) && (erroNome.value = ''))
 const entrar = () => {
     const nomeLimpo = normalizarNome(nome.value)
     erroNome.value = nomeLimpo ? '' : 'Escreva um nome ou apelido com pelo menos uma letra.'

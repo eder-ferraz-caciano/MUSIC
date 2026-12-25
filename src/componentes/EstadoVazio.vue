@@ -2,7 +2,15 @@
 import type { Component } from 'vue'
 
 // #region Mensagem para listas sem resultado, com ilustração própria (braço em repouso)
-defineProps<{ titulo: string; texto?: string; icone?: Component }>()
+// `cena` escolhe o desenho: braço (padrão), metrônomo (ritmo) ou lupa (busca sem resultado)
+withDefaults(
+    defineProps<{ titulo: string; texto?: string; icone?: Component; cena?: 'braco' | 'metronomo' | 'lupa' }>(),
+    {
+        texto: undefined,
+        icone: undefined,
+        cena: 'braco',
+    },
+)
 const CORDAS = [0, 1, 2, 3, 4, 5]
 // #endregion
 </script>
@@ -11,7 +19,36 @@ const CORDAS = [0, 1, 2, 3, 4, 5]
     <div class="estado-vazio" role="status">
         <!-- #region Ilustração: trecho do braço com cordas soltas, palheta pousada e o ícone do assunto -->
         <div class="estado-vazio__cena" aria-hidden="true">
-            <svg class="estado-vazio__ilustracao" viewBox="0 0 220 110">
+            <svg v-if="cena === 'metronomo'" class="estado-vazio__ilustracao" viewBox="0 0 220 110">
+                <path class="estado-vazio__braco" d="M88 100 L102 14 H118 L132 100 Z" />
+                <line class="estado-vazio__traste" x1="80" y1="100" x2="140" y2="100" />
+                <line class="estado-vazio__haste" x1="110" y1="92" x2="132" y2="24" />
+                <rect
+                    class="estado-vazio__palheta"
+                    x="122"
+                    y="44"
+                    width="12"
+                    height="8"
+                    rx="2"
+                    transform="rotate(18 128 48)"
+                />
+                <path class="estado-vazio__onda" d="M150 40q8 10 0 20M162 34q12 16 0 32" />
+            </svg>
+            <svg v-else-if="cena === 'lupa'" class="estado-vazio__ilustracao" viewBox="0 0 220 110">
+                <rect class="estado-vazio__braco" x="40" y="30" width="110" height="60" rx="6" />
+                <line
+                    v-for="c in CORDAS"
+                    :key="c"
+                    class="estado-vazio__corda"
+                    x1="40"
+                    :y1="38 + c * 9"
+                    x2="150"
+                    :y2="38 + c * 9"
+                />
+                <circle class="estado-vazio__lente" cx="150" cy="52" r="26" />
+                <line class="estado-vazio__haste" x1="168" y1="72" x2="196" y2="100" />
+            </svg>
+            <svg v-else class="estado-vazio__ilustracao" viewBox="0 0 220 110">
                 <rect class="estado-vazio__braco" x="10" y="22" width="200" height="66" rx="6" />
                 <line
                     v-for="t in [60, 110, 160]"
@@ -72,6 +109,22 @@ const CORDAS = [0, 1, 2, 3, 4, 5]
 .estado-vazio__corda {
     stroke: var(--color-ocre-300);
     opacity: 0.7;
+}
+.estado-vazio__haste {
+    stroke: var(--color-marca);
+    stroke-width: 5;
+    stroke-linecap: round;
+}
+.estado-vazio__onda {
+    fill: none;
+    stroke: var(--color-ocre-300);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+}
+.estado-vazio__lente {
+    fill: color-mix(in oklab, var(--color-fundo) 60%, transparent);
+    stroke: var(--color-marca);
+    stroke-width: 5;
 }
 .estado-vazio__palheta {
     fill: var(--color-marca);

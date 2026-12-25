@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { topoDoEixo } from '../evolucao'
 
 // #region Linha de uma série (um valor por dia), com dica ao passar o mouse e tabela
-const props = defineProps<{ pontos: readonly { data: string; valor: number }[]; unidade: string; rotulo: string }>()
+const props = defineProps<{
+    pontos: readonly { data: string; valor: number }[]
+    unidade: string
+    rotulo: string
+    /** Topo fixo do eixo (ex.: 100 para porcentagem); sem ele, ajusta aos dados. */
+    maximoFixo?: number
+}>()
 // Largura real do contêiner: o SVG não é encolhido, então o texto fica sempre com 12 px
 const caixa = ref<HTMLElement | null>(null)
 const largura = ref(600)
@@ -18,7 +25,12 @@ onMounted(() => {
 onBeforeUnmount(() => observador?.disconnect())
 const L = computed(() => largura.value)
 
-const maximo = computed(() => Math.max(10, ...props.pontos.map((p) => p.valor)) * 1.15)
+const maximo = computed(() =>
+    topoDoEixo(
+        props.pontos.map((p) => p.valor),
+        props.maximoFixo,
+    ),
+)
 const x = (i: number) =>
     M.esq +
     (props.pontos.length < 2

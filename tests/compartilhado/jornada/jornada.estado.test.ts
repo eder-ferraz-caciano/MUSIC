@@ -46,6 +46,7 @@ describe('store da jornada', () => {
         expect(j.dados.diasConcluidos).toEqual([])
         expect(j.dados.xp).toBe(0)
         expect(j.proximoDia).toBe(4)
+        expect(j.frase).toBe('Você começou pelo Dia 4: os acordes que tocar aqui entram na conta.')
         expect(JSON.parse(memoria.get(CHAVE_JORNADA)!).diasPulados).toEqual([1, 2, 3])
     })
 

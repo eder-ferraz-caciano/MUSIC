@@ -1,68 +1,108 @@
 import type { DictChord } from '../modulos/dicionario/dados/acordes'
 
-// #region Geometria da mão no braço (vista de quem toca, olhando para baixo)
-// Pestana à esquerda; 6ª corda em cima, 1ª embaixo; os dedos chegam por baixo do braço.
+// #region Geometria da mão no braço, na mesma orientação do diagrama
+// Braço em pé (pestana em cima), 6ª corda à esquerda e 1ª à direita, como no diagrama.
+// Os dedos chegam pelo lado da 1ª corda; o polegar fica atrás do braço, aparecendo do lado da 6ª.
 
-export const LARGURA = 260
-export const ALTURA = 180
+export const LARGURA = 230
+export const ALTURA = 250
 export const CASAS_VISIVEIS = 4
-const X_PESTANA = 24
-const LARGURA_CASA = 56
-const Y_CORDA_6 = 30
-const ESPACO_CORDAS = 13
-const Y_PALMA = 162
+const X_CORDA_6 = 40
+const ESPACO_CORDAS = 20
+const Y_PESTANA = 34
+const ALTURA_CASA = 48
+/** Borda do braço do lado da 1ª corda: onde os dedos "entram". */
+const X_BORDA = X_CORDA_6 + 5 * ESPACO_CORDAS + 14
+const X_PALMA = X_BORDA + 34
+
+export interface Ponto {
+    x: number
+    y: number
+}
 
 export interface DedoNaMao {
     dedo: number
-    /** Ponta do dedo (onde aperta). */
-    ponta: { x: number; y: number }
-    /** Nó do dedo, na palma. */
-    base: { x: number; y: number }
-    /** Ponto de controle da curva (dedo arqueado). */
-    curva: { x: number; y: number }
+    /** Toca alguma corda? Os outros ficam dobrados, sem encostar. */
+    toca: boolean
+    /** Base (nó da mão), juntas e ponta: três falanges. */
+    base: Ponto
+    junta1: Ponto
+    junta2: Ponto
+    ponta: Ponto
 }
 
 export interface MaoDesenho {
     casaInicial: number
-    cordasY: number[]
-    trastesX: number[]
+    cordasX: number[]
+    trastesY: number[]
+    bordaBraco: number
     dedos: DedoNaMao[]
-    palma: { x: number; y: number }
-    polegar: { x: number; y: number }
+    palma: { x: number; y: number; largura: number; altura: number }
+    polegar: Ponto
 }
 
-/** Y da corda s (1–6). */
-export const cordaY = (s: number): number => Y_CORDA_6 + (6 - s) * ESPACO_CORDAS
+const espelhar = (x: number, canhoto: boolean) => (canhoto ? LARGURA - x : x)
 
-/** X do meio da casa f, contando a partir da casa inicial do desenho. */
-export const casaX = (f: number, inicial: number): number => X_PESTANA + (f - inicial + 0.5) * LARGURA_CASA
+/** X da corda s (1–6). */
+export const cordaX = (s: number): number => X_CORDA_6 + (6 - s) * ESPACO_CORDAS
 
-/** Monta a mão a partir das posições com dedo (1–4); cordas soltas não têm dedo. */
-export function desenharMao(chord: Pick<DictChord, 'positions' | 'baseFret'>): MaoDesenho {
+/** Y da ponta do dedo na casa f: um pouco antes do traste, onde se aperta. */
+export const casaY = (f: number, inicial: number): number => Y_PESTANA + (f - inicial + 0.62) * ALTURA_CASA
+
+/** Ponto a uma fração t do caminho entre a e b, deslocado `arco` para fora (dedo arqueado). */
+function aoLongo(a: Ponto, b: Ponto, t: number, arco: number): Ponto {
+    const dx = b.x - a.x
+    const dy = b.y - a.y
+    const n = Math.hypot(dx, dy) || 1
+    return { x: a.x + dx * t + (-dy / n) * arco, y: a.y + dy * t + (dx / n) * arco }
+}
+
+/** Monta a mão: dedos que tocam vão até a corda; os outros ficam dobrados junto à palma. */
+export function desenharMao(chord: Pick<DictChord, 'positions' | 'baseFret'>, canhoto = false): MaoDesenho {
     const inicial = Math.max(1, chord.baseFret)
-    // Um dedo por número (na pestana, o mesmo dedo aparece em várias cordas: fica a mais aguda)
+    // Na pestana o mesmo dedo cobre várias cordas: a ponta fica na mais grave (o dedo deita até ela)
     const porDedo = new Map<number, { string: number; fret: number }>()
     for (const p of chord.positions)
         if (p.finger && p.fret > 0) {
             const atual = porDedo.get(p.finger)
-            if (!atual || p.string < atual.string) porDedo.set(p.finger, { string: p.string, fret: p.fret })
+            if (!atual || p.string > atual.string) porDedo.set(p.finger, { string: p.string, fret: p.fret })
         }
-    const pontas = [...porDedo.entries()].map(([dedo, p]) => ({ dedo, x: casaX(p.fret, inicial), y: cordaY(p.string) }))
-    const media = pontas.length ? pontas.reduce((t, p) => t + p.x, 0) / pontas.length : casaX(inicial + 1, inicial)
-    const palma = { x: media - 6, y: Y_PALMA }
-    const dedos: DedoNaMao[] = pontas
-        .sort((a, b) => a.dedo - b.dedo)
-        .map(({ dedo, x, y }) => {
-            const base = { x: palma.x + (dedo - 2.5) * 20, y: palma.y - 26 }
-            return { dedo, ponta: { x, y }, base, curva: { x: (x + base.x) / 2 + 6, y: Math.max(y, base.y) + 6 } }
-        })
+    const ys = [...porDedo.values()].map((p) => casaY(p.fret, inicial))
+    const centro = ys.length ? (Math.min(...ys) + Math.max(...ys)) / 2 : casaY(inicial + 1, inicial)
+    // Nós dos dedos em leque, do indicador (em cima, perto da pestana) ao mínimo: dedos não se cruzam
+    const baseY = (dedo: number) => centro + (dedo - 2.5) * 22
+    const dedos: DedoNaMao[] = [1, 2, 3, 4].map((dedo) => {
+        const alvo = porDedo.get(dedo)
+        const base = { x: X_PALMA - 14, y: baseY(dedo) }
+        const ponta = alvo
+            ? { x: cordaX(alvo.string), y: casaY(alvo.fret, inicial) }
+            : { x: X_BORDA - 4, y: base.y + 6 }
+        const arco = alvo ? -10 : -4
+        return {
+            dedo,
+            toca: !!alvo,
+            base,
+            junta1: aoLongo(base, ponta, 0.45, arco),
+            junta2: aoLongo(base, ponta, 0.78, arco * 0.6),
+            ponta,
+        }
+    })
+    const m = (p: Ponto): Ponto => ({ x: espelhar(p.x, canhoto), y: p.y })
+    const palma = { x: X_PALMA - 22, y: baseY(1) - 20, largura: 64, altura: baseY(4) - baseY(1) + 46 }
     return {
         casaInicial: inicial,
-        cordasY: [6, 5, 4, 3, 2, 1].map(cordaY),
-        trastesX: Array.from({ length: CASAS_VISIVEIS + 1 }, (_, i) => X_PESTANA + i * LARGURA_CASA),
-        dedos,
-        palma,
-        polegar: { x: palma.x - 20, y: Y_CORDA_6 - 13 },
+        cordasX: [6, 5, 4, 3, 2, 1].map((s) => espelhar(cordaX(s), canhoto)),
+        trastesY: Array.from({ length: CASAS_VISIVEIS + 1 }, (_, i) => Y_PESTANA + i * ALTURA_CASA),
+        bordaBraco: espelhar(X_BORDA, canhoto),
+        dedos: dedos.map((d) => ({
+            ...d,
+            base: m(d.base),
+            junta1: m(d.junta1),
+            junta2: m(d.junta2),
+            ponta: m(d.ponta),
+        })),
+        palma: { ...palma, x: canhoto ? LARGURA - palma.x - palma.largura : palma.x },
+        polegar: m({ x: X_CORDA_6 - 22, y: centro + 4 }),
     }
 }
 

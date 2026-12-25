@@ -1,17 +1,20 @@
 <script setup lang="ts">
+import IlustracaoTecnicaFig from '../../../componentes/IlustracaoTecnica.vue'
+import type { IlustracaoTecnica } from '../trilha.dados'
 import { Gauge, Check } from 'lucide-vue-next'
 import Botao from '../../../componentes/Botao.vue'
 
 // #region Passo de leitura (e de afinar, com atalho ao afinador)
 const emit = defineEmits<{ concluir: [] }>()
 // A conquista "Afinou o violão" vem do próprio afinador, não deste botão
-defineProps<{ texto: string[]; afinar?: boolean }>()
+defineProps<{ texto: string[]; afinar?: boolean; ilustracao?: IlustracaoTecnica }>()
 const concluir = () => emit('concluir')
 // #endregion
 </script>
 
 <template>
     <div class="passo-leitura">
+        <IlustracaoTecnicaFig v-if="ilustracao" :tipo="ilustracao" />
         <ul class="passo-leitura__lista">
             <li v-for="(t, i) in texto" :key="i" class="passo-leitura__item">{{ t }}</li>
         </ul>

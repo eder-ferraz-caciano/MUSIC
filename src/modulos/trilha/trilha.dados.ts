@@ -1,8 +1,14 @@
+import type { InstrumentoAluno } from '../../compartilhado/preferencias'
+import { TRILHA_GUITARRA } from './trilha-guitarra.dados'
 import type { IdBatida } from '../../compartilhado/batidas'
 
 // #region Tipos dos passos da trilha
 
+/** Ilustração de técnica desenhada para o passo (mão e instrumento). */
+export type IlustracaoTecnica = 'postura' | 'palheta' | 'palm-mute' | 'bend'
+
 interface PassoBase {
+    ilustracao?: IlustracaoTecnica
     titulo: string
     /** Parágrafos curtos de explicação. */
     texto: string[]
@@ -49,6 +55,7 @@ export const TRILHA: readonly DiaTrilha[] = [
             {
                 tipo: 'leitura',
                 titulo: 'Postura',
+                ilustracao: 'postura',
                 xp: 10,
                 texto: [
                     'Sente na ponta da cadeira, costas retas e ombros soltos.',
@@ -59,6 +66,7 @@ export const TRILHA: readonly DiaTrilha[] = [
             {
                 tipo: 'leitura',
                 titulo: 'Palheta ou dedos',
+                ilustracao: 'palheta',
                 xp: 10,
                 texto: [
                     'Palheta: segure entre o polegar e a lateral do indicador, deixando só a pontinha para fora.',
@@ -89,7 +97,7 @@ export const TRILHA: readonly DiaTrilha[] = [
     },
     {
         dia: 2,
-        titulo: 'Uma forma, três acordes: Em, Am e E',
+        titulo: 'Em, Am e a primeira batida',
         minutos: 9,
         passos: [
             {
@@ -109,6 +117,38 @@ export const TRILHA: readonly DiaTrilha[] = [
                 dicas: ['Não toque a 6ª corda (marcada com X).', 'Arqueie os dedos para não abafar a 1ª corda.'],
             },
             {
+                tipo: 'troca',
+                titulo: 'Troca Em → Am',
+                de: 'Em',
+                para: 'Am',
+                xp: 20,
+                texto: ['Os dedos 2 e 3 só descem uma corda juntos. Quantas trocas você faz em 1 minuto?'],
+            },
+            {
+                tipo: 'batida',
+                titulo: 'Batida: 4 para baixo',
+                batida: 'quatro-baixo',
+                bpm: 60,
+                acordes: ['Em'],
+                xp: 20,
+                texto: ['Um golpe para baixo em cada clique do metrônomo, segurando o Em.'],
+            },
+        ],
+    },
+    {
+        dia: 3,
+        titulo: 'G e E: os acordes da primeira música',
+        minutos: 9,
+        passos: [
+            {
+                tipo: 'acorde',
+                titulo: 'Sol maior (G)',
+                acorde: 'G',
+                xp: 20,
+                texto: ['Um acorde aberto e cheio, presente em milhares de músicas.'],
+                dicas: ['Comece pelo dedo da 6ª corda e vá descendo.', 'Todas as cordas tocam.'],
+            },
+            {
                 tipo: 'acorde',
                 titulo: 'Mi maior (E)',
                 acorde: 'E',
@@ -118,17 +158,26 @@ export const TRILHA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'troca',
-                titulo: 'Troca Em → Am',
+                titulo: 'Troca Em → G cronometrada',
                 de: 'Em',
-                para: 'Am',
+                para: 'G',
+                xp: 30,
+                texto: ['A troca da sua primeira música. Quantas você faz em 1 minuto? Devagar e limpo vale mais.'],
+            },
+            {
+                tipo: 'batida',
+                titulo: '4 para baixo trocando',
+                batida: 'quatro-baixo',
+                bpm: 55,
+                acordes: ['Em', 'G'],
                 xp: 20,
-                texto: ['Os dedos 2 e 3 só descem uma corda juntos. Quantas trocas você faz em 1 minuto?'],
+                texto: ['Um compasso de Em, um de G. Troque no último golpe.'],
             },
         ],
     },
     {
-        dia: 3,
-        titulo: 'D e A',
+        dia: 4,
+        titulo: 'Ré (D) e Lá (A)',
         minutos: 9,
         passos: [
             {
@@ -153,49 +202,7 @@ export const TRILHA: readonly DiaTrilha[] = [
                 de: 'D',
                 para: 'A',
                 xp: 30,
-                texto: ['Quantas trocas de D para A você faz em 1 minuto? Devagar e limpo vale mais.'],
-            },
-        ],
-    },
-    {
-        dia: 4,
-        titulo: 'G, C e a primeira batida',
-        minutos: 10,
-        passos: [
-            {
-                tipo: 'acorde',
-                titulo: 'Sol maior (G)',
-                acorde: 'G',
-                xp: 20,
-                texto: ['Um acorde aberto e cheio, presente em milhares de músicas.'],
-                dicas: ['Comece pelo dedo da 6ª corda e vá descendo.', 'Todas as cordas tocam.'],
-            },
-            {
-                tipo: 'acorde',
-                titulo: 'Dó maior (C)',
-                acorde: 'C',
-                xp: 20,
-                texto: ['Forma em "escada": cada dedo uma casa à frente. É o primeiro acorde que pede paciência.'],
-                dicas: ['Não toque a 6ª corda.', 'O dedo 1 precisa deixar a 1ª corda soar.'],
-            },
-            {
-                tipo: 'troca',
-                titulo: 'Troca G → C cronometrada',
-                de: 'G',
-                para: 'C',
-                xp: 30,
-                texto: [
-                    'Quantas trocas de G para C você faz em 1 minuto? Pense na forma do C antes de tirar os dedos do G.',
-                ],
-            },
-            {
-                tipo: 'batida',
-                titulo: 'Batida: 4 para baixo',
-                batida: 'quatro-baixo',
-                bpm: 60,
-                acordes: ['G'],
-                xp: 20,
-                texto: ['Um golpe para baixo em cada clique do metrônomo, segurando o G.'],
+                texto: ['Quantas trocas de D para A você faz em 1 minuto?'],
             },
         ],
     },
@@ -264,12 +271,12 @@ export const TRILHA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'batida',
-                titulo: 'Ensaio do trecho: Em, G, D',
-                batida: 'basica',
+                titulo: 'Ensaio da música: Em e G',
+                batida: 'pop',
                 bpm: 60,
-                acordes: ['Em', 'G', 'D'],
+                acordes: ['Em', 'G'],
                 xp: 30,
-                texto: ['Ensaie como na música: um compasso de cada acorde.'],
+                texto: ['Dois compassos de cada, como na música. A mão nunca para.'],
             },
         ],
     },
@@ -282,7 +289,11 @@ export const TRILHA: readonly DiaTrilha[] = [
                 tipo: 'leitura',
                 titulo: 'Aquecimento',
                 xp: 10,
-                texto: ['Afine o violão e toque Em e G algumas vezes.', 'Respire: errar faz parte, o tempo continua.'],
+                texto: [
+                    'Afine o violão e toque Em e G algumas vezes.',
+                    'Respire: errar faz parte, o tempo continua.',
+                    'Depois da música vem o C (Dó), nas Lições de acordes: ele pede mais paciência.',
+                ],
             },
             {
                 tipo: 'musica',
@@ -295,7 +306,12 @@ export const TRILHA: readonly DiaTrilha[] = [
     },
 ]
 
-export const diaDaTrilha = (dia: number): DiaTrilha | undefined => TRILHA.find((d) => d.dia === dia)
+/** Trilha do instrumento escolhido (guitarra tem a sua, com power chords). */
+export const trilhaDo = (instrumento: InstrumentoAluno = 'violao'): readonly DiaTrilha[] =>
+    instrumento === 'guitarra' ? TRILHA_GUITARRA : TRILHA
+
+export const diaDaTrilha = (dia: number, instrumento: InstrumentoAluno = 'violao'): DiaTrilha | undefined =>
+    trilhaDo(instrumento).find((d) => d.dia === dia)
 
 /** Id estável de um passo ("d3-2"). */
 export const idPasso = (dia: number, indice: number): string => `d${dia}-${indice}`

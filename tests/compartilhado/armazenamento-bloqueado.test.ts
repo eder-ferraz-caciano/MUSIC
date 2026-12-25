@@ -36,6 +36,11 @@ describe('com localStorage que lança SecurityError', () => {
         Reflect.deleteProperty(globalThis, 'localStorage')
     })
 
+    it('detecta que não dá para salvar', async () => {
+        const { armazenamentoDisponivel } = await import('../../src/compartilhado/armazenamento')
+        expect(armazenamentoDisponivel()).toBe(false)
+    })
+
     it('Minha progressão do Dicionário abre vazia', async () => {
         const { criarMinhaProgressao } = await import('../../src/modulos/dicionario/minha-progressao.estado')
         const p = criarMinhaProgressao()

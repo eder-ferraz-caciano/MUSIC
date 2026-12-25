@@ -5,11 +5,14 @@ import { computed } from 'vue'
 import Cartao from '../../../componentes/Cartao.vue'
 import { diaLiberado } from '../../../compartilhado/jornada/jornada'
 import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
-import { TRILHA } from '../../trilha/trilha.dados'
+import { trilhaDo } from '../../trilha/trilha.dados'
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import ConquistasJornada from './ConquistasJornada.vue'
 
 // #region Jornada de 7 dias: dias, continuar, nível/XP, sequência e conquistas
 const jornada = useJornada()
+const preferencias = usePreferencias()
+const trilha = computed(() => trilhaDo(preferencias.instrumento))
 
 // Dias nunca trancam: os seguintes só são "recomendados depois"
 type SituacaoDia = 'concluido' | 'pulado' | 'hoje' | 'liberado' | 'depois'
@@ -43,7 +46,7 @@ const percentualXp = computed(() => Math.round((jornada.nivel.atual / jornada.ni
 
         <!-- #region Os 7 dias -->
         <ol class="jornada__dias" aria-label="Dias da trilha">
-            <li v-for="d in TRILHA" :key="d.dia" class="jornada__dia-item">
+            <li v-for="d in trilha" :key="d.dia" class="jornada__dia-item">
                 <RouterLink
                     :to="`/trilha/dia/${d.dia}`"
                     class="jornada__dia"

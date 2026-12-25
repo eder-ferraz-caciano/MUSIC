@@ -140,7 +140,12 @@ export const useJornada = defineStore('jornada', () => {
 
     const nivel = computed(() => progressoNivel(dados.value.xp))
     const proximoDia = computed(() => diaAtual(vencidos.value))
-    const frase = computed(() => fraseSabe(dados.value.acordes.length, dados.value.musicas.length))
+    const frase = computed(() =>
+        // Quem pulou dias e ainda não marcou acordes não lê "sabe 0 acordes"
+        dados.value.acordes.length === 0 && dados.value.diasPulados.length
+            ? `Você começou pelo Dia ${diaAtual(vencidos.value)}: os acordes que tocar aqui entram na conta.`
+            : fraseSabe(dados.value.acordes.length, dados.value.musicas.length),
+    )
     const recentes = computed(() => conquistasRecentes(dados.value.conquistas))
 
     return {

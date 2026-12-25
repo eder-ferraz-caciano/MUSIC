@@ -16,6 +16,7 @@ const props = defineProps<{
 }>()
 const preferencias = usePreferencias()
 const acorde = computed(() => chordById[props.atual])
+const acordeProximo = computed(() => (props.proximo ? chordById[props.proximo] : undefined))
 // #endregion
 </script>
 
@@ -39,7 +40,9 @@ const acorde = computed(() => chordById[props.atual])
                 Próximo: <strong>{{ proximo ? preferencias.rotulo(proximo) : 'fim' }}</strong>
             </p>
         </div>
-        <DiagramaAcorde v-if="acorde" class="painel-acorde__diagrama" :chord="acorde" size="sm" playing />
+        <DiagramaAcorde v-if="acorde" class="painel-acorde__diagrama" :chord="acorde" size="md" playing />
+        <!-- Desktop: o próximo acorde já aparece pequeno, para a mão se preparar -->
+        <DiagramaAcorde v-if="acordeProximo" class="painel-acorde__diagrama-proximo" :chord="acordeProximo" size="sm" />
     </section>
 </template>
 
@@ -48,7 +51,7 @@ const acorde = computed(() => chordById[props.atual])
 
 /* #region Bloco de destaque (holofote âmbar no que soa agora) */
 .painel-acorde {
-    @apply flex items-center justify-between gap-4 rounded-painel border border-borda bg-superficie-1 p-3 sm:p-6;
+    @apply flex items-center justify-between gap-4 rounded-painel border border-borda bg-superficie-1 p-3 sm:p-6 lg:grid lg:grid-cols-[1fr_auto_auto] lg:gap-10;
 }
 .painel-acorde__textos {
     @apply flex flex-col gap-1;
@@ -66,7 +69,10 @@ const acorde = computed(() => chordById[props.atual])
     @apply text-legenda text-texto-2;
 }
 .painel-acorde__diagrama {
-    @apply w-20 shrink-0 sm:w-32;
+    @apply w-20 shrink-0 sm:w-40 lg:w-64;
+}
+.painel-acorde__diagrama-proximo {
+    @apply hidden opacity-60 lg:flex lg:w-36;
 }
 /* #endregion */
 

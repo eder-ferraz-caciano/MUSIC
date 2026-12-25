@@ -63,7 +63,7 @@ function terminar() {
     // Ritmo implausível ou clique em série não vira recorde (nem conquista)
     const regraBotao = rodadaValeRecorde(porMinuto, toquesRapidos.value)
     // Rodada válida entra no histórico de evolução (mesmo sem recorde)
-    if (valeRecorde(porMinuto, microfone.ligado.value, regraBotao))
+    if (porMinuto > 0 && valeRecorde(porMinuto, microfone.ligado.value, regraBotao))
         evolucao.medir('troca', chaveTroca(props.de, props.para), porMinuto)
     recorde.value =
         valeRecorde(porMinuto, microfone.ligado.value, regraBotao) &&
@@ -72,11 +72,17 @@ function terminar() {
 
 // Uma troca real leva tempo: ignora toques rápidos demais (ver trilha.regras)
 let ultimaTroca: number | null = null
+const avisoRapido = ref(false)
+let timerAviso: ReturnType<typeof setTimeout> | undefined
 const troquei = () => {
     const agora = performance.now()
     if (fase.value !== 'valendo') return
     if (!toqueConta(agora, ultimaTroca)) {
         toquesRapidos.value++
+        // Explica na hora por que o toque não contou
+        avisoRapido.value = true
+        clearTimeout(timerAviso)
+        timerAviso = setTimeout(() => (avisoRapido.value = false), 1500)
         return
     }
     ultimaTroca = agora
@@ -156,6 +162,9 @@ onBeforeUnmount(() => {
         >
             Troquei!
         </button>
+        <p v-if="avisoRapido && fase === 'valendo'" class="passo-troca__rapido" role="status">
+            Rápido demais: esse não contou. Monte o acorde inteiro antes de tocar.
+        </p>
         <div v-else-if="fase === 'pronto' || fase === 'fim'" class="passo-troca__acoes">
             <Botao :variante="fase === 'fim' ? 'secundario' : 'primario'" @click="comecar">
                 <component :is="fase === 'fim' ? RotateCcw : Play" aria-hidden="true" />
@@ -185,6 +194,12 @@ onBeforeUnmount(() => {
 
 <style scoped>
 @reference "../../../estilos/principal.css";
+
+/* #region Aviso de toque rápido demais */
+.passo-troca__rapido {
+    @apply text-corpo font-semibold text-destaque;
+}
+/* #endregion */
 
 /* #region Acordes, placar e botão grande */
 .passo-troca {

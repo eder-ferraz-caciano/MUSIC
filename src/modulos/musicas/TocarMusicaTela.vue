@@ -35,7 +35,7 @@ const microfone = ref(!!props.modoMicrofone)
                 <MicrofoneMusica v-model:ligado="microfone" :player="player" :musica-id="musica.id" />
             </template>
         </PlayerMusica>
-        <EstadoVazio v-else titulo="Música não encontrada" texto="Escolha outra na lista de músicas." />
+        <EstadoVazio v-else cena="lupa" titulo="Música não encontrada" texto="Escolha outra na lista de músicas." />
     </Pagina>
 </template>
 

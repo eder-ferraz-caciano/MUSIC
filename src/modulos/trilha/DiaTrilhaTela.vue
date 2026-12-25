@@ -17,6 +17,7 @@ import PassoTroca from './componentes/PassoTroca.vue'
 import PassoRitmo from './componentes/PassoRitmo.vue'
 import PassoPrimeiroSom from './componentes/PassoPrimeiroSom.vue'
 import { diaDaTrilha, idPasso } from './trilha.dados'
+import { usePreferencias } from '../../compartilhado/preferencias.estado'
 import { concluirPassoDaTrilha, xpGanhoNoDia } from './trilha.regras'
 
 // #region Dia da rota e estado
@@ -25,7 +26,8 @@ const jornada = useJornada()
 
 // Só número inteiro puro ("2abc" não é dia)
 const numero = computed(() => (/^\d+$/.test(props.dia) ? Number(props.dia) : NaN))
-const info = computed(() => diaDaTrilha(numero.value))
+const preferencias = usePreferencias()
+const info = computed(() => diaDaTrilha(numero.value, preferencias.instrumento))
 const passo = computed(() => info.value?.passos[atual.value])
 const liberado = computed(() => diaLiberado(numero.value, jornada.vencidos))
 
@@ -123,6 +125,7 @@ function concluirPasso() {
                         v-if="passo.tipo === 'leitura' || passo.tipo === 'afinar'"
                         :texto="passo.texto"
                         :afinar="passo.tipo === 'afinar'"
+                        :ilustracao="passo.ilustracao"
                         @concluir="concluirPasso"
                     />
                     <PassoAcorde

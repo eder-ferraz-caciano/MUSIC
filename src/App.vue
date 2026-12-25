@@ -4,6 +4,7 @@ import { RouterView, useRouter } from 'vue-router'
 import { usarAtalhos, type AcaoAtalho } from './compartilhado/atalhos'
 import AjudaAtalhos from './componentes/AjudaAtalhos.vue'
 import AvisoSom from './componentes/AvisoSom.vue'
+import AvisoArmazenamento from './componentes/AvisoArmazenamento.vue'
 
 // #region Atalhos globais: "?" abre a ajuda, "g + letra" navega
 const roteador = useRouter()
@@ -26,6 +27,7 @@ usarAtalhos((acao) => {
 <template>
     <!-- #region Casca do app: rota atual, ajuda de atalhos e aviso de som -->
     <div class="app">
+        <AvisoArmazenamento />
         <RouterView />
         <AjudaAtalhos v-model="ajudaAberta" />
         <AvisoSom global />

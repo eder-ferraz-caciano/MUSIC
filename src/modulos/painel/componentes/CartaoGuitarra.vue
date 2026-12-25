@@ -15,7 +15,7 @@ const router = useRouter()
         <template #texto>
             Power chords, palm mute, {{ RIFFS_GUITARRA.length }} riffs para tocar junto e bends medidos pelo microfone.
         </template>
-        <Botao variante="primario" @click="router.push('/licoes/guitarra')">Abrir módulo Guitarra</Botao>
+        <Botao variante="secundario" @click="router.push('/licoes/guitarra')">Abrir módulo Guitarra</Botao>
         <Botao variante="secundario" @click="router.push('/licoes/guitarra#riffs')">Tocar um riff</Botao>
     </CartaoAtalho>
 </template>

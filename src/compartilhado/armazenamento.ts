@@ -33,6 +33,18 @@ export function gravarTexto(chave: string, valor: string): boolean {
 /** Grava um valor como JSON; devolve se conseguiu. */
 export const gravarJson = (chave: string, valor: unknown): boolean => gravarTexto(chave, JSON.stringify(valor))
 
+/** O aparelho consegue guardar dados? (bloqueado, modo privado restrito ou cheio → false) */
+export function armazenamentoDisponivel(): boolean {
+    const chave = 'roda:teste-armazenamento'
+    if (!gravarTexto(chave, '1')) return false
+    try {
+        storage()?.removeItem(chave)
+    } catch {
+        /* gravou: segue disponível */
+    }
+    return true
+}
+
 /** Armazém com a forma do Storage que nunca lança: padrão seguro para parâmetros injetáveis. */
 export const armazemSeguro: Pick<Storage, 'getItem' | 'setItem'> = {
     getItem: lerTexto,

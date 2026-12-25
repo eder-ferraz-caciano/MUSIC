@@ -6,7 +6,9 @@ import Cartao from '../../../componentes/Cartao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
 import NavegacaoLicoes from '../componentes/NavegacaoLicoes.vue'
 import TreinoBend from './componentes/TreinoBend.vue'
+import LegendaDiagrama from '../../../componentes/LegendaDiagrama.vue'
 import RiffsGuitarra from './componentes/RiffsGuitarra.vue'
+import IlustracaoTecnica from '../../../componentes/IlustracaoTecnica.vue'
 import { audio } from '../../../compartilhado/audio'
 import { chordById, type DictChord } from '../../dicionario/dados/acordes'
 
@@ -37,8 +39,9 @@ const tocar = (c: DictChord) =>
         <!-- #region 1. Power chords -->
         <Cartao titulo="1. Power chords" subtitulo="Só fundamental e quinta: soam limpos mesmo com muita distorção.">
             <div class="guitarra__power">
-                <DiagramaAcorde v-for="c in POWER" :key="c.id" :chord="c" @click="tocar(c)" />
+                <DiagramaAcorde v-for="c in POWER" :key="c.id" :chord="c" size="md" @click="tocar(c)" />
             </div>
+            <LegendaDiagrama />
             <p class="guitarra__texto">
                 E5, A5 e D5 usam a corda solta como fundamental. G5 e C5 são a forma móvel: o dedo 1 na corda 6 (ou 5)
                 dá o nome do acorde, e a forma anda pelo braço. Abafe as outras cordas encostando de leve os dedos da
@@ -49,6 +52,7 @@ const tocar = (c: DictChord) =>
 
         <!-- #region 2. Abafado com a palma -->
         <Cartao titulo="2. Abafado com a palma (palm mute)">
+            <IlustracaoTecnica tipo="palm-mute" />
             <ol class="guitarra__passos">
                 <li>Apoie a lateral da mão da palheta sobre as cordas, bem em cima da ponte.</li>
                 <li>Toque o E5 em colcheias: o som fica curto e "gordo", não some.</li>
@@ -73,6 +77,7 @@ const tocar = (c: DictChord) =>
             titulo="4. Bends afinados"
             subtitulo="Empurre a corda até a nota chegar ao alvo: o microfone mede quanto subiu."
         >
+            <IlustracaoTecnica tipo="bend" />
             <TreinoBend />
         </Cartao>
         <!-- #endregion -->
@@ -84,7 +89,7 @@ const tocar = (c: DictChord) =>
 
 /* #region Grade de power chords e textos */
 .guitarra__power {
-    @apply grid grid-cols-[repeat(auto-fill,minmax(136px,1fr))] gap-3;
+    @apply grid grid-cols-[repeat(auto-fill,minmax(208px,1fr))] justify-items-center gap-3;
 }
 .guitarra__texto {
     @apply text-corpo text-texto-2;
