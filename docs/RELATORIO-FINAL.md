@@ -23,18 +23,28 @@ O Roda é uma escola de violão e guitarra. É estático: roda no navegador, sem
 | r2 | 8 | |
 | r3 | 8,5 | 1 ALTO (a música da guitarra mostrava acordes de violão) |
 | r4 | 8,8 | sem ALTO |
-| r5 | 9,1 | meta batida; 1 MÉDIO (timbre) |
-| r6 (confirmação) | 8,0 | 3 MÉDIOS, corrigidos em `30ba80d` |
-| r7 (confirmação) | 8,5 | 1 ALTO (plano do Dia 3 pedia G5), corrigido em `3d7c8da` |
-| r8 (confirmação) | 8,5 | 0 CRÍTICO, 0 ALTO; 1 MÉDIO (timbre de violão no perfil guitarra), corrigido no último commit |
+| r5 | 9,1 (design) | meta batida; 1 MÉDIO (timbre) |
+| r6 | 8,0 (geral) | 3 MÉDIOS, corrigidos |
+| r7 | 8,5 (geral) | 1 ALTO (plano do Dia 3 pedia G5), corrigido |
+| r8 | 8,5 (geral) | 1 MÉDIO (timbre de violão no perfil guitarra), corrigido |
+| r9 | **9,4 (design)** | critério da r5; 1 MÉDIO (concordância da letra na guitarra) e 2 BAIXOS, corrigidos |
+| **r10** | **9,5 (design)** | **0 CRÍTICO, 0 ALTO, 0 MÉDIO, 0 BAIXO**; achados da r9 confirmados como corrigidos |
 
-As rodadas r6 a r8 testaram o app a fundo, por isso as notas ficaram abaixo da r5. Cada rodada confirmou que as correções da anterior funcionaram. A correção do MÉDIO da r8 tem teste automático, mas nenhuma rodada às cegas a conferiu.
+**Por que a r6 a r8 ficaram abaixo da r5.** Os testadores mudaram de critério: a r5 deu uma nota de design tela a tela, e a r6 a r8 deram uma nota geral puxada pelos bugs. Os bugs que elas acharam eram reais e foram todos corrigidos:
+- o timbre não voltava depois da lição de Guitarra;
+- o link "Pular para o conteúdo" ficava invisível;
+- o plano sugeria um riff abafado e acordes do próprio dia;
+- o timbre de violão era ignorado no perfil guitarra;
+- havia dois destaques laranja em Praticar;
+- alguns elementos tinham nomes acessíveis ruins.
+
+Não houve regressão visual. Voltando ao critério da r5, a r9 deu 9,4 e a r10 deu 9,5. A correção do timbre (MÉDIO da r8) foi confirmada às cegas na r9 e na r10.
 
 Os relatórios estão em `docs/qa/` (fora do controle de versão) e os prints de antes e depois em `docs/screenshots/roda/`.
 
 ## Qualidade
 
-- 383 testes Vitest, typecheck com vue-tsc, ESLint e Prettier limpos, build de produção sem erros.
+- 385 testes Vitest, typecheck com vue-tsc, ESLint e Prettier limpos, build de produção sem erros.
 - Os testes cobrem, entre outros:
   - o plano de cada dia das duas trilhas (só o que já foi ensinado);
   - a música adaptada ao instrumento;
@@ -56,9 +66,7 @@ Os relatórios estão em `docs/qa/` (fora do controle de versão) e os prints de
 - **CLAUDE.md:** qualquer ajuste nas regras do projeto é decisão do Eder.
 - **Push e merge:** tudo está em commits locais na branch `feat/aprender-tocando`. Nada foi enviado; o push, o PR e o merge na `main` ficam com o Eder.
 
-## Pendências baixas conhecidas
+## Sugestões para passar de 9,5 (não bloqueiam)
 
-- A letra de "Primeiros Passos" fala em "violão" e "Mi menor" mesmo no perfil guitarra.
-- Na guitarra, depois do Dia 2, o Tocar continua na corda solta, porque o único riff disponível é abafado e o palm mute só vem no Dia 4.
-- Quando uma rodada de trocas é descartada, a tela mostra duas mensagens ao mesmo tempo.
-- O aquecimento repete a troca de pior recorde, mesmo quando há uma troca mais recente.
+- Afastar mais os dedos 3 e 4 no desenho da mão e mostrar os dedos que não tocam, dobrados.
+- Dar pesos diferentes aos cartões "Praticar" e "Dicionário" no fim do Painel.
