@@ -1,13 +1,14 @@
 import type * as ToneTipos from 'tone'
 import { getCurrentInstance, onUnmounted, ref, watch, type Ref } from 'vue'
 import { ehTempoForte, limitarBpm, passoDoMetronomo, type Compasso } from './metronomo-calculo'
+import { FilaVisual } from './fila-visual'
 import { carregarTone } from './tone-carregador'
 
 // #region Contrato de sincronia (cifra, batida e trilha assinam o mesmo relógio)
 
 /**
  * Antecipação da parte visual em relação ao som, em segundos.
- * 0 = o destaque aparece no mesmo instante do clique (Tone.Draw no horário do áudio).
+ * 0 = o destaque aparece no mesmo instante do clique (fila visual no horário do áudio).
  */
 export const ANTECIPACAO_VISUAL_S = 0
 
@@ -44,6 +45,8 @@ class Metronomo implements RelogioMetronomo {
     private sub: ToneTipos.Synth | null = null
     private ouvintesTempo = new Set<OuvinteTempo>()
     private ouvintesGolpe = new Set<OuvinteGolpe>()
+    private fila = new FilaVisual()
+    private quadro = 0
 
     // Sintetizadores criados sob demanda (exigem gesto do usuário)
     private garantirSons(Tone: typeof ToneTipos) {
@@ -82,12 +85,32 @@ class Metronomo implements RelogioMetronomo {
         return () => this.ouvintesGolpe.delete(cb)
     }
 
-    // Descarta desenhos pendentes de uma execução já parada
+    // Desenhos de uma execução já parada são descartados pela sessão
     agendarVisual(fn: () => void, hora: number) {
         const sessao = this.sessao
         const desenhar = () => sessao === this.sessao && fn()
-        if (this.tone) this.tone.getDraw().schedule(desenhar, hora - ANTECIPACAO_VISUAL_S)
-        else desenhar()
+        if (!this.tone) return void desenhar()
+        this.fila.agendar(desenhar, hora - ANTECIPACAO_VISUAL_S)
+        this.vigiarQuadros()
+    }
+
+    // A cada quadro, pinta tudo o que já venceu no relógio do áudio (realinha sem acumular atraso)
+    private descarregar = () => {
+        if (this.tone) this.fila.descarregar(this.tone.immediate())
+    }
+
+    private vigiarQuadros() {
+        if (this.quadro || typeof requestAnimationFrame === 'undefined') return
+        const passo = () => {
+            this.descarregar()
+            this.quadro = this.fila.tamanho || this.tocando.value ? requestAnimationFrame(passo) : 0
+        }
+        this.quadro = requestAnimationFrame(passo)
+    }
+
+    /** Pinta agora tudo o que já venceu (ex.: ao voltar de aba oculta). */
+    realinhar() {
+        this.descarregar()
     }
 
     async iniciar() {
@@ -108,6 +131,7 @@ class Metronomo implements RelogioMetronomo {
     parar() {
         this.tone?.getTransport().stop()
         this.sessao++
+        this.fila.limpar()
         this.loop?.dispose()
         this.loop = null
         this.tocando.value = false
@@ -130,6 +154,9 @@ class Metronomo implements RelogioMetronomo {
 }
 
 export const metronomo = new Metronomo()
+
+// Aba volta ao primeiro plano: pinta na hora o tempo atual, sem esperar o próximo quadro
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => metronomo.realinhar())
 
 // #endregion
 
