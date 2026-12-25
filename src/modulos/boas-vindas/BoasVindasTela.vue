@@ -3,6 +3,9 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import Botao from '../../componentes/Botao.vue'
 import LogoRoda from '../../componentes/LogoRoda.vue'
+import PerguntasDiagnostico from './componentes/PerguntasDiagnostico.vue'
+import { pontoDePartida, type RespostasDiagnostico } from './diagnostico'
+import { audio } from '../../compartilhado/audio'
 import { TAMANHO_MAX_NOME, normalizarNome, useProgressStore } from '../../compartilhado/progresso.estado'
 
 const roteador = useRouter()
@@ -10,13 +13,19 @@ const progresso = useProgressStore()
 
 // #region Formulário de nome
 const nome = ref(progresso.userName)
+// Quem chega pela primeira vez responde o diagnóstico; quem volta vai direto ao painel
+const novo = !progresso.userName
+const respostas = ref<RespostasDiagnostico>({ instrumento: 'violao-nylon', experiencia: 'nunca' })
 
-// Salva o nome e entra no painel
+// Salva o nome, aplica o diagnóstico (timbre e ponto de partida) e entra
 const entrar = () => {
     const nomeLimpo = normalizarNome(nome.value)
     if (!nomeLimpo) return
     progresso.setUserName(nomeLimpo)
-    roteador.push('/painel')
+    if (!novo) return void roteador.push('/painel')
+    const ponto = pontoDePartida(respostas.value)
+    audio.definirTimbre(ponto.timbre)
+    roteador.push(ponto.rota)
 }
 // #endregion
 
@@ -68,6 +77,8 @@ const PROMESSAS = [
                 :maxlength="TAMANHO_MAX_NOME"
                 required
             />
+            <PerguntasDiagnostico v-if="novo" v-model="respostas" />
+            <p v-if="novo" class="boas-vindas__nota">{{ pontoDePartida(respostas).explicacao }}</p>
             <Botao tipo="submit" variante="primario" class="boas-vindas__botao">
                 {{ progresso.userName ? 'Voltar para a roda' : 'Puxar uma cadeira' }}
             </Botao>

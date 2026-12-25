@@ -1,0 +1,53 @@
+import type { Timbre } from '../../compartilhado/audio'
+
+// #region Diagnóstico inicial: duas perguntas decidem timbre e ponto de partida da trilha
+
+export type Instrumento = 'violao-nylon' | 'violao-aco' | 'guitarra'
+export type Experiencia = 'nunca' | 'alguns-acordes' | 'toco-musicas'
+
+export interface RespostasDiagnostico {
+    instrumento: Instrumento
+    experiencia: Experiencia
+}
+
+export interface PontoDePartida {
+    timbre: Timbre
+    /** Primeiro dia da trilha recomendado (quem já sabe Em, Am, G e C começa nas batidas). */
+    dia: number
+    rota: string
+    explicacao: string
+}
+
+const TIMBRE: Record<Instrumento, Timbre> = { 'violao-nylon': 'nylon', 'violao-aco': 'steel', guitarra: 'electric' }
+
+export function pontoDePartida(r: RespostasDiagnostico): PontoDePartida {
+    const timbre = TIMBRE[r.instrumento]
+    if (r.experiencia === 'nunca')
+        return { timbre, dia: 1, rota: '/trilha/dia/1', explicacao: 'Começamos do começo: postura, cordas e afinação.' }
+    if (r.experiencia === 'alguns-acordes')
+        return {
+            timbre,
+            dia: 4,
+            rota: '/trilha/dia/4',
+            explicacao: 'Você já tem os primeiros acordes: vamos direto ao D e à primeira batida.',
+        }
+    return {
+        timbre,
+        dia: 6,
+        rota: '/praticar/metronomo',
+        explicacao: 'Primeiro calibramos seu ritmo; depois as trocas no tempo e as músicas.',
+    }
+}
+
+export const OPCOES_INSTRUMENTO: readonly { valor: Instrumento; rotulo: string }[] = [
+    { valor: 'violao-nylon', rotulo: 'Violão de nylon' },
+    { valor: 'violao-aco', rotulo: 'Violão de aço' },
+    { valor: 'guitarra', rotulo: 'Guitarra' },
+]
+export const OPCOES_EXPERIENCIA: readonly { valor: Experiencia; rotulo: string }[] = [
+    { valor: 'nunca', rotulo: 'Nunca toquei' },
+    { valor: 'alguns-acordes', rotulo: 'Sei alguns acordes' },
+    { valor: 'toco-musicas', rotulo: 'Já toco músicas' },
+]
+
+// #endregion
