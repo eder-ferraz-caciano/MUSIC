@@ -1,0 +1,39 @@
+# Converte os originais baixados (pasta/baixados/{piano,steel,green,nylon}) para public/samples:
+# corte, fades, -24 LUFS por instrumento, limitador -1 dBFS, Opus e AAC. Uso: python3 -I converter.py <pasta> <saida>
+import os, re, subprocess, sys, statistics
+S, OUT = sys.argv[1], sys.argv[2]
+NOMES = ['C','Cs','D','Ds','E','F','Fs','G','Gs','A','As','B']
+def nota(m): return f"{NOMES[m%12]}{m//12-1}"
+def midi_de(n, o): return 12*(o+1)+{'c':0,'d':2,'e':4,'f':5,'g':7,'a':9,'b':11}[n[0].lower()]+(1 if n[1:] in ('#','s') else 0)
+conj = {'piano':[], 'steel':[], 'electric':[], 'nylon':[]}
+for f in os.listdir(f'{S}/baixados/piano'):
+    m = re.match(r'([A-G]#?)(\d)v8\.flac', f)
+    if m: conj['piano'].append((f'{S}/baixados/piano/{f}', midi_de(m.group(1), int(m.group(2))), 4.0))
+for f in os.listdir(f'{S}/baixados/steel'):
+    conj['steel'].append((f'{S}/baixados/steel/{f}', int(re.match(r'MartinGM2_(\d+)_', f).group(1)), 3.5))
+for f in os.listdir(f'{S}/baixados/green'):
+    m = re.match(r'twang_([a-g])(\d)_', f)
+    conj['electric'].append((f'{S}/baixados/green/{f}', midi_de(m.group(1), int(m.group(2))) - 12, 3.5))
+for f in os.listdir(f'{S}/baixados/nylon'):
+    m = re.match(r'([A-G]s?)(\d)\.ogg', f)
+    conj['nylon'].append((f'{S}/baixados/nylon/{f}', midi_de(m.group(1), int(m.group(2))), 4.0))
+# Corte: tira o silêncio inicial, fade-in de 5 ms (sem estalo no ataque) e fade-out de 0,6 s no fim
+def filtro(dur, ganho=0):
+    return (f'silenceremove=start_periods=1:start_threshold=-60dB,atrim=0:{dur},asetpts=N/SR/TB,'
+            f'afade=t=in:d=0.005,afade=t=out:st={dur-0.6}:d=0.6,volume={ganho}dB,alimiter=limit=0.89:attack=1:release=50:level=disabled,areverse,afade=t=in:d=0.05,areverse')
+def lufs(src, dur):
+    o = subprocess.run(['ffmpeg','-i',src,'-ac','1','-af',filtro(dur)+',ebur128','-f','null','-'],capture_output=True,text=True).stderr
+    return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', o)[-1])
+for nome, itens in conj.items():
+    med = statistics.median(lufs(s, d) for s, _, d in itens)
+    ganho = round(-24 - med, 1)
+    d = f'{OUT}/{nome}'; os.makedirs(d, exist_ok=True)
+    for passada in range(3):
+        for src, midi, dur in itens:
+            for ext, a in (('webm',['-c:a','libopus','-b:a','96k']),('m4a',['-c:a','aac','-b:a','96k'])):
+                subprocess.run(['ffmpeg','-v','error','-y','-i',src,'-ac','1','-ar','48000','-af',filtro(dur, ganho),*a,f'{d}/{nota(midi)}.{ext}'],check=True)
+        # Confere a saída de verdade e corrige o ganho até a mediana cair em -24 LUFS
+        saida = statistics.median(float(re.findall(r'I:\s+(-?[\d.]+) LUFS', subprocess.run(['ffmpeg','-i',f'{d}/{nota(m)}.webm','-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr)[-1]) for _, m, _ in itens)
+        if abs(saida + 24) < 0.5: break
+        ganho = round(ganho - 24 - saida, 1)
+    print(nome, 'mediana', med, 'ganho', ganho, len(itens))

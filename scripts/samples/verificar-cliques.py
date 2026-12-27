@@ -1,0 +1,12 @@
+# Confere estalos: começo/fim fora de zero e saltos nas bordas. Uso: python3 -I verificar-cliques.py <public/samples>
+import sys, glob, subprocess, numpy as np
+# Estalo = começo ou fim fora de zero, ou salto brusco entre amostras nas bordas
+pior = []
+for f in sorted(glob.glob(f'{sys.argv[1]}/*/*.webm')):
+    x = np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-f','f32le','-ac','1','-ar','48000','-'],capture_output=True).stdout, np.float32)
+    pico = np.abs(x).max() or 1
+    ini, fim = abs(x[0]) / pico, np.abs(x[-48:]).max() / pico       # 1ª amostra e último 1 ms
+    salto_ini = np.abs(np.diff(x[:240])).max() / pico                  # 5 ms iniciais
+    pior.append((max(ini, fim, salto_ini), f.split('/')[-2] + '/' + f.split('/')[-1], round(ini,4), round(fim,4), round(salto_ini,4), round(len(x)/48000,2)))
+pior.sort(reverse=True)
+print('arquivos', len(pior)); [print(p) for p in pior[:6]]

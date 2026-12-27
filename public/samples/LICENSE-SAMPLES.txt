@@ -1,6 +1,6 @@
 # Samples de instrumento
 
-Os arquivos desta pasta foram derivados de bancos gratuitos. Cada nota foi cortada em 3,5 a 4 s, convertida para mono e codificada em Opus (.webm) e AAC (.m4a).
+Os arquivos desta pasta foram derivados de bancos gratuitos. Cada nota foi cortada em 3,5 a 4 s (com fade-in de 5 ms e fade-out no fim), igualada em -24 LUFS por instrumento, limitada a -1 dBFS, convertida para mono e codificada em Opus (.webm) e AAC (.m4a).
 
 Cada arquivo original foi conferido com o hash de blob git do repositório oficial antes da conversão. Os SHA-256 dos arquivos servidos estão em `SHA256SUMS`.
 
