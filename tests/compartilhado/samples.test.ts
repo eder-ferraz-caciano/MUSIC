@@ -34,7 +34,12 @@ describe('samples locais', () => {
     })
     it('licença e créditos citam cada banco, e o total fica abaixo de 10 MB', () => {
         const licenca = readFileSync('public/samples/LICENSE-SAMPLES.txt', 'utf8')
-        for (const banco of ['SalamanderGrandPiano', 'Discord-SFZ-GM-Bank', 'karoryfer.black-and-green-guitars']) {
+        for (const banco of [
+            'SalamanderGrandPiano',
+            'Discord-SFZ-GM-Bank',
+            'karoryfer.black-and-green-guitars',
+            'Meta-open-sound',
+        ]) {
             expect(licenca).toContain(banco)
             expect(CREDITOS.some((c) => c.linkObra.includes(banco))).toBe(true)
         }

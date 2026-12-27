@@ -7,16 +7,32 @@ Cada arquivo original foi conferido com o hash de blob git do repositório ofici
 | Pasta | Obra | Autor | Licença | Origem |
 |---|---|---|---|---|
 | `piano/` | Salamander Grand Piano V3 (camada v8 de 16, uma nota a cada 3 semitons de A1 a C7) | Alexander Holm | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://github.com/sfzinstruments/SalamanderGrandPiano |
+| `nylon/` | Meta Nylon Guitar 1.0.1, camada Vel02Pick, uma nota a cada 3 semitons de E2 a A#5, na casa mais baixa possível | Meta Platforms, Inc. (Meta Open Sound) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://github.com/facebookincubator/Meta-open-sound |
 | `steel/` | Martin HD28 (MartinGM2), do Discord SFZ GM Bank | Jeff Learman | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://github.com/sfzinstruments/Discord-SFZ-GM-Bank |
 | `electric/` | Black and Green Guitars: guitarra "green", golpe ordinário, mf, rr1 | Karoryfer Samples | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://github.com/sfzinstruments/karoryfer.black-and-green-guitars |
 
-O piano é usado sob CC BY 3.0. Ao redistribuir, mantenha esta atribuição. Os demais bancos são CC0 e não exigem atribuição; o crédito fica registrado por cortesia.
+O piano é usado sob CC BY 3.0. Ao redistribuir, mantenha esta atribuição. Os demais bancos (violão nylon, violão de aço e guitarra) são CC0 e não exigem atribuição; o crédito fica registrado por cortesia.
 
 ## SHA-256 dos originais baixados
 
 A lista inclui a camada v13 do piano, que foi baixada para comparação mas não é servida.
 
 ```
+625beb126f980801cb32e5f6979619903f057ed89a47bb29184cf815628a259e  meta-nylon/As2.ogg
+18a00f3abb22f73cd42bf7b2d0fc3e6e48240403a7bf0c62e62fed6533d6600a  meta-nylon/As3.ogg
+59c78a9c78f22d94e6842ed6a6f8b023f27356cff59520e03349e804fab4fa71  meta-nylon/As4.ogg
+f432eef276011b28e6f0fa10034b5efebcd5a5941df5aff3c91d20e0bb15f75e  meta-nylon/As5.ogg
+04f66c8e6082935b23dfbc3abfe4b4ad10c0a0d5f7fb7bae29ad13944b2f07a5  meta-nylon/Cs3.ogg
+63b4453867dbd02eff17ddfd0bc7d1882437322a59c8adfc4d2d73f154ab9b25  meta-nylon/Cs4.ogg
+09feffdfd48d6641a741a048a14b84b9b6af1d55e37f3f62f7a5ca114c71ca4b  meta-nylon/Cs5.ogg
+e09f5cc4f8dd171e467fcfdfab52a5439797f933b3187369657da83825471bc5  meta-nylon/E2.ogg
+f4d233e6aacf008afc0db2f501850897c105b26a3a4a562008d357d09b0240aa  meta-nylon/E3.ogg
+e34a00254690b2a3f46dc8e38878b04997d3aec499cc589d0a5053ad8ea6c1cc  meta-nylon/E4.ogg
+997452f7cd2f6b3248801aeb041266bcad75e5455d36b11885aba6a489c6bd6c  meta-nylon/E5.ogg
+9811677b8dadc9b20a57565e650ab92517bb75b73916228fb115dac9478d6d8e  meta-nylon/G2.ogg
+9b0189aed03b9a3ba60b0673abe88961b932e6fa367bc876bcadc1b6b20d8863  meta-nylon/G3.ogg
+1abac816b9da39f145881bda26d064d8fff7a93b63032ca5db1702c8df30c4d7  meta-nylon/G4.ogg
+7cb1460013bc7195ecf6b613992a2348f1699685173080709cc946a08aacd1be  meta-nylon/G5.ogg
 04b72e8c2514291cf49b749292892a16ac9f2ded0a3d8c4ad3565de03d7d4484  karoryfer/twang_a3_mf_rr1.wav
 2ad4595753cd426f1690186abc62f62b2b9ab22d2b0ea3be3f13f0ba0dac9153  karoryfer/twang_a4_mf_rr1.wav
 0a9d29520e0d61cafa1f103f46d11e18a0af81e91a9c30c0b91e0a3f493f09d6  karoryfer/twang_a5_mf_rr1.wav

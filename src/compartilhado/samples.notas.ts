@@ -1,6 +1,7 @@
 // #region Notas gravadas em cada pasta de public/samples (gerado na conversão; ver LICENSE-SAMPLES.txt)
 
 export const NOTAS_LOCAIS = {
+    nylon: ['E2', 'G2', 'As2', 'Cs3', 'E3', 'G3', 'As3', 'Cs4', 'E4', 'G4', 'As4', 'Cs5', 'E5', 'G5', 'As5'],
     piano: [
         'A1',
         'C2',

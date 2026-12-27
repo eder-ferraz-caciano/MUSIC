@@ -48,7 +48,7 @@ interface ConfigTimbre {
 }
 
 const CFG: Record<Timbre, ConfigTimbre> = {
-    nylon: { baseUrl: `${GLEITZ}acoustic_guitar_nylon-mp3/`, reverbWet: 0.18, distWet: 0, volume: 0 },
+    nylon: { baseUrl: `${GLEITZ}acoustic_guitar_nylon-mp3/`, local: 'nylon', reverbWet: 0.18, distWet: 0, volume: 0 },
     steel: { baseUrl: `${GLEITZ}acoustic_guitar_steel-mp3/`, local: 'steel', reverbWet: 0.12, distWet: 0, volume: 1 },
     electric: {
         baseUrl: `${GLEITZ}electric_guitar_clean-mp3/`,
