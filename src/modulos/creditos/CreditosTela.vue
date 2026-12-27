@@ -25,6 +25,10 @@ import { CREDITOS, NOTA_REPERTORIO } from './creditos.dados'
         </ul>
         <!-- #endregion -->
 
+        <!-- Atribuição completa e SHA-256 dos sons gravados -->
+        <a class="creditos__arquivo" href="samples/LICENSE-SAMPLES.txt" target="_blank" rel="noopener"
+            >Licença e origem dos sons gravados</a
+        >
         <p class="creditos__nota">{{ NOTA_REPERTORIO }}</p>
     </Pagina>
 </template>
@@ -50,6 +54,9 @@ import { CREDITOS, NOTA_REPERTORIO } from './creditos.dados'
 }
 .creditos__licenca {
     @apply alvo-toque self-start font-mono text-sm text-destaque hover:underline;
+}
+.creditos__arquivo {
+    @apply alvo-toque self-start text-legenda text-destaque underline underline-offset-4;
 }
 .creditos__nota {
     @apply max-w-2xl font-serifa text-lg text-texto-2 italic;

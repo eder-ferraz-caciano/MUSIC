@@ -6,6 +6,8 @@ let falhar = false
 /** Só as gravações locais falham (o FluidR3 de reserva carrega). */
 let falharLocal = false
 const bases: string[] = []
+/** URLs de gravações locais pedidas (uma por arquivo). */
+const pedidos: string[] = []
 const ataques: unknown[][] = []
 
 class No {
@@ -19,11 +21,12 @@ class No {
     }
 }
 class SamplerFalso extends No {
-    constructor(o: { baseUrl: string; onload: () => void; onerror: (e: Error) => void }) {
+    constructor(o: { baseUrl?: string; onload?: () => void; onerror?: (e: Error) => void }) {
         super()
+        // Sem baseUrl = montado de buffers já baixados (não pede nada à rede)
+        if (!o.baseUrl) return
         bases.push(o.baseUrl)
-        const local = o.baseUrl.includes('samples/')
-        queueMicrotask(() => (falhar || (local && falharLocal) ? o.onerror(new Error('offline')) : o.onload()))
+        queueMicrotask(() => (falhar ? o.onerror?.(new Error('offline')) : o.onload?.()))
     }
     add() {
         return this
@@ -43,6 +46,12 @@ const ToneFalso = {
     Freeverb: No,
     Volume: No,
     Sampler: SamplerFalso,
+    ToneAudioBuffer: {
+        fromUrl: (url: string) => {
+            pedidos.push(url)
+            return falhar || falharLocal ? Promise.reject(new Error('offline')) : Promise.resolve({})
+        },
+    },
 }
 let toneFalha = false
 vi.mock('../../src/compartilhado/tone-carregador', () => ({
@@ -55,6 +64,7 @@ beforeEach(() => {
     vi.resetModules()
     ataques.length = 0
     bases.length = 0
+    pedidos.length = 0
     falharLocal = false
 })
 
@@ -79,19 +89,36 @@ describe('audio: som disponível e acorde agendado', () => {
         expect(ataques).toHaveLength(0)
     })
 
-    it('gravações locais primeiro; se falharem, toca pelo FluidR3 de reserva', async () => {
+    it('gravações locais primeiro, cada arquivo pedido uma vez; se falharem, FluidR3 com aviso', async () => {
         falhar = false
         const { audio } = await import('../../src/compartilhado/audio')
         await audio.iniciar()
-        expect(bases[0]).toContain('samples/steel/')
+        await new Promise((r) => setTimeout(r, 0))
+        expect(pedidos[0]).toContain('samples/steel/')
+        expect(new Set(pedidos).size).toBe(pedidos.length)
+        expect(bases).toHaveLength(0)
+        expect(audio.naReserva.value).toBe(false)
         vi.resetModules()
         bases.length = 0
         falharLocal = true
         const mod = await import('../../src/compartilhado/audio')
         await mod.audio.iniciar()
-        expect(bases).toHaveLength(2)
-        expect(bases[1]).toContain('gleitz')
+        expect(bases[0]).toContain('gleitz')
         expect(mod.audio.somDisponivel.value).toBe(true)
+        expect(mod.audio.naReserva.value).toBe(true)
+    })
+
+    it('limpa e distorcida dividem a pasta: trocar não baixa de novo', async () => {
+        falhar = false
+        const { audio } = await import('../../src/compartilhado/audio')
+        audio.definirTimbre('electric')
+        await audio.iniciar()
+        await new Promise((r) => setTimeout(r, 0))
+        const antes = pedidos.length
+        audio.definirTimbre('dist')
+        await audio.iniciar()
+        await new Promise((r) => setTimeout(r, 0))
+        expect(pedidos.length).toBe(antes)
     })
 
     it('motor de áudio não carrega (offline sem cache): indisponível, sem erro', async () => {

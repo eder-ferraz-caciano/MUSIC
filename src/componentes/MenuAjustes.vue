@@ -86,6 +86,10 @@ onBeforeUnmount(() => {
                 <component :is="ICONE[chave]" class="menu-ajustes__icone" aria-hidden="true" />
                 {{ META_TIMBRE[chave].label }}
             </button>
+            <!-- Gravações não carregaram: avisa que o som atual é o básico -->
+            <p v-if="audio.naReserva.value" class="menu-ajustes__reserva" role="status">
+                Gravação indisponível: tocando com o som básico.
+            </p>
             <OpcoesPreferencias />
             <RouterLink to="/creditos" class="menu-ajustes__creditos" @click="aberto = false"
                 >Créditos e licenças</RouterLink
@@ -126,6 +130,9 @@ onBeforeUnmount(() => {
 /* #region Painel suspenso */
 .menu-ajustes__painel {
     @apply absolute top-full right-0 z-50 mt-2 flex max-h-[calc(100dvh-5rem)] w-64 max-w-[calc(100vw-2rem)] flex-col gap-1 overflow-y-auto rounded-cartao border border-borda-forte bg-superficie-2 p-2 shadow-elevada;
+}
+.menu-ajustes__reserva {
+    @apply px-3 py-2 text-legenda text-texto-2;
 }
 .menu-ajustes__creditos {
     @apply alvo-toque border-t border-borda px-2.5 text-legenda text-texto-3 hover:text-texto;

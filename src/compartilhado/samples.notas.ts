@@ -1,4 +1,4 @@
-// #region Notas gravadas em cada pasta de public/samples (gerado na conversão; ver LICENSE-SAMPLES.md)
+// #region Notas gravadas em cada pasta de public/samples (gerado na conversão; ver LICENSE-SAMPLES.txt)
 
 export const NOTAS_LOCAIS = {
     piano: [

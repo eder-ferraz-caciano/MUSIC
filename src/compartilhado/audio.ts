@@ -2,7 +2,7 @@ import type * as ToneTipos from 'tone'
 import { computed, ref } from 'vue'
 import { scientificNoteAt } from './teoria'
 import { carregarTone } from './tone-carregador'
-import { extensaoSuportada, levasDeCarregamento, type PastaSamples } from './samples'
+import { extensaoSuportada, levasDeCarregamento, type ExtensaoSample, type PastaSamples } from './samples'
 
 // #region Timbres disponíveis
 
@@ -91,6 +91,10 @@ class GerenciadorAudio {
     private esperas = new Map<Timbre, Promise<void>>()
 
     readonly timbreAtual = ref<Timbre>('steel')
+    /** Timbres que caíram no FluidR3 porque as gravações não carregaram. */
+    readonly timbresNaReserva = ref<Timbre[]>([])
+    /** O timbre atual está tocando com o som básico de reserva? */
+    readonly naReserva = computed(() => this.timbresNaReserva.value.includes(this.timbreAtual.value))
     readonly estadoSom = ref<EstadoSom>('ocioso')
     /** true enquanto os samples do timbre atual baixam. */
     readonly carregando = computed(() => this.estadoSom.value === 'carregando')
@@ -131,17 +135,46 @@ class GerenciadorAudio {
         })
     }
 
-    /** Troca o Sampler do centro pelo completo; se o completo falhar, o do centro continua. */
+    /** Buffers já baixados por pasta: cada arquivo é pedido uma vez só (limpa e distorcida dividem a pasta). */
+    private buffers = new Map<PastaSamples, Map<string, Promise<ToneTipos.ToneAudioBuffer>>>()
+
+    /** Baixa (ou reaproveita) os buffers das notas pedidas; rejeita se algum arquivo falhar. */
+    private async buffersDe(pasta: PastaSamples, urls: Record<string, string>) {
+        const Tone = this.tone!
+        let daPasta = this.buffers.get(pasta)
+        if (!daPasta) this.buffers.set(pasta, (daPasta = new Map()))
+        const base = `${import.meta.env.BASE_URL}samples/${pasta}/`
+        const pares = Object.entries(urls).map(async ([nota, arquivo]) => {
+            let p = daPasta.get(nota)
+            if (!p) {
+                p = Tone.ToneAudioBuffer.fromUrl(base + arquivo)
+                // Falha não fica guardada: a próxima tentativa baixa de novo
+                p.catch(() => daPasta.delete(nota))
+                daPasta.set(nota, p)
+            }
+            return [nota, await p] as const
+        })
+        return Object.fromEntries(await Promise.all(pares)) as Record<string, ToneTipos.ToneAudioBuffer>
+    }
+
+    /** Sampler a partir de buffers já carregados (sem novo download). */
+    private samplerDeBuffers(buffers: Record<string, ToneTipos.ToneAudioBuffer>): ToneTipos.Sampler {
+        const sampler = new this.tone!.Sampler({ urls: buffers })
+        sampler.connect(this.cadeia!.distorcao)
+        return sampler
+    }
+
+    /** Segunda leva: baixa só as notas que faltam e troca o Sampler do centro pelo completo. */
     private async completarSampler(
         timbre: Timbre,
+        pasta: PastaSamples,
+        ext: ExtensaoSample,
         centro: ToneTipos.Sampler,
-        urls: Record<string, string>,
-        base: string,
     ) {
-        const completo = await this.criarSampler(urls, base)
-        if (!completo || this.samplers.get(timbre) !== centro) return completo?.dispose()
-        completo.connect(this.cadeia!.distorcao)
-        this.samplers.set(timbre, completo)
+        const { centro: urlsCentro, resto } = levasDeCarregamento(pasta, ext)
+        const todos = await this.buffersDe(pasta, { ...urlsCentro, ...resto }).catch(() => null)
+        if (!todos || this.samplers.get(timbre) !== centro) return
+        this.samplers.set(timbre, this.samplerDeBuffers(todos))
         // Espera as notas que ainda soam no Sampler do centro antes de liberá-lo
         setTimeout(() => centro.dispose(), 6000)
     }
@@ -149,7 +182,7 @@ class GerenciadorAudio {
     /**
      * Baixa os samples de um timbre uma vez, em ordem de prioridade:
      * 1) gravações locais, centro do braço primeiro (toca logo) e o resto em segundo plano;
-     * 2) se falharem, o FluidR3; 3) se tudo falhar, o som fica indisponível (a UI avisa).
+     * 2) se falharem, o FluidR3 (e a UI avisa que é o som básico); 3) se tudo falhar, indisponível.
      */
     private carregarSampler(timbre: Timbre): Promise<void> {
         const existente = this.esperas.get(timbre)
@@ -157,26 +190,32 @@ class GerenciadorAudio {
         const cfg = CFG[timbre]
         const espera = (async () => {
             let sampler: ToneTipos.Sampler | null = null
+            let reserva = false
             if (cfg.local) {
                 // Fora do navegador (testes) não há <audio>: cai no AAC, que todo navegador toca
                 const ext = extensaoSuportada((m) =>
                     typeof document === 'undefined' ? '' : document.createElement('audio').canPlayType(m),
                 )
-                const { centro, resto } = levasDeCarregamento(cfg.local, ext)
-                const base = `${import.meta.env.BASE_URL}samples/${cfg.local}/`
-                sampler = await this.criarSampler(centro, base)
-                // Segunda leva: um Sampler completo carrega em segundo plano e só troca o do centro
-                // quando estiver pronto (nunca toca nota com buffer ainda vazio)
-                if (sampler) void this.completarSampler(timbre, sampler, { ...centro, ...resto }, base)
+                const centro = await this.buffersDe(cfg.local, levasDeCarregamento(cfg.local, ext).centro).catch(
+                    () => null,
+                )
+                if (centro) {
+                    sampler = this.samplerDeBuffers(centro)
+                    this.samplers.set(timbre, sampler)
+                    void this.completarSampler(timbre, cfg.local, ext, sampler)
+                } else reserva = true
             }
-            sampler ??= await this.criarSampler(SAMPLE_URLS, cfg.baseUrl)
+            if (!sampler) {
+                sampler = await this.criarSampler(SAMPLE_URLS, cfg.baseUrl)
+                sampler?.connect(this.cadeia!.distorcao)
+                if (sampler) this.samplers.set(timbre, sampler)
+            }
             if (!sampler) {
                 this.esperas.delete(timbre)
                 if (this.timbreAtual.value === timbre) this.estadoSom.value = 'indisponivel'
                 return
             }
-            sampler.connect(this.cadeia!.distorcao)
-            this.samplers.set(timbre, sampler)
+            if (reserva) this.timbresNaReserva.value = [...this.timbresNaReserva.value, timbre]
             this.carregados.add(timbre)
             if (this.timbreAtual.value === timbre) this.estadoSom.value = 'pronto'
         })()

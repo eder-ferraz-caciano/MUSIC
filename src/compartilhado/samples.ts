@@ -2,7 +2,7 @@ import { NOTAS_LOCAIS } from './samples.notas'
 
 // #region Samples locais (public/samples): qual pasta cada timbre usa e em que ordem baixar
 
-/** Pastas servidas pelo próprio site (ver public/samples/LICENSE-SAMPLES.md). */
+/** Pastas servidas pelo próprio site (ver public/samples/LICENSE-SAMPLES.txt). */
 export type PastaSamples = keyof typeof NOTAS_LOCAIS
 
 export const NOTAS_POR_PASTA: Record<PastaSamples, readonly string[]> = NOTAS_LOCAIS
