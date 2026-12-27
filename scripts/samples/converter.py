@@ -20,18 +20,22 @@ for f in os.listdir(f'{S}/baixados/nylon'):
 # Corte: tira o silêncio inicial, fade-in de 5 ms (sem estalo no ataque) e fade-out de 0,6 s no fim
 def filtro(dur, ganho=0):
     return (f'silenceremove=start_periods=1:start_threshold=-60dB,atrim=0:{dur},asetpts=N/SR/TB,'
-            f'afade=t=in:d=0.005,afade=t=out:st={dur-0.6}:d=0.6,volume={ganho}dB,alimiter=limit=0.89:attack=1:release=50:level=disabled,areverse,afade=t=in:d=0.05,areverse')
+            f'afade=t=in:d=0.008,afade=t=out:st={dur-0.6}:d=0.6,volume={ganho}dB,alimiter=limit=0.89:attack=1:release=50:level=disabled,areverse,afade=t=in:d=0.05,areverse')
 def lufs(src, dur):
     o = subprocess.run(['ffmpeg','-i',src,'-ac','1','-af',filtro(dur)+',ebur128','-f','null','-'],capture_output=True,text=True).stderr
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', o)[-1])
 for nome, itens in conj.items():
     med = statistics.median(lufs(s, d) for s, _, d in itens)
     ganho = round(-24 - med, 1)
+    # Nivelamento parcial por nota: aproxima 70% da distância à mediana (mantém um pouco do caráter do registro)
+    ajuste = {src: 0.7 * (med - lufs(src, dur)) for src, _, dur in itens}
     d = f'{OUT}/{nome}'; os.makedirs(d, exist_ok=True)
     for passada in range(3):
         for src, midi, dur in itens:
             for ext, a in (('webm',['-c:a','libopus','-b:a','96k']),('m4a',['-c:a','aac','-b:a','96k'])):
-                subprocess.run(['ffmpeg','-v','error','-y','-i',src,'-ac','1','-ar','48000','-af',filtro(dur, ganho),*a,f'{d}/{nota(midi)}.{ext}'],check=True)
+                # AAC: 10 ms de silêncio antes da nota, para o priming do codec não começar fora de zero
+                pre = ',adelay=10' if ext == 'm4a' else ''
+                subprocess.run(['ffmpeg','-v','error','-y','-i',src,'-ac','1','-ar','48000','-af',filtro(dur, ganho + ajuste[src]) + pre,*a,f'{d}/{nota(midi)}.{ext}'],check=True)
         # Confere a saída de verdade e corrige o ganho até a mediana cair em -24 LUFS
         saida = statistics.median(float(re.findall(r'I:\s+(-?[\d.]+) LUFS', subprocess.run(['ffmpeg','-i',f'{d}/{nota(m)}.webm','-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr)[-1]) for _, m, _ in itens)
         if abs(saida + 24) < 0.5: break

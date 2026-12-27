@@ -70,6 +70,8 @@ export type EstadoSom = 'ocioso' | 'carregando' | 'pronto' | 'indisponivel'
 
 export const MENSAGEM_SOM_INDISPONIVEL = 'Som indisponível — verifique a conexão.'
 
+export const MENSAGEM_SOM_CARREGANDO = 'Carregando os sons do instrumento…'
+
 /** Avisos de som presos a uma tela; com zero, o aviso global da casca assume. */
 export const avisosSomNaTela = ref(0)
 

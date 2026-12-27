@@ -11,6 +11,14 @@ export interface Credito {
 
 export const CREDITOS: readonly Credito[] = [
     {
+        obra: 'Meta Nylon Guitar (Meta Open Sound)',
+        autor: 'Meta Platforms, Inc.',
+        uso: 'Som de violão nylon',
+        licenca: 'CC0 1.0',
+        linkLicenca: 'https://creativecommons.org/publicdomain/zero/1.0/',
+        linkObra: 'https://github.com/facebookincubator/Meta-open-sound',
+    },
+    {
         obra: 'Salamander Grand Piano V3',
         autor: 'Alexander Holm',
         uso: 'Som de piano (amostras reduzidas e convertidas)',
@@ -33,14 +41,6 @@ export const CREDITOS: readonly Credito[] = [
         licenca: 'CC0 1.0',
         linkLicenca: 'https://creativecommons.org/publicdomain/zero/1.0/',
         linkObra: 'https://github.com/sfzinstruments/karoryfer.black-and-green-guitars',
-    },
-    {
-        obra: 'Meta Nylon Guitar (Meta Open Sound)',
-        autor: 'Meta Platforms, Inc.',
-        uso: 'Som de violão nylon',
-        licenca: 'CC0 1.0',
-        linkLicenca: 'https://creativecommons.org/publicdomain/zero/1.0/',
-        linkObra: 'https://github.com/facebookincubator/Meta-open-sound',
     },
     {
         obra: 'FluidR3_GM (som de reserva)',

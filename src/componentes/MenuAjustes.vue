@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { Guitar, LoaderCircle, Piano, Settings } from 'lucide-vue-next'
 import IconeGuitarra from './IconeGuitarra.vue'
-import { audio, TIMBRES, META_TIMBRE } from '../compartilhado/audio'
+import { audio, TIMBRES, META_TIMBRE, MENSAGEM_SOM_INDISPONIVEL } from '../compartilhado/audio'
 import type { Timbre } from '../compartilhado/audio'
 import { usePreferencias } from '../compartilhado/preferencias.estado'
 import OpcoesPreferencias from './OpcoesPreferencias.vue'
@@ -89,6 +89,9 @@ onBeforeUnmount(() => {
             <!-- Gravações não carregaram: avisa que o som atual é o básico -->
             <p v-if="audio.naReserva.value" class="menu-ajustes__reserva" role="status">
                 Gravação indisponível: tocando com o som básico.
+            </p>
+            <p v-else-if="audio.estadoSom.value === 'indisponivel'" class="menu-ajustes__reserva" role="status">
+                {{ MENSAGEM_SOM_INDISPONIVEL }}
             </p>
             <OpcoesPreferencias />
             <RouterLink to="/creditos" class="menu-ajustes__creditos" @click="aberto = false"
