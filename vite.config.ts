@@ -31,6 +31,16 @@ const pwa = VitePWA({
         navigateFallback: 'index.html',
         runtimeCaching: [
             {
+                // Samples gravados do próprio site: cache só do que o aluno usou (fora do precache)
+                urlPattern: /\/samples\/.+\.(webm|m4a)$/,
+                handler: 'CacheFirst',
+                options: {
+                    cacheName: 'samples-locais',
+                    expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 365 },
+                    cacheableResponse: { statuses: [0, 200] },
+                },
+            },
+            {
                 // Samples de instrumento (soundfonts): mudam raramente
                 urlPattern: /^https:\/\/gleitz\.github\.io\/midi-js-soundfonts\//,
                 handler: 'CacheFirst',

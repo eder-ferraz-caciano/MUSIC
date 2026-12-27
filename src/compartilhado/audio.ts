@@ -2,21 +2,23 @@ import type * as ToneTipos from 'tone'
 import { computed, ref } from 'vue'
 import { scientificNoteAt } from './teoria'
 import { carregarTone } from './tone-carregador'
+import { extensaoSuportada, levasDeCarregamento, type PastaSamples } from './samples'
 
 // #region Timbres disponíveis
 
-export type Timbre = 'nylon' | 'steel' | 'electric' | 'dist'
+export type Timbre = 'nylon' | 'steel' | 'electric' | 'dist' | 'piano'
 
-export const TIMBRES: Timbre[] = ['nylon', 'steel', 'electric', 'dist']
+export const TIMBRES: Timbre[] = ['nylon', 'steel', 'electric', 'dist', 'piano']
 
 export const META_TIMBRE: Record<Timbre, { label: string; icon: string }> = {
     nylon: { label: 'Violão Nylon', icon: '🎸' },
     steel: { label: 'Violão Aço', icon: '🪕' },
     electric: { label: 'Elétrica Limpa', icon: '⚡' },
     dist: { label: 'Elétrica Distorcida', icon: '🎸' },
+    piano: { label: 'Piano', icon: '🎹' },
 }
 
-// Samples reais: banco FluidR3_GM (Frank Wen, CC BY 3.0) via gleitz/midi-js-soundfonts; créditos em /creditos
+// Reserva: banco FluidR3_GM, usado quando o timbre não tem samples locais ou eles falham. Samples reais: banco FluidR3_GM (Frank Wen, CC BY 3.0) via gleitz/midi-js-soundfonts; créditos em /creditos
 const GLEITZ = 'https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/'
 
 // 11 notas de E2 a E5; o Sampler transpõe o que fica entre elas
@@ -35,7 +37,10 @@ const SAMPLE_URLS: Record<string, string> = {
 }
 
 interface ConfigTimbre {
+    /** FluidR3 (reserva). */
     baseUrl: string
+    /** Samples gravados servidos pelo site (public/samples); sem isso, só o FluidR3. */
+    local?: PastaSamples
     reverbWet: number
     distWet: number
     /** dB */
@@ -44,9 +49,17 @@ interface ConfigTimbre {
 
 const CFG: Record<Timbre, ConfigTimbre> = {
     nylon: { baseUrl: `${GLEITZ}acoustic_guitar_nylon-mp3/`, reverbWet: 0.18, distWet: 0, volume: 0 },
-    steel: { baseUrl: `${GLEITZ}acoustic_guitar_steel-mp3/`, reverbWet: 0.12, distWet: 0, volume: 1 },
-    electric: { baseUrl: `${GLEITZ}electric_guitar_clean-mp3/`, reverbWet: 0.08, distWet: 0, volume: 2 },
-    dist: { baseUrl: `${GLEITZ}distortion_guitar-mp3/`, reverbWet: 0.1, distWet: 0.5, volume: -1 },
+    steel: { baseUrl: `${GLEITZ}acoustic_guitar_steel-mp3/`, local: 'steel', reverbWet: 0.12, distWet: 0, volume: 1 },
+    electric: {
+        baseUrl: `${GLEITZ}electric_guitar_clean-mp3/`,
+        local: 'electric',
+        reverbWet: 0.08,
+        distWet: 0,
+        volume: 2,
+    },
+    // Distorcida = a guitarra limpa gravada passando pela distorção da cadeia
+    dist: { baseUrl: `${GLEITZ}distortion_guitar-mp3/`, local: 'electric', reverbWet: 0.1, distWet: 0.5, volume: -1 },
+    piano: { baseUrl: `${GLEITZ}acoustic_grand_piano-mp3/`, local: 'piano', reverbWet: 0.15, distWet: 0, volume: 0 },
 }
 
 /** Tempo máximo que iniciar() espera os samples antes de seguir sem som. */
@@ -102,30 +115,71 @@ class GerenciadorAudio {
         this.cadeia.volume.volume.value = cfg.volume
     }
 
-    // Baixa os samples de um timbre uma vez; erro marca o som como indisponível
+    /** Cria um Sampler e espera carregar; null se algum arquivo falhar. */
+    private criarSampler(urls: Record<string, string>, baseUrl: string): Promise<ToneTipos.Sampler | null> {
+        const Tone = this.tone!
+        return new Promise((resolver) => {
+            const sampler: ToneTipos.Sampler = new Tone.Sampler({
+                urls,
+                baseUrl,
+                onload: () => resolver(sampler),
+                onerror: () => {
+                    sampler.dispose()
+                    resolver(null)
+                },
+            })
+        })
+    }
+
+    /** Troca o Sampler do centro pelo completo; se o completo falhar, o do centro continua. */
+    private async completarSampler(
+        timbre: Timbre,
+        centro: ToneTipos.Sampler,
+        urls: Record<string, string>,
+        base: string,
+    ) {
+        const completo = await this.criarSampler(urls, base)
+        if (!completo || this.samplers.get(timbre) !== centro) return completo?.dispose()
+        completo.connect(this.cadeia!.distorcao)
+        this.samplers.set(timbre, completo)
+        // Espera as notas que ainda soam no Sampler do centro antes de liberá-lo
+        setTimeout(() => centro.dispose(), 6000)
+    }
+
+    /**
+     * Baixa os samples de um timbre uma vez, em ordem de prioridade:
+     * 1) gravações locais, centro do braço primeiro (toca logo) e o resto em segundo plano;
+     * 2) se falharem, o FluidR3; 3) se tudo falhar, o som fica indisponível (a UI avisa).
+     */
     private carregarSampler(timbre: Timbre): Promise<void> {
         const existente = this.esperas.get(timbre)
         if (existente) return existente
-        const Tone = this.tone!
-        const espera = new Promise<void>((resolver) => {
-            const sampler = new Tone.Sampler({
-                urls: SAMPLE_URLS,
-                baseUrl: CFG[timbre].baseUrl,
-                onload: () => {
-                    this.carregados.add(timbre)
-                    if (this.timbreAtual.value === timbre) this.estadoSom.value = 'pronto'
-                    resolver()
-                },
-                onerror: () => {
-                    this.esperas.delete(timbre)
-                    this.samplers.delete(timbre)
-                    if (this.timbreAtual.value === timbre) this.estadoSom.value = 'indisponivel'
-                    resolver()
-                },
-            })
+        const cfg = CFG[timbre]
+        const espera = (async () => {
+            let sampler: ToneTipos.Sampler | null = null
+            if (cfg.local) {
+                // Fora do navegador (testes) não há <audio>: cai no AAC, que todo navegador toca
+                const ext = extensaoSuportada((m) =>
+                    typeof document === 'undefined' ? '' : document.createElement('audio').canPlayType(m),
+                )
+                const { centro, resto } = levasDeCarregamento(cfg.local, ext)
+                const base = `${import.meta.env.BASE_URL}samples/${cfg.local}/`
+                sampler = await this.criarSampler(centro, base)
+                // Segunda leva: um Sampler completo carrega em segundo plano e só troca o do centro
+                // quando estiver pronto (nunca toca nota com buffer ainda vazio)
+                if (sampler) void this.completarSampler(timbre, sampler, { ...centro, ...resto }, base)
+            }
+            sampler ??= await this.criarSampler(SAMPLE_URLS, cfg.baseUrl)
+            if (!sampler) {
+                this.esperas.delete(timbre)
+                if (this.timbreAtual.value === timbre) this.estadoSom.value = 'indisponivel'
+                return
+            }
             sampler.connect(this.cadeia!.distorcao)
             this.samplers.set(timbre, sampler)
-        })
+            this.carregados.add(timbre)
+            if (this.timbreAtual.value === timbre) this.estadoSom.value = 'pronto'
+        })()
         this.esperas.set(timbre, espera)
         return espera
     }

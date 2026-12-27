@@ -11,9 +11,33 @@ export interface Credito {
 
 export const CREDITOS: readonly Credito[] = [
     {
-        obra: 'FluidR3_GM (violão nylon e aço, guitarra limpa e distorcida)',
+        obra: 'Salamander Grand Piano V3',
+        autor: 'Alexander Holm',
+        uso: 'Som de piano (amostras reduzidas e convertidas)',
+        licenca: 'CC BY 3.0',
+        linkLicenca: 'https://creativecommons.org/licenses/by/3.0/',
+        linkObra: 'https://github.com/sfzinstruments/SalamanderGrandPiano',
+    },
+    {
+        obra: 'Martin HD28 (Discord SFZ GM Bank)',
+        autor: 'Jeff Learman',
+        uso: 'Som de violão de aço',
+        licenca: 'CC0 1.0',
+        linkLicenca: 'https://creativecommons.org/publicdomain/zero/1.0/',
+        linkObra: 'https://github.com/sfzinstruments/Discord-SFZ-GM-Bank',
+    },
+    {
+        obra: 'Black and Green Guitars',
+        autor: 'Karoryfer Samples',
+        uso: 'Som de guitarra limpa e distorcida',
+        licenca: 'CC0 1.0',
+        linkLicenca: 'https://creativecommons.org/publicdomain/zero/1.0/',
+        linkObra: 'https://github.com/sfzinstruments/karoryfer.black-and-green-guitars',
+    },
+    {
+        obra: 'FluidR3_GM (violão nylon; reserva dos outros timbres)',
         autor: 'Frank Wen; conversão por Benjamin Gleitzman (midi-js-soundfonts)',
-        uso: 'Sons de violão e guitarra do app',
+        uso: 'Violão nylon e som de reserva quando as gravações não carregam',
         licenca: 'CC BY 3.0',
         linkLicenca: 'https://creativecommons.org/licenses/by/3.0/',
         linkObra: 'https://github.com/gleitz/midi-js-soundfonts',

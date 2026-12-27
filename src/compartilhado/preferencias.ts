@@ -50,7 +50,13 @@ export function lerPreferencias(bruto: string | null): Preferencias {
         if (typeof r.canhoto === 'boolean') p.canhoto = r.canhoto
         if (r.notacao === 'letras' || r.notacao === 'solfejo') p.notacao = r.notacao
         if (r.instrumento === 'violao' || r.instrumento === 'guitarra') p.instrumento = r.instrumento
-        if (r.timbre === 'nylon' || r.timbre === 'steel' || r.timbre === 'electric' || r.timbre === 'dist')
+        if (
+            r.timbre === 'nylon' ||
+            r.timbre === 'steel' ||
+            r.timbre === 'electric' ||
+            r.timbre === 'dist' ||
+            r.timbre === 'piano'
+        )
             p.timbre = r.timbre
     } catch {
         /* mantém o padrão */

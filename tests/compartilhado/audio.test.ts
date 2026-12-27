@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 // #region Tone falso: Sampler que falha ou carrega conforme o teste
 
 let falhar = false
+/** Só as gravações locais falham (o FluidR3 de reserva carrega). */
+let falharLocal = false
+const bases: string[] = []
 const ataques: unknown[][] = []
 
 class No {
@@ -16,9 +19,17 @@ class No {
     }
 }
 class SamplerFalso extends No {
-    constructor(o: { onload: () => void; onerror: (e: Error) => void }) {
+    constructor(o: { baseUrl: string; onload: () => void; onerror: (e: Error) => void }) {
         super()
-        queueMicrotask(() => (falhar ? o.onerror(new Error('offline')) : o.onload()))
+        bases.push(o.baseUrl)
+        const local = o.baseUrl.includes('samples/')
+        queueMicrotask(() => (falhar || (local && falharLocal) ? o.onerror(new Error('offline')) : o.onload()))
+    }
+    add() {
+        return this
+    }
+    dispose() {
+        return this
     }
     triggerAttack(...args: unknown[]) {
         ataques.push(args)
@@ -43,6 +54,8 @@ vi.mock('../../src/compartilhado/tone-carregador', () => ({
 beforeEach(() => {
     vi.resetModules()
     ataques.length = 0
+    bases.length = 0
+    falharLocal = false
 })
 
 describe('audio: som disponível e acorde agendado', () => {
@@ -64,6 +77,21 @@ describe('audio: som disponível e acorde agendado', () => {
         expect(audio.somDisponivel.value).toBe(false)
         audio.tocarNota('E2')
         expect(ataques).toHaveLength(0)
+    })
+
+    it('gravações locais primeiro; se falharem, toca pelo FluidR3 de reserva', async () => {
+        falhar = false
+        const { audio } = await import('../../src/compartilhado/audio')
+        await audio.iniciar()
+        expect(bases[0]).toContain('samples/steel/')
+        vi.resetModules()
+        bases.length = 0
+        falharLocal = true
+        const mod = await import('../../src/compartilhado/audio')
+        await mod.audio.iniciar()
+        expect(bases).toHaveLength(2)
+        expect(bases[1]).toContain('gleitz')
+        expect(mod.audio.somDisponivel.value).toBe(true)
     })
 
     it('motor de áudio não carrega (offline sem cache): indisponível, sem erro', async () => {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { Guitar, LoaderCircle, Settings } from 'lucide-vue-next'
+import { Guitar, LoaderCircle, Piano, Settings } from 'lucide-vue-next'
 import IconeGuitarra from './IconeGuitarra.vue'
 import { audio, TIMBRES, META_TIMBRE } from '../compartilhado/audio'
 import type { Timbre } from '../compartilhado/audio'
@@ -18,6 +18,7 @@ const ICONE: Record<Timbre, typeof Guitar | typeof IconeGuitarra> = {
     steel: Guitar,
     electric: IconeGuitarra,
     dist: IconeGuitarra,
+    piano: Piano,
 }
 
 // Aplica o timbre escolhido (mantém aberto para ajustar o resto)
