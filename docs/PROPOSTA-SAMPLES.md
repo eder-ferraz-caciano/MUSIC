@@ -50,7 +50,7 @@ A ideia é tirar de cada banco só o que o app precisa e converter para formatos
 2. Registrar o SHA-256 de cada arquivo baixado e conferir com o checksum publicado, quando houver.
 3. Ler e copiar o arquivo de licença que vem dentro de cada pacote. Se não houver licença escrita para algum instrumento, ele fica de fora.
 4. Não executar nada que venha nos pacotes; usar só os arquivos de áudio e o .sfz, lidos como texto.
-5. Converter com um script nosso: ffmpeg, se estiver instalado (ainda não verifiquei); se não estiver, instalá-lo é outro download, que entra no mesmo pedido de OK.
+5. Converter com um script nosso usando o ffmpeg, que já está instalado em `/usr/bin/ffmpeg`. Não precisa de download extra.
 6. Escrever um teste que confere se todo sample servido tem entrada nos créditos e se o total de MB fica dentro do limite.
 
 ## Downloads que precisam do OK do Eder
@@ -60,7 +60,6 @@ A ideia é tirar de cada banco só o que o app precisa e converter para formatos
 | Salamander Grand Piano V3 | github.com/sfzinstruments/SalamanderGrandPiano | cerca de 400 MB |
 | Karoryfer Black and Green Guitars ou Shinyguitar | karoryfer.com | algumas centenas de MB cada; confirmo o valor exato antes de baixar |
 | Discord SFZ GM Bank (só os violões) | github.com/sfzinstruments/Discord-SFZ-GM-Bank | a medir: dá para baixar só as pastas dos violões |
-| ffmpeg, se não estiver instalado | repositório do Fedora (dnf) | cerca de 10 MB |
 
 **Alternativa sem obrigação de atribuição:** trocar o piano pelo VCSL Keys (CC0, cerca de 680 MB) e usar o violão do Discord GM Bank, também CC0. O único CC-BY que sobraria seria a guitarra da Karoryfer.
 
