@@ -140,7 +140,7 @@ onBeforeUnmount(() => {
 
 /* #region Gatilho no cabeçalho */
 .como-tocar {
-    @apply relative;
+    @apply relative z-50;
 }
 .como-tocar__gatilho {
     @apply transicao flex h-9 items-center gap-2 rounded-full border border-borda bg-superficie-1 px-3.5 text-legenda font-semibold text-texto-2 hover:border-borda-forte hover:text-texto;

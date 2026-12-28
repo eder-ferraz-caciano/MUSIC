@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { navegarGrupoRadio } from '../../../compartilhado/navegacao-setas'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Hand, Play, Square } from 'lucide-vue-next'
 import Pagina from '../../../componentes/Pagina.vue'
@@ -56,18 +57,28 @@ onBeforeUnmount(() => {
             <div class="metronomo">
                 <IndicadorTempos :compasso="compasso" :atual="tempoAtual" />
                 <ControleBpm v-model="bpm" />
-                <div class="metronomo__opcoes" role="group" aria-label="Compasso">
-                    <Botao
-                        v-for="c in COMPASSOS"
-                        :key="c"
-                        tamanho="sm"
-                        forma="pilula"
-                        :ativo="compasso === c"
-                        :aria-pressed="compasso === c"
-                        @click="compasso = c"
+                <div class="metronomo__opcoes">
+                    <!-- Compasso: grupo de rádio (Tab entra no escolhido, setas trocam) -->
+                    <div
+                        class="metronomo__compassos"
+                        role="radiogroup"
+                        aria-label="Compasso"
+                        @keydown="navegarGrupoRadio"
                     >
-                        {{ c }}
-                    </Botao>
+                        <Botao
+                            v-for="c in COMPASSOS"
+                            :key="c"
+                            tamanho="sm"
+                            forma="pilula"
+                            role="radio"
+                            :ativo="compasso === c"
+                            :aria-checked="compasso === c"
+                            :tabindex="compasso === c ? 0 : -1"
+                            @click="compasso = c"
+                        >
+                            {{ c }}
+                        </Botao>
+                    </div>
                     <Botao
                         tamanho="sm"
                         forma="pilula"
@@ -101,6 +112,10 @@ onBeforeUnmount(() => {
     @apply flex flex-col items-center gap-6 py-4 text-center;
 }
 .metronomo__opcoes {
+    @apply flex flex-wrap justify-center gap-2;
+}
+/* Grupo do compasso: mesmo espaçamento das demais opções */
+.metronomo__compassos {
     @apply flex flex-wrap justify-center gap-2;
 }
 /* Tap e Iniciar lado a lado, largura total no celular */
