@@ -50,12 +50,12 @@ onBeforeUnmount(() => clearTimeout(relogio))
 <style scoped>
 @reference "../estilos/principal.css";
 
-/* #region Faixa discreta de aviso; a global flutua acima da barra de abas do celular e não bloqueia toques */
+/* #region Faixa discreta de aviso; a global entra no topo da página, no fluxo, sem cobrir controles */
 .aviso-som {
     @apply inline-flex items-center gap-2 self-start rounded-controle border border-borda-forte bg-superficie-2 px-3 py-1.5 text-legenda text-texto-2;
 }
 .aviso-som--global {
-    @apply pointer-events-none fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 shadow-lg md:bottom-4;
+    @apply flex w-full justify-center rounded-none border-x-0 border-t-0 py-2;
 }
 .aviso-som__girando {
     @apply animate-spin motion-reduce:animate-none;

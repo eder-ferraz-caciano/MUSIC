@@ -251,7 +251,7 @@ class GerenciadorAudio {
         this.atualizarEstado()
         const limite = new Promise<void>((r) => setTimeout(r, ESPERA_SAMPLES_MS))
         await Promise.race([this.carregarSampler(t), limite])
-        if (!this.carregados.has(t) && this.timbreAtual.value === t) this.estadoSom.value = 'indisponivel'
+        // Passou do limite mas ainda carregando (gravação ou reserva): segue "carregando"; só a falha real marca indisponível
     }
 
     definirTimbre(timbre: Timbre) {

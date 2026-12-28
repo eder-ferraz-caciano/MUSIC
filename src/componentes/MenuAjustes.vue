@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { Guitar, LoaderCircle, Piano, Settings } from 'lucide-vue-next'
+import { Check, Guitar, LoaderCircle, Piano, Settings } from 'lucide-vue-next'
 import IconeGuitarra from './IconeGuitarra.vue'
 import { audio, TIMBRES, META_TIMBRE, MENSAGEM_SOM_INDISPONIVEL } from '../compartilhado/audio'
 import type { Timbre } from '../compartilhado/audio'
@@ -85,10 +85,11 @@ onBeforeUnmount(() => {
             >
                 <component :is="ICONE[chave]" class="menu-ajustes__icone" aria-hidden="true" />
                 {{ META_TIMBRE[chave].label }}
+                <Check v-if="audio.timbreAtual.value === chave" class="menu-ajustes__marcado" aria-hidden="true" />
             </button>
             <!-- Gravações não carregaram: avisa que o som atual é o básico -->
             <p v-if="audio.naReserva.value" class="menu-ajustes__reserva" role="status">
-                Gravação indisponível: tocando com o som básico.
+                As gravações não carregaram: tocando com o som básico.
             </p>
             <p v-else-if="audio.estadoSom.value === 'indisponivel'" class="menu-ajustes__reserva" role="status">
                 {{ MENSAGEM_SOM_INDISPONIVEL }}
@@ -149,6 +150,10 @@ onBeforeUnmount(() => {
 .menu-ajustes__opcao--ativa,
 .menu-ajustes__opcao--ativa:hover {
     @apply bg-marca/15 text-marca-clara;
+}
+/* Selecionado: além da cor, um ✓ (o hover/foco só clareia o fundo) */
+.menu-ajustes__marcado {
+    @apply ml-auto h-4 w-4 shrink-0;
 }
 /* #endregion */
 </style>

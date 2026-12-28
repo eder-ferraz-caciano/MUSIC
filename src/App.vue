@@ -39,9 +39,9 @@ usarAtalhos((acao) => {
         <!-- Primeiro Tab: pula o menu e leva o foco ao conteúdo (o href não muda a rota do hash router) -->
         <a href="#conteudo" class="pular-conteudo" @click.prevent="pularParaConteudo">Pular para o conteúdo</a>
         <AvisoArmazenamento />
+        <AvisoSom global />
         <RouterView />
         <AjudaAtalhos v-model="ajudaAberta" />
-        <AvisoSom global />
     </div>
     <!-- #endregion -->
 </template>
