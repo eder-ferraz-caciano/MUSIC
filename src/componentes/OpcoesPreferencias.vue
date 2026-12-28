@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // #region Preferências: mão (canhoto) e notação dos nomes de nota
 import { usePreferencias, type Notacao } from '../compartilhado/preferencias.estado'
+import { navegarGrupoRadio } from '../compartilhado/navegacao-setas'
 
 const preferencias = usePreferencias()
 const NOTACOES: readonly { valor: Notacao; rotulo: string }[] = [
@@ -27,7 +28,12 @@ const NOTACOES: readonly { valor: Notacao; rotulo: string }[] = [
         <!-- #endregion -->
 
         <!-- #region Notação -->
-        <div class="opcoes-preferencias__grupo" role="radiogroup" aria-label="Notação das notas">
+        <div
+            class="opcoes-preferencias__grupo"
+            role="radiogroup"
+            aria-label="Notação das notas"
+            @keydown="navegarGrupoRadio"
+        >
             <button
                 v-for="n in NOTACOES"
                 :key="n.valor"
@@ -36,6 +42,7 @@ const NOTACOES: readonly { valor: Notacao; rotulo: string }[] = [
                 class="opcoes-preferencias__notacao"
                 :class="{ 'opcoes-preferencias__notacao--ativa': preferencias.notacao === n.valor }"
                 :aria-checked="preferencias.notacao === n.valor"
+                :tabindex="preferencias.notacao === n.valor ? 0 : -1"
                 @click="preferencias.notacao = n.valor"
             >
                 {{ n.rotulo }}

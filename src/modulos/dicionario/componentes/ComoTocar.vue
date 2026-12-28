@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { navegarGrupoRadio } from '../../../compartilhado/navegacao-setas'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ChevronDown, Play, SlidersHorizontal } from 'lucide-vue-next'
 import Botao from '../../../componentes/Botao.vue'
@@ -74,7 +75,7 @@ onBeforeUnmount(() => {
             <!-- #region Estilo de ataque (área rolável) -->
             <div class="como-tocar__opcoes">
                 <p id="como-tocar-ataque" class="como-tocar__rotulo">Estilo de ataque</p>
-                <div class="ataques" role="radiogroup" aria-labelledby="como-tocar-ataque">
+                <div class="ataques" role="radiogroup" aria-labelledby="como-tocar-ataque" @keydown="navegarGrupoRadio">
                     <button
                         v-for="a in ATAQUES"
                         :key="a.id"
@@ -83,6 +84,7 @@ onBeforeUnmount(() => {
                         class="ataque"
                         :class="{ 'ataque--ativo': ritmoId === a.id }"
                         :aria-checked="ritmoId === a.id"
+                        :tabindex="ritmoId === a.id ? 0 : -1"
                         @click="ritmoId = a.id"
                     >
                         <span class="ataque__nome">{{ a.nome }}</span>
@@ -97,7 +99,12 @@ onBeforeUnmount(() => {
             <div class="como-tocar__fixo">
                 <p id="como-tocar-andamento" class="como-tocar__rotulo">Andamento</p>
                 <div class="como-tocar__rodape">
-                    <div class="andamentos" role="radiogroup" aria-labelledby="como-tocar-andamento">
+                    <div
+                        class="andamentos"
+                        role="radiogroup"
+                        aria-labelledby="como-tocar-andamento"
+                        @keydown="navegarGrupoRadio"
+                    >
                         <button
                             v-for="t in OPCOES_TEMPO"
                             :key="t.valor"
@@ -106,6 +113,7 @@ onBeforeUnmount(() => {
                             class="andamento"
                             :class="{ 'andamento--ativo': andamento === t.valor }"
                             :aria-checked="andamento === t.valor"
+                            :tabindex="andamento === t.valor ? 0 : -1"
                             @click="andamento = t.valor"
                         >
                             {{ t.rotulo }}

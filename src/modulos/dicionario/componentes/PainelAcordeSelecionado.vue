@@ -133,7 +133,7 @@ watch(acordeSelecionado, () => (chaveDedos.value = 0))
     @apply fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-4 z-40 flex max-h-[60vh] flex-col gap-4 overflow-y-auto rounded-painel border border-borda-forte bg-superficie-2 p-4 shadow-elevada sm:p-5 lg:top-20 lg:bottom-4 lg:left-auto lg:max-h-none lg:w-[30rem];
 }
 .painel-acorde__corpo {
-    @apply flex items-start gap-4;
+    @apply flex flex-col items-center gap-4 sm:flex-row sm:items-start;
 }
 .painel-acorde__diagrama {
     @apply flex shrink-0 flex-col items-center gap-1;

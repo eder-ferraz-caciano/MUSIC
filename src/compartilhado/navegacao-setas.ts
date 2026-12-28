@@ -18,3 +18,17 @@ export const proximoIndice = (atual: number, tecla: string, total: number): numb
     }
 }
 // #endregion
+
+// #region Grupo de rádio genérico: no keydown do [role=radiogroup], escolhe e foca o vizinho
+export const navegarGrupoRadio = (e: KeyboardEvent) => {
+    const grupo = e.currentTarget as HTMLElement | null
+    const radios = Array.from(grupo?.querySelectorAll<HTMLElement>('[role="radio"]') ?? [])
+    const atual = radios.indexOf(e.target as HTMLElement)
+    if (atual < 0) return
+    const destino = proximoIndice(atual, e.key, radios.length)
+    if (destino === null) return
+    e.preventDefault()
+    radios[destino]!.click()
+    radios[destino]!.focus()
+}
+// #endregion
