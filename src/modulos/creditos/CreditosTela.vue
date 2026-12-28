@@ -26,7 +26,7 @@ import { CREDITOS, NOTA_REPERTORIO } from './creditos.dados'
         <!-- #endregion -->
 
         <!-- Atribuição completa e SHA-256 dos sons gravados -->
-        <a class="creditos__arquivo" href="samples/LICENSE-SAMPLES.txt" target="_blank" rel="noopener"
+        <a class="creditos__arquivo" href="samples/LICENSE-SAMPLES.html" target="_blank" rel="noopener"
             >Licença e origem dos sons gravados</a
         >
         <p class="creditos__nota">{{ NOTA_REPERTORIO }}</p>

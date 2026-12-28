@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { LoaderCircle, WifiOff } from 'lucide-vue-next'
 import { audio, avisosSomNaTela, MENSAGEM_SOM_CARREGANDO, MENSAGEM_SOM_INDISPONIVEL } from '../compartilhado/audio'
 
@@ -18,14 +18,30 @@ const visivel = computed(() => !audio.somDisponivel.value && (!props.global || a
 // Rede lenta: o global avisa que os sons estão chegando (o primeiro toque espera por eles)
 const carregando = computed(() => props.global && audio.carregando.value)
 // #endregion
+
+// #region Dispensa automática do global, para não ficar sobre os botões (o menu Ajustes segue avisando)
+const DURACAO_AVISO_MS = 5000
+const dispensado = ref(false)
+let relogio: ReturnType<typeof setTimeout> | undefined
+watch(
+    () => (carregando.value ? 'carregando' : visivel.value ? 'indisponivel' : ''),
+    (estado) => {
+        clearTimeout(relogio)
+        dispensado.value = false
+        if (props.global && estado) relogio = setTimeout(() => (dispensado.value = true), DURACAO_AVISO_MS)
+    },
+    { immediate: true },
+)
+onBeforeUnmount(() => clearTimeout(relogio))
+// #endregion
 </script>
 
 <template>
-    <p v-if="carregando" class="aviso-som aviso-som--global" role="status">
+    <p v-if="carregando && !dispensado" class="aviso-som aviso-som--global" role="status">
         <LoaderCircle class="aviso-som__girando" aria-hidden="true" />
         {{ MENSAGEM_SOM_CARREGANDO }}
     </p>
-    <p v-else-if="visivel" :class="global ? 'aviso-som aviso-som--global' : 'aviso-som'" role="status">
+    <p v-else-if="visivel && !dispensado" :class="global ? 'aviso-som aviso-som--global' : 'aviso-som'" role="status">
         <WifiOff aria-hidden="true" />
         {{ MENSAGEM_SOM_INDISPONIVEL }}
     </p>

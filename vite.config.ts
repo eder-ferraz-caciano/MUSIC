@@ -1,4 +1,5 @@
-import { defineConfig } from 'vite'
+import { readFileSync } from 'node:fs'
+import { defineConfig, type Connect, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -55,8 +56,38 @@ const pwa = VitePWA({
 })
 // #endregion
 
+// #region Licença dos samples: página HTML com charset utf-8 (o .txt pode vir sem charset do servidor)
+const LICENCA_TXT = 'public/samples/LICENSE-SAMPLES.txt'
+const LICENCA_HTML = 'samples/LICENSE-SAMPLES.html'
+const escapar = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const paginaLicenca = () =>
+    '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1"><title>Licenças dos samples</title>' +
+    '<style>body{margin:1rem;font:14px/1.5 ui-monospace,monospace}pre{white-space:pre-wrap}</style></head>' +
+    `<body><pre>${escapar(readFileSync(LICENCA_TXT, 'utf8').replace(/^\uFEFF/, ''))}</pre></body></html>`
+// Dev e preview: entrega a página e põe charset no .txt
+const servirLicenca: Connect.NextHandleFunction = (req, res, next) => {
+    const url = req.url?.split('?')[0] ?? ''
+    if (url.endsWith(`/${LICENCA_HTML}`)) {
+        res.setHeader('Content-Type', 'text/html; charset=utf-8')
+        res.end(paginaLicenca())
+        return
+    }
+    if (url.endsWith('/samples/LICENSE-SAMPLES.txt')) res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+    next()
+}
+const licenca: Plugin = {
+    name: 'licenca-samples',
+    configureServer: (server) => void server.middlewares.use(servirLicenca),
+    configurePreviewServer: (server) => void server.middlewares.use(servirLicenca),
+    generateBundle() {
+        this.emitFile({ type: 'asset', fileName: LICENCA_HTML, source: paginaLicenca() })
+    },
+}
+// #endregion
+
 // https://vite.dev/config/
 export default defineConfig({
     base: './',
-    plugins: [vue(), tailwindcss(), pwa],
+    plugins: [vue(), tailwindcss(), pwa, licenca],
 })

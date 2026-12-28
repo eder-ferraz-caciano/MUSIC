@@ -52,4 +52,13 @@ for nome, itens in conj.items():
         saida = statistics.median(float(re.findall(r'I:\s+(-?[\d.]+) LUFS', subprocess.run(['ffmpeg','-i',f'{d}/{nota(m)}.webm','-af','atrim=0:1,ebur128','-f','null','-'],capture_output=True,text=True).stderr)[-1]) for _, m, _ in itens)
         if abs(saida + 24) < 0.5: break
         ganho = round(ganho - 24 - saida, 1)
+    # Aproxima o integrado da nota inteira entre pastas (alvo -27 LUFS), cedendo até 1 LU no ataque
+    integ = statistics.median(float(re.findall(r'I:\s+(-?[\d.]+) LUFS', subprocess.run(['ffmpeg','-i',f'{d}/{nota(m)}.m4a','-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr)[-1]) for _, m, _ in itens)
+    extra = max(-1.0, min(1.0, round(0.6 * (-27 - integ), 1)))
+    if extra:
+        ganho += extra
+        for src, midi, dur in itens:
+            for ext, a in (('webm',['-c:a','libopus','-b:a','96k']),('m4a',['-c:a','aac','-b:a','96k'])):
+                pre = ',adelay=10' if ext == 'm4a' else ''
+                subprocess.run(['ffmpeg','-v','error','-y','-i',src,'-ar','48000','-af',filtro(dur, ganho + ajuste[src], src) + pre,*a,f'{d}/{nota(midi)}.{ext}'],check=True)
     print(nome, 'mediana', med, 'ganho', ganho, len(itens))

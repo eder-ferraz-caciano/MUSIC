@@ -5,7 +5,7 @@ Os arquivos desta pasta foram derivados de bancos gratuitos. Em cada nota:
 - o silêncio inicial foi retirado e o arquivo foi cortado em 4 s (piano e nylon) ou 3,5 s (aço e guitarra). Gravações que já terminam antes disso ficam com a duração original: nylon de 1,8 a 4 s, aço de 0,7 a 3,5 s, guitarra de 2,3 a 3,5 s e piano sempre 4 s;
 - há fade-in de 8 ms, fade-out de 0,6 s no ponto de corte e mais 50 ms no fim real do arquivo; o AAC tem ainda 10 ms de silêncio no início;
 - o áudio virou mono pelo canal mais forte de cada gravação, para evitar cancelamento de fase;
-- o nível foi ajustado para -24 LUFS medidos no primeiro segundo (o ataque), com limitador;
+- o nível foi ajustado para cerca de -24 LUFS no primeiro segundo (o ataque) e -27 LUFS na nota inteira, com limitador;
 - a codificação é em Opus (.webm) e AAC (.m4a), a 96 kbps.
 
 Cada arquivo original foi conferido com o hash de blob git do repositório oficial antes da conversão. Os SHA-256 dos arquivos servidos estão em `SHA256SUMS`.
