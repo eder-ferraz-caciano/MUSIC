@@ -1,13 +1,13 @@
 ﻿# Samples de instrumento
 
-Os arquivos desta pasta foram derivados de bancos gratuitos. Cada nota foi cortada em 3,5 a 4 s (com fade-in de 8 ms, 10 ms de silêncio inicial no AAC e fade-out no fim), igualada em -24 LUFS por instrumento (com nivelamento parcial entre notas), limitada a -1 dBFS, convertida para mono e codificada em Opus (.webm) e AAC (.m4a).
+Os arquivos desta pasta foram derivados de bancos gratuitos. Cada nota foi cortada em no máximo 3,5 a 4 s; algumas gravações agudas do violão de aço já são mais curtas na origem, de 0,7 a 1,3 s (com fade-in de 8 ms, 10 ms de silêncio inicial no AAC e fade-out no fim), nivelada em -24 LUFS medidos no primeiro segundo (o ataque), com limitador, e convertida para mono pelo canal mais forte de cada gravação e codificada em Opus (.webm) e AAC (.m4a).
 
 Cada arquivo original foi conferido com o hash de blob git do repositório oficial antes da conversão. Os SHA-256 dos arquivos servidos estão em `SHA256SUMS`.
 
 | Pasta | Obra | Autor | Licença | Origem |
 |---|---|---|---|---|
-| `piano/` | Salamander Grand Piano V3 (camada v8 de 16, uma nota a cada 3 semitons de A1 a C7) | Alexander Holm | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://github.com/sfzinstruments/SalamanderGrandPiano |
 | `nylon/` | Meta Nylon Guitar 1.0.1, camada Vel02Pick, uma nota a cada 3 semitons de E2 a A#5, na casa mais baixa possível | Meta Platforms, Inc. (Meta Open Sound) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://github.com/facebookincubator/Meta-open-sound |
+| `piano/` | Salamander Grand Piano V3 (camada v8 de 16, uma nota a cada 3 semitons de A1 a C7) | Alexander Holm | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://github.com/sfzinstruments/SalamanderGrandPiano |
 | `steel/` | Martin HD28 (MartinGM2), do Discord SFZ GM Bank | Jeff Learman | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://github.com/sfzinstruments/Discord-SFZ-GM-Bank |
 | `electric/` | Black and Green Guitars: guitarra "green", golpe ordinário, mf, rr1 | Karoryfer Samples | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://github.com/sfzinstruments/karoryfer.black-and-green-guitars |
 

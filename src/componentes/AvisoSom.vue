@@ -34,12 +34,12 @@ const carregando = computed(() => props.global && audio.carregando.value)
 <style scoped>
 @reference "../estilos/principal.css";
 
-/* #region Faixa discreta de aviso; a global flutua no rodapé */
+/* #region Faixa discreta de aviso; a global flutua acima da barra de abas do celular e não bloqueia toques */
 .aviso-som {
     @apply inline-flex items-center gap-2 self-start rounded-controle border border-borda-forte bg-superficie-2 px-3 py-1.5 text-legenda text-texto-2;
 }
 .aviso-som--global {
-    @apply fixed bottom-4 left-1/2 z-50 -translate-x-1/2 shadow-lg;
+    @apply pointer-events-none fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 shadow-lg md:bottom-4;
 }
 .aviso-som__girando {
     @apply animate-spin motion-reduce:animate-none;
