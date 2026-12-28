@@ -86,9 +86,9 @@ onBeforeUnmount(() => {
         </button>
 
         <div v-if="aberto" id="menu-ajustes-painel" class="menu-ajustes__painel" role="group" aria-label="Ajustes">
-            <p id="menu-ajustes-timbres" class="menu-ajustes__titulo">Som do instrumento</p>
+            <p class="menu-ajustes__titulo" aria-hidden="true">Som do instrumento</p>
             <!-- Roving tabindex: Tab entra no escolhido; setas, Home e End trocam de timbre -->
-            <div ref="lista" class="menu-ajustes__timbres" role="radiogroup" aria-labelledby="menu-ajustes-timbres">
+            <div ref="lista" class="menu-ajustes__timbres" role="radiogroup" aria-label="Som do instrumento">
                 <button
                     v-for="(chave, i) in TIMBRES"
                     :key="chave"

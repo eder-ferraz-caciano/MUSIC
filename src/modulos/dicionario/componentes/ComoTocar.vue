@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { navegarGrupoRadio } from '../../../compartilhado/navegacao-setas'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed } from 'vue'
+import { usarPopover } from '../../../compartilhado/popover'
 import { ChevronDown, Play, SlidersHorizontal } from 'lucide-vue-next'
 import Botao from '../../../componentes/Botao.vue'
 import { RHYTHMS } from '../dados/ritmos'
@@ -28,28 +29,8 @@ const ATAQUES = RHYTHMS.map((r) => ({
 const descricaoAtiva = computed(() => ATAQUES.find((a) => a.id === ritmoId.value)?.descricao ?? '')
 // #endregion
 
-// #region Abre/fecha o painel: Esc e clique fora fecham
-const raiz = ref<HTMLElement | null>(null)
-const gatilho = ref<HTMLButtonElement | null>(null)
-
-const aoClicarFora = (e: PointerEvent) => {
-    if (aberto.value && raiz.value && !raiz.value.contains(e.target as Node)) aberto.value = false
-}
-const aoTeclar = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && aberto.value) {
-        e.preventDefault()
-        aberto.value = false
-        gatilho.value?.focus()
-    }
-}
-onMounted(() => {
-    document.addEventListener('pointerdown', aoClicarFora)
-    document.addEventListener('keydown', aoTeclar)
-})
-onBeforeUnmount(() => {
-    document.removeEventListener('pointerdown', aoClicarFora)
-    document.removeEventListener('keydown', aoTeclar)
-})
+// #region Abre/fecha: Esc e clique fora fecham, foco volta a quem abriu
+usarPopover(aberto)
 // #endregion
 </script>
 
