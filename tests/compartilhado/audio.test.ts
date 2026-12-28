@@ -5,6 +5,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 let falhar = false
 /** Só as gravações locais falham (o FluidR3 de reserva carrega). */
 let falharLocal = false
+/** Rede lenta: os pedidos ficam pendentes até `liberar()`. */
+let lento = false
+const pendentes: Array<() => void> = []
+const liberar = () => pendentes.splice(0).forEach((r) => r())
 const bases: string[] = []
 /** URLs de gravações locais pedidas (uma por arquivo). */
 const pedidos: string[] = []
@@ -49,6 +53,7 @@ const ToneFalso = {
     ToneAudioBuffer: {
         fromUrl: (url: string) => {
             pedidos.push(url)
+            if (lento) return new Promise((r) => pendentes.push(() => r({})))
             return falhar || falharLocal ? Promise.reject(new Error('offline')) : Promise.resolve({})
         },
     },
@@ -66,6 +71,8 @@ beforeEach(() => {
     bases.length = 0
     pedidos.length = 0
     falharLocal = false
+    lento = false
+    pendentes.length = 0
 })
 
 describe('audio: som disponível e acorde agendado', () => {
@@ -137,5 +144,30 @@ describe('audio: som disponível e acorde agendado', () => {
         expect(ataques).toHaveLength(1)
         expect(mod.PRESET_KEYS).toBe(mod.TIMBRES)
         expect(mod.audio.loading.value).toBe(false)
+    })
+
+    it('rede lenta além do limite: segue carregando (sem indisponível) e fica pronto ao chegar', async () => {
+        vi.useFakeTimers()
+        falhar = false
+        lento = true
+        const { audio } = await import('../../src/compartilhado/audio')
+        const inicio = audio.iniciar()
+        await vi.advanceTimersByTimeAsync(9000)
+        await inicio
+        expect(audio.estadoSom.value).toBe('carregando')
+        liberar()
+        await vi.advanceTimersByTimeAsync(0)
+        expect(audio.estadoSom.value).toBe('pronto')
+        vi.useRealTimers()
+    })
+
+    it('falha total, gravações e som básico: indisponível', async () => {
+        falhar = true
+        const { audio } = await import('../../src/compartilhado/audio')
+        await audio.iniciar()
+        expect(pedidos.length).toBeGreaterThan(0)
+        expect(bases.some((b) => b.includes('FluidR3'))).toBe(true)
+        expect(audio.estadoSom.value).toBe('indisponivel')
+        expect(audio.naReserva.value).toBe(false)
     })
 })

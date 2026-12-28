@@ -37,6 +37,7 @@ const aoClicarFora = (e: PointerEvent) => {
 }
 const aoTeclar = (e: KeyboardEvent) => {
     if (e.key === 'Escape' && aberto.value) {
+        e.preventDefault()
         aberto.value = false
         gatilho.value?.focus()
     }

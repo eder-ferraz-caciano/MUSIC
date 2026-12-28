@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Check, Guitar, LoaderCircle, Piano, Settings } from 'lucide-vue-next'
 import IconeGuitarra from './IconeGuitarra.vue'
 import { audio, TIMBRES, META_TIMBRE, MENSAGEM_SOM_INDISPONIVEL } from '../compartilhado/audio'
 import type { Timbre } from '../compartilhado/audio'
 import { usePreferencias } from '../compartilhado/preferencias.estado'
 import OpcoesPreferencias from './OpcoesPreferencias.vue'
+import { proximoIndice } from '../compartilhado/navegacao-setas'
 
 // #region Estado do popover: abre/fecha, Esc e clique fora
 const aberto = ref(false)
@@ -19,6 +20,17 @@ const ICONE: Record<Timbre, typeof Guitar | typeof IconeGuitarra> = {
     electric: IconeGuitarra,
     dist: IconeGuitarra,
     piano: Piano,
+}
+
+// Setas na lista de timbres: escolhem o vizinho e levam o foco a ele (padrão de grupo de rádio)
+const lista = ref<HTMLElement | null>(null)
+const aoNavegar = async (e: KeyboardEvent, i: number) => {
+    const destino = proximoIndice(i, e.key, TIMBRES.length)
+    if (destino === null) return
+    e.preventDefault()
+    escolher(TIMBRES[destino]!)
+    await nextTick()
+    lista.value?.querySelectorAll<HTMLElement>('[role="radio"]')[destino]?.focus()
 }
 
 // Aplica o timbre escolhido (mantém aberto para ajustar o resto)
@@ -37,6 +49,7 @@ const aoClicarFora = (e: PointerEvent) => {
 // Fecha com Esc devolvendo o foco ao botão
 const aoTeclar = (e: KeyboardEvent) => {
     if (e.key === 'Escape' && aberto.value) {
+        e.preventDefault()
         aberto.value = false
         botao.value?.focus()
     }
@@ -73,20 +86,26 @@ onBeforeUnmount(() => {
         </button>
 
         <div v-if="aberto" id="menu-ajustes-painel" class="menu-ajustes__painel" role="group" aria-label="Ajustes">
-            <p class="menu-ajustes__titulo">Som do instrumento</p>
-            <button
-                v-for="chave in TIMBRES"
-                :key="chave"
-                type="button"
-                class="menu-ajustes__opcao"
-                :class="{ 'menu-ajustes__opcao--ativa': audio.timbreAtual.value === chave }"
-                :aria-pressed="audio.timbreAtual.value === chave"
-                @click="escolher(chave)"
-            >
-                <component :is="ICONE[chave]" class="menu-ajustes__icone" aria-hidden="true" />
-                {{ META_TIMBRE[chave].label }}
-                <Check v-if="audio.timbreAtual.value === chave" class="menu-ajustes__marcado" aria-hidden="true" />
-            </button>
+            <p id="menu-ajustes-timbres" class="menu-ajustes__titulo">Som do instrumento</p>
+            <!-- Roving tabindex: Tab entra no escolhido; setas, Home e End trocam de timbre -->
+            <div ref="lista" class="menu-ajustes__timbres" role="radiogroup" aria-labelledby="menu-ajustes-timbres">
+                <button
+                    v-for="(chave, i) in TIMBRES"
+                    :key="chave"
+                    type="button"
+                    role="radio"
+                    class="menu-ajustes__opcao"
+                    :class="{ 'menu-ajustes__opcao--ativa': audio.timbreAtual.value === chave }"
+                    :aria-checked="audio.timbreAtual.value === chave"
+                    :tabindex="audio.timbreAtual.value === chave ? 0 : -1"
+                    @click="escolher(chave)"
+                    @keydown="aoNavegar($event, i)"
+                >
+                    <component :is="ICONE[chave]" class="menu-ajustes__icone" aria-hidden="true" />
+                    {{ META_TIMBRE[chave].label }}
+                    <Check v-if="audio.timbreAtual.value === chave" class="menu-ajustes__marcado" aria-hidden="true" />
+                </button>
+            </div>
             <!-- Gravações não carregaram: avisa que o som atual é o básico -->
             <p v-if="audio.naReserva.value" class="menu-ajustes__reserva" role="status">
                 As gravações não carregaram: tocando com o som básico.
@@ -143,6 +162,10 @@ onBeforeUnmount(() => {
 }
 .menu-ajustes__titulo {
     @apply px-2 pt-1 pb-1.5 text-sobretitulo text-texto-3 uppercase;
+}
+/* Grupo de rádio dos timbres, com o mesmo respiro do painel */
+.menu-ajustes__timbres {
+    @apply flex flex-col gap-1;
 }
 .menu-ajustes__opcao {
     @apply transicao flex h-9 items-center gap-2 rounded-controle px-2.5 text-left text-legenda font-semibold text-texto-2 hover:bg-superficie-3 hover:text-texto;

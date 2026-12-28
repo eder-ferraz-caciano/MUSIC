@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Search } from 'lucide-vue-next'
 import EstadoVazio from '../../../componentes/EstadoVazio.vue'
 import { parseListaNotas } from '../../../compartilhado/teoria'
@@ -8,9 +8,24 @@ import FiltroCategorias from '../../../componentes/FiltroCategorias.vue'
 import LegendaDiagrama from '../../../componentes/LegendaDiagrama.vue'
 import { chordDictionary, CATEGORY_META, type ChordCategory, type DictChord } from '../dados/acordes'
 import { acordesComNotas, buscarAcordesPorTexto } from '../dicionario.acordes'
+import { useEstadoDicionario } from '../dicionario.estado'
 import GradeAcordes from './GradeAcordes.vue'
 import PainelAcordeSelecionado from './PainelAcordeSelecionado.vue'
 import SumarioCategorias from './SumarioCategorias.vue'
+
+// #region Esc fecha o painel do acorde e devolve o foco ao cartão escolhido
+// Ouve na window: menus e diálogos (no document) tratam o Esc antes e marcam preventDefault
+const { acordeSelecionado } = useEstadoDicionario()
+const aoTeclar = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape' || e.defaultPrevented || !acordeSelecionado.value) return
+    const focoNoPainel = document.activeElement?.closest('.painel-acorde')
+    const cartao = document.querySelector<HTMLElement>('.grade-acordes [aria-pressed="true"]')
+    acordeSelecionado.value = null
+    if (focoNoPainel) cartao?.focus()
+}
+onMounted(() => window.addEventListener('keydown', aoTeclar))
+onBeforeUnmount(() => window.removeEventListener('keydown', aoTeclar))
+// #endregion
 
 // #region Filtro por categoria e busca textual
 

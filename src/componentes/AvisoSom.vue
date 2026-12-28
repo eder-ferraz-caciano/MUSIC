@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { LoaderCircle, WifiOff } from 'lucide-vue-next'
 import { audio, avisosSomNaTela, MENSAGEM_SOM_CARREGANDO, MENSAGEM_SOM_INDISPONIVEL } from '../compartilhado/audio'
+import { usarDispensaAutomatica } from '../compartilhado/dispensa-automatica'
 
 // #region Aviso quando os samples não carregaram (offline ou CDN fora)
 // O global (na casca do app) só aparece em telas que não têm um aviso próprio
@@ -19,20 +20,12 @@ const visivel = computed(() => !audio.somDisponivel.value && (!props.global || a
 const carregando = computed(() => props.global && audio.carregando.value)
 // #endregion
 
-// #region Dispensa automática do global, para não ficar sobre os botões (o menu Ajustes segue avisando)
+// #region Dispensa automática do global, para não ficar sobre o conteúdo (o menu Ajustes segue avisando)
 const DURACAO_AVISO_MS = 5000
-const dispensado = ref(false)
-let relogio: ReturnType<typeof setTimeout> | undefined
-watch(
-    () => (carregando.value ? 'carregando' : visivel.value ? 'indisponivel' : ''),
-    (estado) => {
-        clearTimeout(relogio)
-        dispensado.value = false
-        if (props.global && estado) relogio = setTimeout(() => (dispensado.value = true), DURACAO_AVISO_MS)
-    },
-    { immediate: true },
+const dispensado = usarDispensaAutomatica(
+    () => (!props.global ? '' : carregando.value ? 'carregando' : visivel.value ? 'indisponivel' : ''),
+    DURACAO_AVISO_MS,
 )
-onBeforeUnmount(() => clearTimeout(relogio))
 // #endregion
 </script>
 
