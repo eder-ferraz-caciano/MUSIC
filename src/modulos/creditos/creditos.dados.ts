@@ -62,7 +62,7 @@ export const CREDITOS: readonly Credito[] = [
         obra: 'Noto Serif Itálico (subconjunto)',
         autor: 'Google',
         uso: 'Voz do professor (destaques em itálico)',
-        licenca: 'Apache 2.0 / SIL OFL 1.1',
+        licenca: 'SIL OFL 1.1',
         linkLicenca: 'https://openfontlicense.org',
         linkObra: 'https://notofonts.github.io',
     },
