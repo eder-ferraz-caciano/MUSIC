@@ -53,6 +53,8 @@ export function criarEstadoDicionario() {
     const indiceTocando = ref(-1)
     /** Transposição (capo) do acorde selecionado; volta a 0 ao trocar de acorde. */
     const transposicao = ref(0)
+    /** Popover "Como tocar" aberto (abre pelo cabeçalho ou pelo painel do acorde). */
+    const comoTocarAberto = ref(false)
     const minhaProgressao = criarMinhaProgressao()
     watch(
         () => acordeSelecionado.value?.id,
@@ -129,6 +131,7 @@ export function criarEstadoDicionario() {
 
     return {
         ritmoId,
+        comoTocarAberto,
         andamento,
         acordeSelecionado,
         progressaoTocando,

@@ -12,7 +12,7 @@ import { useEstadoDicionario } from '../dicionario.estado'
 import AcordeNoBraco from './AcordeNoBraco.vue'
 
 // #region Painel flutuante: diagrama, capo/transposição, braço inteiro e ações
-const { acordeSelecionado, transposicao, minhaProgressao, tocarAcorde } = useEstadoDicionario()
+const { acordeSelecionado, transposicao, minhaProgressao, tocarAcorde, comoTocarAberto } = useEstadoDicionario()
 
 const preferencias = usePreferencias()
 const capo = computed(() => casaDoCapo(transposicao.value))
@@ -113,6 +113,8 @@ watch(acordeSelecionado, () => (chaveDedos.value = 0))
                         <ListPlus aria-hidden="true" />
                         {{ adicionado ? 'Adicionado!' : 'Adicionar à minha progressão' }}
                     </Botao>
+                    <!-- Atalho para o popover do cabeçalho, que o painel pode cobrir -->
+                    <Botao tamanho="sm" @click.stop="comoTocarAberto = true">Como tocar</Botao>
                     <Botao variante="fantasma" tamanho="sm" @click="acordeSelecionado = null">Fechar</Botao>
                 </div>
             </div>

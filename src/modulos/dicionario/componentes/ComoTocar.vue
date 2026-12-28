@@ -7,7 +7,7 @@ import { RHYTHMS } from '../dados/ritmos'
 import { OPCOES_TEMPO, useEstadoDicionario } from '../dicionario.estado'
 
 // #region Estado compartilhado: ataque e andamento valem para as duas abas
-const { ritmoId, andamento, ritmoAtual, previaRitmo } = useEstadoDicionario()
+const { ritmoId, andamento, ritmoAtual, previaRitmo, comoTocarAberto: aberto } = useEstadoDicionario()
 
 // Nomes didáticos por ataque; os demais usam o nome/descrição dos dados
 const DIDATICO: Record<string, { nome: string; descricao: string }> = {
@@ -29,7 +29,6 @@ const descricaoAtiva = computed(() => ATAQUES.find((a) => a.id === ritmoId.value
 // #endregion
 
 // #region Abre/fecha o painel: Esc e clique fora fecham
-const aberto = ref(false)
 const raiz = ref<HTMLElement | null>(null)
 const gatilho = ref<HTMLButtonElement | null>(null)
 
@@ -140,7 +139,7 @@ onBeforeUnmount(() => {
 
 /* #region Gatilho no cabeçalho */
 .como-tocar {
-    @apply relative z-50;
+    @apply relative;
 }
 .como-tocar__gatilho {
     @apply transicao flex h-9 items-center gap-2 rounded-full border border-borda bg-superficie-1 px-3.5 text-legenda font-semibold text-texto-2 hover:border-borda-forte hover:text-texto;
