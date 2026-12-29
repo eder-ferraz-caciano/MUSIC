@@ -34,7 +34,7 @@ const numero = computed(() => String(props.numero).padStart(2, '0'))
                     {{ RITMO_POR_ID[musica.ritmo].nome }} · {{ musica.origem }}
                 </span>
             </span>
-            <span class="linha-musica__acordes" :aria-label="`Acordes: ${acordes.join(', ')}`">
+            <span class="linha-musica__acordes" :aria-label="`Acordes: ${acordes.map(preferencias.rotulo).join(', ')}`">
                 <span v-for="a in acordes" :key="a" class="linha-musica__acorde">{{ preferencias.rotulo(a) }}</span>
             </span>
             <span class="linha-musica__tocar" aria-hidden="true"><Play /></span>

@@ -255,6 +255,8 @@ class GerenciadorAudio {
     }
 
     definirTimbre(timbre: Timbre) {
+        // Toque que ainda esperava era do timbre anterior
+        if (this.pendente) this.pendente = () => {}
         this.timbreAtual.value = timbre
         this.aplicarTimbre()
         if (!this.tone) return

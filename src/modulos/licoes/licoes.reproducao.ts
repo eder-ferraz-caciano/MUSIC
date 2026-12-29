@@ -1,4 +1,5 @@
 import { ref, type Ref } from 'vue'
+import { usePedidoSom } from '../../compartilhado/pedido-som'
 import { audio } from '../../compartilhado/audio'
 import { useAgendador } from '../../compartilhado/agendador'
 import type { FretPosition } from '../../compartilhado/teoria'
@@ -14,17 +15,19 @@ const FOLGA_DESTAQUE_MS = 20
  */
 export function useSequenciaNotas(intervaloMs: Ref<number>) {
     const agendador = useAgendador()
+    const som = usePedidoSom()
     const notaTocando = ref<FretPosition | null>(null)
 
     const mesmaNota = (n: FretPosition) => notaTocando.value?.string === n.string && notaTocando.value?.fret === n.fret
 
     const parar = () => {
+        som.cancelar()
         agendador.cancelarTudo()
         notaTocando.value = null
     }
 
     const tocar = async (notas: readonly FretPosition[]) => {
-        await audio.iniciar()
+        if (!(await som.ligar())) return
         parar()
         const passo = intervaloMs.value
         notas.forEach((n, i) => {

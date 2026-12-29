@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { usePedidoSom } from '../../../compartilhado/pedido-som'
 import { Check, Mic, Volume2 } from 'lucide-vue-next'
 import Botao from '../../../componentes/Botao.vue'
 import { audio } from '../../../compartilhado/audio'
@@ -20,8 +21,9 @@ watch(leitura, (l) => {
     }
 })
 
+const som = usePedidoSom()
 async function ouvirModelo() {
-    await audio.iniciar()
+    if (!(await som.ligar())) return
     audio.tocarNota(audio.notaDaCasa(6, 0))
 }
 

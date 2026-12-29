@@ -1,4 +1,5 @@
 import { computed, inject, provide, ref, watch, type InjectionKey } from 'vue'
+import { usePedidoSom } from '../../compartilhado/pedido-som'
 import { audio } from '../../compartilhado/audio'
 import { useAgendador } from '../../compartilhado/agendador'
 import { chordById, chordDictionary, type DictChord } from './dados/acordes'
@@ -46,6 +47,7 @@ export function notasDoAcorde(c: DictChord): StringedNote[] {
 export function criarEstadoDicionario() {
     const agendador = useAgendador()
 
+    const som = usePedidoSom()
     const ritmoId = ref('dedilhado')
     const andamento = ref(0.75)
     const acordeSelecionado = ref<DictChord | null>(null)
@@ -65,6 +67,7 @@ export function criarEstadoDicionario() {
 
     /** Interrompe qualquer reprodução em andamento e limpa os destaques. */
     const parar = () => {
+        som.cancelar()
         agendador.cancelarTudo()
         progressaoTocando.value = null
         indiceTocando.value = -1
@@ -78,7 +81,7 @@ export function criarEstadoDicionario() {
 
     /** Toca um acorde isolado e, por padrão, o seleciona. */
     const tocarAcorde = async (c: DictChord, selecionar = true) => {
-        await audio.iniciar()
+        if (!(await som.ligar())) return
         if (selecionar) acordeSelecionado.value = c
         parar()
         agendarAcorde(c, SLOT_ACORDE_MS / andamento.value)
@@ -86,7 +89,7 @@ export function criarEstadoDicionario() {
 
     /** Toca uma sequência de acordes; se a mesma já estiver tocando, para. */
     const alternarSequencia = async (id: string, acordes: readonly DictChord[], msPorAcorde: number) => {
-        await audio.iniciar()
+        if (!(await som.ligar())) return
         const jaTocando = progressaoTocando.value === id
         parar()
         if (jaTocando || acordes.length === 0) return
@@ -122,7 +125,7 @@ export function criarEstadoDicionario() {
 
     /** Demonstra o ritmo atual com o acorde de Sol. */
     const previaRitmo = async () => {
-        await audio.iniciar()
+        if (!(await som.ligar())) return
         const demo = chordById['G'] ?? chordDictionary[0]
         if (!demo) return
         parar()

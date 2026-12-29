@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Check, Mic, Volume2 } from 'lucide-vue-next'
+import { usePedidoSom } from '../../../compartilhado/pedido-som'
 import { computed } from 'vue'
 import Botao from '../../../componentes/Botao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
@@ -17,11 +18,12 @@ const jornada = useJornada()
 const { rotulo } = usePreferencias()
 const chord = computed(() => chordById[props.acorde])
 
+const som = usePedidoSom()
 // Toca as cordas soltas/pressionadas (sem as abafadas)
 async function ouvir() {
     const c = chord.value
     if (!c) return
-    await audio.iniciar()
+    if (!(await som.ligar())) return
     const notas = c.positions
         .filter((p) => !c.mutedStrings.includes(p.string))
         .map((p) => audio.notaDaCasa(p.string, p.fret))

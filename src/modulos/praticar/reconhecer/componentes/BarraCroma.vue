@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { usePreferencias } from '../../../../compartilhado/preferencias.estado'
 import { NOTE_NAMES } from '../../../../compartilhado/teoria'
 
 // #region Props: energias 0..1 por classe de altura e notas do alvo
 const props = defineProps<{ croma: readonly number[] | null; alvo: readonly number[] }>()
+const { rotulo } = usePreferencias()
 const altura = (i: number) => `${Math.round((props.croma?.[i] ?? 0) * 100)}%`
 // #endregion
 </script>
@@ -18,7 +20,7 @@ const altura = (i: number) => `${Math.round((props.croma?.[i] ?? 0) * 100)}%`
             <div class="barra-croma__trilho">
                 <div class="barra-croma__nivel" :style="{ height: altura(i) }" />
             </div>
-            <span class="barra-croma__nota">{{ nota }}</span>
+            <span class="barra-croma__nota">{{ rotulo(nota) }}</span>
         </div>
     </div>
 </template>
@@ -47,7 +49,7 @@ const altura = (i: number) => `${Math.round((props.croma?.[i] ?? 0) * 100)}%`
     @apply bg-marca-clara shadow-marca;
 }
 .barra-croma__nota {
-    @apply text-[0.625rem] font-semibold text-texto-3 tabular-nums;
+    @apply text-[0.5625rem] font-semibold tracking-tight sm:text-[0.625rem] text-texto-3 tabular-nums;
 }
 .barra-croma__coluna--alvo .barra-croma__nota {
     @apply text-marca-clara;

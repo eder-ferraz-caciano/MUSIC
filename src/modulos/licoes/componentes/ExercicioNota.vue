@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // #region Uma pergunta "ache a nota no braço" (nível iniciante: naturais nas cordas 6 e 5)
 import { computed, ref } from 'vue'
+import { usePedidoSom } from '../../../compartilhado/pedido-som'
 import { audio } from '../../../compartilhado/audio'
 import { noteNameAt } from '../../../compartilhado/teoria'
 import {
@@ -40,6 +41,7 @@ const marca = (casa: number, certo: boolean, corda = props.pergunta.corda): Nota
 })
 
 /** Marca a casa clicada e revela a certa quando erra. */
+const som = usePedidoSom()
 async function escolher({ string: corda, fret: casa }: SelecaoCasa) {
     if (respondida.value) return
     const p = props.pergunta
@@ -48,7 +50,7 @@ async function escolher({ string: corda, fret: casa }: SelecaoCasa) {
     acertou.value = acerto
     const certas = posicoesCorretas(p)
     marcas.value = acerto ? [marca(casa, true)] : [marca(casa, false, corda), ...certas.map((c) => marca(c, true))]
-    await audio.iniciar()
+    if (!(await som.ligar())) return
     audio.tocarNota(notaCientifica(p.corda, acerto ? casa : certas[0]!))
     emit('responder', acerto)
 }

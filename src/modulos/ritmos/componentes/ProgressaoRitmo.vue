@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { usePedidoSom } from '../../../compartilhado/pedido-som'
 import Cartao from '../../../componentes/Cartao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
 import { audio } from '../../../compartilhado/audio'
@@ -18,10 +19,11 @@ const duracao = computed(() => {
     return n === 1 ? 'um compasso para cada acorde' : `${n} compassos para cada acorde`
 })
 
+const som = usePedidoSom()
 /** Toque no diagrama ouve o acorde (só parado, para não atropelar a levada). */
 async function ouvir(c: DictChord) {
     if (props.tocando) return
-    await audio.iniciar()
+    if (!(await som.ligar())) return
     audio.tocarAcorde(c.positions.map((p) => audio.notaDaCasa(p.string, p.fret)))
 }
 // #endregion

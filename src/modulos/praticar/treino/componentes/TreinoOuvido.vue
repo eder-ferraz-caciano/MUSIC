@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // #region Treino de ouvido: intervalos melódicos ou tríade maior/menor
 import { computed, ref, watch } from 'vue'
+import { usePedidoSom } from '../../../../compartilhado/pedido-som'
 import { audio } from '../../../../compartilhado/audio'
 import { useAgendador } from '../../../../compartilhado/agendador'
 import AvisoSom from '../../../../componentes/AvisoSom.vue'
@@ -39,10 +40,11 @@ const erro = estiloMatiz('rose')
 // Segunda nota cancelada ao sair da tela ou ao ouvir de novo (sem nota fantasma)
 const agendador = useAgendador()
 
+const som = usePedidoSom()
 /** Toca a pergunta: notas em sequência (intervalo) ou juntas (tríade). */
 async function ouvir() {
     agendador.cancelarTudo()
-    await audio.iniciar()
+    if (!(await som.ligar())) return
     const [a, b] = pergunta.value.notas
     if (pergunta.value.modo === 'maior-menor') audio.tocarAcorde(pergunta.value.notas)
     else {

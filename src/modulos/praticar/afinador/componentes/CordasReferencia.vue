@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { STRING_NUMBERS, type StringNumber } from '../../../../compartilhado/teoria'
+import { usePedidoSom } from '../../../../compartilhado/pedido-som'
 import { notaDaCorda } from '../../../../compartilhado/afinacao-mic'
 import { audio } from '../../../../compartilhado/audio'
 
@@ -9,9 +10,10 @@ const emit = defineEmits<{ ouviu: [corda: StringNumber] }>()
 
 const cordas = [...STRING_NUMBERS].reverse()
 
+const som = usePedidoSom()
 // Toca a corda solta como referência
 const ouvir = async (s: StringNumber) => {
-    await audio.iniciar()
+    if (!(await som.ligar())) return
     audio.tocarNota(notaDaCorda(s))
     emit('ouviu', s)
 }

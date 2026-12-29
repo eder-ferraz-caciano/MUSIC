@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { usePedidoSom } from '../compartilhado/pedido-som'
 import { audio } from '../compartilhado/audio'
 import { STRING_NUMBERS, type FretPosition, type StringNumber } from '../compartilhado/teoria'
 import { usePreferencias } from '../compartilhado/preferencias.estado'
@@ -47,13 +48,14 @@ const larguraMinima = computed(() =>
 
 // #region Interação: tocar (lições) ou selecionar (treino)
 
+const som = usePedidoSom()
 const aoClicarCasa = async (s: StringNumber, f: number) => {
     if (props.selecionavel) {
         if (!props.desabilitado) emit('selecionar', { string: s, fret: f })
         return
     }
     if (!props.interactiveNotes) return
-    await audio.iniciar()
+    if (!(await som.ligar())) return
     audio.tocarNota(audio.notaDaCasa(s, f))
 }
 

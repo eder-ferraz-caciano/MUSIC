@@ -17,7 +17,7 @@ import { useReconhecimentoAcorde, type Verificacao } from './useReconhecimentoAc
 
 // #region Acorde-alvo (sorteado ou escolhido)
 const OPCOES = ['Em', 'Am', 'G', 'C', 'D', 'E', 'A', 'Dm'] as const
-const instrumento = usePreferencias()
+const preferencias = usePreferencias()
 type Opcao = (typeof OPCOES)[number]
 const sortear = (atual?: Opcao): Opcao => {
     const resto = OPCOES.filter((o) => o !== atual)
@@ -52,9 +52,11 @@ const proximo = () => escolher(sortear(alvo.value))
 const mensagem = computed(() => {
     if (estado.value !== 'ouvindo') return 'Ative o microfone para começar'
     const v = veredito.value
-    if (!v) return resultado.value ? 'Ouvindo…' : `Toque um ${alvo.value}`
+    if (!v) return resultado.value ? 'Ouvindo…' : `Toque um ${preferencias.rotulo(alvo.value)}`
     if (v.acertou) return 'Acertou!'
-    return v.notasFaltando.length ? `Quase: faltou ${v.notasFaltando.join(' e ')}` : 'Quase: tem nota sobrando'
+    return v.notasFaltando.length
+        ? `Quase: faltou ${v.notasFaltando.map(preferencias.rotulo).join(' e ')}`
+        : 'Quase: tem nota sobrando'
 })
 
 const ERROS = {
@@ -81,8 +83,8 @@ const erro = computed(() => (estado.value in ERROS ? ERROS[estado.value as keyof
         <p class="reconhecer-aviso">
             <span class="reconhecer-aviso__selo">Beta</span>
             <span class="reconhecer-aviso__texto"
-                >Funciona melhor em ambiente silencioso e com {{ instrumento.textoInstrumento.comArtigo }} afinad{{
-                    instrumento.instrumento === 'guitarra' ? 'a' : 'o'
+                >Funciona melhor em ambiente silencioso e com {{ preferencias.textoInstrumento.comArtigo }} afinad{{
+                    preferencias.instrumento === 'guitarra' ? 'a' : 'o'
                 }}
                 —
                 <RouterLink to="/praticar/afinador" class="reconhecer-aviso__link">abrir o afinador</RouterLink>.</span
@@ -107,7 +109,7 @@ const erro = computed(() => (estado.value in ERROS ? ERROS[estado.value as keyof
                         :ativo="o === alvo"
                         :aria-pressed="o === alvo"
                         @click="escolher(o)"
-                        >{{ o }}</Botao
+                        >{{ preferencias.rotulo(o) }}</Botao
                     >
                 </div>
                 <div class="reconhecer__alvo">

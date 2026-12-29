@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // #region Quiz "Notas no braço": encontre a nota pedida na corda indicada
 import { onBeforeUnmount, ref, watch } from 'vue'
+import { usePedidoSom } from '../../../../compartilhado/pedido-som'
 import { audio } from '../../../../compartilhado/audio'
 import { noteNameAt, type StringNumber } from '../../../../compartilhado/teoria'
 import {
@@ -50,13 +51,14 @@ const marca = (corda: StringNumber, casa: number, tipo: 'certo' | 'errado' | 're
     enfase: tipo === 'revelado' ? 'especial' : 'raiz',
 })
 
+const som = usePedidoSom()
 async function escolher({ string: corda, fret: casa }: SelecaoCasa) {
     if (resolvida.value) return
     const p = pergunta.value
     const acerto = corda === p.corda && verificarNota(p, casa)
     resolvida.value = true
     placar.responder(acerto, chaveNota(p))
-    await audio.iniciar()
+    if (!(await som.ligar())) return
     if (acerto) {
         audio.tocarNota(notaCientifica(corda, casa))
         marcas.value = [marca(corda, casa, 'certo')]

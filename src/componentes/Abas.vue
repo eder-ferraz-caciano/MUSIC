@@ -32,6 +32,9 @@ const ativa = defineModel<Id>({ required: true })
 .abas {
     @apply inline-flex gap-1 rounded-full border border-borda bg-superficie-1 p-1;
 }
+.abas__icone {
+    @apply h-3.5 w-3.5;
+}
 .abas__aba {
     @apply transicao flex h-8 items-center gap-2 rounded-full px-4 text-legenda font-semibold text-texto-2 hover:text-texto;
 }
@@ -40,8 +43,14 @@ const ativa = defineModel<Id>({ required: true })
     /* neutro: o laranja fica só para a ação principal da tela */
     @apply bg-superficie-3 text-texto ring-1 ring-borda;
 }
-.abas__icone {
-    @apply h-3.5 w-3.5;
+/* Celular estreito: só o texto, para as abas caberem na tela */
+@media (width < 24rem) {
+    .abas__aba {
+        @apply px-3;
+    }
+    .abas__icone {
+        @apply hidden;
+    }
 }
 /* #endregion */
 </style>

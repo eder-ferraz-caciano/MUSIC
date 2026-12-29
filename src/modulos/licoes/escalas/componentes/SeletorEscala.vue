@@ -31,7 +31,7 @@ defineProps<{ escalas: Record<string, ScaleDef> }>()
     @apply text-sobretitulo text-texto-3 uppercase;
 }
 .seletor-escala__select {
-    @apply transicao h-10 w-full min-w-48 cursor-pointer rounded-controle border border-borda bg-superficie-2 px-3 text-sm font-semibold text-texto hover:border-borda-forte focus:border-marca focus:outline-none;
+    @apply transicao h-10 w-full min-w-0 cursor-pointer rounded-controle border border-borda bg-superficie-2 px-3 text-sm font-semibold text-texto hover:border-borda-forte focus:border-marca focus:outline-none;
 }
 /* #endregion */
 </style>

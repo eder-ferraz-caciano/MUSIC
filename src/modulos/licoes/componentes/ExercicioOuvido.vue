@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // #region Uma pergunta de ouvido (intervalo ou maior/menor) com opções grandes
 import { computed, onMounted, ref } from 'vue'
+import { usePedidoSom } from '../../../compartilhado/pedido-som'
 import { useAgendador } from '../../../compartilhado/agendador'
 import { audio } from '../../../compartilhado/audio'
 import { opcoesOuvido, rotuloResposta, type PerguntaOuvido } from '../../../compartilhado/treino/perguntas'
@@ -23,9 +24,10 @@ const retorno = computed(() => {
     return escolhida.value === props.pergunta.resposta ? `Certo! Era ${certa}.` : `Não foi dessa vez: era ${certa}.`
 })
 
+const som = usePedidoSom()
 /** Toca a pergunta: notas em sequência (intervalo) ou juntas (tríade). */
 async function ouvir() {
-    await audio.iniciar()
+    if (!(await som.ligar())) return
     agendador.cancelarTudo()
     const { modo, notas } = props.pergunta
     if (modo === 'maior-menor') audio.tocarAcorde(notas)
