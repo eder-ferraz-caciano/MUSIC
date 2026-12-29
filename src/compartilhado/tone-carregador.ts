@@ -4,7 +4,7 @@ import type * as ToneTipos from 'tone'
 
 let promessa: Promise<typeof ToneTipos> | null = null
 
-/** Importa o Tone.js uma única vez; usado só por audio.ts e metronomo.ts. */
+/** Importa o Tone.js uma única vez; usado só por audio.ts, banda.ts e metronomo.ts (ver som-central.test.ts). */
 export function carregarTone(): Promise<typeof ToneTipos> {
     promessa ??= import('tone')
     return promessa

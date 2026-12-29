@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue'
+import { onUnmounted } from 'vue'
 import Pagina from '../../../componentes/Pagina.vue'
 import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
 import Cartao from '../../../componentes/Cartao.vue'
@@ -10,6 +10,7 @@ import LegendaDiagrama from '../../../componentes/LegendaDiagrama.vue'
 import RiffsGuitarra from './componentes/RiffsGuitarra.vue'
 import IlustracaoTecnica from '../../../componentes/IlustracaoTecnica.vue'
 import { audio } from '../../../compartilhado/audio'
+import { useTimbreDaTela } from '../../../compartilhado/timbre'
 import { useRouter } from 'vue-router'
 import { useProgressStore } from '../../../compartilhado/progresso.estado'
 import Botao from '../../../componentes/Botao.vue'
@@ -19,11 +20,8 @@ import { chordById, type DictChord } from '../../dicionario/dados/acordes'
 // #region Guitarra: som distorcido, power chords, abafado e bends
 const preferencias = usePreferencias()
 // Distorção só nesta tela; ao sair, volta o timbre do aluno
-onMounted(() => audio.definirTimbre('dist'))
-onUnmounted(() => {
-    audio.silenciar()
-    audio.definirTimbre(preferencias.timbreDasLicoes)
-})
+useTimbreDaTela('dist')
+onUnmounted(() => audio.silenciar())
 const progresso = useProgressStore()
 const router = useRouter()
 /** Marca o módulo como concluído e volta ao painel. */

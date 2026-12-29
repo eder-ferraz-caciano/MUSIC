@@ -106,11 +106,7 @@ onBeforeUnmount(() => {
                     <Check v-if="audio.timbreAtual.value === chave" class="menu-ajustes__marcado" aria-hidden="true" />
                 </button>
             </div>
-            <!-- Gravações não carregaram: avisa que o som atual é o básico -->
-            <p v-if="audio.naReserva.value" class="menu-ajustes__reserva" role="status">
-                As gravações não carregaram: tocando com o som básico.
-            </p>
-            <p v-else-if="audio.estadoSom.value === 'indisponivel'" class="menu-ajustes__reserva" role="status">
+            <p v-if="audio.estadoSom.value === 'indisponivel'" class="menu-ajustes__reserva" role="status">
                 {{ MENSAGEM_SOM_INDISPONIVEL }}
             </p>
             <OpcoesPreferencias />

@@ -41,16 +41,6 @@ const pwa = VitePWA({
                     cacheableResponse: { statuses: [0, 200] },
                 },
             },
-            {
-                // Samples de instrumento (soundfonts): mudam raramente
-                urlPattern: /^https:\/\/gleitz\.github\.io\/midi-js-soundfonts\//,
-                handler: 'CacheFirst',
-                options: {
-                    cacheName: 'samples-instrumentos',
-                    expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 },
-                    cacheableResponse: { statuses: [0, 200] },
-                },
-            },
         ],
     },
 })

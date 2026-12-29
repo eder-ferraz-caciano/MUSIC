@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import FechamentoLicao from '../componentes/FechamentoLicao.vue'
 import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -7,7 +6,6 @@ import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
 import NavegacaoLicoes from '../componentes/NavegacaoLicoes.vue'
 import Pagina from '../../../componentes/Pagina.vue'
 import { useProgressStore } from '../../../compartilhado/progresso.estado'
-import { audio } from '../../../compartilhado/audio'
 import { useSequenciaNotas } from '../../../compartilhado/sequencia-notas'
 import { buildScalesForRoot, ROOT_NOTES, scaleTemplateKeys } from './escalas.dados'
 import { TEORIA_ESCALAS } from './escalas.teoria'
@@ -16,9 +14,7 @@ import SeletorEscala from './componentes/SeletorEscala.vue'
 import SeletorShape from './componentes/SeletorShape.vue'
 import PainelBraco from './componentes/PainelBraco.vue'
 
-// #region Configuração de áudio e dependências
-audio.definirTimbre(usePreferencias().timbreDasLicoes)
-
+// #region Dependências
 const router = useRouter()
 const progresso = useProgressStore()
 // #endregion

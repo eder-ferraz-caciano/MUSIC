@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 // #region Tone falso: Sampler que falha ou carrega conforme o teste
 
 let falhar = false
-/** Só as gravações locais falham (o FluidR3 de reserva carrega). */
-let falharLocal = false
+/** Só o Opus (.webm) falha: o navegador diz que toca, mas não decodifica. */
+let falharWebm = false
 /** Rede lenta: os pedidos ficam pendentes até `liberar()`. */
 let lento = false
 const pendentes: Array<() => void> = []
@@ -42,6 +42,9 @@ class SamplerFalso extends No {
     triggerAttack(...args: unknown[]) {
         ataques.push(args)
     }
+    triggerAttackRelease(...args: unknown[]) {
+        ataques.push(args)
+    }
     triggerRelease(...args: unknown[]) {
         solturas.push(args)
     }
@@ -56,12 +59,15 @@ const ToneFalso = {
     Compressor: No,
     Freeverb: No,
     Volume: No,
+    Filter: No,
     Sampler: SamplerFalso,
     ToneAudioBuffer: {
         fromUrl: (url: string) => {
             pedidos.push(url)
             if (lento) return new Promise((r) => pendentes.push(() => r({})))
-            return falhar || falharLocal ? Promise.reject(new Error('offline')) : Promise.resolve({})
+            return falhar || (falharWebm && url.endsWith('.webm'))
+                ? Promise.reject(new Error('offline'))
+                : Promise.resolve({})
         },
     },
 }
@@ -78,7 +84,9 @@ beforeEach(() => {
     solturas.length = 0
     bases.length = 0
     pedidos.length = 0
-    falharLocal = false
+    falhar = false
+    falharWebm = false
+    vi.unstubAllGlobals()
     lento = false
     pendentes.length = 0
 })
@@ -104,23 +112,33 @@ describe('audio: som disponível e acorde agendado', () => {
         expect(ataques).toHaveLength(0)
     })
 
-    it('gravações locais primeiro, cada arquivo pedido uma vez; se falharem, FluidR3 com aviso', async () => {
-        falhar = false
+    it('só gravações do site, cada arquivo pedido uma vez', async () => {
         const { audio } = await import('../../src/compartilhado/audio')
         await audio.iniciar()
         await new Promise((r) => setTimeout(r, 0))
-        expect(pedidos[0]).toContain('samples/steel/')
+        expect(pedidos.every((u) => u.includes('samples/steel/'))).toBe(true)
         expect(new Set(pedidos).size).toBe(pedidos.length)
         expect(bases).toHaveLength(0)
-        expect(audio.naReserva.value).toBe(false)
-        vi.resetModules()
-        bases.length = 0
-        falharLocal = true
-        const mod = await import('../../src/compartilhado/audio')
-        await mod.audio.iniciar()
-        expect(bases[0]).toContain('gleitz')
-        expect(mod.audio.somDisponivel.value).toBe(true)
-        expect(mod.audio.naReserva.value).toBe(true)
+    })
+
+    it('Opus que não decodifica: toca a mesma gravação em AAC', async () => {
+        vi.stubGlobal('document', { createElement: () => ({ canPlayType: () => 'probably' }) })
+        falharWebm = true
+        const { audio } = await import('../../src/compartilhado/audio')
+        await audio.iniciar()
+        expect(pedidos.some((u) => u.endsWith('.webm'))).toBe(true)
+        expect(pedidos.some((u) => u.endsWith('.m4a'))).toBe(true)
+        expect(audio.estadoSom.value).toBe('pronto')
+    })
+
+    it('rede volta: o toque seguinte tenta de novo', async () => {
+        falhar = true
+        const { audio } = await import('../../src/compartilhado/audio')
+        await audio.iniciar()
+        expect(audio.estadoSom.value).toBe('indisponivel')
+        falhar = false
+        await audio.iniciar()
+        expect(audio.estadoSom.value).toBe('pronto')
     })
 
     it('limpa e distorcida dividem a pasta: trocar não baixa de novo', async () => {
@@ -144,16 +162,6 @@ describe('audio: som disponível e acorde agendado', () => {
         toneFalha = false
     })
 
-    it('nomes antigos continuam funcionando', async () => {
-        falhar = false
-        const mod = await import('../../src/compartilhado/audio')
-        await mod.audio.init()
-        mod.audio.playNote('A2')
-        expect(ataques).toHaveLength(1)
-        expect(mod.PRESET_KEYS).toBe(mod.TIMBRES)
-        expect(mod.audio.loading.value).toBe(false)
-    })
-
     it('rede lenta além do limite: segue carregando (sem indisponível) e fica pronto ao chegar', async () => {
         vi.useFakeTimers()
         falhar = false
@@ -168,15 +176,43 @@ describe('audio: som disponível e acorde agendado', () => {
         expect(audio.estadoSom.value).toBe('pronto')
         vi.useRealTimers()
     })
+})
 
-    it('falha total, gravações e som básico: indisponível', async () => {
-        falhar = true
+describe('audio: timbre do aluno e troca da tela', () => {
+    it('a troca vale só na tela que pediu; sair devolve o do aluno', async () => {
         const { audio } = await import('../../src/compartilhado/audio')
-        await audio.iniciar()
+        const [a, b] = [Symbol('a'), Symbol('b')]
+        audio.definirTimbre('piano')
+        audio.trocarNaTela(a, 'dist')
+        expect(audio.timbreAtual.value).toBe('dist')
+        // A tela nova entra antes de a antiga sair
+        audio.trocarNaTela(b, 'nylon')
+        audio.desfazerTroca(a)
+        expect(audio.timbreAtual.value).toBe('nylon')
+        audio.desfazerTroca(b)
+        expect(audio.timbreAtual.value).toBe('piano')
+    })
+
+    it('escolher nos Ajustes vence a troca da tela e continua depois dela', async () => {
+        const { audio } = await import('../../src/compartilhado/audio')
+        const tela = Symbol('tela')
+        audio.trocarNaTela(tela, 'dist')
+        audio.definirTimbre('nylon')
+        audio.desfazerTroca(tela)
+        expect(audio.timbreAtual.value).toBe('nylon')
+    })
+})
+
+describe('audio: baixo da banda', () => {
+    it('usa a guitarra gravada e para junto com o resto', async () => {
+        const { audio } = await import('../../src/compartilhado/audio')
+        await audio.prepararBaixo()
         expect(pedidos.length).toBeGreaterThan(0)
-        expect(bases.some((b) => b.includes('FluidR3'))).toBe(true)
-        expect(audio.estadoSom.value).toBe('indisponivel')
-        expect(audio.naReserva.value).toBe(false)
+        expect(pedidos.every((u) => u.includes('samples/electric/'))).toBe(true)
+        audio.tocarBaixo('E1', 2)
+        expect(ataques).toEqual([['E1', '8n', 2]])
+        audio.silenciar()
+        expect(solturas).toEqual([['tudo']])
     })
 })
 

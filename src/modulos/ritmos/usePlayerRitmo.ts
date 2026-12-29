@@ -1,10 +1,10 @@
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { audio, type Timbre } from '../../compartilhado/audio'
+import { onUnmounted, ref, watch } from 'vue'
+import { audio } from '../../compartilhado/audio'
 import { useBandaPreferida } from '../../compartilhado/banda.preferida'
 import { metronomo } from '../../compartilhado/metronomo'
 import { limitarBpm } from '../../compartilhado/metronomo-calculo'
-import { usePreferencias } from '../../compartilhado/preferencias.estado'
 import type { Ritmo } from '../../compartilhado/ritmos'
+import { useTimbreDaTela } from '../../compartilhado/timbre'
 import { criarCondutor } from '../../compartilhado/ritmos/condutor'
 import { vozDoAcorde } from '../dicionario/dicionario.voz'
 import { ligarRitmoAoRelogio, QUADRO_PARADO, type ModoRitmo, type QuadroRitmo } from './ritmos.sincronia'
@@ -12,7 +12,6 @@ import { ligarRitmoAoRelogio, QUADRO_PARADO, type ModoRitmo, type QuadroRitmo } 
 // #region Player de um ritmo: relógio, violão, banda e treino que acelera
 
 export function usePlayerRitmo(ritmo: Ritmo) {
-    const preferencias = usePreferencias()
     const tocando = ref(false)
     const preparando = ref(false)
     const modo = ref<ModoRitmo>('ouvir')
@@ -115,17 +114,13 @@ export function usePlayerRitmo(ritmo: Ritmo) {
         if (quadro.value.contagem <= 1) metronomo.definirClique(comClique.value)
     }
 
-    // #region Timbre do estilo só nesta tela; ao sair, volta o do aluno
-    const timbre = computed(() => audio.timbreAtual.value)
-    const definirTimbre = (t: Timbre) => audio.definirTimbre(t)
-    onMounted(() => audio.definirTimbre(ritmo.timbre))
-    // #endregion
+    // Começa no timbre do aluno; outro escolhido aqui vale só nesta tela
+    const { timbre, definirTimbre } = useTimbreDaTela()
 
     onUnmounted(() => {
         ligacao.desligar()
         parar()
         metronomo.definirClique(true)
-        audio.definirTimbre(preferencias.timbreDasLicoes)
     })
 
     return {

@@ -18,29 +18,9 @@ export const META_TIMBRE: Record<Timbre, { label: string; icon: string }> = {
     piano: { label: 'Piano', icon: '🎹' },
 }
 
-// Reserva: banco FluidR3_GM, usado quando o timbre não tem samples locais ou eles falham. Samples reais: banco FluidR3_GM (Frank Wen, CC BY 3.0) via gleitz/midi-js-soundfonts; créditos em /creditos
-const GLEITZ = 'https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/'
-
-// 11 notas de E2 a E5; o Sampler transpõe o que fica entre elas
-const SAMPLE_URLS: Record<string, string> = {
-    A2: 'A2.mp3',
-    C3: 'C3.mp3',
-    E3: 'E3.mp3',
-    G3: 'G3.mp3',
-    A3: 'A3.mp3',
-    C4: 'C4.mp3',
-    E4: 'E4.mp3',
-    G4: 'G4.mp3',
-    A4: 'A4.mp3',
-    C5: 'C5.mp3',
-    E5: 'E5.mp3',
-}
-
 interface ConfigTimbre {
-    /** FluidR3 (reserva). */
-    baseUrl: string
-    /** Samples gravados servidos pelo site (public/samples); sem isso, só o FluidR3. */
-    local?: PastaSamples
+    /** Gravações servidas pelo site (public/samples). */
+    pasta: PastaSamples
     reverbWet: number
     distWet: number
     /** dB; as gravações já saem igualadas em -24 LUFS, então só a distorcida compensa o ganho do efeito */
@@ -48,19 +28,17 @@ interface ConfigTimbre {
 }
 
 const CFG: Record<Timbre, ConfigTimbre> = {
-    nylon: { baseUrl: `${GLEITZ}acoustic_guitar_nylon-mp3/`, local: 'nylon', reverbWet: 0.18, distWet: 0, volume: 0 },
-    steel: { baseUrl: `${GLEITZ}acoustic_guitar_steel-mp3/`, local: 'steel', reverbWet: 0.12, distWet: 0, volume: 0 },
-    electric: {
-        baseUrl: `${GLEITZ}electric_guitar_clean-mp3/`,
-        local: 'electric',
-        reverbWet: 0.08,
-        distWet: 0,
-        volume: 0,
-    },
+    nylon: { pasta: 'nylon', reverbWet: 0.18, distWet: 0, volume: 0 },
+    steel: { pasta: 'steel', reverbWet: 0.12, distWet: 0, volume: 0 },
+    electric: { pasta: 'electric', reverbWet: 0.08, distWet: 0, volume: 0 },
     // Distorcida = a guitarra limpa gravada passando pela distorção da cadeia
-    dist: { baseUrl: `${GLEITZ}distortion_guitar-mp3/`, local: 'electric', reverbWet: 0.1, distWet: 0.5, volume: -1 },
-    piano: { baseUrl: `${GLEITZ}acoustic_grand_piano-mp3/`, local: 'piano', reverbWet: 0.15, distWet: 0, volume: 0 },
+    dist: { pasta: 'electric', reverbWet: 0.1, distWet: 0.5, volume: -1 },
+    piano: { pasta: 'piano', reverbWet: 0.15, distWet: 0, volume: 0 },
 }
+
+/** Baixo da banda: a guitarra gravada, uma oitava abaixo e sem o brilho das palhetadas. */
+const NOTAS_BAIXO = ['E2', 'G2', 'A2', 'C3', 'E3'] as const
+const BAIXO = { corteHz: 700, volume: 4 }
 
 /** Tempo máximo que iniciar() espera os samples antes de seguir sem som. */
 const ESPERA_SAMPLES_MS = 8000
@@ -93,10 +71,6 @@ class GerenciadorAudio {
     private esperas = new Map<Timbre, Promise<void>>()
 
     readonly timbreAtual = ref<Timbre>('steel')
-    /** Timbres que caíram no FluidR3 porque as gravações não carregaram. */
-    readonly timbresNaReserva = ref<Timbre[]>([])
-    /** O timbre atual está tocando com o som básico de reserva? */
-    readonly naReserva = computed(() => this.timbresNaReserva.value.includes(this.timbreAtual.value))
     readonly estadoSom = ref<EstadoSom>('ocioso')
     /** true enquanto os samples do timbre atual baixam. */
     readonly carregando = computed(() => this.estadoSom.value === 'carregando')
@@ -121,22 +95,6 @@ class GerenciadorAudio {
         this.cadeia.volume.volume.value = cfg.volume
     }
 
-    /** Cria um Sampler e espera carregar; null se algum arquivo falhar. */
-    private criarSampler(urls: Record<string, string>, baseUrl: string): Promise<ToneTipos.Sampler | null> {
-        const Tone = this.tone!
-        return new Promise((resolver) => {
-            const sampler: ToneTipos.Sampler = new Tone.Sampler({
-                urls,
-                baseUrl,
-                onload: () => resolver(sampler),
-                onerror: () => {
-                    sampler.dispose()
-                    resolver(null)
-                },
-            })
-        })
-    }
-
     /** Buffers já baixados por pasta: cada arquivo é pedido uma vez só (limpa e distorcida dividem a pasta). */
     private buffers = new Map<PastaSamples, Map<string, Promise<ToneTipos.ToneAudioBuffer>>>()
 
@@ -147,16 +105,34 @@ class GerenciadorAudio {
         if (!daPasta) this.buffers.set(pasta, (daPasta = new Map()))
         const base = `${import.meta.env.BASE_URL}samples/${pasta}/`
         const pares = Object.entries(urls).map(async ([nota, arquivo]) => {
-            let p = daPasta.get(nota)
+            let p = daPasta.get(arquivo)
             if (!p) {
                 p = Tone.ToneAudioBuffer.fromUrl(base + arquivo)
                 // Falha não fica guardada: a próxima tentativa baixa de novo
-                p.catch(() => daPasta.delete(nota))
-                daPasta.set(nota, p)
+                p.catch(() => daPasta.delete(arquivo))
+                daPasta.set(arquivo, p)
             }
             return [nota, await p] as const
         })
         return Object.fromEntries(await Promise.all(pares)) as Record<string, ToneTipos.ToneAudioBuffer>
+    }
+
+    /** Formatos a tentar: o preferido do navegador e, se ele não decodificar, o AAC, que todos tocam. */
+    private formatos(): ExtensaoSample[] {
+        // Fora do navegador (testes) não há como perguntar: vai direto ao AAC
+        const ext = extensaoSuportada((m) =>
+            typeof document === 'undefined' ? '' : document.createElement('audio').canPlayType(m),
+        )
+        return ext === 'm4a' ? ['m4a'] : [ext, 'm4a']
+    }
+
+    /** Baixa as notas no primeiro formato que funcionar; null se todos falharem. */
+    private async baixar(pasta: PastaSamples, urls: (ext: ExtensaoSample) => Record<string, string>) {
+        for (const ext of this.formatos()) {
+            const buffers = await this.buffersDe(pasta, urls(ext)).catch(() => null)
+            if (buffers) return buffers
+        }
+        return null
     }
 
     /** Sampler a partir de buffers já carregados (sem novo download). */
@@ -169,16 +145,20 @@ class GerenciadorAudio {
     /** Samplers já trocados cujas últimas notas ainda soam: "Parar" cala estes também. */
     private retirados = new Set<ToneTipos.Sampler>()
 
-    /** Segunda leva: baixa só as notas que faltam e troca o Sampler do centro pelo completo. */
-    private async completarSampler(
-        timbre: Timbre,
-        pasta: PastaSamples,
-        ext: ExtensaoSample,
-        centro: ToneTipos.Sampler,
-    ) {
-        const { centro: urlsCentro, resto } = levasDeCarregamento(pasta, ext)
-        const todos = await this.buffersDe(pasta, { ...urlsCentro, ...resto }).catch(() => null)
-        if (!todos || this.samplers.get(timbre) !== centro) return
+    /** Timbres só com o centro do braço, porque a segunda leva falhou: tenta de novo no próximo uso. */
+    private incompletos = new Set<Timbre>()
+
+    /** Segunda leva: baixa as notas que faltam e troca o Sampler do centro pelo completo. */
+    private async completarSampler(timbre: Timbre) {
+        this.incompletos.delete(timbre)
+        const { pasta } = CFG[timbre]
+        const centro = this.samplers.get(timbre)
+        const todos = await this.baixar(pasta, (ext) => {
+            const levas = levasDeCarregamento(pasta, ext)
+            return { ...levas.centro, ...levas.resto }
+        })
+        if (!todos) return void this.incompletos.add(timbre)
+        if (!centro || this.samplers.get(timbre) !== centro) return
         this.samplers.set(timbre, this.samplerDeBuffers(todos))
         // Espera as notas que ainda soam no Sampler do centro antes de liberá-lo
         this.retirados.add(centro)
@@ -188,45 +168,23 @@ class GerenciadorAudio {
         }, 6000)
     }
 
-    /**
-     * Baixa os samples de um timbre uma vez, em ordem de prioridade:
-     * 1) gravações locais, centro do braço primeiro (toca logo) e o resto em segundo plano;
-     * 2) se falharem, o FluidR3 (e a UI avisa que é o som básico); 3) se tudo falhar, indisponível.
-     */
+    /** Baixa as gravações de um timbre uma vez: o centro do braço primeiro (toca logo), o resto em segundo plano. */
     private carregarSampler(timbre: Timbre): Promise<void> {
         const existente = this.esperas.get(timbre)
         if (existente) return existente
-        const cfg = CFG[timbre]
+        const { pasta } = CFG[timbre]
         const espera = (async () => {
-            let sampler: ToneTipos.Sampler | null = null
-            let reserva = false
-            if (cfg.local) {
-                // Fora do navegador (testes) não há <audio>: cai no AAC, que todo navegador toca
-                const ext = extensaoSuportada((m) =>
-                    typeof document === 'undefined' ? '' : document.createElement('audio').canPlayType(m),
-                )
-                const centro = await this.buffersDe(cfg.local, levasDeCarregamento(cfg.local, ext).centro).catch(
-                    () => null,
-                )
-                if (centro) {
-                    sampler = this.samplerDeBuffers(centro)
-                    this.samplers.set(timbre, sampler)
-                    void this.completarSampler(timbre, cfg.local, ext, sampler)
-                } else reserva = true
-            }
-            if (!sampler) {
-                sampler = await this.criarSampler(SAMPLE_URLS, cfg.baseUrl)
-                sampler?.connect(this.cadeia!.distorcao)
-                if (sampler) this.samplers.set(timbre, sampler)
-            }
-            if (!sampler) {
+            const centro = await this.baixar(pasta, (ext) => levasDeCarregamento(pasta, ext).centro)
+            if (!centro) {
+                // Falha não fica guardada: o próximo toque tenta de novo
                 this.esperas.delete(timbre)
                 if (this.timbreAtual.value === timbre) this.estadoSom.value = 'indisponivel'
                 return
             }
-            if (reserva) this.timbresNaReserva.value = [...this.timbresNaReserva.value, timbre]
+            this.samplers.set(timbre, this.samplerDeBuffers(centro))
             this.carregados.add(timbre)
             if (this.timbreAtual.value === timbre) this.estadoSom.value = 'pronto'
+            void this.completarSampler(timbre)
         })()
         this.esperas.set(timbre, espera)
         return espera
@@ -254,14 +212,43 @@ class GerenciadorAudio {
             return
         }
         const t = this.timbreAtual.value
+        if (this.incompletos.has(t)) void this.completarSampler(t)
         if (this.carregados.has(t)) return
         this.atualizarEstado()
         const limite = new Promise<void>((r) => setTimeout(r, ESPERA_SAMPLES_MS))
         await Promise.race([this.carregarSampler(t), limite])
-        // Passou do limite mas ainda carregando (gravação ou reserva): segue "carregando"; só a falha real marca indisponível
+        // Passou do limite mas ainda carregando: segue "carregando"; só a falha real marca indisponível
     }
 
+    // #region Timbre: um do aluno para o app inteiro, e a troca passageira de uma tela
+
+    /** Timbre do aluno (preferência salva), por baixo da troca da tela. */
+    private timbreDoAluno: Timbre = 'steel'
+    /** Tela que trocou o timbre; só ela desfaz a troca. */
+    private donoDaTroca: symbol | null = null
+
+    /** Timbre do aluno: vale em todas as telas e desfaz a troca da tela atual. */
     definirTimbre(timbre: Timbre) {
+        this.timbreDoAluno = timbre
+        this.donoDaTroca = null
+        this.aplicar(timbre)
+    }
+
+    /** Troca só enquanto a tela `dono` estiver aberta (usar por `useTimbreDaTela`). */
+    trocarNaTela(dono: symbol, timbre: Timbre) {
+        this.donoDaTroca = dono
+        this.aplicar(timbre)
+    }
+
+    /** A tela saiu: volta o timbre do aluno, se a troca ainda era dela. */
+    desfazerTroca(dono: symbol) {
+        if (this.donoDaTroca !== dono) return
+        this.donoDaTroca = null
+        this.aplicar(this.timbreDoAluno)
+    }
+
+    private aplicar(timbre: Timbre) {
+        if (timbre === this.timbreAtual.value) return
         // Toque que ainda esperava era do timbre anterior
         if (this.pendente) this.pendente = () => {}
         this.timbreAtual.value = timbre
@@ -270,6 +257,8 @@ class GerenciadorAudio {
         this.atualizarEstado()
         if (!this.carregados.has(timbre)) void this.carregarSampler(timbre)
     }
+
+    // #endregion
 
     private samplerPronto(): ToneTipos.Sampler | null {
         if (!this.tone || !this.carregados.has(this.timbreAtual.value)) return null
@@ -348,11 +337,38 @@ class GerenciadorAudio {
         this.chiado.triggerAttackRelease(0.04, this.ultimoChiado, forca)
     }
 
+    // #region Baixo da banda: gravação da guitarra, uma oitava abaixo
+
+    private baixo: ToneTipos.Sampler | null = null
+
+    /** Baixa as notas do baixo (chamar num gesto do aluno, antes de tocar). */
+    async prepararBaixo() {
+        if (this.baixo) return
+        const Tone = (this.tone ??= await carregarTone())
+        this.cadeia ??= this.montarCadeia(Tone)
+        this.aplicarTimbre()
+        const buffers = await this.baixar('electric', (ext) =>
+            Object.fromEntries(NOTAS_BAIXO.map((n) => [n, `${n}.${ext}`])),
+        )
+        if (!buffers || this.baixo) return
+        const filtro = new Tone.Filter({ type: 'lowpass', frequency: BAIXO.corteHz })
+        filtro.connect(Tone.getDestination())
+        this.baixo = new Tone.Sampler({ urls: buffers, release: 0.15, volume: BAIXO.volume }).connect(filtro)
+    }
+
+    /** Toca o baixo por uma colcheia no horário do áudio; `nota` já na altura do baixo (E1…). */
+    tocarBaixo(nota: string, hora: number) {
+        this.baixo?.triggerAttackRelease(nota, '8n', hora)
+    }
+
+    // #endregion
+
     /** Para na hora tudo o que soa ou já estava agendado. */
     silenciar() {
         if (this.pendente) this.pendente = () => {}
         this.samplers.forEach((s) => s.releaseAll())
         this.retirados.forEach((s) => s.releaseAll())
+        this.baixo?.releaseAll()
         this.cordas.clear()
     }
 
@@ -362,48 +378,8 @@ class GerenciadorAudio {
     notaDaCasa(corda: number, casa: number): string {
         return scientificNoteAt(corda, casa)
     }
-
-    // #region Nomes antigos (em inglês) mantidos para quem ainda importa
-
-    /** @deprecated use `iniciar` */
-    init() {
-        return this.iniciar()
-    }
-    /** @deprecated use `definirTimbre` */
-    setPreset(timbre: Timbre) {
-        this.definirTimbre(timbre)
-    }
-    /** @deprecated use `tocarNota` */
-    playNote(nota: string) {
-        this.tocarNota(nota)
-    }
-    /** @deprecated use `tocarAcorde` */
-    playChord(notas: string[]) {
-        this.tocarAcorde(notas)
-    }
-    /** @deprecated use `notaDaCasa` */
-    getFretNote(corda: number, casa: number): string {
-        return this.notaDaCasa(corda, casa)
-    }
-    /** @deprecated use `timbreAtual` */
-    get currentPreset() {
-        return this.timbreAtual
-    }
-    /** @deprecated use `carregando` */
-    get loading() {
-        return this.carregando
-    }
-
-    // #endregion
 }
 
 export const audio = new GerenciadorAudio()
-
-/** @deprecated use `Timbre` */
-export type SoundPreset = Timbre
-/** @deprecated use `TIMBRES` */
-export const PRESET_KEYS = TIMBRES
-/** @deprecated use `META_TIMBRE` */
-export const PRESET_META = META_TIMBRE
 
 // #endregion

@@ -4,7 +4,6 @@ import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
 import NavegacaoLicoes from '../componentes/NavegacaoLicoes.vue'
 import Cartao from '../../../componentes/Cartao.vue'
 import Pagina from '../../../componentes/Pagina.vue'
-import { audio } from '../../../compartilhado/audio'
 import { useProgressStore } from '../../../compartilhado/progresso.estado'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import FechamentoLicao from '../componentes/FechamentoLicao.vue'
@@ -17,7 +16,6 @@ import NotasCromaticas from './componentes/NotasCromaticas.vue'
 const roteador = useRouter()
 const progresso = useProgressStore()
 const instrumento = usePreferencias()
-audio.definirTimbre(instrumento.timbreDasLicoes)
 
 /** Marca a lição como concluída e volta ao painel. */
 const concluirLicao = () => {

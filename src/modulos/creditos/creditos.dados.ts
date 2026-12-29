@@ -43,14 +43,6 @@ export const CREDITOS: readonly Credito[] = [
         linkObra: 'https://github.com/sfzinstruments/karoryfer.black-and-green-guitars',
     },
     {
-        obra: 'FluidR3_GM (som de reserva)',
-        autor: 'Frank Wen; conversão por Benjamin Gleitzman (midi-js-soundfonts)',
-        uso: 'Som básico quando as gravações não carregam',
-        licenca: 'CC BY 3.0',
-        linkLicenca: 'https://creativecommons.org/licenses/by/3.0/',
-        linkObra: 'https://github.com/gleitz/midi-js-soundfonts',
-    },
-    {
         obra: 'Red Hat Display e Red Hat Text (subconjuntos "Music Display" e "Music Texto")',
         autor: 'Red Hat, Inc.',
         uso: 'Títulos e texto',

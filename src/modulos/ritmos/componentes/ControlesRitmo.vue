@@ -19,13 +19,13 @@ const TIMBRES_RITMO: { valor: Timbre; rotulo: string }[] = [
     { valor: 'nylon', rotulo: 'Nylon' },
     { valor: 'steel', rotulo: 'Aço' },
     { valor: 'electric', rotulo: 'Guitarra' },
+    { valor: 'dist', rotulo: 'Distorcida' },
+    { valor: 'piano', rotulo: 'Piano' },
 ]
 const rotuloTocar = computed(() => {
     if (props.player.preparando.value) return 'Carregando…'
     return props.player.tocando.value ? 'Parar' : 'Tocar'
 })
-/** Timbre de fora da lista (ex.: piano nos Ajustes): o Tab ainda entra no grupo. */
-const timbreNaLista = computed(() => TIMBRES_RITMO.some((t) => t.valor === props.player.timbre.value))
 // #endregion
 </script>
 
@@ -68,7 +68,7 @@ const timbreNaLista = computed(() => TIMBRES_RITMO.some((t) => t.valor === props
                     :aria-pressed="player.comViolao.value"
                     @click="player.alternarViolao()"
                 >
-                    <Guitar aria-hidden="true" />Violão
+                    <Guitar aria-hidden="true" />Instrumento
                 </Botao>
                 <Botao
                     tamanho="sm"
@@ -82,17 +82,17 @@ const timbreNaLista = computed(() => TIMBRES_RITMO.some((t) => t.valor === props
             </div>
             <div class="controles-ritmo__grupo" role="radiogroup" aria-label="Timbre" @keydown="navegarGrupoRadio">
                 <Botao
-                    v-for="(t, i) in TIMBRES_RITMO"
+                    v-for="t in TIMBRES_RITMO"
                     :key="t.valor"
                     tamanho="sm"
                     forma="pilula"
                     role="radio"
                     :ativo="player.timbre.value === t.valor"
                     :aria-checked="player.timbre.value === t.valor"
-                    :tabindex="player.timbre.value === t.valor || (!timbreNaLista && i === 0) ? 0 : -1"
+                    :tabindex="player.timbre.value === t.valor ? 0 : -1"
                     @click="player.definirTimbre(t.valor)"
                 >
-                    {{ t.rotulo }}
+                    {{ t.rotulo }}{{ t.valor === player.ritmo.timbre ? ' · do estilo' : '' }}
                 </Botao>
             </div>
         </div>

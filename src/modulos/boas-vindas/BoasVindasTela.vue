@@ -5,7 +5,6 @@ import Botao from '../../componentes/Botao.vue'
 import LogoMusic from '../../componentes/LogoMusic.vue'
 import PerguntasDiagnostico from './componentes/PerguntasDiagnostico.vue'
 import { pontoDePartida, type RespostasDiagnostico } from './diagnostico'
-import { audio } from '../../compartilhado/audio'
 import { armazenamentoDisponivel } from '../../compartilhado/armazenamento'
 import { useJornada } from '../../compartilhado/jornada/jornada.estado'
 import { usePreferencias } from '../../compartilhado/preferencias.estado'
@@ -38,7 +37,6 @@ const entrar = () => {
     const preferencias = usePreferencias()
     preferencias.instrumento = respostas.value.instrumento === 'guitarra' ? 'guitarra' : 'violao'
     preferencias.timbre = ponto.timbre
-    audio.definirTimbre(ponto.timbre)
     roteador.push(ponto.rota)
 }
 // #endregion

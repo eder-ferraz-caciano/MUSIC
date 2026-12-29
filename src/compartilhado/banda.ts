@@ -1,9 +1,10 @@
 import type * as ToneTipos from 'tone'
+import { audio } from './audio'
 import { carregarTone } from './tone-carregador'
 import type { VozAcorde } from './ritmos/mao-direita'
 import type { BandaRitmo } from './ritmos/ritmos.tipos'
 
-// #region Banda de apoio: bateria sintetizada + baixo, na levada de cada ritmo
+// #region Banda de apoio: bateria sintetizada + baixo gravado (audio.ts), na levada de cada ritmo
 
 /** Força do toque na célula da levada: `X` forte, `x` leve, resto silêncio. */
 export const forcaNaCelula = (linha: string, celula: number): number => {
@@ -11,21 +12,22 @@ export const forcaNaCelula = (linha: string, celula: number): number => {
     return c === 'X' ? 1 : c === 'x' ? 0.5 : 0
 }
 
+/** "E2" → "E1". */
+const umaOitavaAbaixo = (nota: string) => nota.replace(/-?\d+$/, (o) => String(Number(o) - 1))
+
 class Banda {
     private sons: {
         bumbo: ToneTipos.MembraneSynth
         caixa: ToneTipos.NoiseSynth
         chimbal: ToneTipos.MetalSynth
-        baixo: ToneTipos.MonoSynth
-        tone: typeof ToneTipos
     } | null = null
 
     /** Cria os instrumentos (chamar num gesto do aluno, antes de tocar). */
     async preparar() {
+        await audio.prepararBaixo()
         if (this.sons) return this.sons
         const Tone = await carregarTone()
         this.sons = {
-            tone: Tone,
             bumbo: new Tone.MembraneSynth({ octaves: 4, pitchDecay: 0.05, volume: -6 }).toDestination(),
             caixa: new Tone.NoiseSynth({
                 noise: { type: 'white' },
@@ -37,12 +39,6 @@ class Banda {
                 harmonicity: 5.1,
                 resonance: 6000,
                 volume: -30,
-            }).toDestination(),
-            baixo: new Tone.MonoSynth({
-                oscillator: { type: 'triangle' },
-                filter: { Q: 1, type: 'lowpass', rolloff: -24 },
-                envelope: { attack: 0.01, decay: 0.3, sustain: 0.4, release: 0.2 },
-                volume: -8,
             }).toDestination(),
         }
         return this.sons
@@ -61,7 +57,7 @@ class Banda {
         const grau = levada.baixo[celula]
         if (voz && (grau === 'R' || grau === 'Q')) {
             const corda = grau === 'R' ? voz.baixo : voz.alternado
-            s.baixo.triggerAttackRelease(s.tone.Frequency(corda.nota).transpose(-12).toNote(), '8n', hora)
+            audio.tocarBaixo(umaOitavaAbaixo(corda.nota), hora)
         }
     }
 }
