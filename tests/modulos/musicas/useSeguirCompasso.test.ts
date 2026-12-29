@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { deslocamentoParaVer, rolagemDaCaixa } from '../../../src/modulos/musicas/useSeguirCompasso'
+import { deslocamentoParaVer } from '../../../src/compartilhado/rolagem'
+import { rolagemDaCaixa } from '../../../src/modulos/musicas/useSeguirCompasso'
 
 describe('página acompanha o compasso', () => {
     const livre = { topo: 270, base: 680 }

@@ -49,12 +49,12 @@ export const TRILHA_GUITARRA: readonly DiaTrilha[] = [
     },
     {
         dia: 2,
-        titulo: 'Power chords E5 e A5',
+        titulo: 'Power chords {E5} e {A5}',
         minutos: 9,
         passos: [
             {
                 tipo: 'acorde',
-                titulo: 'Mi power (E5)',
+                titulo: 'Mi power ({E5})',
                 acorde: 'E5',
                 xp: 20,
                 texto: ['Só fundamental e quinta: a 6ª corda solta e dois dedos. Soa limpo até com muita distorção.'],
@@ -62,10 +62,10 @@ export const TRILHA_GUITARRA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'acorde',
-                titulo: 'Lá power (A5)',
+                titulo: 'Lá power ({A5})',
                 acorde: 'A5',
                 xp: 20,
-                texto: ['A mesma forma do E5, uma corda abaixo.'],
+                texto: ['A mesma forma do {E5}, uma corda abaixo.'],
                 dicas: [
                     'Dedos 2 e 3 na casa 2 das cordas 4 e 3; a 5ª corda soa solta.',
                     'A 6ª corda não toca: encoste nela a ponta do dedo 2.',
@@ -73,7 +73,7 @@ export const TRILHA_GUITARRA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'troca',
-                titulo: 'Troca E5 → A5',
+                titulo: 'Troca {E5} → {A5}',
                 de: 'E5',
                 para: 'A5',
                 xp: 20,
@@ -86,18 +86,18 @@ export const TRILHA_GUITARRA: readonly DiaTrilha[] = [
                 bpm: 70,
                 acordes: ['E5'],
                 xp: 20,
-                texto: ['Uma palhetada para baixo em cada clique, segurando o E5.'],
+                texto: ['Uma palhetada para baixo em cada clique, segurando o {E5}.'],
             },
         ],
     },
     {
         dia: 3,
-        titulo: 'A forma móvel: G5 e C5',
+        titulo: 'A forma móvel: {G5} e {C5}',
         minutos: 9,
         passos: [
             {
                 tipo: 'acorde',
-                titulo: 'Sol power (G5)',
+                titulo: 'Sol power ({G5})',
                 acorde: 'G5',
                 xp: 20,
                 texto: ['O dedo 1 na casa 3 da 6ª corda dá o nome. Esta forma anda pelo braço inteiro.'],
@@ -105,15 +105,15 @@ export const TRILHA_GUITARRA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'acorde',
-                titulo: 'Dó power (C5)',
+                titulo: 'Dó power ({C5})',
                 acorde: 'C5',
                 xp: 20,
-                texto: ['A mesma forma do G5, uma corda abaixo: o desenho da mão não muda.'],
+                texto: ['A mesma forma do {G5}, uma corda abaixo: o desenho da mão não muda.'],
                 dicas: ['Dedo 1 na casa 3 da 5ª corda.', 'A 6ª corda fica abafada pela ponta do dedo 1.'],
             },
             {
                 tipo: 'troca',
-                titulo: 'Troca G5 → C5 cronometrada',
+                titulo: 'Troca {G5} → {C5} cronometrada',
                 de: 'G5',
                 para: 'C5',
                 xp: 30,
@@ -138,7 +138,7 @@ export const TRILHA_GUITARRA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'batida',
-                titulo: 'E5 abafado, tudo para baixo',
+                titulo: '{E5} abafado, tudo para baixo',
                 batida: 'quatro-baixo',
                 bpm: 70,
                 acordes: ['E5'],
@@ -149,7 +149,7 @@ export const TRILHA_GUITARRA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'troca',
-                titulo: 'Troca E5 → G5',
+                titulo: 'Troca {E5} → {G5}',
                 de: 'E5',
                 para: 'G5',
                 xp: 20,
@@ -182,7 +182,7 @@ export const TRILHA_GUITARRA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'batida',
-                titulo: 'Baixo-cima com A5',
+                titulo: 'Baixo-cima com {A5}',
                 batida: 'basica',
                 bpm: 70,
                 acordes: ['A5'],
@@ -205,12 +205,12 @@ export const TRILHA_GUITARRA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'batida',
-                titulo: 'E5 → G5 no metrônomo',
+                titulo: '{E5} → {G5} no metrônomo',
                 batida: 'quatro-baixo',
                 bpm: 60,
                 acordes: ['E5', 'G5'],
                 xp: 30,
-                texto: ['Um compasso de E5, um de G5. Troque no último golpe, sem parar o tempo.'],
+                texto: ['Um compasso de {E5}, um de {G5}. Troque no último golpe, sem parar o tempo.'],
             },
         ],
     },
@@ -224,13 +224,13 @@ export const TRILHA_GUITARRA: readonly DiaTrilha[] = [
                 titulo: 'Power chords no lugar dos acordes',
                 xp: 10,
                 texto: [
-                    'A música usa Em e G. Na guitarra, toque E5 no lugar do Em e G5 no lugar do G.',
-                    'Afine antes e aqueça com algumas trocas E5 → G5.',
+                    'A música usa {Em} e {G}. Na guitarra, toque {E5} no lugar do {Em} e {G5} no lugar do {G}.',
+                    'Afine antes e aqueça com algumas trocas {E5} → {G5}.',
                 ],
             },
             {
                 tipo: 'musica',
-                titulo: 'Primeiros passos (com E5 e G5)',
+                titulo: 'Primeiros passos (com {E5} e {G5})',
                 rota: '/musicas/primeiros-passos',
                 xp: 50,
                 texto: ['Toque a música inteira com a cifra sincronizada. Comece na velocidade 50%.'],

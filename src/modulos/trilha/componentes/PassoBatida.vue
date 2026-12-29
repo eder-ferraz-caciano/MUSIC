@@ -3,6 +3,7 @@ import { Check, Play, Square } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import BatidaAnimada from '../../../componentes/BatidaAnimada.vue'
 import Botao from '../../../componentes/Botao.vue'
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { BATIDAS, type IdBatida } from '../../../compartilhado/batidas'
 import { metronomo, useGolpeDoMetronomo } from '../../../compartilhado/metronomo'
 
@@ -10,6 +11,7 @@ import { metronomo, useGolpeDoMetronomo } from '../../../compartilhado/metronomo
 const props = defineProps<{ batida: IdBatida; bpm: number; acordes: string[] }>()
 const emit = defineEmits<{ concluir: [] }>()
 
+const { rotulo } = usePreferencias()
 const META_COMPASSOS = 4
 const padrao = computed(() => BATIDAS[props.batida])
 const tocando = ref(false)
@@ -63,10 +65,10 @@ onBeforeUnmount(() => {
                 <strong
                     class="passo-batida__acorde"
                     :class="{ 'passo-batida__acorde--agora': tocando && a === acordeAtual }"
-                    >{{ a }}</strong
+                    >{{ rotulo(a) }}</strong
                 >
             </template>
-            <span class="sr-only" aria-live="polite">{{ tocando ? `Agora: ${acordeAtual}` : '' }}</span>
+            <span class="sr-only" aria-live="polite">{{ tocando ? `Agora: ${rotulo(acordeAtual)}` : '' }}</span>
         </p>
         <BatidaAnimada :padrao="padrao" :bpm="bpm" :tocando="tocando" :golpe-atual="golpe" />
         <p class="passo-batida__meta" aria-live="polite">

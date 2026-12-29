@@ -1,5 +1,5 @@
 import { lateralizar } from '../../compartilhado/texto'
-import type { InstrumentoAluno } from '../../compartilhado/preferencias'
+import { notarAcordes, type InstrumentoAluno, type Notacao } from '../../compartilhado/preferencias'
 import { TRILHA_GUITARRA } from './trilha-guitarra.dados'
 import type { IdBatida } from '../../compartilhado/batidas'
 
@@ -43,6 +43,7 @@ export interface DiaTrilha {
 
 // #region Conteúdo: 7 dias até a primeira música
 
+/** Texto cru: acordes entre chaves ("{Em}"); para exibir, use `trilhaDo` ou `diaDaTrilha`. */
 export const TRILHA: readonly DiaTrilha[] = [
     {
         dia: 1,
@@ -100,12 +101,12 @@ export const TRILHA: readonly DiaTrilha[] = [
     },
     {
         dia: 2,
-        titulo: 'Em, Am e a primeira batida',
+        titulo: '{Em}, {Am} e a primeira batida',
         minutos: 9,
         passos: [
             {
                 tipo: 'acorde',
-                titulo: 'Mi menor (Em)',
+                titulo: 'Mi menor ({Em})',
                 acorde: 'Em',
                 xp: 20,
                 texto: ['O acorde mais fácil: só dois dedos e todas as cordas tocam.'],
@@ -113,15 +114,15 @@ export const TRILHA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'acorde',
-                titulo: 'Lá menor (Am)',
+                titulo: 'Lá menor ({Am})',
                 acorde: 'Am',
                 xp: 20,
-                texto: ['Mesma forma do Em, uma corda abaixo, mais o dedo 1.'],
+                texto: ['Mesma forma do {Em}, uma corda abaixo, mais o dedo 1.'],
                 dicas: ['Não toque a 6ª corda (marcada com X).', 'Arqueie os dedos para não abafar a 1ª corda.'],
             },
             {
                 tipo: 'troca',
-                titulo: 'Troca Em → Am',
+                titulo: 'Troca {Em} → {Am}',
                 de: 'Em',
                 para: 'Am',
                 xp: 20,
@@ -134,18 +135,18 @@ export const TRILHA: readonly DiaTrilha[] = [
                 bpm: 60,
                 acordes: ['Em'],
                 xp: 20,
-                texto: ['Um golpe para baixo em cada clique do metrônomo, segurando o Em.'],
+                texto: ['Um golpe para baixo em cada clique do metrônomo, segurando o {Em}.'],
             },
         ],
     },
     {
         dia: 3,
-        titulo: 'Sol (G): o acorde que falta para a música',
+        titulo: 'Sol ({G}): o acorde que falta para a música',
         minutos: 9,
         passos: [
             {
                 tipo: 'acorde',
-                titulo: 'Sol maior (G)',
+                titulo: 'Sol maior ({G})',
                 acorde: 'G',
                 xp: 20,
                 texto: ['O acorde mais difícil da primeira música: aberto, cheio, presente em milhares de músicas.'],
@@ -153,7 +154,7 @@ export const TRILHA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'troca',
-                titulo: 'Troca Em → G cronometrada',
+                titulo: 'Troca {Em} → {G} cronometrada',
                 de: 'Em',
                 para: 'G',
                 xp: 30,
@@ -166,13 +167,13 @@ export const TRILHA: readonly DiaTrilha[] = [
                 bpm: 55,
                 acordes: ['Em', 'G'],
                 xp: 20,
-                texto: ['Um compasso de Em, um de G. Troque no último golpe.'],
+                texto: ['Um compasso de {Em}, um de {G}. Troque no último golpe.'],
             },
         ],
     },
     {
         dia: 4,
-        titulo: 'Lá (A), Ré (D) e Mi (E): a família de Lá',
+        titulo: 'Lá ({A}), Ré ({D}) e Mi ({E}): a família de Lá',
         minutos: 10,
         passos: [
             {
@@ -180,13 +181,13 @@ export const TRILHA: readonly DiaTrilha[] = [
                 titulo: 'Para que servem',
                 xp: 10,
                 texto: [
-                    'A, D e E são os três acordes do tom de Lá: juntos tocam centenas de músicas, do forró ao rock.',
+                    '{A}, {D} e {E} são os três acordes do tom de Lá: juntos tocam centenas de músicas, do forró ao rock.',
                     'Eles abrem a próxima música do repertório depois da semana: hoje é só para a mão conhecer as formas.',
                 ],
             },
             {
                 tipo: 'acorde',
-                titulo: 'Lá maior (A)',
+                titulo: 'Lá maior ({A})',
                 acorde: 'A',
                 xp: 20,
                 texto: ['Três dedos lado a lado na casa 2: cabe apertado, e é assim mesmo.'],
@@ -194,7 +195,7 @@ export const TRILHA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'acorde',
-                titulo: 'Ré maior (D)',
+                titulo: 'Ré maior ({D})',
                 acorde: 'D',
                 xp: 20,
                 texto: ['Um triângulo de dedos nas três cordas mais finas.'],
@@ -202,12 +203,12 @@ export const TRILHA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'acorde',
-                titulo: 'Mi maior (E) — opcional',
+                titulo: 'Mi maior ({E}) — opcional',
                 acorde: 'E',
                 opcional: true,
                 xp: 20,
-                texto: ['É o Em com o dedo 1 na casa 1 da 3ª corda: a forma você já conhece.'],
-                dicas: ['Todas as cordas tocam.', 'Dedos 2 e 3 como no Em.'],
+                texto: ['É o {Em} com o dedo 1 na casa 1 da 3ª corda: a forma você já conhece.'],
+                dicas: ['Todas as cordas tocam.', 'Dedos 2 e 3 como no {Em}.'],
             },
             {
                 tipo: 'leitura',
@@ -267,16 +268,16 @@ export const TRILHA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'batida',
-                titulo: 'Em → G no metrônomo lento',
+                titulo: '{Em} → {G} no metrônomo lento',
                 batida: 'quatro-baixo',
                 bpm: 55,
                 acordes: ['Em', 'G'],
                 xp: 30,
-                texto: ['Um compasso de Em, um de G. Troque no último golpe, sem parar o tempo.'],
+                texto: ['Um compasso de {Em}, um de {G}. Troque no último golpe, sem parar o tempo.'],
             },
             {
                 tipo: 'troca',
-                titulo: 'Troca Em → G',
+                titulo: 'Troca {Em} → {G}',
                 de: 'Em',
                 para: 'G',
                 xp: 20,
@@ -284,7 +285,7 @@ export const TRILHA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'batida',
-                titulo: 'Ensaio da música: Em e G',
+                titulo: 'Ensaio da música: {Em} e {G}',
                 batida: 'pop',
                 bpm: 60,
                 acordes: ['Em', 'G'],
@@ -303,14 +304,14 @@ export const TRILHA: readonly DiaTrilha[] = [
                 titulo: 'Aquecimento',
                 xp: 10,
                 texto: [
-                    'Afine o violão e toque Em e G algumas vezes.',
+                    'Afine o violão e toque {Em} e {G} algumas vezes.',
                     'Respire: errar faz parte, o tempo continua.',
-                    'Depois da música vem o C (Dó), nas Lições de acordes: ele pede mais paciência.',
+                    'Depois da música vem o Dó ({C}), nas Lições de acordes: ele pede mais paciência.',
                 ],
             },
             {
                 tipo: 'musica',
-                titulo: 'Primeiros passos (Em e G)',
+                titulo: 'Primeiros passos ({Em} e {G})',
                 rota: '/musicas/primeiros-passos',
                 xp: 50,
                 texto: ['Toque a música inteira com a cifra sincronizada. Comece na velocidade 50%.'],
@@ -319,12 +320,27 @@ export const TRILHA: readonly DiaTrilha[] = [
     },
 ]
 
-/** Trilha do instrumento escolhido (guitarra tem a sua, com power chords). */
-export const trilhaDo = (instrumento: InstrumentoAluno = 'violao'): readonly DiaTrilha[] =>
-    instrumento === 'guitarra' ? TRILHA_GUITARRA : TRILHA
+/** Dia com os acordes marcados nos textos ("{Em}") escritos na notação do aluno. */
+const diaNotado = (d: DiaTrilha, notacao: Notacao): DiaTrilha => ({
+    ...d,
+    titulo: notarAcordes(d.titulo, notacao),
+    passos: d.passos.map((p) => ({
+        ...p,
+        titulo: notarAcordes(p.titulo, notacao),
+        texto: p.texto.map((t) => notarAcordes(t, notacao)),
+        ...(p.tipo === 'acorde' ? { dicas: p.dicas.map((t) => notarAcordes(t, notacao)) } : {}),
+    })),
+})
 
-export const diaDaTrilha = (dia: number, instrumento: InstrumentoAluno = 'violao'): DiaTrilha | undefined =>
-    trilhaDo(instrumento).find((d) => d.dia === dia)
+/** Trilha do instrumento escolhido (guitarra tem a sua, com power chords), pronta para exibir. */
+export const trilhaDo = (instrumento: InstrumentoAluno = 'violao', notacao: Notacao = 'letras'): readonly DiaTrilha[] =>
+    (instrumento === 'guitarra' ? TRILHA_GUITARRA : TRILHA).map((d) => diaNotado(d, notacao))
+
+export const diaDaTrilha = (
+    dia: number,
+    instrumento: InstrumentoAluno = 'violao',
+    notacao: Notacao = 'letras',
+): DiaTrilha | undefined => trilhaDo(instrumento, notacao).find((d) => d.dia === dia)
 
 /** Dia com os textos de técnica no lado do aluno (canhoto troca direita ↔ esquerda). */
 export const diaLateralizado = (d: DiaTrilha, canhoto: boolean): DiaTrilha =>

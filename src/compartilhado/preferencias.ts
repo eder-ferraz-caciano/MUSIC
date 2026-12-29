@@ -40,6 +40,15 @@ export function rotuloNota(nome: string, notacao: Notacao): string {
     return silaba ? silaba + nome.slice(1) : nome
 }
 
+/**
+ * Escreve os acordes marcados num texto ("Troca {Em} → {G}") na notação do aluno.
+ * Em solfejo, a cifra entre parênteses depois do nome ("Sol maior ({G})") sai: repetiria o nome.
+ */
+export function notarAcordes(texto: string, notacao: Notacao): string {
+    const base = notacao === 'solfejo' ? texto.replace(/ \(\{[^}]+\}\)/g, '') : texto
+    return base.replace(/\{([^}]+)\}/g, (_, acorde: string) => rotuloNota(acorde, notacao))
+}
+
 /** Lê as preferências salvas, tolerando JSON inválido ou campos ruins. */
 export function lerPreferencias(bruto: string | null): Preferencias {
     const p = { ...PREFERENCIAS_PADRAO }

@@ -25,7 +25,16 @@ export interface EntradaPlano {
     revisoesHoje: number
     /** Guitarra troca o bloco "tocar" por um riff e ajusta os textos. */
     instrumento?: InstrumentoAluno
+    /** Nome do acorde na notação do aluno (padrão: cifra). */
+    rotulo?: (acorde: string) => string
 }
+
+const nomeDoAcorde = (e: EntradaPlano, acorde: string) => e.rotulo?.(acorde) ?? acorde
+const nomeDoPar = (e: EntradaPlano, par: string) =>
+    par
+        .split('→')
+        .map((a) => nomeDoAcorde(e, a))
+        .join('→')
 
 /** Par de troca com o pior recorde (onde a prática rende mais). */
 export function trocaMaisFraca(recordes: Record<string, number>): { par: string; recorde: number } | null {
@@ -63,7 +72,7 @@ function blocoAquecer(e: EntradaPlano): BlocoPlano {
     if (fraca && dia)
         return {
             tipo: 'aquecer',
-            titulo: `Troca ${fraca.par}`,
+            titulo: `Troca ${nomeDoPar(e, fraca.par)}`,
             detalhe: `Seu recorde é ${fraca.recorde}/min. Meta de hoje: ${fraca.recorde + 3}.`,
             minutos: 3,
             rota: `/trilha/dia/${dia}`,
@@ -77,7 +86,7 @@ function blocoAquecer(e: EntradaPlano): BlocoPlano {
     if (!fraca && trocaPulada && trocaPulada.p.tipo === 'troca')
         return {
             tipo: 'aquecer',
-            titulo: `Troca ${trocaPulada.p.de}→${trocaPulada.p.para}`,
+            titulo: `Troca ${nomeDoPar(e, `${trocaPulada.p.de}→${trocaPulada.p.para}`)}`,
             detalhe: 'Você pulou este dia: meça em 1 minuto o seu ponto de partida.',
             minutos: 3,
             rota: `/trilha/dia/${trocaPulada.dia}`,
@@ -177,7 +186,7 @@ function blocoTocar(e: EntradaPlano): BlocoPlano {
         tipo: 'tocar',
         titulo: escolha.titulo,
         detalhe: novaMusica
-            ? `Com ${escolha.acordes.join(', ')}, começando em 50%.`
+            ? `Com ${escolha.acordes.map((a) => nomeDoAcorde(e, a)).join(', ')}, começando em 50%.`
             : 'Toque de novo, um pouco mais rápido.',
         minutos: 5,
         rota: `/musicas/${escolha.id}?velocidade=${novaMusica ? 50 : 75}`,

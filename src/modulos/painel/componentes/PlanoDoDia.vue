@@ -18,10 +18,11 @@ const preferencias = usePreferencias()
 const plano = computed(() =>
     planoDoDia({
         jornada: jornada.dados,
-        trilha: trilhaDo(preferencias.instrumento),
+        trilha: trilhaDo(preferencias.instrumento, preferencias.notacao),
         musicas: MUSICAS,
         revisoesHoje: estatisticas.revisaoHoje.length,
         instrumento: preferencias.instrumento,
+        rotulo: preferencias.rotulo,
     }),
 )
 const minutos = computed(() => minutosDoPlano(plano.value))

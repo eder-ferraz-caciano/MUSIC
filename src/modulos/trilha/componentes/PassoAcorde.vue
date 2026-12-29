@@ -5,6 +5,7 @@ import Botao from '../../../componentes/Botao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
 import MaoNoBraco from '../../../componentes/MaoNoBraco.vue'
 import { audio } from '../../../compartilhado/audio'
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
 import { chordById } from '../../dicionario/dados/acordes'
 
@@ -13,6 +14,7 @@ import { chordById } from '../../dicionario/dados/acordes'
 const props = defineProps<{ acorde: string; dicas: string[]; espiando?: boolean }>()
 const emit = defineEmits<{ concluir: [] }>()
 const jornada = useJornada()
+const { rotulo } = usePreferencias()
 const chord = computed(() => chordById[props.acorde])
 
 // Toca as cordas soltas/pressionadas (sem as abafadas)
@@ -51,7 +53,7 @@ function consigo() {
                 <li v-for="(d, i) in dicas" :key="i" class="passo-acorde__dica">{{ d }}</li>
             </ul>
             <div class="passo-acorde__acoes">
-                <Botao :aria-label="`Ouvir o acorde ${acorde}`" @click="ouvir">
+                <Botao :aria-label="`Ouvir o acorde ${rotulo(acorde)}`" @click="ouvir">
                     <Volume2 aria-hidden="true" />
                     Ouvir
                 </Botao>

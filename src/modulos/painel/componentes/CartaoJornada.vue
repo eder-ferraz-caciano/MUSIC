@@ -12,7 +12,7 @@ import ConquistasJornada from './ConquistasJornada.vue'
 // #region Jornada de 7 dias: dias, continuar, nível/XP, sequência e conquistas
 const jornada = useJornada()
 const preferencias = usePreferencias()
-const trilha = computed(() => trilhaDo(preferencias.instrumento))
+const trilha = computed(() => trilhaDo(preferencias.instrumento, preferencias.notacao))
 
 // Dias nunca trancam: os seguintes só são "recomendados depois"
 type SituacaoDia = 'concluido' | 'pulado' | 'hoje' | 'liberado' | 'depois'

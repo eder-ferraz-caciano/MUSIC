@@ -1,18 +1,14 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
+import {
+    baseLivre,
+    comportamentoDaRolagem,
+    deslocamentoParaVer,
+    FOLGA_PX,
+    MENU_TOPO_PX,
+    type Faixa,
+} from '../../compartilhado/rolagem'
 
-// #region Quanto rolar a página para o compasso caber na faixa livre da tela (puro)
-
-export interface Faixa {
-    topo: number
-    base: number
-}
-
-/** 0 quando já aparece; senão o menor deslocamento (o topo tem prioridade se não couber). */
-export function deslocamentoParaVer(alvo: Faixa, livre: Faixa): number {
-    if (alvo.topo < livre.topo) return alvo.topo - livre.topo
-    if (alvo.base > livre.base) return Math.min(alvo.base - livre.base, alvo.topo - livre.topo)
-    return 0
-}
+// #region Rolagem da caixa da cifra (puro)
 
 /** Onde a caixa da cifra para ao mostrar o compasso a um terço da altura. */
 export const rolagemDaCaixa = (topoNaCaixa: number, alturaVisivel: number, alturaTotal: number): number =>
@@ -22,9 +18,6 @@ export const rolagemDaCaixa = (topoNaCaixa: number, alturaVisivel: number, altur
 
 // #region Página acompanha a música; quem rola à mão fica no controle até tocar de novo
 
-/** Altura do menu do topo e folga em volta do compasso. */
-const MENU_TOPO_PX = 56
-const FOLGA_PX = 12
 /** Tempo em que uma rolagem ainda é nossa (animação); depois disso é do aluno. */
 const ROLAGEM_PROPRIA_MS = 900
 
@@ -43,10 +36,9 @@ export function useSeguirCompasso(
         const com = (posicao: string) => (e: HTMLElement) => getComputedStyle(e).position === posicao
         const presos = partes('.player-musica__palco').filter((e) => el.contains(e))
         const altura = Math.max(0, ...presos.filter(com('sticky')).map((e) => e.offsetHeight))
-        const fixos = partes('.controles, .menu-topo__nav').filter(com('fixed'))
         return {
             topo: MENU_TOPO_PX + altura + FOLGA_PX,
-            base: Math.min(window.innerHeight, ...fixos.map((e) => e.getBoundingClientRect().top)) - FOLGA_PX,
+            base: baseLivre('.controles, .menu-topo__nav'),
         }
     }
 
@@ -104,9 +96,5 @@ export function useSeguirCompasso(
     })
     return { seguindo }
 }
-
-/** Suave, salvo movimento reduzido ou aba oculta (a animação ficaria parada no meio). */
-export const comportamentoDaRolagem = (): ScrollBehavior =>
-    document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 
 // #endregion

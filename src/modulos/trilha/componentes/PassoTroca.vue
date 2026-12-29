@@ -17,12 +17,18 @@ import { valeRecorde } from '../troca-microfone'
 import { contar } from '../../../compartilhado/texto'
 import { useEvolucao } from '../../evolucao/evolucao.estado'
 import { useTrocaPeloMicrofone } from '../useTrocaPeloMicrofone'
+import { trazerParaVista } from '../../../compartilhado/rolagem'
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import MicrofoneTroca from './MicrofoneTroca.vue'
 
 // #region Treino cronometrado: quantas trocas em 60 s
 const props = defineProps<{ de: string; para: string }>()
 const emit = defineEmits<{ concluir: [] }>()
 const jornada = useJornada()
+// Nomes na notação do aluno; os ids seguem em letras (recordes e microfone)
+const { rotulo } = usePreferencias()
+const nomeDe = computed(() => rotulo(props.de))
+const nomePara = computed(() => rotulo(props.para))
 const evolucao = useEvolucao()
 
 const DURACAO = 60
@@ -106,6 +112,8 @@ const botaoTroca = useTemplateRef('botaoTroca')
 watch(fase, async (f) => {
     const aqui = !!raiz.value?.contains(document.activeElement)
     await nextTick()
+    // "Troquei!" inteiro na tela já na contagem, fora do menu do celular
+    if (f === 'contagem' && placar.value) trazerParaVista(placar.value, botaoTroca.value ?? placar.value)
     if (!aqui) return
     const alvo = (f === 'valendo' && botaoTroca.value) || placar.value
     alvo?.focus({ preventScroll: true })
@@ -143,14 +151,16 @@ onBeforeUnmount(() => {
         <!-- #region Placar e ação -->
         <p ref="placar" class="passo-troca__placar" tabindex="-1" aria-live="polite">
             <template v-if="fase === 'pronto'">{{
-                melhor > 0 ? `Recorde ${de}→${para}: ${melhor} trocas/min` : `Primeira medição de ${de}→${para}`
+                melhor > 0
+                    ? `Recorde ${nomeDe}→${nomePara}: ${melhor} trocas/min`
+                    : `Primeira medição de ${nomeDe}→${nomePara}`
             }}</template>
             <template v-else-if="fase === 'contagem'">Prepare-se… {{ contagem }}</template>
             <template v-else-if="fase === 'valendo'"
                 >{{ contar(trocas, 'troca', 'trocas') }} · <span aria-hidden="true">{{ restante }} s</span></template
             >
             <template v-else>
-                {{ contar(trocas, 'troca', 'trocas') }} de {{ de }} para {{ para }} em 1 minuto.
+                {{ contar(trocas, 'troca', 'trocas') }} de {{ nomeDe }} para {{ nomePara }} em 1 minuto.
                 {{
                     naoValeu
                         ? 'Esta rodada não conta.'
@@ -163,7 +173,7 @@ onBeforeUnmount(() => {
             </template>
         </p>
 
-        <MicrofoneTroca :microfone="microfone" :de="de" :para="para" parte="status" />
+        <MicrofoneTroca :microfone="microfone" :de="nomeDe" :para="nomePara" parte="status" />
         <button
             v-if="(fase === 'valendo' || fase === 'contagem') && !microfone.ligado.value"
             ref="botaoTroca"
@@ -194,7 +204,7 @@ onBeforeUnmount(() => {
         <p v-else-if="fase === 'fim' && !trocaConcluivel(trocas)" class="passo-troca__dica">
             Faça pelo menos {{ MIN_TROCAS_PARA_CONCLUIR }} trocas para concluir este passo.
         </p>
-        <MicrofoneTroca :microfone="microfone" :de="de" :para="para" parte="botao" />
+        <MicrofoneTroca :microfone="microfone" :de="nomeDe" :para="nomePara" parte="botao" />
         <p class="passo-troca__dica">
             {{
                 microfone.ligado.value

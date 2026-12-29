@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, useTemplateRef, watch } from 'vue'
+import { trazerParaVista } from '../../../compartilhado/rolagem'
 import { contar } from '../../../compartilhado/texto'
 import Cartao from '../../../componentes/Cartao.vue'
 import Botao from '../../../componentes/Botao.vue'
@@ -24,13 +25,24 @@ function segurarToque(e: KeyboardEvent) {
     e.stopPropagation()
 }
 const resultado = useTemplateRef('resultado')
+const acoes = useTemplateRef('acoes')
+// Área de toque, placar e botão de parar juntos na tela, fora do menu do celular
+const mostrarTreino = () => pad.value && acoes.value && trazerParaVista(pad.value, acoes.value)
+// O placar só aparece no primeiro toque e empurra os botões
+watch(
+    () => r.avaliacoes.value.length > 0,
+    (tem) => tem && mostrarTreino(),
+    { flush: 'post' },
+)
 watch(r.fase, async (fase, antes) => {
     // Só leva o foco quem estava no treino (parar o metrônomo mantém o foco no botão dele)
     const noTreino = !!pad.value?.parentElement?.contains(document.activeElement)
     if (fase === 'parado') fimEm = performance.now()
     await nextTick()
-    if (fase !== 'parado') pad.value?.focus()
-    else if (antes && noTreino) resultado.value?.focus({ preventScroll: true })
+    if (fase !== 'parado') {
+        pad.value?.focus({ preventScroll: true })
+        mostrarTreino()
+    } else if (antes && noTreino) resultado.value?.focus({ preventScroll: true })
 })
 function tocarNoPad(e: PointerEvent | KeyboardEvent) {
     // Tecla segurada não vira vários toques
@@ -92,7 +104,7 @@ const ROTULO = { 'no-tempo': 'No tempo', adiantado: 'Adiantado', atrasado: 'Atra
             </p>
         </div>
 
-        <div class="ritmo__acoes">
+        <div ref="acoes" class="ritmo__acoes">
             <Botao v-if="r.fase.value === 'calibrando'" variante="secundario" @click="r.parar">
                 Cancelar calibragem
             </Botao>

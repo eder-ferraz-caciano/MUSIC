@@ -6,6 +6,7 @@ import Cartao from '../../componentes/Cartao.vue'
 import EstadoVazio from '../../componentes/EstadoVazio.vue'
 import { TrendingUp } from 'lucide-vue-next'
 import { useJornada } from '../../compartilhado/jornada/jornada.estado'
+import { usePreferencias } from '../../compartilhado/preferencias.estado'
 import { useEstatisticasTreino } from '../../compartilhado/treino/estatisticas.estado'
 import { dataLocal } from '../../compartilhado/treino/sequencia'
 import GraficoLinha from './componentes/GraficoLinha.vue'
@@ -24,6 +25,9 @@ const dias = computed(() => [
     ...new Set([...jornada.dados.dias, ...treino.dados.dias, ...historico.value.map((m) => m.data)]),
 ])
 
+const { rotulo } = usePreferencias()
+/** Par ("Em→G") na notação do aluno. */
+const nomeDoPar = (p: string) => p.split('→').map(rotulo).join('→')
 const pares = computed(() => paresMedidos(historico.value))
 const parEscolhido = ref<string | null>(null)
 const par = computed(() => parEscolhido.value ?? pares.value[0] ?? null)
@@ -45,7 +49,12 @@ const comparaRitmo = computed(() => diaUmXHoje(serieRitmo.value, 'pontos de prec
 
         <!-- #region Dia 1 × hoje: a primeira coisa que o aluno vê -->
         <div v-if="comparaTroca || comparaRitmo" class="evolucao__dia-um">
-            <DiaUmHoje v-if="comparaTroca" :comparacao="comparaTroca" unidade="trocas/min" :titulo="`Troca ${par}`" />
+            <DiaUmHoje
+                v-if="comparaTroca"
+                :comparacao="comparaTroca"
+                unidade="trocas/min"
+                :titulo="`Troca ${nomeDoPar(par ?? '')}`"
+            />
             <DiaUmHoje v-if="comparaRitmo" :comparacao="comparaRitmo" unidade="% no tempo" titulo="Ritmo" />
         </div>
         <!-- #endregion -->
@@ -66,14 +75,18 @@ const comparaRitmo = computed(() => diaUmXHoje(serieRitmo.value, 'pontos de prec
                         :aria-pressed="p === par"
                         @click="parEscolhido = p"
                     >
-                        {{ p }}
+                        {{ nomeDoPar(p) }}
                     </button>
                 </div>
                 <p v-if="ganhoTroca" class="evolucao__frase">
                     Começou com <strong>{{ ganhoTroca.primeiro }}</strong>, melhor marca
                     <strong>{{ ganhoTroca.melhor }}</strong> trocas/min.
                 </p>
-                <GraficoLinha :pontos="serieTroca" unidade="trocas/min" :rotulo="`Trocas por minuto de ${par}`" />
+                <GraficoLinha
+                    :pontos="serieTroca"
+                    unidade="trocas/min"
+                    :rotulo="`Trocas por minuto de ${nomeDoPar(par)}`"
+                />
             </template>
             <EstadoVazio
                 v-else

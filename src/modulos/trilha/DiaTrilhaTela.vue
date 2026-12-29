@@ -17,6 +17,7 @@ import PassoTroca from './componentes/PassoTroca.vue'
 import PassoRitmo from './componentes/PassoRitmo.vue'
 import PassoPrimeiroSom from './componentes/PassoPrimeiroSom.vue'
 import { diaDaTrilha, diaLateralizado, idPasso } from './trilha.dados'
+import { MENU_TOPO_PX } from '../../compartilhado/rolagem'
 import { usePreferencias } from '../../compartilhado/preferencias.estado'
 import { concluirPassoDaTrilha, xpGanhoNoDia } from './trilha.regras'
 
@@ -28,7 +29,7 @@ const jornada = useJornada()
 const numero = computed(() => (/^\d+$/.test(props.dia) ? Number(props.dia) : NaN))
 const preferencias = usePreferencias()
 const info = computed(() => {
-    const d = diaDaTrilha(numero.value, preferencias.instrumento)
+    const d = diaDaTrilha(numero.value, preferencias.instrumento, preferencias.notacao)
     return d && diaLateralizado(d, preferencias.canhoto)
 })
 const passo = computed(() => info.value?.passos[atual.value])
@@ -87,7 +88,6 @@ function concluirPasso() {
 }
 
 /** O botão de concluir sumiu com o passo: o foco vai para o cartão novo, não para o começo da página. */
-const MENU_TOPO_PX = 56
 const etapa = useTemplateRef<ComponentPublicInstance>('etapa')
 async function focarEtapa() {
     await nextTick()

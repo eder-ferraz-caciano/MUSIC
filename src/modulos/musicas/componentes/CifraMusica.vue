@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
-import { comportamentoDaRolagem, rolagemDaCaixa } from '../useSeguirCompasso'
+import { comportamentoDaRolagem } from '../../../compartilhado/rolagem'
+import { rolagemDaCaixa } from '../useSeguirCompasso'
 import type { TrechoLoop } from '../musicas.player'
 import type { CompassoPlano, Musica } from '../musicas.tipos'
 
