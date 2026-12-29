@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
-import { ChevronLeft, ChevronRight, ListPlus, Pause, Play, Trash2, X } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, ListPlus, Trash2, X } from 'lucide-vue-next'
 import Botao from '../../../componentes/Botao.vue'
 import Cartao from '../../../componentes/Cartao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
@@ -9,16 +9,18 @@ import { transporNomeAcorde } from '../../../compartilhado/teoria'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { chordById } from '../dados/acordes'
 import { aplicarCapo } from '../dicionario.acordes'
+import { LEVADA_MINHA } from '../dados/levadas'
 import { ID_MINHA_PROGRESSAO, useEstadoDicionario } from '../dicionario.estado'
+import PlayerProgressao from './PlayerProgressao.vue'
 
 // #region Progressão montada pelo usuário (lista salva no navegador)
-const { minhaProgressao, progressaoTocando, indiceTocando, tocarAcorde, alternarMinhaProgressao, parar } =
-    useEstadoDicionario()
+const { minhaProgressao, player, tocarAcorde, parar } = useEstadoDicionario()
 const { itens, mover, remover, limpar } = minhaProgressao
 
 const preferencias = usePreferencias()
 
-const tocando = computed(() => progressaoTocando.value === ID_MINHA_PROGRESSAO)
+/** Posição do acorde que soa; -1 parada. */
+const indice = computed(() => (player.aberta.value === ID_MINHA_PROGRESSAO ? player.quadro.value.acorde : -1))
 
 /** Itens resolvidos: acorde do dicionário + nome já transposto. */
 const acordes = computed(() =>
@@ -29,6 +31,9 @@ const acordes = computed(() =>
             : []
     }),
 )
+
+/** Os mesmos acordes já no capo, prontos para tocar. */
+const tocaveis = computed(() => acordes.value.map((a) => aplicarCapo(a.c, a.semitons)))
 
 /** Editar a lista interrompe a reprodução para os destaques não ficarem fora de lugar. */
 const editar = (acao: () => void) => {
@@ -65,10 +70,10 @@ onBeforeUnmount(() => clearTimeout(prazoLimpar))
         <Cartao v-else espacamento="md" class="minha">
             <!-- #region Sequência editável -->
             <ol class="minha__lista">
-                <li v-for="a in acordes" :key="a.i" class="minha__item">
+                <li v-for="(a, ordem) in acordes" :key="a.i" class="minha__item">
                     <DiagramaAcorde
                         :chord="a.c"
-                        :playing="tocando && indiceTocando === a.i"
+                        :playing="indice === ordem"
                         @click="tocarAcorde(aplicarCapo(a.c, a.semitons), false)"
                     />
                     <span class="minha__nome">{{ a.nome }}</span>
@@ -106,29 +111,19 @@ onBeforeUnmount(() => clearTimeout(prazoLimpar))
             <!-- #endregion -->
 
             <!-- #region Reprodução e limpeza -->
-            <div class="minha__rodape">
-                <Botao
-                    variante="primario"
-                    tamanho="sm"
-                    :ativo="tocando"
-                    :aria-pressed="tocando"
-                    @click="alternarMinhaProgressao"
-                >
-                    <Pause v-if="tocando" fill="currentColor" aria-hidden="true" />
-                    <Play v-else fill="currentColor" aria-hidden="true" />
-                    {{ tocando ? 'Parar' : 'Tocar progressão' }}
-                </Botao>
-                <Botao
-                    :variante="confirmandoLimpar ? 'secundario' : 'fantasma'"
-                    tamanho="sm"
-                    aria-live="polite"
-                    @click="pedirLimpar"
-                >
-                    <Trash2 aria-hidden="true" />
-                    {{ confirmandoLimpar ? 'Confirmar limpar' : 'Limpar' }}
-                </Botao>
-                <span class="minha__legenda">Usa o ataque e o andamento de “Como tocar”.</span>
-            </div>
+            <PlayerProgressao :id="ID_MINHA_PROGRESSAO" :acordes="tocaveis" :sugerido="LEVADA_MINHA">
+                <template #acoes>
+                    <Botao
+                        :variante="confirmandoLimpar ? 'secundario' : 'fantasma'"
+                        tamanho="sm"
+                        aria-live="polite"
+                        @click="pedirLimpar"
+                    >
+                        <Trash2 aria-hidden="true" />
+                        {{ confirmandoLimpar ? 'Confirmar limpar' : 'Limpar' }}
+                    </Botao>
+                </template>
+            </PlayerProgressao>
             <!-- #endregion -->
         </Cartao>
     </section>
@@ -161,15 +156,6 @@ onBeforeUnmount(() => clearTimeout(prazoLimpar))
 }
 .minha__controles {
     @apply flex items-center;
-}
-/* #endregion */
-
-/* #region Rodapé */
-.minha__rodape {
-    @apply flex flex-wrap items-center gap-3 border-t border-borda pt-3;
-}
-.minha__legenda {
-    @apply text-legenda text-texto-3;
 }
 /* #endregion */
 </style>

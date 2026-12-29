@@ -3,11 +3,10 @@ import { usePedidoSom } from '../../compartilhado/pedido-som'
 import { audio } from '../../compartilhado/audio'
 import { useAgendador } from '../../compartilhado/agendador'
 import { chordById, chordDictionary, type DictChord } from './dados/acordes'
-import type { Progression } from './dados/progressoes'
 import { RHYTHMS, type StringedNote } from './dados/ritmos'
-import { aplicarCapo } from './dicionario.acordes'
 import type { OpcaoTempo } from './dicionario.tipos'
 import { criarMinhaProgressao } from './minha-progressao.estado'
+import { usePlayerProgressao } from './usePlayerProgressao'
 
 // #region Constantes de reprodução
 
@@ -20,10 +19,6 @@ export const OPCOES_TEMPO: readonly OpcaoTempo[] = [
 /** Duração base de um acorde isolado e da prévia de ritmo (ms, antes do andamento). */
 const SLOT_ACORDE_MS = 1800
 const SLOT_PREVIA_MS = 2000
-/** Folga após o último acorde antes de limpar o destaque. */
-const FOLGA_FIM_MS = 400
-/** Tempo por acorde na progressão montada pelo usuário. */
-const SLOT_MINHA_MS = 2000
 /** Id de reprodução da progressão do usuário (não colide com as prontas). */
 export const ID_MINHA_PROGRESSAO = 'minha-progressao'
 
@@ -51,8 +46,8 @@ export function criarEstadoDicionario() {
     const ritmoId = ref('dedilhado')
     const andamento = ref(0.75)
     const acordeSelecionado = ref<DictChord | null>(null)
-    const progressaoTocando = ref<string | null>(null)
-    const indiceTocando = ref(-1)
+    /** Progressões (prontas e a do aluno) tocam na levada, pelo relógio do metrônomo. */
+    const player = usePlayerProgressao()
     /** Transposição (capo) do acorde selecionado; volta a 0 ao trocar de acorde. */
     const transposicao = ref(0)
     /** Popover "Como tocar" aberto (abre pelo cabeçalho ou pelo painel do acorde). */
@@ -65,16 +60,11 @@ export function criarEstadoDicionario() {
 
     const ritmoAtual = computed(() => RHYTHMS.find((r) => r.id === ritmoId.value) ?? RHYTHMS[0]!)
 
-    const limpar = () => {
+    /** Interrompe acorde e progressão, cala as cordas e limpa os destaques. */
+    const parar = () => {
         som.cancelar()
         agendador.cancelarTudo()
-        progressaoTocando.value = null
-        indiceTocando.value = -1
-    }
-    /** Interrompe a reprodução, cala as cordas e limpa os destaques. */
-    const parar = () => {
-        limpar()
-        audio.silenciar()
+        player.parar()
     }
 
     /** Agenda as notas de um acorde no ritmo atual, a partir de `inicioMs`. */
@@ -92,43 +82,6 @@ export function criarEstadoDicionario() {
         agendarAcorde(c, SLOT_ACORDE_MS / andamento.value)
     }
 
-    /** Toca uma sequência de acordes; se a mesma já estiver tocando, para. */
-    const alternarSequencia = async (id: string, acordes: readonly DictChord[], msPorAcorde: number) => {
-        if (!(await som.ligar())) return
-        const jaTocando = progressaoTocando.value === id
-        parar()
-        if (jaTocando || acordes.length === 0) return
-
-        progressaoTocando.value = id
-        const slotMs = msPorAcorde / andamento.value
-        acordes.forEach((c, i) => {
-            const inicio = i * slotMs
-            agendador.agendar(() => (indiceTocando.value = i), inicio)
-            agendarAcorde(c, slotMs, inicio)
-        })
-        // Fim natural: o último acorde soa até sumir
-        agendador.agendar(limpar, acordes.length * slotMs + FOLGA_FIM_MS)
-    }
-
-    /** Toca uma progressão pronta. */
-    const alternarProgressao = (p: Progression) =>
-        alternarSequencia(
-            p.id,
-            p.chordIds.flatMap((id) => chordById[id] ?? []),
-            p.msPerChord,
-        )
-
-    /** Toca a progressão montada pelo usuário, já com o capo de cada acorde. */
-    const alternarMinhaProgressao = () =>
-        alternarSequencia(
-            ID_MINHA_PROGRESSAO,
-            minhaProgressao.itens.value.flatMap((it) => {
-                const c = chordById[it.id]
-                return c ? [aplicarCapo(c, it.semitons)] : []
-            }),
-            SLOT_MINHA_MS,
-        )
-
     /** Demonstra o ritmo atual com o acorde de Sol. */
     const previaRitmo = async () => {
         if (!(await som.ligar())) return
@@ -143,15 +96,12 @@ export function criarEstadoDicionario() {
         comoTocarAberto,
         andamento,
         acordeSelecionado,
-        progressaoTocando,
-        indiceTocando,
+        player,
         transposicao,
         minhaProgressao,
         ritmoAtual,
         parar,
         tocarAcorde,
-        alternarProgressao,
-        alternarMinhaProgressao,
         previaRitmo,
     }
 }

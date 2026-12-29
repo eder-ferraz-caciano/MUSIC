@@ -36,4 +36,8 @@ export const temposDeContagem = (r: Ritmo): number => {
 export const acordeDoCompasso = (r: Ritmo, compasso: number): number =>
     Math.floor(compasso / r.progressao.compassosPorAcorde) % r.progressao.acordes.length
 
+/** Voltas completas da progressão antes deste compasso. */
+export const voltaDoCompasso = (r: Ritmo, compasso: number): number =>
+    Math.floor(compasso / (r.progressao.compassosPorAcorde * r.progressao.acordes.length))
+
 // #endregion

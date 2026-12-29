@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Drum, Guitar, LoaderCircle, Metronome, Play, Square } from 'lucide-vue-next'
+import { Guitar, LoaderCircle, Metronome, Play, Square } from 'lucide-vue-next'
 import Botao from '../../../componentes/Botao.vue'
+import OpcaoBanda from '../../../componentes/OpcaoBanda.vue'
 import type { Timbre } from '../../../compartilhado/audio'
 import { navegarGrupoRadio } from '../../../compartilhado/navegacao-setas'
 import type { UsoPlayerRitmo } from '../usePlayerRitmo'
@@ -77,14 +78,7 @@ const timbreNaLista = computed(() => TIMBRES_RITMO.some((t) => t.valor === props
                 >
                     <Metronome aria-hidden="true" />Metrônomo
                 </Botao>
-                <Botao
-                    tamanho="sm"
-                    :ativo="player.comBanda.value"
-                    :aria-pressed="player.comBanda.value"
-                    @click="player.alternarBanda()"
-                >
-                    <Drum aria-hidden="true" />Banda
-                </Botao>
+                <OpcaoBanda :banda="player.banda" :tocando="player.tocando.value" />
             </div>
             <div class="controles-ritmo__grupo" role="radiogroup" aria-label="Timbre" @keydown="navegarGrupoRadio">
                 <Botao

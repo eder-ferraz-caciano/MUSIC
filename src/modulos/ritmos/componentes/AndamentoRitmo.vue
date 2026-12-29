@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
-import { Minus, Plus } from 'lucide-vue-next'
 import Botao from '../../../componentes/Botao.vue'
-import { BPM_MAX, BPM_MIN } from '../../../compartilhado/metronomo-calculo'
+import ControleBpm from '../../../componentes/ControleBpm.vue'
 import { navegarGrupoRadio } from '../../../compartilhado/navegacao-setas'
 import { compassosPorDegrau } from '../../../compartilhado/ritmos'
 import type { UsoPlayerRitmo } from '../usePlayerRitmo'
@@ -21,21 +20,7 @@ const agora = computed(() => (junto.value && props.player.tocando.value ? props.
 
 <template>
     <div class="andamento">
-        <div class="andamento__linha">
-            <label :for="id" class="andamento__rotulo">{{ junto ? 'Chegar em' : 'Andamento' }}</label>
-            <Botao tamanho="sm" :aria-label="`Diminuir 2 ${unidade}`" @click="bpm -= 2"><Minus /></Botao>
-            <input
-                :id="id"
-                v-model.number="bpm"
-                class="andamento__controle"
-                type="range"
-                :min="BPM_MIN"
-                :max="BPM_MAX"
-                :aria-valuetext="`${bpm} ${unidade}`"
-            />
-            <Botao tamanho="sm" :aria-label="`Aumentar 2 ${unidade}`" @click="bpm += 2"><Plus /></Botao>
-            <span class="andamento__valor">{{ bpm }} {{ unidade }}</span>
-        </div>
+        <ControleBpm v-model="bpm" :rotulo="junto ? 'Chegar em' : 'Andamento'" :unidade="unidade" />
         <div v-if="junto" class="andamento__treino">
             <span :id="`${id}-inicio`" class="andamento__rotulo">Começar em</span>
             <div
@@ -81,18 +66,8 @@ const agora = computed(() => (junto.value && props.player.tocando.value ? props.
 .andamento {
     @apply flex flex-col gap-3;
 }
-.andamento__linha {
-    @apply grid grid-cols-[auto_minmax(0,1fr)_auto_2.75rem] items-center gap-x-3 gap-y-2 sm:justify-start sm:grid-cols-[6rem_auto_minmax(0,20rem)_auto_auto];
-}
-/* Celular: rótulo e valor dividem a primeira linha, o controle ocupa a segunda */
 .andamento__rotulo {
-    @apply text-legenda font-semibold text-texto-2 max-sm:col-span-2;
-}
-.andamento__controle {
-    @apply h-9 w-full min-w-0 cursor-pointer accent-marca max-sm:col-span-2;
-}
-.andamento__valor {
-    @apply font-mono text-sm whitespace-nowrap text-destaque tabular-nums max-sm:col-span-2 max-sm:col-start-3 max-sm:row-start-1 max-sm:text-right;
+    @apply text-legenda font-semibold text-texto-2;
 }
 .andamento__treino {
     @apply flex flex-wrap items-center gap-x-3 gap-y-2;

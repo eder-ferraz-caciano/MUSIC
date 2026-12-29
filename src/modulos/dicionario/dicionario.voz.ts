@@ -42,10 +42,14 @@ function montarVoz(acorde: DictChord): VozAcorde | null {
 
 const guardadas = new Map<string, VozAcorde | null>()
 
-/** Voz do acorde pelo id; a mesma referência a cada chamada (o tocador percebe a troca por ela). */
-export function vozDoAcorde(id: string): VozAcorde | null {
-    if (!guardadas.has(id)) guardadas.set(id, chordById[id] ? montarVoz(chordById[id]) : null)
-    return guardadas.get(id) ?? null
+/** Voz de um diagrama (com ou sem capo); a mesma referência a cada chamada: o tocador percebe a troca por ela. */
+export function vozDoDiagrama(acorde: DictChord): VozAcorde | null {
+    const chave = `${acorde.id}@${acorde.baseFret}`
+    if (!guardadas.has(chave)) guardadas.set(chave, montarVoz(acorde))
+    return guardadas.get(chave) ?? null
 }
+
+/** Voz do acorde do dicionário pelo id. */
+export const vozDoAcorde = (id: string): VozAcorde | null => (chordById[id] ? vozDoDiagrama(chordById[id]) : null)
 
 // #endregion

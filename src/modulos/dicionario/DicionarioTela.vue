@@ -31,10 +31,10 @@ watch(aba, parar)
         <CabecalhoPagina
             sobretitulo="Referência"
             titulo="Dicionário"
-            descricao="Toque qualquer acorde ou progressão para ouvir. Em “Como tocar” você escolhe o ataque e o andamento."
+            descricao="Toque um acorde para ouvir, ou uma progressão inteira na levada e no andamento que você quiser."
         >
             <template #acoes>
-                <ComoTocar />
+                <ComoTocar v-if="aba === 'acordes'" />
                 <Abas v-model="aba" :itens="ABAS" rotulo-grupo="Seções do dicionário" />
             </template>
         </CabecalhoPagina>

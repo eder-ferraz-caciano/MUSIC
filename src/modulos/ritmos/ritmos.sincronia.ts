@@ -7,6 +7,7 @@ import {
     bpmSeguinte,
     eventosDaColcheia,
     temposDeContagem,
+    voltaDoCompasso,
     type EventoRitmo,
     type Ritmo,
 } from '../../compartilhado/ritmos'
@@ -28,7 +29,8 @@ export interface QuadroRitmo {
 export const QUADRO_PARADO: QuadroRitmo = { celula: -1, contagem: 0, acorde: 0 }
 
 export interface SomRitmo {
-    tocarCelula(e: EventoRitmo, acorde: string, hora: number, bpm: number): void
+    /** `volta`: quantas vezes a progressão inteira já passou. */
+    tocarCelula(e: EventoRitmo, acorde: string, hora: number, bpm: number, volta: number): void
     /** Último tempo da contagem: o clique passa a seguir a escolha do aluno. */
     aoComecar(): void
     definirBpm(bpm: number): void
@@ -95,10 +97,12 @@ export function ligarRitmoAoRelogio(
 
     const semGolpe = relogio.aoGolpe((golpe, hora) => {
         if (!opcoes.ativo() || posicao < 0) return
-        const acorde = acordeDoCompasso(ritmo, Math.floor(posicao / tempos))
+        const compasso = Math.floor(posicao / tempos)
+        const acorde = acordeDoCompasso(ritmo, compasso)
+        const volta = voltaDoCompasso(ritmo, compasso)
         eventosDaColcheia(ritmo, posicao, golpe % 2 === 0 ? 0 : 1).forEach((e) => {
             const quando = hora + (e.atraso * 60) / bpm
-            som.tocarCelula(e, ritmo.progressao.acordes[acorde]!, quando, bpm)
+            som.tocarCelula(e, ritmo.progressao.acordes[acorde]!, quando, bpm, volta)
             relogio.agendarVisual(() => (visual.value = { celula: e.celula, contagem: 0, acorde }), quando)
         })
     })

@@ -1,6 +1,6 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { audio, type Timbre } from '../../compartilhado/audio'
-import { banda } from '../../compartilhado/banda'
+import { useBandaPreferida } from '../../compartilhado/banda.preferida'
 import { metronomo } from '../../compartilhado/metronomo'
 import { limitarBpm } from '../../compartilhado/metronomo-calculo'
 import { usePreferencias } from '../../compartilhado/preferencias.estado'
@@ -23,7 +23,7 @@ export function usePlayerRitmo(ritmo: Ritmo) {
     let recomecos = 0
     const comViolao = ref(true)
     const comClique = ref(true)
-    const comBanda = ref(false)
+    const banda = useBandaPreferida()
     const quadro = ref<QuadroRitmo>(QUADRO_PARADO)
     /** Andamento que soa agora (muda sozinho no "toque junto"). */
     const bpmAtual = ref(ritmo.bpm)
@@ -33,10 +33,10 @@ export function usePlayerRitmo(ritmo: Ritmo) {
         ritmo,
         metronomo,
         {
-            tocarCelula: (e, acorde, hora, b) =>
+            tocarCelula: (e, acorde, hora, b, volta) =>
                 condutor.tocar(ritmo, e, vozDoAcorde(acorde), hora, b, {
                     violao: comViolao.value,
-                    banda: comBanda.value,
+                    banda: banda.soa(volta),
                 }),
             aoComecar: () => metronomo.definirClique(comClique.value),
             definirBpm: (b) => {
@@ -57,7 +57,7 @@ export function usePlayerRitmo(ritmo: Ritmo) {
         const este = ++pedido
         preparando.value = true
         try {
-            await Promise.all([audio.iniciar(), comBanda.value ? banda.preparar() : undefined])
+            await Promise.all([audio.iniciar(), banda.preparar()])
         } catch {
             // Som não baixou: o AvisoSom explica; o botão volta a "Tocar"
             if (este === pedido) parar()
@@ -67,6 +67,7 @@ export function usePlayerRitmo(ritmo: Ritmo) {
         preparando.value = false
         condutor.reiniciar()
         ligacao.reiniciar()
+        banda.reiniciar()
         // A contagem sempre soa, mesmo com o metrônomo desligado
         metronomo.definirClique(true)
         metronomo.definirCompasso(ritmo.compasso)
@@ -113,10 +114,6 @@ export function usePlayerRitmo(ritmo: Ritmo) {
         comClique.value = !comClique.value
         if (quadro.value.contagem <= 1) metronomo.definirClique(comClique.value)
     }
-    async function alternarBanda() {
-        comBanda.value = !comBanda.value
-        if (comBanda.value) await banda.preparar()
-    }
 
     // #region Timbre do estilo só nesta tela; ao sair, volta o do aluno
     const timbre = computed(() => audio.timbreAtual.value)
@@ -141,7 +138,7 @@ export function usePlayerRitmo(ritmo: Ritmo) {
         inicio,
         comViolao,
         comClique,
-        comBanda,
+        banda,
         quadro,
         timbre,
         alternar,
@@ -152,7 +149,6 @@ export function usePlayerRitmo(ritmo: Ritmo) {
         definirTimbre,
         alternarViolao,
         alternarClique,
-        alternarBanda,
     }
 }
 

@@ -37,6 +37,8 @@ class Metronomo implements RelogioMetronomo {
     private tone: typeof ToneTipos | null = null
     private bpm = 80
     private compasso: Compasso = '4/4'
+    /** Compasso pedido com a música andando: entra no próximo tempo 1. */
+    private seguinte: Compasso | null = null
     private subdividir = false
     private cliqueLigado = true
     private colcheia = 0
@@ -66,6 +68,11 @@ class Metronomo implements RelogioMetronomo {
 
     // Callback do Transport (colcheia a colcheia) com o horário exato do áudio
     private tick = (hora: number) => {
+        if (this.seguinte && passoDoMetronomo(this.colcheia, this.compasso).golpe === 0) {
+            this.compasso = this.seguinte
+            this.seguinte = null
+            this.colcheia = 0
+        }
         const p = passoDoMetronomo(this.colcheia++, this.compasso)
         if (p.ehTempo) {
             const forte = ehTempoForte(this.compasso, p.tempo)
@@ -152,7 +159,13 @@ class Metronomo implements RelogioMetronomo {
 
     definirCompasso(c: Compasso) {
         this.compasso = c
+        this.seguinte = null
         this.colcheia = 0
+    }
+
+    /** Troca o compasso sem parar: vale a partir do próximo tempo 1. */
+    definirCompassoSeguinte(c: Compasso) {
+        this.seguinte = c
     }
 
     definirSubdivisao(ativa: boolean) {
