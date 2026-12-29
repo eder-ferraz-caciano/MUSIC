@@ -5,7 +5,7 @@ import { pintarTons } from '../../../componentes/BracoGuitarra.tipos'
 import { mod12, tonesInRange } from '../../../compartilhado/teoria'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import type { DictChord } from '../dados/acordes'
-import { intervalosDoAcorde, notasDoDiagrama, tonicaDoAcorde } from '../dicionario.acordes'
+import { grafiaDoAcorde, tonicaDoAcorde } from '../dicionario.acordes'
 
 // #region Todas as posições das notas do acorde nas casas 0–15 (já transpostas)
 const props = defineProps<{ acorde: DictChord; semitons: number }>()
@@ -13,15 +13,17 @@ const props = defineProps<{ acorde: DictChord; semitons: number }>()
 const CASAS = 15
 const preferencias = usePreferencias()
 
-const notas = computed(() => notasDoDiagrama(props.acorde, props.semitons))
+const grafia = computed(() => grafiaDoAcorde(props.acorde, props.semitons))
+const notas = computed(() => grafia.value.intervalos.map(grafia.value.nome))
 
 const notasBraco = computed(() =>
     pintarTons(
-        tonesInRange(mod12(tonicaDoAcorde(props.acorde) + props.semitons), intervalosDoAcorde(props.acorde), [
-            0,
-            CASAS,
-        ]),
-        { raiz: { matiz: 'orange', enfase: 'raiz' }, outras: { matiz: 'sky', enfase: 'normal' } },
+        tonesInRange(mod12(tonicaDoAcorde(props.acorde) + props.semitons), grafia.value.intervalos, [0, CASAS]),
+        {
+            raiz: { matiz: 'orange', enfase: 'raiz' },
+            outras: { matiz: 'sky', enfase: 'normal' },
+            nome: grafia.value.nome,
+        },
     ),
 )
 // #endregion

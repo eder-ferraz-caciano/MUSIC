@@ -45,7 +45,7 @@ const clicavel = (f: number) =>
 const descricao = (f: number) =>
     props.selecionavel
         ? `Corda ${props.corda}, casa ${f}`
-        : `${preferencias.rotulo(noteNameAt(props.corda, f) ?? '')} — corda ${props.corda}, ${f === 0 ? 'corda solta' : `casa ${f}`}`
+        : `${preferencias.rotulo(notaEm(f)?.descricao ?? noteNameAt(props.corda, f) ?? '')} — corda ${props.corda}, ${f === 0 ? 'corda solta' : `casa ${f}`}`
 
 /** Sem nota ativa, a casa 0 mostra o nome da corda solta (referência para iniciantes). */
 const rotuloSolta = () => rotulo(0) || preferencias.rotulo(noteNameAt(props.corda, 0))

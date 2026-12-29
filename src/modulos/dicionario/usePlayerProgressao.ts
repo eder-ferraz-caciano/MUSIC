@@ -15,6 +15,8 @@ import { ligarProgressaoAoRelogio, PROGRESSAO_PARADA, type QuadroProgressao } fr
 export interface AjusteProgressao {
     ritmo: IdRitmo
     bpm: number
+    /** Andamento que o aluno ajustou em cada unidade: passar pelo 6/8 não perde o do 4/4. */
+    escolhidos?: Record<string, number>
 }
 
 const unidadeDe = (id: IdRitmo) => (RITMO_POR_ID[id].compasso === '6/8' ? 'colcheias/min' : 'bpm')
@@ -51,7 +53,7 @@ export function usePlayerProgressao() {
             aoTrocarRitmo: (r) => {
                 soando.value = r.id
                 if (bpmPedido === null || !aberta.value) return
-                ajustes.set(aberta.value, { ritmo: r.id, bpm: bpmPedido })
+                ajustes.set(aberta.value, { ...atual.value, ritmo: r.id, bpm: bpmPedido })
                 metronomo.definirBpm(bpmPedido)
                 bpmPedido = null
             },
@@ -124,22 +126,23 @@ export function usePlayerProgressao() {
     // #region Ajustes ao vivo
     function definirBpm(id: string, sugerido: IdRitmo, valor: number) {
         const bpm = limitarBpm(valor)
-        ajustes.set(id, { ...ajusteDe(id, sugerido), bpm })
-        bpmPedido = null
+        const antes = ajusteDe(id, sugerido)
+        const unidade = unidadeDe((emUso(id) && soando.value) || antes.ritmo)
+        ajustes.set(id, { ...antes, bpm, escolhidos: { ...antes.escolhidos, [unidade]: bpm } })
+        // O andamento guardado da levada que vai entrar só cai se for da mesma unidade
+        if (unidade === unidadeDe(antes.ritmo)) bpmPedido = null
         if (emUso(id)) metronomo.definirBpm(bpm)
     }
 
     /** Tocando, a levada entra no próximo compasso; o andamento só muda se a unidade mudar (6/8). */
     function definirRitmo(id: string, sugerido: IdRitmo, ritmo: IdRitmo) {
         const antes = ajusteDe(id, sugerido)
-        const tipico = RITMO_POR_ID[ritmo].bpm
-        const usando = emUso(id)
-        const base = usando ? (soando.value ?? antes.ritmo) : antes.ritmo
-        if (!usando) {
-            ajustes.set(id, { ritmo, bpm: tipico })
+        const guardado = antes.escolhidos?.[unidadeDe(ritmo)] ?? RITMO_POR_ID[ritmo].bpm
+        if (!emUso(id)) {
+            ajustes.set(id, { ...antes, ritmo, bpm: guardado })
             return
         }
-        bpmPedido = unidadeDe(base) === unidadeDe(ritmo) ? null : tipico
+        bpmPedido = unidadeDe(soando.value ?? antes.ritmo) === unidadeDe(ritmo) ? null : guardado
         ajustes.set(id, { ...antes, ritmo })
         metronomo.definirCompassoSeguinte(RITMO_POR_ID[ritmo].compasso)
     }

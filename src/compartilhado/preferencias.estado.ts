@@ -5,6 +5,7 @@ import { audio, type Timbre } from './audio'
 import { formatarAcidentes } from './teoria/grafia'
 import {
     CHAVE_PREFERENCIAS,
+    type InstrumentoAluno,
     lerPreferencias,
     NOME_INSTRUMENTO,
     notarAcordes,
@@ -47,6 +48,13 @@ export const usePreferencias = defineStore('preferencias', () => {
         }
     })
 
+    /** Troca o instrumento do aluno; o som acompanha se era do outro instrumento (piano fica). */
+    const definirInstrumento = (novo: InstrumentoAluno) => {
+        const doOutro: Timbre[] = novo === 'guitarra' ? ['nylon', 'steel'] : ['electric', 'dist']
+        if (timbre.value && doOutro.includes(timbre.value)) timbre.value = undefined
+        instrumento.value = novo
+    }
+
     /** Timbre das lições: o escolhido pelo aluno, se combina com o instrumento. */
     const timbreDasLicoes = computed<Timbre>(() =>
         timbreDoAluno({ instrumento: instrumento.value, timbre: timbre.value }),
@@ -54,7 +62,17 @@ export const usePreferencias = defineStore('preferencias', () => {
     // O som segue o timbre salvo desde o carregamento da página
     watch(timbreDasLicoes, (t) => audio.definirTimbre(t), { immediate: true })
 
-    return { canhoto, notacao, instrumento, timbre, textoInstrumento, timbreDasLicoes, rotulo, notar }
+    return {
+        canhoto,
+        notacao,
+        instrumento,
+        timbre,
+        textoInstrumento,
+        timbreDasLicoes,
+        definirInstrumento,
+        rotulo,
+        notar,
+    }
 })
 
 // #endregion

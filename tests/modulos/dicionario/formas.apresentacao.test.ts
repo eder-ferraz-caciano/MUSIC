@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { ALCANCE, desenhosDaEscala, formasDoAcorde } from '../../../src/compartilhado/teoria/formas'
 import { chordById } from '../../../src/modulos/dicionario/dados/acordes'
-import { pedidoDeFormas } from '../../../src/modulos/dicionario/dicionario.acordes'
+import { grafiaDoAcorde, nomeComCapo, pedidoDeFormas } from '../../../src/modulos/dicionario/dicionario.acordes'
 import {
+    formaMaisProxima,
     itemDaForma,
     itemDoDesenho,
     notasEmComum,
@@ -11,9 +12,37 @@ import {
 
 describe('aba Braço', () => {
     it('abre a partir do acorde do dicionário, contando o capo', () => {
-        expect(pedidoDeFormas(chordById['Am']!)).toEqual({ raiz: 9, qualidade: 'menor' })
-        expect(pedidoDeFormas(chordById['C']!, 2)).toEqual({ raiz: 2, qualidade: 'maior' })
+        expect(pedidoDeFormas(chordById['Am']!)).toMatchObject({ raiz: 9, qualidade: 'menor' })
+        expect(pedidoDeFormas(chordById['C']!, 2)).toMatchObject({ raiz: 2, qualidade: 'maior' })
         expect(pedidoDeFormas(chordById['C7flat9']!)).toBeUndefined()
+    })
+
+    it('sétima aberta sem a quinta também tem formas', () => {
+        expect(pedidoDeFormas(chordById['C7']!)).toMatchObject({ raiz: 0, qualidade: '7' })
+    })
+
+    it('abre na mesma forma que o acorde mostrava', () => {
+        for (const id of ['Gm', 'E7', 'F', 'Bm7'] as const) {
+            const p = pedidoDeFormas(chordById[id]!)!
+            const itens = formasDoAcorde(p, ALCANCE.violao).map((f) => itemDaForma(f, p))
+            const casas = (ts: readonly { string: number; fret: number }[]) =>
+                ts.map((t) => `${t.string}:${t.fret}`).sort()
+            expect(casas(itens[formaMaisProxima(itens, p.tons)]!.tons), id).toEqual(casas(p.tons))
+        }
+    })
+
+    it('escreve as notas do acorde como a cifra pede, com e sem capo', () => {
+        const notas = (id: string, capo = 0) => {
+            const g = grafiaDoAcorde(chordById[id]!, capo)
+            return g.intervalos.map(g.nome).join(' ')
+        }
+        expect(notas('C7')).toBe('C E Bb')
+        expect(notas('Cm')).toBe('C Eb G')
+        expect(notas('G7b13')).toBe('G B Eb F')
+        expect(notas('F7sharp11')).toBe('F A B Eb')
+        expect(notas('Am', 3)).toBe('C Eb G')
+        expect(nomeComCapo(chordById['D7']!, 1)).toBe('Eb7')
+        expect(nomeComCapo(chordById['C']!, 0)).toBe('C')
     })
 
     it('a inversão ganha o baixo na cifra, bem escrito', () => {

@@ -1,5 +1,5 @@
 import type { NotaBraco } from '../../componentes/BracoGuitarra.tipos'
-import { grauDoIntervalo, nomeDaTonica, nomeDoGrau, type FretPosition } from '../../compartilhado/teoria'
+import { grauDoIntervalo, nomeDoGrau, tonicaParaNotas, type FretPosition } from '../../compartilhado/teoria'
 import {
     ESCALA_POR_ID,
     QUALIDADE_POR_ID,
@@ -43,9 +43,12 @@ const MENORES: readonly IdQualidade[] = ['menor', 'm7', 'm7b5', 'dim7', 'dim']
 /** A tônica se escreve como num tom menor? */
 export const ehMenor = (q: IdQualidade): boolean => MENORES.includes(q)
 
+/** Tônica do pedido na grafia que não pede acidente dobrado. */
+export const tonicaDoPedido = (p: PedidoForma): string =>
+    tonicaParaNotas(p.raiz, ehMenor(p.qualidade), QUALIDADE_POR_ID[p.qualidade].intervalos)
+
 /** Cifra do acorde pedido: "Eb" + "maj7". */
-export const cifraDoPedido = (p: PedidoForma): string =>
-    nomeDaTonica(p.raiz, ehMenor(p.qualidade)) + QUALIDADE_POR_ID[p.qualidade].sufixo
+export const cifraDoPedido = (p: PedidoForma): string => tonicaDoPedido(p) + QUALIDADE_POR_ID[p.qualidade].sufixo
 
 const papel = (intervalo: number): NoteRole =>
     intervalo === 0 ? 'root' : intervalo <= 4 ? 'third' : intervalo <= 8 ? 'fifth' : 'seventh'
@@ -79,7 +82,7 @@ function diagramaDaForma(f: FormaAcorde, p: PedidoForma, nome: string): DictChor
 
 export function itemDaForma(f: FormaAcorde, p: PedidoForma): ItemBraco {
     const { intervalos } = QUALIDADE_POR_ID[p.qualidade]
-    const tonica = nomeDaTonica(p.raiz, ehMenor(p.qualidade))
+    const tonica = tonicaDoPedido(p)
     const baixo = nomeDoGrau(tonica, f.cordas[0]!.intervalo, intervalos)
     const cifra = cifraDoPedido(p) + (f.inversao ? `/${baixo}` : '')
     const cordas = f.cordas.map((c) => c.corda).join('-')
@@ -131,11 +134,14 @@ export function pintarItem(
     if (!atual) return []
     const label = (i: number) =>
         o.rotulo === 'graus' ? grauDoIntervalo(i, o.intervalos) : nomeDoGrau(o.tonica, i, o.intervalos)
+    const descricao = (i: number, extra = '') =>
+        nomeDoGrau(o.tonica, i, o.intervalos) + (i === 0 ? ', tônica' : '') + extra
     const vistas = new Set(atual.tons.map(chave))
     const notas: NotaBraco[] = atual.tons.map((t) => ({
         string: t.string,
         fret: t.fret,
         label: label(t.intervalo),
+        descricao: descricao(t.intervalo),
         ...(t.intervalo === 0
             ? { matiz: 'orange' as const, enfase: 'raiz' as const }
             : { matiz: 'sky' as const, enfase: 'normal' as const }),
@@ -148,6 +154,7 @@ export function pintarItem(
                 string: t.string,
                 fret: t.fret,
                 label: label(t.intervalo),
+                descricao: descricao(t.intervalo, ', forma vizinha'),
                 matiz: t.intervalo === 0 ? 'orange' : 'sky',
                 enfase: 'normal',
                 apagada: true,
@@ -155,6 +162,16 @@ export function pintarItem(
         }),
     )
     return notas
+}
+
+/** Forma mais parecida com as posições dadas (a mesma, se existir). */
+export function formaMaisProxima(itens: readonly ItemBraco[], tons: readonly FretPosition[]): number {
+    const alvo = new Set(tons.map(chave))
+    const nota = (i: ItemBraco) => {
+        const iguais = i.tons.filter((t) => alvo.has(chave(t))).length
+        return 2 * iguais - i.tons.length
+    }
+    return itens.reduce((m, x, i) => (nota(x) > nota(itens[m]!) ? i : m), 0)
 }
 
 /** Notas que dois desenhos dividem: por elas se passa de um ao outro. */
@@ -166,6 +183,6 @@ export function notasEmComum(a: ItemBraco | undefined, b: ItemBraco | undefined)
 
 /** Nome da escala no tom pedido: "{A} · Pentatônica menor". */
 export const tituloDaEscala = (raiz: number, id: IdEscala): string =>
-    `{${nomeDaTonica(raiz, ESCALA_POR_ID[id].acorde === 'menor')}} · ${ESCALA_POR_ID[id].nome}`
+    `{${tonicaParaNotas(raiz, ESCALA_POR_ID[id].acorde === 'menor', ESCALA_POR_ID[id].intervalos)}} · ${ESCALA_POR_ID[id].nome}`
 
 // #endregion

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// #region Preferências: mão (canhoto) e notação dos nomes de nota
-import { usePreferencias, type Notacao } from '../compartilhado/preferencias.estado'
+// #region Preferências: instrumento, mão (canhoto) e notação dos nomes de nota
+import { usePreferencias, type InstrumentoAluno, type Notacao } from '../compartilhado/preferencias.estado'
 import { navegarGrupoRadio } from '../compartilhado/navegacao-setas'
 
 const preferencias = usePreferencias()
@@ -8,12 +8,39 @@ const NOTACOES: readonly { valor: Notacao; rotulo: string }[] = [
     { valor: 'letras', rotulo: 'C D E' },
     { valor: 'solfejo', rotulo: 'Dó Ré Mi' },
 ]
+const INSTRUMENTOS: readonly { valor: InstrumentoAluno; rotulo: string }[] = [
+    { valor: 'violao', rotulo: 'Violão' },
+    { valor: 'guitarra', rotulo: 'Guitarra' },
+]
 // #endregion
 </script>
 
 <template>
     <div class="opcoes-preferencias">
         <p class="opcoes-preferencias__titulo">Preferências</p>
+
+        <!-- #region Instrumento: muda trilha, textos e o alcance do braço -->
+        <div
+            class="opcoes-preferencias__grupo"
+            role="radiogroup"
+            aria-label="Instrumento que você toca"
+            @keydown="navegarGrupoRadio"
+        >
+            <button
+                v-for="i in INSTRUMENTOS"
+                :key="i.valor"
+                type="button"
+                role="radio"
+                class="opcoes-preferencias__notacao"
+                :class="{ 'opcoes-preferencias__notacao--ativa': preferencias.instrumento === i.valor }"
+                :aria-checked="preferencias.instrumento === i.valor"
+                :tabindex="preferencias.instrumento === i.valor ? 0 : -1"
+                @click="preferencias.definirInstrumento(i.valor)"
+            >
+                {{ i.rotulo }}
+            </button>
+        </div>
+        <!-- #endregion -->
 
         <!-- #region Canhoto -->
         <label class="opcoes-preferencias__linha">
@@ -70,7 +97,7 @@ const NOTACOES: readonly { valor: Notacao; rotulo: string }[] = [
 }
 /* #endregion */
 
-/* #region Alternância de notação */
+/* #region Alternância de instrumento e notação */
 .opcoes-preferencias__grupo {
     @apply grid grid-cols-2 gap-1 px-1;
 }

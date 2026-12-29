@@ -3,12 +3,13 @@ import {
     noteName,
     pitchClassAt,
     isStringNumber,
+    type FretPosition,
     type NoteName,
     type PitchClass,
 } from '../../compartilhado/teoria'
+import { nomeDoGrau, parseNota, tonicaParaNotas } from '../../compartilhado/teoria'
 import { casaNomeExtenso, chaveBusca, chaveFalada, cifraDeSolfejo } from '../../compartilhado/teoria'
 import { QUALIDADES, type PedidoForma } from '../../compartilhado/teoria/formas'
-import { transporNomeAcorde } from '../../compartilhado/teoria/transposicao'
 import type { DictChord, Position } from './dados/acordes'
 
 // #region Notas do acorde a partir do diagrama (corda/casa → nota)
@@ -40,6 +41,32 @@ export function notasDoDiagrama(c: DictChord, semitons = 0): NoteName[] {
     return [...pcs].sort((a, b) => mod12(a - raiz) - mod12(b - raiz)).map((pc) => noteName(pc + semitons))
 }
 
+/** Nome da nota de cada intervalo do acorde, escrito como a cifra pede (C7 tem Si♭, não Lá♯). */
+export function grafiaDoAcorde(c: DictChord, semitons = 0) {
+    const intervalos = intervalosDoAcorde(c)
+    const raiz = tonicaDoAcorde(c)
+    const escrita = /^[A-G][♯♭#b]?/.exec(c.name)?.[0] ?? ''
+    const menor = intervalos.includes(3) && !intervalos.includes(4)
+    // Sem capo vale a tônica da própria cifra; com capo, a usual do novo tom
+    const tonica =
+        semitons === 0 && parseNota(escrita) === raiz
+            ? escrita.replace('♯', '#').replace('♭', 'b')
+            : tonicaParaNotas(mod12(raiz + semitons), menor, intervalos)
+    // ♯11 e ♭13 são tensões, não quinta alterada, mesmo quando a forma omite a quinta
+    const conjunto = /11|13/.test(c.name) ? [...intervalos, 7] : intervalos
+    return { tonica, intervalos, nome: (intervalo: number) => nomeDoGrau(tonica, intervalo, conjunto) }
+}
+
+/** Cifra com o capo: tônica e baixo na grafia do novo tom. */
+export function nomeComCapo(c: DictChord, semitons: number): string {
+    if (mod12(semitons) === 0) return c.name
+    const { tonica, nome } = grafiaDoAcorde(c, semitons)
+    const [semBaixo = '', baixo] = c.name.split('/')
+    const pcBaixo = baixo === undefined ? undefined : parseNota(baixo)
+    const sufixo = semBaixo.replace(/^[A-G][♯♭#b]?/, '')
+    return tonica + sufixo + (pcBaixo === undefined ? '' : `/${nome(mod12(pcBaixo - tonicaDoAcorde(c)))}`)
+}
+
 /** Intervalos (semitons a partir da tônica) presentes no acorde. */
 export const intervalosDoAcorde = (c: DictChord): number[] => {
     const raiz = tonicaDoAcorde(c)
@@ -52,11 +79,25 @@ export const intervalosDoAcorde = (c: DictChord): number[] => {
 
 // #region Ligação com as formas no braço
 
+/** Acorde pedido e onde ele está sendo tocado, para abrir na mesma forma. */
+export interface PedidoDeAbertura extends PedidoForma {
+    tons: readonly FretPosition[]
+}
+
 /** Tônica e tipo do acorde para a aba Braço; undefined quando o tipo não tem formas (ex.: 7♯9). */
-export function pedidoDeFormas(c: DictChord, semitons = 0): PedidoForma | undefined {
+export function pedidoDeFormas(c: DictChord, semitons = 0): PedidoDeAbertura | undefined {
     const intervalos = intervalosDoAcorde(c).join()
-    const tipo = QUALIDADES.find((q) => q.intervalos.join() === intervalos)
-    return tipo && { raiz: mod12(tonicaDoAcorde(c) + semitons), qualidade: tipo.id }
+    // Sétimas abertas costumam omitir a quinta (C7 x32310): o tipo é o mesmo
+    const semQuinta = (q: readonly number[]) => (q.length === 4 ? q.filter((i) => i !== 7).join() : '')
+    const tipo =
+        QUALIDADES.find((q) => q.intervalos.join() === intervalos) ??
+        QUALIDADES.find((q) => semQuinta(q.intervalos) === intervalos)
+    if (!tipo) return undefined
+    return {
+        raiz: mod12(tonicaDoAcorde(c) + semitons),
+        qualidade: tipo.id,
+        tons: posicoesSoando(c).map((p) => ({ string: p.string, fret: p.fret + semitons })),
+    }
 }
 
 // #endregion
@@ -82,7 +123,7 @@ export function aplicarCapo(c: DictChord, semitons: number): DictChord {
     if (capo === 0) return c
     return {
         ...c,
-        name: transporNomeAcorde(c.name, capo),
+        name: nomeComCapo(c, capo),
         baseFret: c.baseFret + capo,
         positions: c.positions.map((p) => ({ ...p, fret: p.fret + capo })),
         barre: c.barre ? { ...c.barre, fret: c.barre.fret + capo } : undefined,

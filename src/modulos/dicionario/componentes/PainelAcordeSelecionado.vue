@@ -4,10 +4,9 @@ import { Guitar, Hand, Lightbulb, ListPlus, Play } from 'lucide-vue-next'
 import Botao from '../../../componentes/Botao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
 import EtiquetaCategoria from '../../../componentes/EtiquetaCategoria.vue'
-import { transporNomeAcorde } from '../../../compartilhado/teoria'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { CATEGORY_META } from '../dados/acordes'
-import { aplicarCapo, casaDoCapo, pedidoDeFormas } from '../dicionario.acordes'
+import { aplicarCapo, casaDoCapo, nomeComCapo, pedidoDeFormas } from '../dicionario.acordes'
 import { useEstadoDicionario } from '../dicionario.estado'
 import AcordeNoBraco from './AcordeNoBraco.vue'
 import ControleCapo from './ControleCapo.vue'
@@ -19,7 +18,7 @@ const { acordeSelecionado, transposicao, minhaProgressao, tocarAcorde, comoTocar
 const preferencias = usePreferencias()
 const capo = computed(() => casaDoCapo(transposicao.value))
 const nome = computed(() =>
-    acordeSelecionado.value ? preferencias.rotulo(transporNomeAcorde(acordeSelecionado.value.name, capo.value)) : '',
+    acordeSelecionado.value ? preferencias.rotulo(nomeComCapo(acordeSelecionado.value, capo.value)) : '',
 )
 
 const tocar = () => {

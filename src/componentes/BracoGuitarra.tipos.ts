@@ -17,6 +17,8 @@ export interface NotaBraco extends FretPosition, EstiloNota {
     label: string
     /** Pertence ao desenho vizinho: aparece ao fundo. */
     apagada?: boolean
+    /** Nome lido em voz alta ("A♭, tônica"); sem isso, o nome cromático. */
+    descricao?: string
 }
 
 // #endregion
@@ -28,6 +30,8 @@ export interface RegraEstilo {
     raiz: EstiloNota
     outras: EstiloNota
     terca?: EstiloNota
+    /** Grafia da nota no contexto; sem isso, sempre com sustenido. */
+    nome?: (intervalo: number) => string
     especiais?: readonly { interval: number; estilo: EstiloNota }[]
 }
 
@@ -37,7 +41,7 @@ export const pintarTons = (tons: FretTone[], r: RegraEstilo): NotaBraco[] =>
         const especial = r.especiais?.find((e) => e.interval === t.interval)
         const terca = t.interval === 3 || t.interval === 4
         const estilo = especial ? especial.estilo : t.interval === 0 ? r.raiz : terca && r.terca ? r.terca : r.outras
-        return { string: t.string, fret: t.fret, label: t.name, ...estilo }
+        return { string: t.string, fret: t.fret, label: r.nome?.(t.interval) ?? t.name, ...estilo }
     })
 
 // #endregion

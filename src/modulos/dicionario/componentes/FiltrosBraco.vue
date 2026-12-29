@@ -3,14 +3,14 @@ import { computed } from 'vue'
 import Abas from '../../../componentes/Abas.vue'
 import Botao from '../../../componentes/Botao.vue'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
-import { nomeDaTonica } from '../../../compartilhado/teoria'
+import { tonicaParaNotas } from '../../../compartilhado/teoria'
 import { ESCALA_POR_ID, ESCALAS, QUALIDADES } from '../../../compartilhado/teoria/formas'
 import { NOME_FAMILIA } from '../formas.apresentacao'
 import type { UsoFormas } from '../formas.estado'
 
 // #region O que ver no braço: acorde, arpejo ou escala; tônica, tipo e família
 const props = defineProps<{ formas: UsoFormas }>()
-const { ver, raiz, qualidade, escala, sistema, familia, familias, menor } = props.formas
+const { ver, raiz, qualidade, escala, sistema, familia, familias, menor, intervalos } = props.formas
 const preferencias = usePreferencias()
 
 const VER = [
@@ -24,7 +24,10 @@ const SISTEMAS = [
 ] as const
 
 const tonicas = computed(() =>
-    Array.from({ length: 12 }, (_, pc) => ({ pc, nome: preferencias.rotulo(nomeDaTonica(pc, menor.value)) })),
+    Array.from({ length: 12 }, (_, pc) => ({
+        pc,
+        nome: preferencias.rotulo(tonicaParaNotas(pc, menor.value, intervalos.value)),
+    })),
 )
 /** Só as escalas de 7 notas têm desenhos de 3 por corda. */
 const seteNotas = computed(() => ver.value === 'escalas' && ESCALA_POR_ID[escala.value].intervalos.length === 7)

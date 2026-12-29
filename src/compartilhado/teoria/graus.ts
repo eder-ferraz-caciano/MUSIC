@@ -18,6 +18,7 @@ const GRAUS = ['1', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '�
 /** Grau de um intervalo dentro de uma escala ou acorde: 6 semitons são ♯4 no lídio e ♭5 no diminuto. */
 export function grauDoIntervalo(intervalo: number, conjunto: readonly number[]): string {
     const tem = (i: number) => conjunto.includes(i)
+    if (intervalo === 3 && tem(4)) return '♯2'
     if (intervalo === 6 && tem(7)) return '♯4'
     if (intervalo === 8 && tem(4) && !tem(7)) return '♯5'
     if (intervalo === 9 && tem(6) && !tem(7) && !tem(10)) return '♭♭7'
@@ -33,6 +34,26 @@ export function nomeDoGrau(tonica: string, intervalo: number, conjunto: readonly
     if (acidente === 0) return letra
     // Dobrados (Si♭♭) ficam com o nome simples: mais fácil de achar no braço
     return acidente === 1 ? `${letra}#` : acidente === -1 ? `${letra}b` : noteName(pc)
+}
+
+/** A nota do grau pediria acidente dobrado (Mi♭ lócrio: Si♭♭)? */
+function pedeDobrado(tonica: string, intervalo: number, conjunto: readonly number[]): boolean {
+    const numero = Number(grauDoIntervalo(intervalo, conjunto).replace(/\D/g, ''))
+    const nome = nomeDoGrau(tonica, intervalo, conjunto)
+    return (
+        (LETRAS.indexOf(nome[0] as (typeof LETRAS)[number]) -
+            LETRAS.indexOf(tonica[0] as (typeof LETRAS)[number]) +
+            7) %
+            7 !==
+        numero - 1
+    )
+}
+
+/** Tônica usual ou, se ela pedir acidente dobrado e a enarmônica não, a enarmônica (Ré♯ lócrio). */
+export function tonicaParaNotas(pc: PitchClass, menor: boolean, conjunto: readonly number[]): string {
+    const usual = nomeDaTonica(pc, menor)
+    const opcoes = [usual, nomeDaTonica(pc, !menor), noteName(pc)]
+    return opcoes.find((t) => !conjunto.some((i) => pedeDobrado(t, i, conjunto))) ?? usual
 }
 
 // #endregion

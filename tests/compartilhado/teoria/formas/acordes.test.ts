@@ -98,7 +98,7 @@ describe('dedos usuais', () => {
         ['Si maior com pestana', [null, 2, 4, 4, 4, 2], '-12341'],
         ['Sol 7M (drop 3)', [3, null, 4, 4, 3, null], '2-341-'],
         ['Sol 7 (drop 3)', [3, null, 3, 4, 3, null], '2-341-'],
-        ['Sol m7 (drop 3)', [3, null, 3, 3, 3, null], '2-341-'],
+        ['Sol m7 (drop 3)', [3, null, 3, 3, 3, null], '2-333-'],
         ['forma de Dó na casa 2', [null, 5, 4, 2, 3, 2], '-43121'],
         ['forma de Ré na casa 2', [null, null, 2, 4, 5, 4], '--1243'],
     ])('%s', (_, casas, esperado) => expect(dedosDe(casas as (number | null)[])).toBe(esperado))

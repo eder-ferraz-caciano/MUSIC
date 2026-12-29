@@ -1,4 +1,5 @@
 import type { Timbre } from './audio'
+import { formatarAcidentes } from './teoria/grafia'
 
 // #region Tipos e rótulos de notação (lógica pura, sem Vue)
 
@@ -49,7 +50,7 @@ const NOME_E_CIFRA = /((?:Dó|Ré|Mi|Fá|Sol|Lá|Si)(?: (?:maior|menor|power))?)
  */
 export function notarAcordes(texto: string, notacao: Notacao): string {
     const base = notacao === 'solfejo' ? texto.replace(NOME_E_CIFRA, '$1') : texto
-    return base.replace(/\{([^}]+)\}/g, (_, acorde: string) => rotuloNota(acorde, notacao))
+    return base.replace(/\{([^}]+)\}/g, (_, acorde: string) => rotuloNota(formatarAcidentes(acorde), notacao))
 }
 
 /** Lê as preferências salvas, tolerando JSON inválido ou campos ruins. */

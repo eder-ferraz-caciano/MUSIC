@@ -4,7 +4,7 @@ import { audio } from '../../compartilhado/audio'
 import { useAgendador } from '../../compartilhado/agendador'
 import { chordById, chordDictionary, type DictChord } from './dados/acordes'
 import { RHYTHMS, type StringedNote } from './dados/ritmos'
-import type { PedidoForma } from '../../compartilhado/teoria/formas'
+import type { PedidoDeAbertura } from './dicionario.acordes'
 import type { OpcaoTempo } from './dicionario.tipos'
 import { criarMinhaProgressao } from './minha-progressao.estado'
 import { usePlayerProgressao } from './usePlayerProgressao'
@@ -54,7 +54,7 @@ export function criarEstadoDicionario() {
     /** Popover "Como tocar" aberto (abre pelo cabeçalho ou pelo painel do acorde). */
     const comoTocarAberto = ref(false)
     /** Acorde pedido em "Todas as formas": a tela abre a aba Braço nele. */
-    const formaPedida = ref<PedidoForma | null>(null)
+    const formaPedida = ref<PedidoDeAbertura | null>(null)
     const minhaProgressao = criarMinhaProgressao()
     watch(
         () => acordeSelecionado.value?.id,

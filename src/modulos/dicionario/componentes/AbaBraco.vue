@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { Play, Square } from 'lucide-vue-next'
 import Abas from '../../../componentes/Abas.vue'
 import Botao from '../../../componentes/Botao.vue'
@@ -16,10 +16,19 @@ import NavegacaoFormas from './NavegacaoFormas.vue'
 // #region Formas no braço: filtros, navegação, braço e som
 const { formaPedida, tocarAcorde, parar } = useEstadoDicionario()
 const preferencias = usePreferencias()
+const veioDeAcorde = !!formaPedida.value
 const formas = useFormas(formaPedida.value)
 const { ver, atual, seguinte, notas, titulo, rotulo, comVizinhos, casas, altaDemais, emComum, itens } = formas
 // Pedido atendido: voltar à aba depois abre no que o aluno escolher
 formaPedida.value = null
+
+/** Vindo do painel de um acorde, a página estava rolada: mostra a forma e leva o foco a ela. */
+const cabecalho = ref<HTMLElement | null>(null)
+onMounted(() => {
+    if (!veioDeAcorde) return
+    cabecalho.value?.focus({ preventScroll: true })
+    cabecalho.value?.scrollIntoView({ block: 'start' })
+})
 
 const ROTULOS = [
     { id: 'notas', rotulo: 'Notas' },
@@ -58,7 +67,7 @@ watch(atual, () => {
         <div class="aba-braco__quadro">
             <header class="aba-braco__topo">
                 <div>
-                    <h2 class="aba-braco__titulo">{{ preferencias.notar(titulo) }}</h2>
+                    <h2 ref="cabecalho" class="aba-braco__titulo" tabindex="-1">{{ preferencias.notar(titulo) }}</h2>
                     <p class="aba-braco__notas">
                         <span
                             v-for="(n, i) in legenda"
@@ -136,7 +145,8 @@ watch(atual, () => {
     @apply flex flex-wrap items-start justify-between gap-4;
 }
 .aba-braco__titulo {
-    @apply text-titulo text-texto;
+    /* Folga para o cabeçalho fixo do app */
+    @apply scroll-mt-24 text-titulo text-texto outline-none;
 }
 .aba-braco__notas {
     @apply mt-2 flex flex-wrap gap-1.5;

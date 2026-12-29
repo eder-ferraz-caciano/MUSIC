@@ -1,6 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import { usePreferencias } from '../../compartilhado/preferencias.estado'
-import { nomeDaTonica } from '../../compartilhado/teoria'
+import { tonicaParaNotas } from '../../compartilhado/teoria'
 import {
     ALCANCE,
     desenhosDaEscala,
@@ -14,9 +14,11 @@ import {
     type PedidoForma,
     type SistemaEscala,
 } from '../../compartilhado/teoria/formas'
+import type { PedidoDeAbertura } from './dicionario.acordes'
 import {
     cifraDoPedido,
     ehMenor,
+    formaMaisProxima,
     itemDaForma,
     itemDoDesenho,
     notasEmComum,
@@ -31,7 +33,7 @@ export type VerNoBraco = 'acordes' | 'arpejos' | 'escalas'
 
 const FAMILIAS: readonly FamiliaForma[] = ['caged', 'pestana', 'triade', 'drop2', 'drop3']
 
-export function useFormas(inicial: PedidoForma | null) {
+export function useFormas(inicial: PedidoDeAbertura | null) {
     const preferencias = usePreferencias()
     const alcance = computed(() => ALCANCE[preferencias.instrumento])
 
@@ -40,7 +42,7 @@ export function useFormas(inicial: PedidoForma | null) {
     const qualidade = ref<IdQualidade>(inicial?.qualidade ?? 'maior')
     const escala = ref<IdEscala>('penta-menor')
     const sistema = ref<SistemaEscala>('caged')
-    const familia = ref<FamiliaForma | 'todas'>('caged')
+    const familia = ref<FamiliaForma | 'todas'>(inicial ? 'todas' : 'caged')
     const rotulo = ref<RotuloNota>('notas')
     const comVizinhos = ref(true)
     const indice = ref(0)
@@ -68,7 +70,7 @@ export function useFormas(inicial: PedidoForma | null) {
     const menor = computed(() =>
         ver.value === 'escalas' ? ESCALA_POR_ID[escala.value].acorde === 'menor' : ehMenor(qualidade.value),
     )
-    const tonica = computed(() => nomeDaTonica(raiz.value, menor.value))
+    const tonica = computed(() => tonicaParaNotas(raiz.value, menor.value, intervalos.value))
     const notas = computed(() =>
         pintarItem(atual.value, comVizinhos.value ? [anterior.value, seguinte.value] : [], {
             tonica: tonica.value,
@@ -90,6 +92,8 @@ export function useFormas(inicial: PedidoForma | null) {
         },
         { immediate: true },
     )
+    // Vindo de um acorde: abre na forma que ele mostrava
+    if (inicial) indice.value = formaMaisProxima(itens.value, inicial.tons)
     // Lista nova: fica na mesma região do braço, em vez de pular para a pestana
     watch(itens, (novos, antigos) => {
         const casa = antigos[indice.value]?.menorCasa ?? 0
@@ -122,11 +126,6 @@ export function useFormas(inicial: PedidoForma | null) {
         emComum: computed(() => notasEmComum(atual.value, seguinte.value)),
         mudar(passo: number) {
             indice.value = Math.min(Math.max(indice.value + passo, 0), Math.max(itens.value.length - 1, 0))
-        },
-        abrir(p: PedidoForma) {
-            ver.value = 'acordes'
-            raiz.value = p.raiz
-            qualidade.value = p.qualidade
         },
     }
 }

@@ -52,5 +52,14 @@ const ativa = defineModel<Id>({ required: true })
         @apply hidden;
     }
 }
+/* Telas de 320 px: quatro abas ainda cabem */
+@media (width < 22rem) {
+    .abas {
+        @apply gap-0;
+    }
+    .abas__aba {
+        @apply px-2;
+    }
+}
 /* #endregion */
 </style>

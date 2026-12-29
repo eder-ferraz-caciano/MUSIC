@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { grauDoIntervalo, nomeDaTonica, nomeDoGrau } from '../../../src/compartilhado/teoria'
+import { grauDoIntervalo, nomeDaTonica, nomeDoGrau, tonicaParaNotas } from '../../../src/compartilhado/teoria'
 
 const nomes = (tonica: string, intervalos: number[]) =>
     intervalos.map((i) => nomeDoGrau(tonica, i, intervalos)).join(' ')
@@ -21,6 +21,13 @@ describe('grafia por grau', () => {
         expect(grauDoIntervalo(6, [0, 2, 4, 6, 7, 9, 11])).toBe('♯4')
         expect(grauDoIntervalo(6, [0, 3, 6, 10])).toBe('♭5')
         expect(grauDoIntervalo(9, [0, 3, 6, 9])).toBe('♭♭7')
+    })
+
+    it('troca pela enarmônica quando a usual pede acidente dobrado', () => {
+        const locrio = [0, 1, 3, 5, 6, 8, 10]
+        expect(tonicaParaNotas(3, true, locrio)).toBe('D#')
+        expect(nomes('D#', locrio)).toBe('D# E F# G# A B C#')
+        expect(tonicaParaNotas(3, true, [0, 3, 7])).toBe('Eb')
     })
 
     it('tônica usual em tom maior e menor', () => {

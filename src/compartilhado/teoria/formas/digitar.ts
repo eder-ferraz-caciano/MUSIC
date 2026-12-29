@@ -38,6 +38,14 @@ function divisoes(casas: Casas): Toque[][] {
         const opcoes: Toque[][] = [cordas.map((i) => ({ casa, cordas: [i] }))]
         if (cordas.length > 1 && podeDeitar(casas, casa, cordas[0]!, cordas[cordas.length - 1]!))
             opcoes.push([{ casa, cordas }])
+        // Meia pestana só nas cordas vizinhas (Sol m7 em drop 3: baixo com o 2, resto com o 3 deitado)
+        const grupos = cordas.reduce<number[][]>((gs, i) => {
+            const ultimo = gs[gs.length - 1]
+            if (ultimo?.[ultimo.length - 1] === i - 1) ultimo.push(i)
+            else gs.push([i])
+            return gs
+        }, [])
+        if (grupos.length > 1 && grupos.some((g) => g.length > 2)) opcoes.push(grupos.map((g) => ({ casa, cordas: g })))
         saidas = saidas.flatMap((s) => opcoes.map((o) => [...s, ...o]))
     })
     return saidas.filter((s) => s.length <= 4)
@@ -78,6 +86,8 @@ function custo(ordem: readonly Toque[], dedos: readonly DedoMao[], casas: Casas)
     if (casas[baixo + 1] === null) {
         const k = ordem.findIndex((t) => t.cordas[0] === baixo)
         if (k >= 0) total += dedos[k] === 1 ? 6 : dedos[k]! - 2
+        // Indicador deitado na mesma casa do médio torce a mão: ali quem deita é o anelar
+        if (ordem.some((t, i) => dedos[i] === 1 && t.cordas.length > 1 && t.casa === casas[baixo])) total += 3
     }
     ordem.forEach((t, k) => {
         const dedo = dedos[k]!

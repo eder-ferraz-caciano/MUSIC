@@ -5,10 +5,9 @@ import Botao from '../../../componentes/Botao.vue'
 import Cartao from '../../../componentes/Cartao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
 import EstadoVazio from '../../../componentes/EstadoVazio.vue'
-import { transporNomeAcorde } from '../../../compartilhado/teoria'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { chordById } from '../dados/acordes'
-import { aplicarCapo } from '../dicionario.acordes'
+import { aplicarCapo, nomeComCapo } from '../dicionario.acordes'
 import { LEVADA_MINHA } from '../dados/levadas'
 import { ID_MINHA_PROGRESSAO, useEstadoDicionario } from '../dicionario.estado'
 import PlayerProgressao from './PlayerProgressao.vue'
@@ -26,9 +25,7 @@ const indice = computed(() => (player.aberta.value === ID_MINHA_PROGRESSAO ? pla
 const acordes = computed(() =>
     itens.value.flatMap((it, i) => {
         const c = chordById[it.id]
-        return c
-            ? [{ i, c, semitons: it.semitons, nome: preferencias.rotulo(transporNomeAcorde(c.name, it.semitons)) }]
-            : []
+        return c ? [{ i, c, semitons: it.semitons, nome: preferencias.rotulo(nomeComCapo(c, it.semitons)) }] : []
     }),
 )
 
