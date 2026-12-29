@@ -4,5 +4,6 @@ export * from './afinacao'
 export * from './braco'
 export * from './transposicao'
 export * from './grafia'
+export * from './graus'
 // #endregion
 export * from './cifras'

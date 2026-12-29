@@ -15,6 +15,8 @@ export interface EstiloNota {
 /** Nota a desenhar no BracoGuitarra. */
 export interface NotaBraco extends FretPosition, EstiloNota {
     label: string
+    /** Pertence ao desenho vizinho: aparece ao fundo. */
+    apagada?: boolean
 }
 
 // #endregion

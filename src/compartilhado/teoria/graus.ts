@@ -1,0 +1,38 @@
+import { mod12, noteName, type PitchClass } from './notas'
+import { parseNota } from './transposicao'
+
+// #region Graus e nomes de nota escritos como a teoria pede (Dó menor tem Mi♭, não Ré♯)
+
+const LETRAS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const
+
+const TONICAS_MAIORES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'] as const
+const TONICAS_MENORES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'] as const
+
+/** Nome usual da tônica: Ré♭ maior, mas Dó♯ menor. */
+export const nomeDaTonica = (pc: PitchClass, menor: boolean): string =>
+    (menor ? TONICAS_MENORES : TONICAS_MAIORES)[mod12(pc)]!
+
+/** Rótulo do grau de cada intervalo (0–11 semitons). */
+const GRAUS = ['1', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'] as const
+
+/** Grau de um intervalo dentro de uma escala ou acorde: 6 semitons são ♯4 no lídio e ♭5 no diminuto. */
+export function grauDoIntervalo(intervalo: number, conjunto: readonly number[]): string {
+    const tem = (i: number) => conjunto.includes(i)
+    if (intervalo === 6 && tem(7)) return '♯4'
+    if (intervalo === 8 && tem(4) && !tem(7)) return '♯5'
+    if (intervalo === 9 && tem(6) && !tem(7) && !tem(10)) return '♭♭7'
+    return GRAUS[mod12(intervalo)]!
+}
+
+/** Nome da nota de um grau: a letra vem do número do grau; o acidente, da distância até ela. */
+export function nomeDoGrau(tonica: string, intervalo: number, conjunto: readonly number[]): string {
+    const pc = mod12(parseNota(tonica)! + intervalo)
+    const numero = Number(grauDoIntervalo(intervalo, conjunto).replace(/\D/g, ''))
+    const letra = LETRAS[(LETRAS.indexOf(tonica[0] as (typeof LETRAS)[number]) + numero - 1) % 7]!
+    const acidente = mod12(pc - parseNota(letra)! + 6) - 6
+    if (acidente === 0) return letra
+    // Dobrados (Si♭♭) ficam com o nome simples: mais fácil de achar no braço
+    return acidente === 1 ? `${letra}#` : acidente === -1 ? `${letra}b` : noteName(pc)
+}
+
+// #endregion

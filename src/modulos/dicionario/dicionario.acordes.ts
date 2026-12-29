@@ -7,6 +7,7 @@ import {
     type PitchClass,
 } from '../../compartilhado/teoria'
 import { casaNomeExtenso, chaveBusca, chaveFalada, cifraDeSolfejo } from '../../compartilhado/teoria'
+import { QUALIDADES, type PedidoForma } from '../../compartilhado/teoria/formas'
 import { transporNomeAcorde } from '../../compartilhado/teoria/transposicao'
 import type { DictChord, Position } from './dados/acordes'
 
@@ -45,6 +46,17 @@ export const intervalosDoAcorde = (c: DictChord): number[] => {
     return [...new Set(posicoesSoando(c).map((p) => mod12(pitchClassAt(p.string, p.fret) - raiz)))].sort(
         (a, b) => a - b,
     )
+}
+
+// #endregion
+
+// #region Ligação com as formas no braço
+
+/** Tônica e tipo do acorde para a aba Braço; undefined quando o tipo não tem formas (ex.: 7♯9). */
+export function pedidoDeFormas(c: DictChord, semitons = 0): PedidoForma | undefined {
+    const intervalos = intervalosDoAcorde(c).join()
+    const tipo = QUALIDADES.find((q) => q.intervalos.join() === intervalos)
+    return tipo && { raiz: mod12(tonicaDoAcorde(c) + semitons), qualidade: tipo.id }
 }
 
 // #endregion

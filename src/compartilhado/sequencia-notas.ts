@@ -1,8 +1,8 @@
 import { ref, type Ref } from 'vue'
-import { usePedidoSom } from '../../compartilhado/pedido-som'
-import { audio } from '../../compartilhado/audio'
-import { useAgendador } from '../../compartilhado/agendador'
-import type { FretPosition } from '../../compartilhado/teoria'
+import { usePedidoSom } from './pedido-som'
+import { audio } from './audio'
+import { useAgendador } from './agendador'
+import type { FretPosition } from './teoria'
 
 // #region Reprodução sequencial de notas com destaque no braço
 

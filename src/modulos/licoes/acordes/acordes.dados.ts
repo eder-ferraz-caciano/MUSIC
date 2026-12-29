@@ -175,9 +175,9 @@ export const openChordDefinitions: Record<string, OpenChordDef> = {
         tip: 'Dedo 1 na 2ª casa da 3ª corda (A), dedo 2 na 2ª casa da 1ª corda (F#), dedo 3 na 3ª casa da 2ª corda (D). Apenas as 4 cordas agudas soam.',
         notes: [
             { string: 4, fret: 0, label: 'D', ...R },
-            { string: 3, fret: 2, label: 'F#', ...T3 },
+            { string: 3, fret: 2, label: 'A', ...N5 },
             { string: 2, fret: 3, label: 'D', ...R },
-            { string: 1, fret: 2, label: 'A', ...N5 },
+            { string: 1, fret: 2, label: 'F#', ...T3 },
         ],
     },
 }

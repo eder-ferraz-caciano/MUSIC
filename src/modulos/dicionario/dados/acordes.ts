@@ -934,9 +934,9 @@ export const chordDictionary: DictChord[] = [
         barre: { fret: 2, fromString: 6, toString: 1, role: 'root' },
         positions: [
             p(6, 2, 'root', 1),
-            p(5, 4, 'fifth', 3),
+            p(5, 4, 'fifth', 4),
             p(4, 3, 'seventh', 2),
-            p(3, 3, 'third', 2),
+            p(3, 3, 'third', 3),
             p(2, 2, 'fifth', 1),
             p(1, 2, 'root', 1),
         ],
@@ -961,6 +961,7 @@ export const chordDictionary: DictChord[] = [
         baseFret: 1,
         desc: 'O ii universal em Dó — início do ii–V–I.',
         mutedStrings: [6, 5],
+        barre: { fret: 1, fromString: 2, toString: 1, role: 'seventh' },
         positions: [p(4, 0, 'root'), p(3, 2, 'fifth', 2), p(2, 1, 'seventh', 1), p(1, 1, 'third', 1)],
     },
     {
@@ -1246,6 +1247,7 @@ export const chordDictionary: DictChord[] = [
         baseFret: 1,
         desc: 'A quarta (Fá) pede resolução na terça — suspense clássico.',
         mutedStrings: [6],
+        barre: { fret: 1, fromString: 2, toString: 1, role: 'root' },
         positions: [
             p(5, 3, 'root', 3),
             p(4, 3, 'tension', 4),
@@ -1489,6 +1491,7 @@ export const chordDictionary: DictChord[] = [
         baseFret: 1,
         desc: 'As 4 notas do acorde: {B} {D} {F} {A♭} — resolve cromaticamente em qualquer direção.',
         mutedStrings: [6],
+        barre: { fret: 1, fromString: 3, toString: 1, role: 'seventh' },
         positions: [
             p(5, 2, 'root', 2),
             p(4, 3, 'fifth', 3),
@@ -1506,6 +1509,7 @@ export const chordDictionary: DictChord[] = [
         baseFret: 1,
         desc: 'Simétrico — a mesma forma repete a cada 3 casas (3, 6, 9…).',
         mutedStrings: [6],
+        barre: { fret: 2, fromString: 3, toString: 1, role: 'seventh' },
         positions: [
             p(5, 3, 'root', 2),
             p(4, 4, 'fifth', 3),
@@ -1550,6 +1554,7 @@ export const chordDictionary: DictChord[] = [
         baseFret: 1,
         desc: 'vii°7 de Sol — funciona como {D7♭9} sem a fundamental, muito usado em passagens.',
         mutedStrings: [6, 5],
+        barre: { fret: 1, fromString: 4, toString: 2, role: 'seventh' },
         positions: [p(4, 1, 'seventh', 1), p(3, 2, 'third', 2), p(2, 1, 'fifth', 1), p(1, 2, 'root', 3)],
     },
     {
@@ -1560,6 +1565,7 @@ export const chordDictionary: DictChord[] = [
         baseFret: 1,
         desc: 'Forma compacta com as 4 notas do acorde.',
         mutedStrings: [6],
+        barre: { fret: 1, fromString: 4, toString: 2, role: 'fifth' },
         positions: [
             p(5, 0, 'root'),
             p(4, 1, 'fifth', 1),
@@ -1709,7 +1715,6 @@ export const chordDictionary: DictChord[] = [
         baseFret: 4,
         desc: 'iiø em Fá menor — shape móvel nas 4 cordas agudas.',
         mutedStrings: [6, 5],
-        barre: { fret: 6, fromString: 3, toString: 1, role: 'fifth' },
         positions: [p(4, 5, 'root', 1), p(3, 6, 'fifth', 2), p(2, 6, 'seventh', 3), p(1, 6, 'third', 4)],
     },
 
@@ -1790,15 +1795,8 @@ export const chordDictionary: DictChord[] = [
         category: 'extended',
         baseFret: 1,
         desc: '{Gmaj7} + Lá — cor "cinematográfica" aberta, Steely Dan.',
-        mutedStrings: [],
-        positions: [
-            p(6, 3, 'root', 3),
-            p(5, 2, 'third', 2),
-            p(4, 0, 'fifth'),
-            p(3, 2, 'ninth', 4),
-            p(2, 0, 'third'),
-            p(1, 2, 'seventh', 1),
-        ],
+        mutedStrings: [5],
+        positions: [p(6, 3, 'root', 3), p(4, 0, 'fifth'), p(3, 2, 'ninth', 1), p(2, 0, 'third'), p(1, 2, 'seventh', 2)],
     },
     {
         id: 'Fmaj9',
@@ -1938,6 +1936,7 @@ export const chordDictionary: DictChord[] = [
         baseFret: 1,
         desc: 'A 9♭ sobre dominante = tensão máxima que resolve em {Fm}.',
         mutedStrings: [6],
+        barre: { fret: 2, fromString: 4, toString: 2, role: 'third' },
         positions: [
             p(5, 3, 'root', 2),
             p(4, 2, 'third', 1),
@@ -2006,6 +2005,7 @@ export const chordDictionary: DictChord[] = [
         baseFret: 4,
         desc: 'Shape de "dim7 disfarçado" — qualquer dim7 também funciona como V7♭9.',
         mutedStrings: [6, 1],
+        barre: { fret: 4, fromString: 4, toString: 2, role: 'third' },
         positions: [p(5, 5, 'root', 2), p(4, 4, 'third', 1), p(3, 5, 'seventh', 3), p(2, 4, 'tension', 1)],
     },
     {
@@ -2016,7 +2016,7 @@ export const chordDictionary: DictChord[] = [
         baseFret: 3,
         desc: '{G7} + {E♭} — cor sombria de dominante alterado.',
         mutedStrings: [5, 1],
-        positions: [p(6, 3, 'root', 2), p(4, 3, 'seventh', 3), p(3, 4, 'third', 4), p(2, 4, 'tension', 4)],
+        positions: [p(6, 3, 'root', 1), p(4, 3, 'seventh', 2), p(3, 4, 'third', 3), p(2, 4, 'tension', 4)],
     },
     {
         id: 'B7b9',
@@ -2026,6 +2026,7 @@ export const chordDictionary: DictChord[] = [
         baseFret: 1,
         desc: 'V7♭9 de Mi menor — ponto culminante de muitas cadências jazz.',
         mutedStrings: [6],
+        barre: { fret: 1, fromString: 4, toString: 2, role: 'third' },
         positions: [
             p(5, 2, 'root', 2),
             p(4, 1, 'third', 1),
@@ -2043,6 +2044,7 @@ export const chordDictionary: DictChord[] = [
         desc: 'Dim7 simétrico que serve como V7♭9 em 4 tonalidades ao mesmo tempo.',
         tip: 'Deslize 3 casas para cima — mesmo acorde, outro nome.',
         mutedStrings: [6],
+        barre: { fret: 5, fromString: 3, toString: 1, role: 'seventh' },
         positions: [
             p(5, 6, 'root', 2),
             p(4, 7, 'fifth', 3),
@@ -2413,7 +2415,7 @@ export const chordDictionary: DictChord[] = [
         baseFret: 1,
         desc: 'Trítono na 11 cria o som "Lídio-dominante" — cor favorita do jazz moderno.',
         mutedStrings: [5, 1],
-        positions: [p(6, 1, 'root', 1), p(4, 1, 'seventh', 1), p(3, 2, 'third', 2), p(2, 0, 'tension')],
+        positions: [p(6, 1, 'root', 1), p(4, 1, 'seventh', 2), p(3, 2, 'third', 3), p(2, 0, 'tension')],
     },
     {
         id: 'G13_shell',
@@ -2423,7 +2425,7 @@ export const chordDictionary: DictChord[] = [
         baseFret: 3,
         desc: 'Voicing shell com 3ª, 7♭ e 13 — a cor clássica do jazz dominante.',
         mutedStrings: [5, 1],
-        positions: [p(6, 3, 'root', 1), p(4, 3, 'seventh', 1), p(3, 4, 'third', 2), p(2, 5, 'tension', 3)],
+        positions: [p(6, 3, 'root', 1), p(4, 3, 'seventh', 2), p(3, 4, 'third', 3), p(2, 5, 'tension', 4)],
     },
 
     // ══════════════ SUS e ADD9 adicionais ══════════════
@@ -2470,6 +2472,7 @@ export const chordDictionary: DictChord[] = [
         baseFret: 1,
         desc: '{B}-maior com a 9ª adicionada — cor moderna, muito usada em pop.',
         mutedStrings: [6],
+        barre: { fret: 2, fromString: 2, toString: 1, role: 'ninth' },
         positions: [
             p(5, 2, 'root', 2),
             p(4, 1, 'third', 1),
@@ -2551,6 +2554,7 @@ export const chordDictionary: DictChord[] = [
         desc: 'Minor-major 7 — o som mais cinematográfico que existe. "James Bond Theme".',
         tip: 'Menor + 7ª maior cria atrito proposital entre o Si (7M) e o Dó (fundamental).',
         mutedStrings: [6],
+        barre: { fret: 3, fromString: 5, toString: 1, role: 'root' },
         positions: [
             p(5, 3, 'root', 1),
             p(4, 5, 'fifth', 4),
@@ -2579,10 +2583,10 @@ export const chordDictionary: DictChord[] = [
         desc: 'Menor com 9 — sonoridade moderna de pop melancólico e neo-soul.',
         mutedStrings: [6],
         positions: [
-            p(5, 3, 'root', 3),
+            p(5, 3, 'root', 2),
             p(4, 1, 'third', 1),
             p(3, 0, 'fifth'),
-            p(2, 3, 'ninth', 4),
+            p(2, 3, 'ninth', 3),
             p(1, 3, 'fifth', 4),
         ],
     },

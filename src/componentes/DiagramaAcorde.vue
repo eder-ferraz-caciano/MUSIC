@@ -20,7 +20,8 @@ const props = defineProps<{
 const preferencias = usePreferencias()
 
 // #region Geometria do diagrama (unidades do viewBox)
-const FRETS = 4
+/** Quatro casas; cinco nas formas abertas do alto do braço. */
+const casas = computed(() => Math.max(4, ...props.chord.positions.map((p) => p.fret - props.chord.baseFret + 1)))
 const W = 112
 const H = 172
 const PAD_X = 12
@@ -39,9 +40,9 @@ const X_CASA_BASE = PAD_X - 11
 // X de uma corda (1 = mi agudo, à direita; no modo canhoto, à esquerda — textos não espelham)
 const stringX = (s: number) => PAD_X + ((preferencias.canhoto ? s - 1 : 6 - s) / 5) * (W - 2 * PAD_X)
 // Y de um traste
-const fretY = (f: number) => PAD_TOP + (f / FRETS) * GRID_H
+const fretY = (f: number) => PAD_TOP + (f / casas.value) * GRID_H
 // Y do centro de uma bolinha dentro da casa
-const dotY = (f: number) => PAD_TOP + ((f - 0.5) / FRETS) * GRID_H
+const dotY = (f: number) => PAD_TOP + ((f - 0.5) / casas.value) * GRID_H
 
 // Casa absoluta -> casa relativa à baseFret
 const relFret = (abs: number) => abs - props.chord.baseFret + 1
@@ -117,7 +118,7 @@ defineExpose({ reiniciarDedos: iniciar })
 
             <!-- Frets -->
             <line
-                v-for="f in FRETS"
+                v-for="f in casas"
                 :key="'fret-' + f"
                 :x1="PAD_X"
                 :y1="fretY(f)"
@@ -135,7 +136,7 @@ defineExpose({ reiniciarDedos: iniciar })
                 :x1="stringX(s)"
                 :y1="PAD_TOP"
                 :x2="stringX(s)"
-                :y2="fretY(FRETS)"
+                :y2="fretY(casas)"
                 stroke-width="1"
                 stroke="currentColor"
                 class="diagrama-acorde__corda"

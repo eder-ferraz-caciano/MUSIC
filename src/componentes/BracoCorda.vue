@@ -32,7 +32,10 @@ const rotulo = (f: number) => {
 
 /** Estilo (matiz) da nota ativa; sem nota ativa usa o acento roxo padrão. */
 const estiloNota = (f: number) => estiloMatiz(notaEm(f)?.matiz ?? 'purple')
-const classesNota = (f: number) => [`nota--${notaEm(f)?.enfase ?? 'normal'}`, { 'nota--tocando': tocando(f) }]
+const classesNota = (f: number) => [
+    `nota--${notaEm(f)?.enfase ?? 'normal'}`,
+    { 'nota--tocando': tocando(f), 'nota--apagada': notaEm(f)?.apagada },
+]
 
 /** Casa vira botão no modo de tocar ou de seleção. */
 const clicavel = (f: number) =>
@@ -84,7 +87,7 @@ const classeSolta = () => [
                     :style="estiloNota(f)"
                     :aria-label="clicavel(f) ? undefined : descricao(f)"
                 >
-                    <span class="nota__casa">{{ f }}</span>
+                    <span v-if="!notaEm(f)?.apagada" class="nota__casa">{{ f }}</span>
                     {{ rotulo(f) }}
                 </span>
             </component>
@@ -157,6 +160,10 @@ const classeSolta = () => [
 /* Nota tocando agora: amplia e brilha */
 .nota--tocando {
     @apply z-40 scale-150 shadow-destaque ring-4 ring-destaque;
+}
+/* Desenho vizinho: ao fundo, só o contorno */
+.nota--apagada {
+    @apply h-6 w-6 bg-superficie-3/90 text-[10px] text-texto-2 shadow-none ring-1 ring-white/25;
 }
 /* Número da casa sobre a nota */
 .nota__casa {

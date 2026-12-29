@@ -8,8 +8,7 @@ describe('digitação dos acordes', () => {
                 c.positions.some((b) => a.finger && b.finger && a.fret > 0 && b.fret > a.fret && b.finger < a.finger),
             ),
         )
-        // Gmaj9 aberto: o mínimo na 3ª corda evita abafar as soltas (forma usual)
-        expect(trocados.map((c) => c.id)).toEqual(['Gmaj9'])
+        expect(trocados.map((c) => c.id)).toEqual([])
     })
 
     it('um dedo não aperta duas casas nem cala corda solta entre as que ele prende', () => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { usePedidoSom } from '../compartilhado/pedido-som'
 import { audio } from '../compartilhado/audio'
 import { STRING_NUMBERS, type FretPosition, type StringNumber } from '../compartilhado/teoria'
@@ -15,6 +15,8 @@ const props = withDefaults(
         frets?: number
         activeNotes?: readonly NotaBraco[]
         playingNote?: FretPosition | null
+        /** Primeira e última casa em foco: faixa clara no braço, trazida para a vista. */
+        regiao?: readonly [number, number]
         showAllNotes?: boolean
         /** Clique toca a nota (lições). */
         interactiveNotes?: boolean
@@ -23,7 +25,13 @@ const props = withDefaults(
         /** Bloqueia a seleção (ex.: pergunta já respondida). */
         desabilitado?: boolean
     }>(),
-    { strings: () => STRING_NUMBERS, frets: 22, activeNotes: () => [], playingNote: null },
+    {
+        strings: () => STRING_NUMBERS,
+        frets: 22,
+        activeNotes: () => [],
+        playingNote: null,
+        regiao: undefined,
+    },
 )
 const emit = defineEmits<{ selecionar: [casa: SelecaoCasa] }>()
 const preferencias = usePreferencias()
@@ -42,6 +50,29 @@ const casas = computed(() => Array.from({ length: props.frets }, (_, i) => i + 1
  *  No modo seleção (quiz) fica compacto, 36px por casa, para caber mais casas no celular. */
 const larguraMinima = computed(() =>
     props.selecionavel ? `${props.frets * 36}px` : `${Math.max(props.frets <= 12 ? 560 : 800, props.frets * 60)}px`,
+)
+
+// #endregion
+
+// #region Região em foco: faixa sobre as casas e rolagem até ela
+
+const raiz = ref<HTMLElement | null>(null)
+const estiloRegiao = computed(() => {
+    if (!props.regiao) return undefined
+    const de = Math.max(1, props.regiao[0])
+    const ate = Math.max(de, props.regiao[1])
+    return { left: `${((de - 1) / props.frets) * 100}%`, width: `${((ate - de + 1) / props.frets) * 100}%` }
+})
+watch(
+    () => [props.regiao?.[0], props.regiao?.[1], props.frets, raiz.value] as const,
+    () => {
+        const el = raiz.value
+        if (!el || !props.regiao) return
+        const meio = (props.regiao[0] + props.regiao[1]) / 2 / props.frets
+        const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        el.scrollTo({ left: meio * el.scrollWidth - el.clientWidth / 2, behavior: suave ? 'smooth' : 'auto' })
+    },
+    { flush: 'post' },
 )
 
 // #endregion
@@ -77,8 +108,8 @@ const aoTeclar = (e: KeyboardEvent) => {
     const i = props.strings.indexOf(s as StringNumber) + passo[0]
     const corda = props.strings[Math.min(Math.max(i, 0), props.strings.length - 1)]
     const casa = Math.min(Math.max(f + passo[1], 0), props.frets)
-    const raiz = e.currentTarget as HTMLElement
-    raiz.querySelector<HTMLElement>(`[data-corda="${corda}"][data-casa="${casa}"]`)?.focus()
+    const braco = e.currentTarget as HTMLElement
+    braco.querySelector<HTMLElement>(`[data-corda="${corda}"][data-casa="${casa}"]`)?.focus()
     e.preventDefault()
 }
 
@@ -87,6 +118,7 @@ const aoTeclar = (e: KeyboardEvent) => {
 
 <template>
     <div
+        ref="raiz"
         class="braco"
         :class="{ 'braco--canhoto': preferencias.canhoto }"
         role="group"
@@ -96,6 +128,7 @@ const aoTeclar = (e: KeyboardEvent) => {
         <div class="braco__madeira" :style="{ minWidth: larguraMinima }">
             <!-- #region Trastes, marcações e numeração -->
             <div class="braco__trastes" aria-hidden="true">
+                <div v-if="regiao" class="braco__regiao" :style="estiloRegiao"></div>
                 <div v-for="f in casas" :key="f" class="braco__casa">
                     <div v-if="MARCA_SIMPLES.includes(f)" class="braco__marca braco__marca--centro"></div>
                     <template v-if="MARCA_DUPLA.includes(f)">
@@ -162,6 +195,11 @@ const aoTeclar = (e: KeyboardEvent) => {
 
 .braco__casa {
     @apply relative flex-1 border-r-[3px] border-stone-400/80 shadow-[1px_0_0_rgba(255,255,255,0.25)];
+}
+
+/* Casas do desenho atual */
+.braco__regiao {
+    @apply absolute -inset-y-1 rounded-md bg-destaque/12 ring-1 ring-destaque/50 transition-all duration-300 motion-reduce:transition-none;
 }
 
 /* Bolinha de marcação (3, 5, 7… e dupla na 12) */
