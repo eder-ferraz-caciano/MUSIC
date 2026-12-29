@@ -93,7 +93,10 @@ const ROTULO = { 'no-tempo': 'No tempo', adiantado: 'Adiantado', atrasado: 'Atra
         </div>
 
         <div class="ritmo__acoes">
-            <Botao variante="secundario" @click="r.comecar('calibrando')">Calibrar</Botao>
+            <Botao v-if="r.fase.value === 'calibrando'" variante="secundario" @click="r.parar">
+                Cancelar calibragem
+            </Botao>
+            <Botao v-else variante="secundario" @click="r.comecar('calibrando')">Calibrar</Botao>
             <Botao v-if="r.fase.value !== 'treinando'" @click="r.comecar('treinando')">Treinar ritmo</Botao>
             <Botao v-else variante="secundario" @click="r.parar">Parar treino</Botao>
         </div>

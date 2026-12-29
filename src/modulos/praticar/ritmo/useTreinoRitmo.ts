@@ -23,6 +23,13 @@ export function useTreinoRitmo() {
     const ultimo = ref<Avaliacao | null>(null)
     const falhouCalibragem = ref(false)
     let cliques: number[] = []
+    /** O treino ligou o metrônomo: ao acabar, desliga (se já tocava, continua como o aluno deixou). */
+    let ligouClique = false
+    const encerrado = () => fase.value === 'parado'
+    const desligarClique = () => {
+        if (ligouClique) metronomo.parar()
+        ligouClique = false
+    }
 
     // Guarda as horas dos últimos cliques no relógio do áudio
     const cancelar = metronomo.aoTempo((_t, _c, hora) => {
@@ -40,7 +47,11 @@ export function useTreinoRitmo() {
         ultimo.value = null
         falhouCalibragem.value = false
         fase.value = qual
-        if (!metronomo.tocando.value) await metronomo.iniciar()
+        if (metronomo.tocando.value) return
+        ligouClique = true
+        await metronomo.iniciar()
+        // Saiu ou cancelou enquanto o áudio ligava
+        if (encerrado()) desligarClique()
     }
 
     function tocar() {
@@ -57,6 +68,7 @@ export function useTreinoRitmo() {
                 salvarLatencia(lat)
             }
             fase.value = 'parado'
+            desligarClique()
             return
         }
         ultimo.value = avaliarToque(d, latencia.value ?? 0)
@@ -75,6 +87,7 @@ export function useTreinoRitmo() {
             evolucao.medir('ritmo', 'ritmo', medido.value)
         }
         fase.value = 'parado'
+        desligarClique()
     }
     // Sem clique não há o que acompanhar: parar o metrônomo encerra o treino
     watch(metronomo.tocando, (t) => !t && fase.value !== 'parado' && parar())

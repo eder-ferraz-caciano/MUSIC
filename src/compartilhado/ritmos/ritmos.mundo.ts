@@ -70,7 +70,7 @@ export const RITMOS_MUNDO: readonly Ritmo[] = [
         progressao: {
             acordes: ['C', 'G', 'Am', 'Fmaj7'],
             compassosPorAcorde: 1,
-            descricao: 'I–V–vi–IV com Fá fácil (Fmaj7)',
+            descricao: 'I–V–vi–IV, com o Fá sem pestana',
         },
         resumo: 'Lenta e cheia, para acompanhar a voz: desce, desce-sobe, sobe-desce.',
         sentir: 'Respire com o compasso. O tempo 3 passa em silêncio e o acorde continua soando.',

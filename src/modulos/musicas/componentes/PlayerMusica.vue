@@ -93,7 +93,7 @@ const { seguindo } = useSeguirCompasso(raiz, () => quadro.value.indice, player.t
     @apply flex flex-col gap-3;
 }
 /* O acorde da vez fica preso no topo enquanto a cifra rola (com os controles, quando não estão no rodapé) */
-@media (width < 40rem) or (height >= 40rem) {
+@media (width < 40rem) or (height >= 32rem) {
     .player-musica__palco {
         @apply sticky top-14 z-20 -mx-4 bg-fundo px-4 py-2;
     }
