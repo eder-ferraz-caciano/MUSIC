@@ -1,3 +1,4 @@
+import { cifraDeSolfejo } from './grafia'
 import { mod12, noteName, type NoteName, type PitchClass } from './notas'
 
 // #region Leitura de nomes de nota (aceita #, b, ♯ e ♭; maiúscula ou minúscula)
@@ -17,7 +18,7 @@ export function parseNota(texto: string): PitchClass | undefined {
 export function parseListaNotas(texto: string): NoteName[] | undefined {
     const partes = texto.split(/[\s,;]+/).filter(Boolean)
     if (partes.length < 2) return undefined
-    const pcs = partes.map(parseNota)
+    const pcs = partes.map((p) => parseNota(p) ?? parseNota(cifraDeSolfejo(p) ?? ''))
     if (pcs.some((pc) => pc === undefined)) return undefined
     return [...new Set(pcs.map((pc) => noteName(pc!)))]
 }

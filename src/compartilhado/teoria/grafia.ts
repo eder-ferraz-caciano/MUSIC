@@ -68,6 +68,22 @@ export function chaveFalada(texto: string): string {
         })
 }
 
+/** Sílaba no início (ou no baixo) seguida de algo que só existe em cifra: "lám7", "dómaj7", "sol/si", "sib°". */
+const CIFRA_SOLFEJO = /(^|\/)(do|re|mi|fa|sol|la|si)(?=$|[#b/°ø+(\d]|m(?:$|[\d(/]|aj)|sus|add|dim|aug)/g
+
+/** Cifra escrita em solfejo, na forma única: "Lám" → "am", "Sol/Si" → "g/b". Outra coisa: undefined. */
+export function cifraDeSolfejo(texto: string): string | undefined {
+    const t = texto
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/♯/g, '#')
+        .replace(/♭/g, 'b')
+    const cifra = t.replace(CIFRA_SOLFEJO, (_, ini: string, n: string) => ini + SOLFEJO[n]!)
+    return cifra === t ? undefined : chaveBusca(cifra)
+}
+
 /** Palavras da forma única ("Lá Menor (pestana)" → ["a", "menor", "pestana"]). */
 const palavras = (texto: string): string[] =>
     chaveFalada(texto)

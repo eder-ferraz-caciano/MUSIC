@@ -10,6 +10,7 @@ export interface Progression {
     name: string
     category: ProgressionCategory
     roman: string // I-V-vi-IV etc.
+    /** Acordes entre chaves ("{Em}") saem na notação do aluno; vale para `name`, `desc` e `example`. */
     desc: string
     example?: string // well-known song that uses it
     msPerChord: number
@@ -53,7 +54,7 @@ export const progressions: Progression[] = [
     // ══════════════ POP / ROCK / FOLK ══════════════
     {
         id: 'pop_I_V_vi_IV',
-        name: 'I – V – vi – IV (em C)',
+        name: 'I – V – vi – IV (em {C})',
         category: 'pop',
         roman: 'I – V – vi – IV',
         desc: 'A progressão mais usada do pop. Alegria seguida de introspecção.',
@@ -63,7 +64,7 @@ export const progressions: Progression[] = [
     },
     {
         id: 'pop_vi_IV_I_V',
-        name: 'vi – IV – I – V (em C)',
+        name: 'vi – IV – I – V (em {C})',
         category: 'pop',
         roman: 'vi – IV – I – V',
         desc: 'Mesma trinca invertida — começa melancólico e resolve triunfante.',
@@ -86,14 +87,14 @@ export const progressions: Progression[] = [
         name: 'Cadência Andaluza (descida menor)',
         category: 'pop',
         roman: 'i – ♭VII – ♭VI – V',
-        desc: 'Descida diatônica ibérica (o baixo desce A–G–F–E, som frígio) — flamenco, rock progressivo, metal.',
+        desc: 'Descida diatônica ibérica (o baixo desce {A}–{G}–{F}–{E}, som frígio) — flamenco, rock progressivo, metal.',
         example: '"Hit the Road Jack", intros de flamenco',
         msPerChord: 700,
         chordIds: ['Am', 'G', 'F', 'E'],
     },
     {
         id: 'pop_pachelbel',
-        name: 'Canon de Pachelbel (em D)',
+        name: 'Canon de Pachelbel (em {D})',
         category: 'pop',
         roman: 'I – V – vi – iii – IV – I – IV – V',
         desc: 'Oito acordes que já sustentaram metade dos hits de 200 anos.',
@@ -105,7 +106,7 @@ export const progressions: Progression[] = [
     // ══════════════ BLUES ══════════════
     {
         id: 'blues_IIV_E',
-        name: 'Blues 12 Compassos em E (simplificado)',
+        name: 'Blues 12 Compassos em {E} (simplificado)',
         category: 'blues',
         roman: 'I7 – IV7 – I7 – V7 – IV7 – I7',
         desc: 'Estrutura AAB clássica do blues — 12 compassos resumidos em 6.',
@@ -115,7 +116,7 @@ export const progressions: Progression[] = [
     },
     {
         id: 'blues_A_simple',
-        name: 'Blues Rápido em A',
+        name: 'Blues Rápido em {A}',
         category: 'blues',
         roman: 'I7 – IV7 – I7 – V7 – IV7 – I7',
         desc: 'A progressão mínima para improvisar com a pentatônica menor.',
@@ -125,7 +126,7 @@ export const progressions: Progression[] = [
     },
     {
         id: 'blues_jazz_C',
-        name: 'Jazz Blues em C',
+        name: 'Jazz Blues em {C}',
         category: 'blues',
         roman: 'I7 – IV7 – I7 – ii7 – V7 – I7',
         desc: 'Blues enriquecido com ii-V — passagem obrigatória pro jazz.',
@@ -234,7 +235,7 @@ export const progressions: Progression[] = [
         name: 'Cadeia de Dominantes Secundários',
         category: 'dissonant',
         roman: 'Imaj7 – III7 – VI7 – II7 – V7',
-        desc: 'Cada dominante resolve no seguinte uma 5ª abaixo (E7 → A7 → D7 → G7) até voltar ao Dó.',
+        desc: 'Cada dominante resolve no seguinte uma 5ª abaixo ({E7} → {A7} → {D7} → {G7}) até voltar ao Dó.',
         example: 'Final de chorus em jazz moderno',
         msPerChord: 700,
         chordIds: ['Cmaj7', 'E7', 'A7', 'D7', 'G7'],
@@ -244,7 +245,7 @@ export const progressions: Progression[] = [
         name: 'Passagem Diminuta',
         category: 'dissonant',
         roman: 'I – ♯I°7 – ii7 – V7',
-        desc: 'Diminuto de passagem (C♯°7) liga Dó a Ré menor pelo baixo cromático.',
+        desc: 'Diminuto de passagem ({C♯°7}) liga Dó a Ré menor pelo baixo cromático.',
         example: 'Passagens em choro e ragtime',
         msPerChord: 700,
         chordIds: ['C', 'Csdim7', 'Dm7', 'G7'],
@@ -254,7 +255,7 @@ export const progressions: Progression[] = [
         name: 'ii – V7♯9 – i (alterado)',
         category: 'dissonant',
         roman: 'iiø7 – V7♯9 – i7',
-        desc: 'ii-V menor com ♯9 na dominante (E7♯9) — tensão máxima antes de resolver em Lá menor.',
+        desc: 'ii-V menor com ♯9 na dominante ({E7♯9}) — tensão máxima antes de resolver em Lá menor.',
         example: 'Standards menores em arranjos modernos',
         msPerChord: 900,
         chordIds: ['Bm7b5', 'E7sharp9', 'Am7'],
@@ -282,7 +283,7 @@ export const progressions: Progression[] = [
     },
     {
         id: 'worship_oceans',
-        name: 'Oceans — Vamp em D',
+        name: 'Oceans — Vamp em {D}',
         category: 'worship',
         roman: 'I – V – vi – IV',
         desc: 'O mesmo I-V-vi-IV em Ré — sustentado em arpejos etéreos.',
@@ -292,7 +293,7 @@ export const progressions: Progression[] = [
     },
     {
         id: 'worship_add9_pad',
-        name: 'Pad em Shapes Abertos (em E)',
+        name: 'Pad em Shapes Abertos (em {E})',
         category: 'worship',
         roman: 'I – iii – IV – IVadd9',
         desc: 'Arpejo lento em Mi com add9 sustentado — textura atmosférica.',
@@ -304,7 +305,7 @@ export const progressions: Progression[] = [
     // ══════════════ BLUES adicionais ══════════════
     {
         id: 'blues_12bar_E_full',
-        name: 'Blues 12 Compassos em E (completo)',
+        name: 'Blues 12 Compassos em {E} (completo)',
         category: 'blues',
         roman: 'I7 × 4 – IV7 × 2 – I7 × 2 – V7 – IV7 – I7 – V7',
         desc: 'Os 12 compassos inteiros — a forma canônica que gera o blues.',
@@ -314,17 +315,17 @@ export const progressions: Progression[] = [
     },
     {
         id: 'blues_quick_change_A',
-        name: 'Quick-Change Blues em A',
+        name: 'Quick-Change Blues em {A}',
         category: 'blues',
         roman: 'I7 – IV7 – I7×2 – IV7×2 – I7×2 – V7 – IV7 – I7 – V7',
         desc: '"Quick change": IV7 no 2º compasso — variação mais moderna.',
-        example: 'Blues em A de Chicago, jazz-blues',
+        example: 'Blues em {A} de Chicago, jazz-blues',
         msPerChord: 550,
         chordIds: ['A7', 'D7', 'A7', 'A7', 'D7', 'D7', 'A7', 'A7', 'E7', 'D7', 'A7', 'E7'],
     },
     {
         id: 'blues_minor_Am',
-        name: 'Blues Menor em Am',
+        name: 'Blues Menor em {Am}',
         category: 'blues',
         roman: 'i7 – iv7 – i7×2 – iv7×2 – i7×2 – V7 – iv7 – i7 – V7',
         desc: 'Blues menor — tensão melancólica com dominante maior resolvendo.',
@@ -438,10 +439,10 @@ export const progressions: Progression[] = [
     },
     {
         id: 'pop_gently_weeps',
-        name: 'Andaluza em Lá menor (com E7)',
+        name: 'Andaluza em Lá menor (com {E7})',
         category: 'pop',
         roman: 'i – ♭VII – ♭VI – V',
-        desc: 'Andaluza com a dominante E7 no fim — melancolia que pede solo.',
+        desc: 'Andaluza com a dominante {E7} no fim — melancolia que pede solo.',
         example: 'Flamenco e intros de violão espanhol',
         msPerChord: 800,
         chordIds: ['Am', 'G', 'F', 'E7'],
@@ -483,7 +484,7 @@ export const progressions: Progression[] = [
         name: 'Ré menor: ii–V para o ♭VI',
         category: 'brazilian',
         roman: 'i – ♭viiø – ♭III7 – ♭VImaj7',
-        desc: 'Cm7♭5 e F7 são o ii–V de B♭: o tom menor caminha para o seu ♭VI.',
+        desc: '{Cm7♭5} e {F7} são o ii–V de {B♭}: o tom menor caminha para o seu ♭VI.',
         example: 'Bossa e samba-canção em tom menor',
         msPerChord: 800,
         chordIds: ['Dm', 'Cm7b5', 'F7', 'Bbmaj7'],
@@ -500,7 +501,7 @@ export const progressions: Progression[] = [
     },
     {
         id: 'baiao_nordeste',
-        name: 'Baião (Mixolídio em E)',
+        name: 'Baião (Mixolídio em {E})',
         category: 'brazilian',
         roman: 'I7 – ♭VII – IV – I7',
         desc: 'Ritmo nordestino — modo mixolídio com ♭VII marcando o balanço.',
@@ -512,17 +513,17 @@ export const progressions: Progression[] = [
     // ══════════════ FUNK / R&B / SOUL ══════════════
     {
         id: 'funk_em7_a7',
-        name: 'Vamp Funk em Em7 – A7',
+        name: 'Vamp Funk em {Em7} – {A7}',
         category: 'funk',
         roman: 'i7 – IV7',
         desc: 'Dois acordes — o motor do funk clássico. Dórico sobre o vamp.',
-        example: '"Chameleon" (Herbie Hancock, em B♭m7–E♭7)',
+        example: '"Chameleon" (Herbie Hancock, em {B♭m7}–{E♭7})',
         msPerChord: 500,
         chordIds: ['Em7', 'A7'],
     },
     {
         id: 'funk_dm7_g7',
-        name: 'Vamp Funk em Dm7 – G7',
+        name: 'Vamp Funk em {Dm7} – {G7}',
         category: 'funk',
         roman: 'i7 – IV7',
         desc: 'Vamp modal em Ré dórico — base de improviso eterno.',
@@ -532,7 +533,7 @@ export const progressions: Progression[] = [
     },
     {
         id: 'funk_sex_machine',
-        name: 'Sex Machine / Funk em E9',
+        name: 'Sex Machine / Funk em {E9}',
         category: 'funk',
         roman: 'I9 – IV9 – I9',
         desc: 'Groove em Mi dominante 9ª — o coração do funk de James Brown.',
@@ -554,7 +555,7 @@ export const progressions: Progression[] = [
     // ══════════════ MODAL ══════════════
     {
         id: 'modal_dorian',
-        name: 'Dórico — Vamp em Dm',
+        name: 'Dórico — Vamp em {Dm}',
         category: 'modal',
         roman: 'i7 – IV7',
         desc: 'O som do jazz modal e do latin rock — claro e menor ao mesmo tempo.',
@@ -564,7 +565,7 @@ export const progressions: Progression[] = [
     },
     {
         id: 'modal_mixolydian',
-        name: 'Mixolídio — Vamp em G',
+        name: 'Mixolídio — Vamp em {G}',
         category: 'modal',
         roman: 'I7 – ♭VII – IV – I7',
         desc: 'Maior com ♭7 — cor country, rock clássico e celta.',
@@ -574,7 +575,7 @@ export const progressions: Progression[] = [
     },
     {
         id: 'modal_lydian',
-        name: 'Lídio — Vamp em C',
+        name: 'Lídio — Vamp em {C}',
         category: 'modal',
         roman: 'Imaj7 – II – Imaj7 – II',
         desc: 'Maior com ♯4 — brilho cinematográfico, som "flutuante".',
@@ -606,7 +607,7 @@ export const progressions: Progression[] = [
     },
     {
         id: 'reggae_I_IV_V',
-        name: 'Reggae I – IV – V (em D)',
+        name: 'Reggae I – IV – V (em {D})',
         category: 'reggae',
         roman: 'I – IV – V – I',
         desc: 'Tríade I-IV-V tocada com batida em contratempo — skank clássico.',
@@ -616,7 +617,7 @@ export const progressions: Progression[] = [
     },
     {
         id: 'reggae_minor_vamp',
-        name: 'Reggae Menor — Vamp em Am',
+        name: 'Reggae Menor — Vamp em {Am}',
         category: 'reggae',
         roman: 'i – ♭VII – iv – V',
         desc: 'Groove roots-reggae com cor menor e toque espiritual.',
@@ -628,7 +629,7 @@ export const progressions: Progression[] = [
     // ══════════════ DIATÔNICA / ESCALA ══════════════
     {
         id: 'diatonic_I_vi_ii_V_I',
-        name: 'Turnaround Jazz — I vi ii V I (em C)',
+        name: 'Turnaround Jazz — I vi ii V I (em {C})',
         category: 'diatonic',
         roman: 'I – vi – ii – V – I',
         desc: 'A "mãe" das cadências jazz: cada acorde é um grau da escala de Dó maior.',
@@ -638,7 +639,7 @@ export const progressions: Progression[] = [
     },
     {
         id: 'diatonic_ii_V_I_C',
-        name: 'ii – V – I em C (básico)',
+        name: 'ii – V – I em {C} (básico)',
         category: 'diatonic',
         roman: 'ii7 – V7 – Imaj7',
         desc: 'A cadência jazz mais fundamental — três acordes que abrem e fecham frases inteiras.',
@@ -648,7 +649,7 @@ export const progressions: Progression[] = [
     },
     {
         id: 'diatonic_ii_V_i_minor',
-        name: 'ii – V – i menor (em Am)',
+        name: 'ii – V – i menor (em {Am})',
         category: 'diatonic',
         roman: 'iiø – V7 – i',
         desc: 'A versão menor: meio-diminuto + dominante + tônica menor.',
@@ -708,7 +709,7 @@ export const progressions: Progression[] = [
     },
     {
         id: 'diatonic_ciclo_quartas',
-        name: 'Ciclo de Quartas Diatônico em C',
+        name: 'Ciclo de Quartas Diatônico em {C}',
         category: 'diatonic',
         roman: 'Imaj7 – IVmaj7 – viiø – iii7 – vi7 – ii7 – V7 – Imaj7',
         desc: 'Ciclo de 4ªs dentro da tonalidade — todos os 7 acordes diatônicos com 7ª.',
@@ -733,24 +734,24 @@ export const progressions: Progression[] = [
         name: 'Vamp Espião — Bond',
         category: 'dissonant',
         roman: 'i(maj7) – i7 – i(maj7) – i7',
-        desc: 'Alterna 7ª maior e 7ª menor sobre o mesmo acorde menor (G♯ ↔ G) — clima de suspense de filme de espionagem.',
+        desc: 'Alterna 7ª maior e 7ª menor sobre o mesmo acorde menor ({G♯} ↔ {G}) — clima de suspense de filme de espionagem.',
         example: '"James Bond Theme" (o acorde final é um menor com 7ª maior)',
         msPerChord: 700,
         chordIds: ['AmMaj7', 'Am7', 'AmMaj7', 'Am7'],
     },
     {
         id: 'dissonant_minor_line_cliche',
-        name: 'Descida Menor Clichê (Am)',
+        name: 'Descida Menor Clichê ({Am})',
         category: 'dissonant',
         roman: 'i – i(maj7) – i7 – i6',
-        desc: 'Linha cromática descendente de A → G♯ → G → F♯. "My Funny Valentine".',
+        desc: 'Linha cromática descendente de {A} → {G♯} → {G} → {F♯}. "My Funny Valentine".',
         example: '"My Funny Valentine", "Stairway to Heaven" (intro)',
         msPerChord: 900,
         chordIds: ['Am', 'AmMaj7', 'Am7', 'Am6'],
     },
     {
         id: 'dissonant_ii_V7alt_i',
-        name: 'ii – V7alt – i menor (em Dm)',
+        name: 'ii – V7alt – i menor (em {Dm})',
         category: 'dissonant',
         roman: 'iiø – V7alt – i',
         desc: 'Cadência menor com dominante alterado — tensão máxima antes da resolução.',
@@ -760,10 +761,10 @@ export const progressions: Progression[] = [
     },
     {
         id: 'dissonant_lydian_vamp',
-        name: 'Vamp Lídio — Cmaj7♯11',
+        name: 'Vamp Lídio — {Cmaj7♯11}',
         category: 'dissonant',
         roman: 'Imaj7♯11 – II – Imaj7♯11 – II',
-        desc: 'Cor lídia etérea — brilho cinematográfico com F♯ sobre C maior.',
+        desc: 'Cor lídia etérea — brilho cinematográfico com {F♯} sobre {C} maior.',
         example: 'Trilhas de Danny Elfman, temas Disney/Pixar',
         msPerChord: 1100,
         chordIds: ['Cmaj7sharp11', 'D', 'Cmaj7sharp11', 'D'],

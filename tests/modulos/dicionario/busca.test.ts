@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { casaNomeExtenso, chaveBusca, chaveFalada } from '../../../src/compartilhado/teoria'
+import { rotuloNota } from '../../../src/compartilhado/preferencias'
+import { casaNomeExtenso, chaveBusca, chaveFalada, parseListaNotas } from '../../../src/compartilhado/teoria'
 import { chordDictionary } from '../../../src/modulos/dicionario/dados/acordes'
 import { buscarAcordesPorTexto } from '../../../src/modulos/dicionario/dicionario.acordes'
 
@@ -31,6 +32,24 @@ describe('busca do Dicionário', () => {
     it('cifra continua funcionando', () => {
         expect(buscarAcordesPorTexto(chordDictionary, 'Cmaj7').map((c) => c.name)).toContain('Cmaj7')
         expect(buscarAcordesPorTexto(chordDictionary, 'Db').map((c) => c.name)).toContain('C♯')
+    })
+})
+
+describe('busca pelo nome em Dó Ré Mi', () => {
+    const cifras = (busca: string): string[] => buscarAcordesPorTexto(chordDictionary, busca).map((c) => c.name)
+
+    it('todo acorde é achado pelo nome que aparece no cartão', () => {
+        for (const c of chordDictionary) expect(cifras(rotuloNota(c.name, 'solfejo')), c.name).toContain(c.name)
+    })
+
+    it('"Dóm" traz só Dó menor, e "dom" continua achando dominante', () => {
+        expect(cifras('Dóm').every((n) => n.startsWith('Cm'))).toBe(true)
+        expect(nomes('dominante').length).toBeGreaterThan(5)
+    })
+
+    it('notas em solfejo viram lista de notas', () => {
+        expect(parseListaNotas('Dó Mi Sol')).toEqual(['C', 'E', 'G'])
+        expect(parseListaNotas('lá menor')).toBeUndefined()
     })
 })
 

@@ -65,12 +65,16 @@ export function criarEstadoDicionario() {
 
     const ritmoAtual = computed(() => RHYTHMS.find((r) => r.id === ritmoId.value) ?? RHYTHMS[0]!)
 
-    /** Interrompe qualquer reprodução em andamento e limpa os destaques. */
-    const parar = () => {
+    const limpar = () => {
         som.cancelar()
         agendador.cancelarTudo()
         progressaoTocando.value = null
         indiceTocando.value = -1
+    }
+    /** Interrompe a reprodução, cala as cordas e limpa os destaques. */
+    const parar = () => {
+        limpar()
+        audio.silenciar()
     }
 
     /** Agenda as notas de um acorde no ritmo atual, a partir de `inicioMs`. */
@@ -81,8 +85,9 @@ export function criarEstadoDicionario() {
 
     /** Toca um acorde isolado e, por padrão, o seleciona. */
     const tocarAcorde = async (c: DictChord, selecionar = true) => {
-        if (!(await som.ligar())) return
+        // A digitação aparece na hora; o som chega quando carregar
         if (selecionar) acordeSelecionado.value = c
+        if (!(await som.ligar())) return
         parar()
         agendarAcorde(c, SLOT_ACORDE_MS / andamento.value)
     }
@@ -101,7 +106,8 @@ export function criarEstadoDicionario() {
             agendador.agendar(() => (indiceTocando.value = i), inicio)
             agendarAcorde(c, slotMs, inicio)
         })
-        agendador.agendar(parar, acordes.length * slotMs + FOLGA_FIM_MS)
+        // Fim natural: o último acorde soa até sumir
+        agendador.agendar(limpar, acordes.length * slotMs + FOLGA_FIM_MS)
     }
 
     /** Toca uma progressão pronta. */

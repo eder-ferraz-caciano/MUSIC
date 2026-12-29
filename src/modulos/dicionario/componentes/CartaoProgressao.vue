@@ -5,6 +5,7 @@ import Botao from '../../../componentes/Botao.vue'
 import Cartao from '../../../componentes/Cartao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
 import EtiquetaCategoria from '../../../componentes/EtiquetaCategoria.vue'
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { chordById } from '../dados/acordes'
 import { CATEGORY_META, type Progression } from '../dados/progressoes'
 import { useEstadoDicionario } from '../dicionario.estado'
@@ -14,6 +15,7 @@ import { useEstadoDicionario } from '../dicionario.estado'
 const props = defineProps<{ progressao: Progression }>()
 const { andamento, progressaoTocando, indiceTocando, tocarAcorde, alternarProgressao } = useEstadoDicionario()
 
+const { notar } = usePreferencias()
 const meta = computed(() => CATEGORY_META[props.progressao.category])
 const tocando = computed(() => progressaoTocando.value === props.progressao.id)
 
@@ -30,9 +32,9 @@ const bpm = computed(() => Math.round((60000 * andamento.value) / props.progress
             <EtiquetaCategoria :rotulo="meta.label" :matiz="meta.matiz" />
             <span class="cartao-progressao__graus">{{ progressao.roman }}</span>
         </div>
-        <h3 class="cartao-progressao__nome">{{ progressao.name }}</h3>
-        <p class="cartao-progressao__descricao">{{ progressao.desc }}</p>
-        <p v-if="progressao.example" class="cartao-progressao__exemplo">Ex: {{ progressao.example }}</p>
+        <h3 class="cartao-progressao__nome">{{ notar(progressao.name) }}</h3>
+        <p class="cartao-progressao__descricao">{{ notar(progressao.desc) }}</p>
+        <p v-if="progressao.example" class="cartao-progressao__exemplo">Ex: {{ notar(progressao.example) }}</p>
         <!-- #endregion -->
 
         <!-- #region Sequência de acordes -->

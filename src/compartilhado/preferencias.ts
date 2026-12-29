@@ -32,20 +32,23 @@ const SOLFEJO: Record<string, string> = { C: 'Dó', D: 'Ré', E: 'Mi', F: 'Fá',
 
 /**
  * Converte o nome (ou cifra, ex. "C#m7") para a notação escolhida,
- * trocando só a letra inicial e mantendo acidente e sufixo.
+ * trocando a letra inicial (e a do baixo, em "G/B") e mantendo acidente e sufixo.
  */
 export function rotuloNota(nome: string, notacao: Notacao): string {
     if (notacao === 'letras') return nome
-    const silaba = SOLFEJO[nome.charAt(0)]
-    return silaba ? silaba + nome.slice(1) : nome
+    // Baixo da inversão também: "G/B" → "Sol/Si"
+    return nome.replace(/(^|\/)([A-G])/g, (_, ini: string, letra: string) => ini + SOLFEJO[letra]!)
 }
+
+/** "Sol maior ({G})", "Mi power ({E5})": nome por extenso seguido da própria cifra. */
+const NOME_E_CIFRA = /((?:Dó|Ré|Mi|Fá|Sol|Lá|Si)(?: (?:maior|menor|power))?) \(\{[^}]+\}\)/g
 
 /**
  * Escreve os acordes marcados num texto ("Troca {Em} → {G}") na notação do aluno.
  * Em solfejo, a cifra entre parênteses depois do nome ("Sol maior ({G})") sai: repetiria o nome.
  */
 export function notarAcordes(texto: string, notacao: Notacao): string {
-    const base = notacao === 'solfejo' ? texto.replace(/ \(\{[^}]+\}\)/g, '') : texto
+    const base = notacao === 'solfejo' ? texto.replace(NOME_E_CIFRA, '$1') : texto
     return base.replace(/\{([^}]+)\}/g, (_, acorde: string) => rotuloNota(acorde, notacao))
 }
 

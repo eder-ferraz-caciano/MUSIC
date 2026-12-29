@@ -10,11 +10,15 @@ export interface PedidoSom {
     cancelar: () => void
 }
 
-/** Em conexão lenta, só o último toque soa, e nada soa depois de sair da tela. */
+/** Em conexão lenta, só o último toque soa, e sair da tela cala o que soava. */
 export function usePedidoSom(): PedidoSom {
     let atual = 0
     const cancelar = () => void atual++
-    if (getCurrentInstance()) onUnmounted(cancelar)
+    if (getCurrentInstance())
+        onUnmounted(() => {
+            cancelar()
+            audio.silenciar()
+        })
     const ligar = async () => {
         const este = ++atual
         await audio.iniciar()

@@ -71,10 +71,10 @@ watch(acordeSelecionado, () => (chaveDedos.value = 0))
                     <p v-if="capo > 0" class="painel-acorde__descricao">
                         Shape de {{ preferencias.rotulo(acordeSelecionado.name) }} com capotraste
                     </p>
-                    <p v-else class="painel-acorde__descricao">{{ acordeSelecionado.desc }}</p>
+                    <p v-else class="painel-acorde__descricao">{{ preferencias.notar(acordeSelecionado.desc) }}</p>
                     <p v-if="acordeSelecionado.tip && capo === 0" class="painel-acorde__dica">
                         <Lightbulb class="painel-acorde__dica-icone" aria-hidden="true" />
-                        {{ acordeSelecionado.tip }}
+                        {{ preferencias.notar(acordeSelecionado.tip) }}
                     </p>
                 </div>
                 <!-- #endregion -->

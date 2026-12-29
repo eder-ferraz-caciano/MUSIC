@@ -20,7 +20,10 @@ import { chordById, type DictChord } from '../../dicionario/dados/acordes'
 const preferencias = usePreferencias()
 // Distorção só nesta tela; ao sair, volta o timbre do aluno
 onMounted(() => audio.definirTimbre('dist'))
-onUnmounted(() => audio.definirTimbre(preferencias.timbreDasLicoes))
+onUnmounted(() => {
+    audio.silenciar()
+    audio.definirTimbre(preferencias.timbreDasLicoes)
+})
 const progresso = useProgressStore()
 const router = useRouter()
 /** Marca o módulo como concluído e volta ao painel. */

@@ -24,7 +24,11 @@ const notas = (c: DictChord) =>
 async function alternar(r: RiffGuitarra) {
     agendador.cancelarTudo()
     golpeAtual.value = -1
-    if (tocando.value === r.id) return void ((tocando.value = null), ultimoPedido++)
+    if (tocando.value === r.id) {
+        tocando.value = null
+        ultimoPedido++
+        return audio.silenciar()
+    }
     tocando.value = r.id
     const pedido = ++ultimoPedido
     // Espera o som ligar: sem isso, a primeira volta passaria muda

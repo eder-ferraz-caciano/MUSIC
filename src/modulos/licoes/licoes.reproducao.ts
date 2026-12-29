@@ -24,6 +24,7 @@ export function useSequenciaNotas(intervaloMs: Ref<number>) {
         som.cancelar()
         agendador.cancelarTudo()
         notaTocando.value = null
+        audio.silenciar()
     }
 
     const tocar = async (notas: readonly FretPosition[]) => {

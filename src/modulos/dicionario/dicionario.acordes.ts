@@ -6,7 +6,7 @@ import {
     type NoteName,
     type PitchClass,
 } from '../../compartilhado/teoria'
-import { casaNomeExtenso, chaveBusca, chaveFalada } from '../../compartilhado/teoria'
+import { casaNomeExtenso, chaveBusca, chaveFalada, cifraDeSolfejo } from '../../compartilhado/teoria'
 import { transporNomeAcorde } from '../../compartilhado/teoria/transposicao'
 import type { DictChord, Position } from './dados/acordes'
 
@@ -86,6 +86,9 @@ export function buscarAcordesPorTexto(lista: readonly DictChord[], busca: string
     // a consulta vai para a forma única: "dó sustenido", "do#" e "C#" buscam igual
     const q = chaveFalada(busca)
     if (!q) return [...lista]
+    // Nome como aparece na tela em Dó Ré Mi: "Lám", "Dómaj7", "Sol/Si"
+    const cifra = cifraDeSolfejo(busca)
+    if (cifra && cifra !== q) return lista.filter((c) => [c.name, c.id].some((t) => chaveBusca(t).startsWith(cifra)))
     return lista.filter(
         (c) => [c.name, c.id].some((t) => chaveBusca(t).includes(q)) || casaNomeExtenso(busca, c.fullName),
     )

@@ -28,12 +28,6 @@ const resultado = useTemplateRef('resultado')
 const acoes = useTemplateRef('acoes')
 // Área de toque, placar e botão de parar juntos na tela, fora do menu do celular
 const mostrarTreino = () => pad.value && acoes.value && trazerParaVista(pad.value, acoes.value)
-// O placar só aparece no primeiro toque e empurra os botões
-watch(
-    () => r.avaliacoes.value.length > 0,
-    (tem) => tem && mostrarTreino(),
-    { flush: 'post' },
-)
 watch(r.fase, async (fase, antes) => {
     // Só leva o foco quem estava no treino (parar o metrônomo mantém o foco no botão dele)
     const noTreino = !!pad.value?.parentElement?.contains(document.activeElement)
@@ -99,8 +93,13 @@ const ROTULO = { 'no-tempo': 'No tempo', adiantado: 'Adiantado', atrasado: 'Atra
             <p v-if="r.falhouCalibragem.value" class="ritmo__aviso">
                 Os toques variaram demais para medir. Tente de novo, acompanhando o clique com calma.
             </p>
-            <p v-if="r.avaliacoes.value.length" class="ritmo__placar">
-                {{ r.percentual.value }}% no tempo em {{ contar(r.avaliacoes.value.length, 'toque', 'toques') }}
+            <!-- Desde o começo do treino: se surgisse no primeiro toque, empurraria a área de toque sob o dedo -->
+            <p v-if="r.fase.value === 'treinando' || r.avaliacoes.value.length" class="ritmo__placar">
+                {{
+                    r.avaliacoes.value.length
+                        ? `${r.percentual.value}% no tempo em ${contar(r.avaliacoes.value.length, 'toque', 'toques')}`
+                        : 'Nenhum toque ainda'
+                }}
             </p>
         </div>
 

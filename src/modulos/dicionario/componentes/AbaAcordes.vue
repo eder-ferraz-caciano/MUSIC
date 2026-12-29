@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Search } from 'lucide-vue-next'
 import EstadoVazio from '../../../componentes/EstadoVazio.vue'
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { parseListaNotas } from '../../../compartilhado/teoria'
 import { estiloMatiz } from '../../../compartilhado/tema/matizes'
 import FiltroCategorias from '../../../componentes/FiltroCategorias.vue'
@@ -29,6 +30,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', aoTeclar))
 
 // #region Filtro por categoria e busca textual
 
+const { rotulo, notar } = usePreferencias()
 const categoria = ref<ChordCategory | 'todas'>('todas')
 const busca = ref('')
 
@@ -78,8 +80,8 @@ const grupos = computed(() => {
                 <p id="busca-dica" class="controles__dica">
                     {{
                         notasBuscadas
-                            ? `Acordes que contêm ${notasBuscadas.join(' ')}`
-                            : 'Busque por nome (Cmaj7) ou por notas (C E G)'
+                            ? `Acordes que contêm ${notasBuscadas.map(rotulo).join(' ')}`
+                            : notar('Busque por nome ({Cmaj7}) ou por notas ({C} {E} {G})')
                     }}
                 </p>
             </div>
@@ -114,7 +116,9 @@ const grupos = computed(() => {
                 cena="lupa"
                 :icone="Search"
                 titulo="Nenhum acorde encontrado"
-                texto="Tente outro termo, como um nome (Am7), um apelido (Hendrix) ou escolha outra categoria."
+                :texto="
+                    notar('Tente outro termo, como um nome ({Am7}), um apelido (Hendrix) ou escolha outra categoria.')
+                "
             />
             <!-- #endregion -->
         </div>
