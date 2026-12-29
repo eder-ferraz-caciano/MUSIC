@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Lightbulb, Star } from 'lucide-vue-next'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
 import CabecalhoPagina from '../../componentes/CabecalhoPagina.vue'
 import Cartao from '../../componentes/Cartao.vue'
 import EstadoVazio from '../../componentes/EstadoVazio.vue'
@@ -83,6 +83,17 @@ function concluirPasso() {
         const prox = feitos.value.findIndex((f, i) => !f && i > atual.value)
         atual.value = prox < 0 ? feitos.value.indexOf(false) : prox
     }
+    void focarEtapa()
+}
+
+/** O botão de concluir sumiu com o passo: o foco vai para o cartão novo, não para o começo da página. */
+const etapa = useTemplateRef<ComponentPublicInstance>('etapa')
+async function focarEtapa() {
+    await nextTick()
+    const el = etapa.value?.$el as HTMLElement | undefined
+    if (!el?.focus) return
+    el.tabIndex = -1
+    el.focus({ preventScroll: true })
 }
 // #endregion
 </script>
@@ -105,6 +116,7 @@ function concluirPasso() {
 
             <CelebracaoDia
                 v-if="celebrando"
+                ref="etapa"
                 :dia="info.dia"
                 :xp="xpGanho"
                 :conquistas="novas"
@@ -112,7 +124,7 @@ function concluirPasso() {
             />
             <template v-else>
                 <PassosDia :passos="info.passos" :atual="atual" :feitos="feitos" @ir="atual = $event" />
-                <Cartao v-if="passo" :key="`${info.dia}-${atual}`" :titulo="passo.titulo">
+                <Cartao v-if="passo" ref="etapa" :key="`${info.dia}-${atual}`" :titulo="passo.titulo">
                     <template #acoes>
                         <span class="dia-trilha__xp"
                             ><Star class="dia-trilha__icone" aria-hidden="true" />+{{ passo.xp }} XP</span

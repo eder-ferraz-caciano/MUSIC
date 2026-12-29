@@ -50,7 +50,6 @@ const agora = computed(() => (junto.value && props.player.tocando.value ? props.
                     tamanho="sm"
                     forma="pilula"
                     role="radio"
-                    :disabled="player.tocando.value"
                     :ativo="player.inicio.value === p"
                     :aria-checked="player.inicio.value === p"
                     :tabindex="player.inicio.value === p ? 0 : -1"

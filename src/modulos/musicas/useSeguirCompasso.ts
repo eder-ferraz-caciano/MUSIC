@@ -1,4 +1,4 @@
-import { nextTick, onBeforeUnmount, onMounted, watch, type Ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
 
 // #region Quanto rolar a página para o compasso caber na faixa livre da tela (puro)
 
@@ -25,63 +25,84 @@ export const rolagemDaCaixa = (topoNaCaixa: number, alturaVisivel: number, altur
 /** Altura do menu do topo e folga em volta do compasso. */
 const MENU_TOPO_PX = 56
 const FOLGA_PX = 12
-const TECLAS_DE_ROLAGEM = ['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown']
+/** Tempo em que uma rolagem ainda é nossa (animação); depois disso é do aluno. */
+const ROLAGEM_PROPRIA_MS = 900
 
 export function useSeguirCompasso(
     raiz: Readonly<Ref<HTMLElement | null>>,
     indice: () => number,
     tocando: Ref<boolean>,
 ) {
-    let seguindo = true
+    /** A caixa da cifra e a página rolam sozinhas. */
+    const seguindo = ref(true)
+    let nossaAte = 0
 
-    /** Entre o que fica preso no topo e a barra de controles do rodapé (celular). */
+    /** Entre o que fica preso no topo e o que é fixo no rodapé (controles e menu do celular). */
     function faixaLivre(el: HTMLElement): Faixa {
-        const palco = el.querySelector<HTMLElement>('.player-musica__palco')
-        const controles = el.querySelector<HTMLElement>('.controles')
-        const preso = palco && getComputedStyle(palco).position === 'sticky' ? palco.offsetHeight : 0
-        const fixo = controles && getComputedStyle(controles).position === 'fixed'
+        const partes = (seletor: string) => [...document.querySelectorAll<HTMLElement>(seletor)]
+        const com = (posicao: string) => (e: HTMLElement) => getComputedStyle(e).position === posicao
+        const presos = partes('.player-musica__palco, .player-musica__acorde').filter((e) => el.contains(e))
+        const altura = Math.max(0, ...presos.filter(com('sticky')).map((e) => e.offsetHeight))
+        const fixos = partes('.controles, .menu-topo__nav').filter(com('fixed'))
         return {
-            topo: MENU_TOPO_PX + preso + FOLGA_PX,
-            base: (fixo ? controles.getBoundingClientRect().top : window.innerHeight) - FOLGA_PX,
+            topo: MENU_TOPO_PX + altura + FOLGA_PX,
+            base: Math.min(window.innerHeight, ...fixos.map((e) => e.getBoundingClientRect().top)) - FOLGA_PX,
         }
     }
 
     async function mostrar() {
+        nossaAte = performance.now() + ROLAGEM_PROPRIA_MS
         await nextTick()
         const caixa = raiz.value?.querySelector<HTMLElement>('.cifra')
         const compasso = caixa?.querySelector<HTMLElement>(`[data-indice="${indice()}"]`)
         if (!raiz.value || !caixa || !compasso || !tocando.value) return
+        const limites = caixa.getBoundingClientRect()
+        const livre = faixaLivre(raiz.value)
+        if (!seguindo.value) {
+            // O aluno voltou para perto da música: retoma o acompanhamento
+            const { top, bottom } = compasso.getBoundingClientRect()
+            const naCaixa = top >= limites.top && bottom <= limites.bottom
+            if (naCaixa && deslocamentoParaVer({ topo: top, base: bottom }, livre) === 0) seguindo.value = true
+            return
+        }
         // A caixa também está rolando: usa a posição em que ela vai parar
         const rolagem = rolagemDaCaixa(compasso.offsetTop, caixa.clientHeight, caixa.scrollHeight)
-        const limites = caixa.getBoundingClientRect()
         const topo = limites.top + compasso.offsetTop - rolagem
         // Mostra também a linha seguinte, para ler adiantado
         const base = Math.min(topo + compasso.offsetHeight * 2.2, limites.bottom)
-        const delta = deslocamentoParaVer({ topo, base }, faixaLivre(raiz.value))
-        if (delta === 0) seguindo = true
-        if (delta === 0 || !seguindo) return
-        const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        window.scrollBy({ top: delta, behavior: reduzir ? 'auto' : 'smooth' })
+        const delta = deslocamentoParaVer({ topo, base }, livre)
+        if (delta !== 0) window.scrollBy({ top: delta, behavior: comportamentoDaRolagem() })
     }
 
     watch(tocando, (t) => {
-        seguindo = true
+        seguindo.value = true
         if (t) void mostrar()
     })
     watch(indice, () => void mostrar())
 
-    const soltar = () => (seguindo = false)
-    const aoTeclar = (e: KeyboardEvent) => TECLAS_DE_ROLAGEM.includes(e.key) && soltar()
+    const soltar = () => (seguindo.value = false)
+    // Barra de rolagem e teclado só aparecem como "scroll": fora da nossa animação, foi o aluno
+    const aoRolar = () => performance.now() > nossaAte && soltar()
+    // Painel "Mais" abriu ou fechou: a faixa livre mudou
+    const observador = new ResizeObserver(() => tocando.value && void mostrar())
     onMounted(() => {
+        const controles = raiz.value?.querySelector('.controles')
+        if (controles) observador.observe(controles)
         window.addEventListener('wheel', soltar, { passive: true })
         window.addEventListener('touchmove', soltar, { passive: true })
-        window.addEventListener('keydown', aoTeclar)
+        window.addEventListener('scroll', aoRolar, { passive: true, capture: true })
     })
     onBeforeUnmount(() => {
+        observador.disconnect()
         window.removeEventListener('wheel', soltar)
         window.removeEventListener('touchmove', soltar)
-        window.removeEventListener('keydown', aoTeclar)
+        window.removeEventListener('scroll', aoRolar, { capture: true })
     })
+    return { seguindo }
 }
+
+/** Suave, salvo movimento reduzido ou aba oculta (a animação ficaria parada no meio). */
+export const comportamentoDaRolagem = (): ScrollBehavior =>
+    document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 
 // #endregion

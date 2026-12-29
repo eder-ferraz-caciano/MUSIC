@@ -1,4 +1,4 @@
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { metronomo } from '../../../compartilhado/metronomo'
 import {
     avaliarToque,
@@ -61,11 +61,13 @@ export function useTreinoRitmo() {
         }
         ultimo.value = avaliarToque(d, latencia.value ?? 0)
         avaliacoes.value = [...avaliacoes.value, ultimo.value]
+        // A meta da trilha libera assim que é batida, sem precisar parar o treino
+        if (avaliacoes.value.length >= TOQUES_CALIBRAGEM) medido.value = precisao(avaliacoes.value)
     }
 
     const evolucao = useEvolucao()
     // Sessão com toques suficientes entra no histórico de evolução
-    /** Última sessão válida (≥ TOQUES_CALIBRAGEM toques): % no tempo; null se ainda não houve. */
+    /** Sessão atual ou última válida (≥ TOQUES_CALIBRAGEM toques): % no tempo; null se ainda não houve. */
     const medido = ref<number | null>(null)
     const parar = () => {
         if (fase.value === 'treinando' && avaliacoes.value.length >= TOQUES_CALIBRAGEM) {
@@ -74,6 +76,8 @@ export function useTreinoRitmo() {
         }
         fase.value = 'parado'
     }
+    // Sem clique não há o que acompanhar: parar o metrônomo encerra o treino
+    watch(metronomo.tocando, (t) => !t && fase.value !== 'parado' && parar())
     const percentual = computed(() => precisao(avaliacoes.value))
 
     return {

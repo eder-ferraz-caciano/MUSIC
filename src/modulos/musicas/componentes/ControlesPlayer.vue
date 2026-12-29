@@ -21,8 +21,12 @@ const props = defineProps<{ player: UsoPlayerMusica }>()
 
 // No celular os controles viram rodapé fixo; velocidade e loop abrem sob demanda
 const ajustesAbertos = ref(false)
-const alternar = () =>
-    props.player.tocando.value || props.player.preparando.value ? props.player.pausar() : props.player.tocar()
+function alternar() {
+    if (props.player.tocando.value || props.player.preparando.value) return props.player.pausar()
+    // Painel aberto cobriria a cifra no celular
+    ajustesAbertos.value = false
+    void props.player.tocar()
+}
 // #endregion
 </script>
 

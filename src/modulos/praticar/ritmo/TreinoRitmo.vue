@@ -15,10 +15,13 @@ watch(r.medido, (v) => v !== null && emit('medido', v))
 
 // O pad recebe o foco ao começar: espaço e Enter já contam como toque
 const pad = useTemplateRef('pad')
-watch(r.fase, async (fase) => {
-    if (fase === 'parado') return
+const resultado = useTemplateRef('resultado')
+watch(r.fase, async (fase, antes) => {
+    // Só leva o foco quem estava no treino (parar o metrônomo mantém o foco no botão dele)
+    const noTreino = !!pad.value?.parentElement?.contains(document.activeElement)
     await nextTick()
-    pad.value?.focus()
+    if (fase !== 'parado') pad.value?.focus()
+    else if (antes && noTreino) resultado.value?.focus({ preventScroll: true })
 })
 function tocarNoPad(e: PointerEvent | KeyboardEvent) {
     // Tecla segurada não vira vários toques
@@ -39,14 +42,6 @@ const ROTULO = { 'no-tempo': 'No tempo', adiantado: 'Adiantado', atrasado: 'Atra
             Toque junto com o clique. Antes, calibre: o fone ou a caixa de som atrasa o áudio, e a Roda desconta esse
             atraso para julgar só você (tolerância de {{ TOLERANCIA_MS }} ms).
         </p>
-        <p class="ritmo__latencia">
-            {{
-                r.latencia.value === null
-                    ? 'Latência ainda não calibrada'
-                    : `Latência do aparelho: ${r.latencia.value} ms`
-            }}
-        </p>
-
         <!-- #region Área de toque: clique, toque na tela ou tecla -->
         <button
             v-if="r.fase.value !== 'parado'"
@@ -64,12 +59,29 @@ const ROTULO = { 'no-tempo': 'No tempo', adiantado: 'Adiantado', atrasado: 'Atra
         </button>
         <!-- #endregion -->
 
-        <p v-if="r.falhouCalibragem.value" class="ritmo__aviso">
-            Os toques variaram demais para medir. Tente de novo, acompanhando o clique com calma.
-        </p>
-        <p v-if="r.avaliacoes.value.length" class="ritmo__placar">
-            {{ r.percentual.value }}% no tempo em {{ contar(r.avaliacoes.value.length, 'toque', 'toques') }}
-        </p>
+        <!-- Resultado: recebe o foco no fim do treino; um toque a mais no espaço não liga nada -->
+        <div
+            ref="resultado"
+            class="ritmo__resultado"
+            tabindex="-1"
+            role="status"
+            :aria-live="r.fase.value === 'parado' ? 'polite' : 'off'"
+            @keydown.space.prevent.stop
+        >
+            <p class="ritmo__latencia">
+                {{
+                    r.latencia.value === null
+                        ? 'Latência ainda não calibrada'
+                        : `Latência do aparelho: ${r.latencia.value} ms`
+                }}
+            </p>
+            <p v-if="r.falhouCalibragem.value" class="ritmo__aviso">
+                Os toques variaram demais para medir. Tente de novo, acompanhando o clique com calma.
+            </p>
+            <p v-if="r.avaliacoes.value.length" class="ritmo__placar">
+                {{ r.percentual.value }}% no tempo em {{ contar(r.avaliacoes.value.length, 'toque', 'toques') }}
+            </p>
+        </div>
 
         <div class="ritmo__acoes">
             <Botao variante="secundario" @click="r.comecar('calibrando')">Calibrar</Botao>
@@ -89,6 +101,9 @@ const ROTULO = { 'no-tempo': 'No tempo', adiantado: 'Adiantado', atrasado: 'Atra
 /* #endregion */
 
 /* #region Textos */
+.ritmo__resultado {
+    @apply flex flex-col gap-2 rounded-controle;
+}
 .ritmo__texto {
     @apply max-w-2xl text-legenda text-texto-2;
 }

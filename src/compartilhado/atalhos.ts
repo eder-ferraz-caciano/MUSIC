@@ -15,7 +15,7 @@ export const ATALHOS: readonly { teclas: string; descricao: string; acao: AcaoAt
 
 /** Atalhos locais de telas específicas (só exibidos na ajuda). */
 export const ATALHOS_LOCAIS: readonly { teclas: string; descricao: string }[] = [
-    { teclas: 'Espaço', descricao: 'Metrônomo e Ritmos: tocar / parar' },
+    { teclas: 'Espaço', descricao: 'Metrônomo, Ritmos e Músicas: tocar / parar' },
     { teclas: 'Esc', descricao: 'Fechar menus e diálogos' },
 ]
 

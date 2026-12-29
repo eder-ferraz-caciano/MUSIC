@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
-import { rolagemDaCaixa } from '../useSeguirCompasso'
+import { comportamentoDaRolagem, rolagemDaCaixa } from '../useSeguirCompasso'
 import type { TrechoLoop } from '../musicas.player'
 import type { CompassoPlano, Musica } from '../musicas.tipos'
 
@@ -11,6 +11,8 @@ const props = defineProps<{
     plano: readonly CompassoPlano[]
     indiceAtual: number
     loop: TrechoLoop | null
+    /** Falso quando o aluno rolou à mão: a caixa não volta sozinha. */
+    seguir: boolean
 }>()
 const emit = defineEmits<{ escolher: [indice: number] }>()
 const preferencias = usePreferencias()
@@ -28,11 +30,10 @@ watch(
     async (i) => {
         await nextTick()
         const el = caixa.value?.querySelector<HTMLElement>(`[data-indice="${i}"]`)
-        if (!el || !caixa.value) return
-        const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        if (!el || !caixa.value || !props.seguir) return
         caixa.value.scrollTo({
             top: rolagemDaCaixa(el.offsetTop, caixa.value.clientHeight, caixa.value.scrollHeight),
-            behavior: reduzir ? 'auto' : 'smooth',
+            behavior: comportamentoDaRolagem(),
         })
     },
 )
