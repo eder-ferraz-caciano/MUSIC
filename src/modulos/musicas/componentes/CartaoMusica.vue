@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { Check, Play } from 'lucide-vue-next'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
-import { BATIDAS } from '../../../compartilhado/batidas'
+import { RITMO_POR_ID } from '../../../compartilhado/ritmos'
 import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
 import type { Musica } from '../musicas.tipos'
 import { musicaNoInstrumento } from '../musicas.instrumento'
@@ -31,7 +31,7 @@ const numero = computed(() => String(props.numero).padStart(2, '0'))
                 </span>
                 <span class="linha-musica__meta">
                     {{ NIVEIS[musica.nivel] }} · {{ musica.compasso }}/4 · {{ musica.bpm }} bpm ·
-                    {{ BATIDAS[musica.batida].nome }} · {{ musica.origem }}
+                    {{ RITMO_POR_ID[musica.ritmo].nome }} · {{ musica.origem }}
                 </span>
             </span>
             <span class="linha-musica__acordes" :aria-label="`Acordes: ${acordes.join(', ')}`">

@@ -2,23 +2,30 @@ import { onBeforeUnmount, onMounted } from 'vue'
 
 // #region Tabela de atalhos (fonte única para o diálogo de ajuda)
 
-export type AcaoAtalho = 'ajuda' | 'dicionario' | 'licoes' | 'praticar' | 'inicio'
+export type AcaoAtalho = 'ajuda' | 'dicionario' | 'licoes' | 'praticar' | 'ritmos' | 'inicio'
 
 export const ATALHOS: readonly { teclas: string; descricao: string; acao: AcaoAtalho }[] = [
     { teclas: '?', descricao: 'Mostrar esta ajuda', acao: 'ajuda' },
     { teclas: 'g d', descricao: 'Ir para o Dicionário', acao: 'dicionario' },
     { teclas: 'g l', descricao: 'Ir para as Lições', acao: 'licoes' },
     { teclas: 'g p', descricao: 'Ir para Praticar', acao: 'praticar' },
+    { teclas: 'g r', descricao: 'Ir para Ritmos', acao: 'ritmos' },
     { teclas: 'g i', descricao: 'Ir para o Início', acao: 'inicio' },
 ]
 
 /** Atalhos locais de telas específicas (só exibidos na ajuda). */
 export const ATALHOS_LOCAIS: readonly { teclas: string; descricao: string }[] = [
-    { teclas: 'Espaço', descricao: 'Metrônomo: tocar / parar' },
+    { teclas: 'Espaço', descricao: 'Metrônomo e Ritmos: tocar / parar' },
     { teclas: 'Esc', descricao: 'Fechar menus e diálogos' },
 ]
 
-const SEGUNDA_TECLA: Record<string, AcaoAtalho> = { d: 'dicionario', l: 'licoes', p: 'praticar', i: 'inicio' }
+const SEGUNDA_TECLA: Record<string, AcaoAtalho> = {
+    d: 'dicionario',
+    l: 'licoes',
+    p: 'praticar',
+    r: 'ritmos',
+    i: 'inicio',
+}
 
 // #endregion
 

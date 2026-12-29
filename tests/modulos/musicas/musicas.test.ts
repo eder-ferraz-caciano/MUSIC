@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BATIDAS } from '../../../src/compartilhado/batidas'
+import { cabeNoCompasso, RITMO_POR_ID } from '../../../src/compartilhado/ritmos'
 import { chordById } from '../../../src/modulos/dicionario/dados/acordes'
 import { MUSICAS, musicaPorId } from '../../../src/modulos/musicas/musicas.dados'
 import {
@@ -24,14 +24,14 @@ describe('repertório', () => {
         expect(usados.size).toBeGreaterThanOrEqual(2)
         expect(usados.size).toBeLessThanOrEqual(4)
         expect(new Set(m.acordes)).toEqual(usados)
-        expect(BATIDAS[m.batida].tempos).toBe(m.compasso)
+        expect(cabeNoCompasso(RITMO_POR_ID[m.ritmo], m.compasso)).toBe(true)
     })
 
     it('primeiros-passos: Em e G, 4/4, 70 bpm, 4 para baixo', () => {
         const m = musicaPorId('primeiros-passos')!
         expect(m).toBeDefined()
         expect(new Set(planificar(m).map((c) => c.acorde))).toEqual(new Set(['Em', 'G']))
-        expect([m.compasso, m.bpm, m.batida]).toEqual([4, 70, 'quatro-baixo'])
+        expect([m.compasso, m.bpm, m.ritmo]).toEqual([4, 70, 'primeira-batida'])
     })
 })
 

@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Drum, Pause, Play, Repeat, RotateCcw, SlidersHorizontal, Volume2 } from 'lucide-vue-next'
+import {
+    Drum,
+    LoaderCircle,
+    Metronome,
+    Pause,
+    Play,
+    Repeat,
+    RotateCcw,
+    SlidersHorizontal,
+    Volume2,
+} from 'lucide-vue-next'
 import Botao from '../../../componentes/Botao.vue'
 import { VELOCIDADES } from '../musicas.player'
 import type { UsoPlayerMusica } from '../usePlayerMusica'
@@ -11,17 +21,19 @@ const props = defineProps<{ player: UsoPlayerMusica }>()
 
 // No celular os controles viram rodapé fixo; velocidade e loop abrem sob demanda
 const ajustesAbertos = ref(false)
-const alternar = () => (props.player.tocando.value ? props.player.pausar() : props.player.tocar())
+const alternar = () =>
+    props.player.tocando.value || props.player.preparando.value ? props.player.pausar() : props.player.tocar()
 // #endregion
 </script>
 
 <template>
     <div class="controles">
         <div class="controles__transporte">
-            <Botao variante="primario" :aria-label="player.tocando.value ? 'Pausar' : 'Tocar'" @click="alternar">
-                <Pause v-if="player.tocando.value" />
+            <Botao variante="primario" @click="alternar">
+                <LoaderCircle v-if="player.preparando.value" class="controles__girando" />
+                <Pause v-else-if="player.tocando.value" />
                 <Play v-else />
-                {{ player.tocando.value ? 'Pausar' : 'Tocar' }}
+                {{ player.preparando.value ? 'Carregando…' : player.tocando.value ? 'Pausar' : 'Tocar' }}
             </Botao>
             <Botao variante="fantasma" aria-label="Voltar ao início" @click="player.voltarAoInicio()">
                 <RotateCcw />
@@ -35,7 +47,7 @@ const alternar = () => (props.player.tocando.value ? props.player.pausar() : pro
                 @click="player.alternarAcompanhamento()"
             >
                 <Volume2 />
-                Acompanhamento
+                Violão
             </Botao>
             <Botao
                 class="controles__extra"
@@ -49,17 +61,27 @@ const alternar = () => (props.player.tocando.value ? props.player.pausar() : pro
                 Banda
             </Botao>
             <Botao
+                class="controles__extra"
+                :class="{ 'controles__extra--aberto': ajustesAbertos }"
+                :ativo="player.comClique.value"
+                :aria-pressed="player.comClique.value"
+                @click="player.alternarClique()"
+            >
+                <Metronome />
+                Metrônomo
+            </Botao>
+            <Botao
                 class="controles__abrir-ajustes"
                 variante="fantasma"
                 :aria-expanded="ajustesAbertos"
-                aria-label="Acompanhamento, banda, velocidade e loop"
+                aria-label="Violão, banda, metrônomo, velocidade e loop"
                 @click="ajustesAbertos = !ajustesAbertos"
             >
                 <SlidersHorizontal />
                 {{ ajustesAbertos ? 'Fechar' : 'Mais' }}
             </Botao>
             <span v-if="player.modoMicrofone.value" class="controles__aviso">
-                Acompanhamento mudo enquanto o microfone ouve
+                Violão mudo enquanto o microfone ouve
             </span>
         </div>
         <div class="controles__ajustes" :class="{ 'controles__ajustes--aberto': ajustesAbertos }">
@@ -107,6 +129,9 @@ const alternar = () => (props.player.tocando.value ? props.player.pausar() : pro
 }
 .controles__extra--aberto {
     @apply max-sm:inline-flex;
+}
+.controles__girando {
+    @apply animate-spin motion-reduce:animate-none;
 }
 .controles__abrir-ajustes {
     @apply ml-auto sm:hidden;

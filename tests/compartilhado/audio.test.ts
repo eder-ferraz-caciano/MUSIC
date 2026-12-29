@@ -13,6 +13,7 @@ const bases: string[] = []
 /** URLs de gravações locais pedidas (uma por arquivo). */
 const pedidos: string[] = []
 const ataques: unknown[][] = []
+const solturas: unknown[][] = []
 
 class No {
     wet = { value: 0 }
@@ -41,6 +42,12 @@ class SamplerFalso extends No {
     triggerAttack(...args: unknown[]) {
         ataques.push(args)
     }
+    triggerRelease(...args: unknown[]) {
+        solturas.push(args)
+    }
+    releaseAll() {
+        solturas.push(['tudo'])
+    }
 }
 const ToneFalso = {
     start: () => Promise.resolve(),
@@ -68,6 +75,7 @@ vi.mock('../../src/compartilhado/tone-carregador', () => ({
 beforeEach(() => {
     vi.resetModules()
     ataques.length = 0
+    solturas.length = 0
     bases.length = 0
     pedidos.length = 0
     falharLocal = false
@@ -169,5 +177,27 @@ describe('audio: som disponível e acorde agendado', () => {
         expect(bases.some((b) => b.includes('FluidR3'))).toBe(true)
         expect(audio.estadoSom.value).toBe('indisponivel')
         expect(audio.naReserva.value).toBe(false)
+    })
+})
+
+describe('audio: cordas dos ritmos', () => {
+    it('cada corda cala a nota anterior; abafar solta todas e silenciar para tudo', async () => {
+        falhar = false
+        const { audio } = await import('../../src/compartilhado/audio')
+        audio.pulsarCorda(6, 'E2', 0, 1)
+        expect(ataques).toHaveLength(0)
+        await audio.iniciar()
+        audio.pulsarCorda(6, 'E2', 1, 0.8)
+        audio.pulsarCorda(5, 'B2', 1.01, 0.7)
+        expect(solturas).toHaveLength(0)
+        audio.pulsarCorda(6, 'G2', 2, 0.8)
+        expect(solturas).toEqual([['E2', 2]])
+        audio.abafarCordas(3)
+        expect(solturas[1]).toEqual([['G2', 'B2'], 3])
+        audio.abafarCordas(4)
+        expect(solturas).toHaveLength(2)
+        audio.silenciar()
+        expect(solturas.at(-1)).toEqual(['tudo'])
+        expect(ataques.map((a) => a[2])).toEqual([0.8, 0.7, 0.8])
     })
 })

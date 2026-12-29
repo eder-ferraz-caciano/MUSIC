@@ -23,7 +23,7 @@ export const MUSICAS: readonly Musica[] = [
         nivel: 1,
         bpm: 70,
         compasso: 4,
-        batida: 'quatro-baixo',
+        ritmo: 'primeira-batida',
         acordes: ['Em', 'G'],
         secoes: [
             {
@@ -46,7 +46,7 @@ export const MUSICAS: readonly Musica[] = [
         nivel: 2,
         bpm: 90,
         compasso: 4,
-        batida: 'basica',
+        ritmo: 'marcha',
         acordes: ['D', 'A'],
         secoes: [
             {
@@ -65,7 +65,7 @@ export const MUSICAS: readonly Musica[] = [
         nivel: 1,
         bpm: 92,
         compasso: 4,
-        batida: 'basica',
+        ritmo: 'marcha',
         acordes: ['C', 'G'],
         secoes: [
             {
@@ -94,7 +94,7 @@ export const MUSICAS: readonly Musica[] = [
         nivel: 2,
         bpm: 96,
         compasso: 4,
-        batida: 'basica',
+        ritmo: 'baiao',
         acordes: ['D', 'A'],
         secoes: [
             {
@@ -113,7 +113,7 @@ export const MUSICAS: readonly Musica[] = [
         nivel: 1,
         bpm: 100,
         compasso: 4,
-        batida: 'quatro-baixo',
+        ritmo: 'marcha',
         acordes: ['C', 'G'],
         secoes: [
             {
@@ -132,7 +132,7 @@ export const MUSICAS: readonly Musica[] = [
         nivel: 1,
         bpm: 84,
         compasso: 4,
-        batida: 'basica',
+        ritmo: 'xote',
         acordes: ['G', 'D'],
         secoes: [
             {
@@ -152,7 +152,7 @@ export const MUSICAS: readonly Musica[] = [
         nivel: 2,
         bpm: 96,
         compasso: 3,
-        batida: 'valsa',
+        ritmo: 'valsa',
         acordes: ['G', 'D', 'C'],
         secoes: [
             {
@@ -171,7 +171,7 @@ export const MUSICAS: readonly Musica[] = [
         nivel: 2,
         bpm: 100,
         compasso: 4,
-        batida: 'basica',
+        ritmo: 'country',
         acordes: ['G', 'D', 'C'],
         secoes: [
             {
@@ -194,7 +194,7 @@ export const MUSICAS: readonly Musica[] = [
         nivel: 2,
         bpm: 80,
         compasso: 3,
-        batida: 'valsa',
+        ritmo: 'valsa-dedilhada',
         acordes: ['G', 'C', 'D'],
         secoes: [
             {
@@ -215,7 +215,7 @@ export const MUSICAS: readonly Musica[] = [
         nivel: 2,
         bpm: 104,
         compasso: 4,
-        batida: 'pop',
+        ritmo: 'blues-shuffle',
         acordes: ['G', 'D', 'C'],
         secoes: [
             {
@@ -245,7 +245,7 @@ export const MUSICAS: readonly Musica[] = [
         nivel: 3,
         bpm: 84,
         compasso: 3,
-        batida: 'valsa',
+        ritmo: 'valsa',
         acordes: ['Am', 'Dm', 'E'],
         secoes: [
             {
@@ -261,7 +261,7 @@ export const MUSICAS: readonly Musica[] = [
         nivel: 3,
         bpm: 96,
         compasso: 4,
-        batida: 'pop',
+        ritmo: 'pop-rock',
         acordes: ['A', 'D', 'E'],
         secoes: [
             {

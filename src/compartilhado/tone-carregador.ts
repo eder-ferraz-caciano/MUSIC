@@ -10,6 +10,15 @@ export function carregarTone(): Promise<typeof ToneTipos> {
     return promessa
 }
 
+let protegida = false
+
+/** Folga e limitador na saída geral: violão, banda e clique juntos não estouram (chamar após Tone.start). */
+export function protegerSaida(Tone: typeof ToneTipos) {
+    if (protegida) return
+    protegida = true
+    Tone.getDestination().chain(new Tone.Gain(0.6), new Tone.Limiter(-3))
+}
+
 // Pré-busca em segundo plano: o clique não espera a rede (gesto do iOS preservado)
 if (typeof window !== 'undefined') setTimeout(() => void carregarTone(), 1500)
 

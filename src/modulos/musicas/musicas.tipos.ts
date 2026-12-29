@@ -1,4 +1,4 @@
-import type { IdBatida } from '../../compartilhado/batidas'
+import type { IdRitmo } from '../../compartilhado/ritmos'
 
 // #region Tipos de domínio das músicas
 
@@ -42,7 +42,8 @@ export interface Musica {
     nivel: NivelMusica
     bpm: number
     compasso: 3 | 4
-    batida: IdBatida
+    /** Levada sugerida para o estilo da música (o aluno pode trocar). */
+    ritmo: IdRitmo
     acordes: AcordeTocavel[]
     secoes: SecaoMusica[]
 }

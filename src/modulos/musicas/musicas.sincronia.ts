@@ -1,5 +1,7 @@
 import type { Ref } from 'vue'
 import type { RelogioMetronomo } from '../../compartilhado/metronomo'
+import { eventosDaColcheia, type EventoRitmo, type Ritmo } from '../../compartilhado/ritmos'
+import type { Mixagem } from '../../compartilhado/ritmos/condutor'
 import type { PlayerMusica } from './musicas.player'
 import type { AcordeTocavel } from './musicas.tipos'
 
@@ -10,18 +12,19 @@ export interface QuadroVisual {
     indice: number
     tempoNoCompasso: number
     contagem: number
-    /** Golpe da batida em destaque; -1 fora da música (contagem/parado). */
+    /** Célula do ritmo em destaque; -1 fora da música (contagem/parado). */
     golpe: number
 }
 
 export interface SomAcompanhamento {
-    tocarAcorde(notas: string[], hora: number): void
+    /** Uma célula da levada, no horário exato em que ela soa (já com o suingue). */
+    tocarCelula(e: EventoRitmo, acorde: AcordeTocavel, hora: number, mix: Mixagem): void
 }
 
 export interface OpcoesSincronia {
-    /** Acompanhamento ligado agora (já considerando o microfone). */
-    acompanhar: () => boolean
-    notasDoAcorde: (id: AcordeTocavel) => string[]
+    ritmo: () => Ritmo
+    /** Violão e banda ligados agora (já considerando o microfone). */
+    mixagem: () => Mixagem
     /** Música chegou ao fim; `inteira` segue a regra "tocada inteira". */
     aoFim: (inteira: boolean) => void
 }
@@ -50,9 +53,13 @@ export const quadroDoPlayer = (p: PlayerMusica, golpe = -1): QuadroVisual => ({
 
 const tocandoMusica = (p: PlayerMusica) => p.tocando.value && p.contagem.value === 0 && p.tempoNoCompasso.value >= 0
 
+/** Tempos desde o início da música (ou do loop): alinha padrões de 2 compassos com o trecho. */
+export const tempoNoTrecho = (p: PlayerMusica): number =>
+    (p.indice.value - (p.loop.value?.inicio ?? 0)) * p.musica.compasso + p.tempoNoCompasso.value
+
 /**
  * Cada tempo do relógio avança o estado lógico do player (mesmo com a aba em
- * segundo plano), agenda o acorde no horário exato do clique e a tela via agendarVisual.
+ * segundo plano); cada colcheia agenda as células da levada no horário exato e a tela via agendarVisual.
  * Devolve o cancelador das assinaturas.
  */
 export function ligarPlayerAoRelogio(
@@ -65,15 +72,20 @@ export function ligarPlayerAoRelogio(
     const semTempo = relogio.aoTempo((_tempo, _compasso, hora) => {
         if (!player.tocando.value) return
         const evento = player.aoTempo()
-        if (evento === 'novo-compasso' && opcoes.acompanhar())
-            som.tocarAcorde(opcoes.notasDoAcorde(player.atual.value.acorde), hora)
         const quadro = quadroDoPlayer(player, visual.value.golpe)
         relogio.agendarVisual(() => (visual.value = quadro), hora)
         if (evento === 'fim') opcoes.aoFim(player.tocadaInteira())
     })
     const semGolpe = relogio.aoGolpe((golpe, hora) => {
-        const g = tocandoMusica(player) ? golpe : -1
-        relogio.agendarVisual(() => (visual.value = { ...visual.value, golpe: g }), hora)
+        const destacar = (g: number, quando: number) =>
+            relogio.agendarVisual(() => (visual.value = { ...visual.value, golpe: g }), quando)
+        if (!tocandoMusica(player)) return destacar(-1, hora)
+        const mix = opcoes.mixagem()
+        eventosDaColcheia(opcoes.ritmo(), tempoNoTrecho(player), golpe % 2 === 0 ? 0 : 1).forEach((e) => {
+            const quando = hora + (e.atraso * 60) / player.bpm.value
+            if (mix.violao || mix.banda) som.tocarCelula(e, player.atual.value.acorde, quando, mix)
+            destacar(e.celula, quando)
+        })
     })
     return () => {
         semTempo()

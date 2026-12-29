@@ -279,6 +279,55 @@ class GerenciadorAudio {
         if (s && notas.length) s.triggerAttack(notas, hora)
     }
 
+    // #region Cordas da mão direita (ritmos): cada corda só tem uma nota soando por vez
+
+    /** Nota que cada corda sustenta agora. */
+    private cordas = new Map<number, string>()
+    private chiado: ToneTipos.NoiseSynth | null = null
+    private ultimoChiado = 0
+
+    /** Ataca uma corda e cala a nota que ela sustentava (como na corda de verdade). */
+    pulsarCorda(corda: number, nota: string, hora: number, forca: number) {
+        const s = this.samplerPronto()
+        if (!s) return
+        const anterior = this.cordas.get(corda)
+        if (anterior) s.triggerRelease(anterior, hora)
+        s.triggerAttack(nota, hora, forca)
+        this.cordas.set(corda, nota)
+    }
+
+    /** Cala todas as cordas que soam (mão encosta, ou troca de acorde). */
+    abafarCordas(hora: number) {
+        const s = this.samplerPronto()
+        if (s && this.cordas.size) s.triggerRelease([...this.cordas.values()], hora)
+        this.cordas.clear()
+    }
+
+    /** Golpe abafado (x): chiado curto das cordas sem nota definida. */
+    rasparCordas(hora: number, forca: number) {
+        if (!this.samplerPronto() || !this.tone || !this.cadeia) return
+        if (!this.chiado) {
+            const filtro = new this.tone.Filter({ type: 'bandpass', frequency: 1900, Q: 0.9 })
+            filtro.connect(this.cadeia.volume)
+            this.chiado = new this.tone.NoiseSynth({
+                noise: { type: 'pink' },
+                envelope: { attack: 0.002, decay: 0.045, sustain: 0 },
+                volume: -4,
+            }).connect(filtro)
+        }
+        // O Tone exige horários crescentes na mesma fonte de ruído
+        this.ultimoChiado = Math.max(hora, this.ultimoChiado + 0.002)
+        this.chiado.triggerAttackRelease(0.04, this.ultimoChiado, forca)
+    }
+
+    /** Para na hora tudo o que soa ou já estava agendado. */
+    silenciar() {
+        this.samplers.forEach((s) => s.releaseAll())
+        this.cordas.clear()
+    }
+
+    // #endregion
+
     /** Nota científica da corda/casa (afinação padrão, via núcleo de teoria). */
     notaDaCasa(corda: number, casa: number): string {
         return scientificNoteAt(corda, casa)

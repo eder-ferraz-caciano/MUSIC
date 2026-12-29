@@ -1,10 +1,15 @@
 import type * as ToneTipos from 'tone'
 import { carregarTone } from './tone-carregador'
-import { metronomo } from './metronomo'
-import { temposDoCompasso, type Compasso } from './metronomo-calculo'
-import { padraoBanda } from './banda.padrao'
+import type { VozAcorde } from './ritmos/mao-direita'
+import type { BandaRitmo } from './ritmos/ritmos.tipos'
 
-// #region Banda de apoio: bateria sintetizada + baixo, presos ao relógio do metrônomo
+// #region Banda de apoio: bateria sintetizada + baixo, na levada de cada ritmo
+
+/** Força do toque na célula da levada: `X` forte, `x` leve, resto silêncio. */
+export const forcaNaCelula = (linha: string, celula: number): number => {
+    const c = linha[celula]
+    return c === 'X' ? 1 : c === 'x' ? 0.5 : 0
+}
 
 class Banda {
     private sons: {
@@ -14,9 +19,9 @@ class Banda {
         baixo: ToneTipos.MonoSynth
         tone: typeof ToneTipos
     } | null = null
-    private desligar: (() => void) | null = null
 
-    private async garantir() {
+    /** Cria os instrumentos (chamar num gesto do aluno, antes de tocar). */
+    async preparar() {
         if (this.sons) return this.sons
         const Tone = await carregarTone()
         this.sons = {
@@ -43,28 +48,21 @@ class Banda {
         return this.sons
     }
 
-    /** Liga a banda; `notas` devolve as notas do acorde atual (o baixo usa a mais grave). */
-    async ligar(compasso: () => Compasso, notas: () => string[]) {
-        const s = await this.garantir()
-        this.desligar?.()
-        this.desligar = metronomo.aoGolpe((golpe, hora) => {
-            const p = padraoBanda(golpe, temposDoCompasso(compasso()))
-            if (p.bumbo) s.bumbo.triggerAttackRelease('C1', '8n', hora)
-            if (p.caixa) s.caixa.triggerAttackRelease('16n', hora)
-            if (p.chimbal) s.chimbal.triggerAttackRelease('C6', '32n', hora, golpe % 2 ? 0.4 : 0.8)
-            const lista = notas()
-            if (p.baixo && lista.length) {
-                const grave = lista.reduce((a, b) =>
-                    s.tone.Frequency(b).toMidi() < s.tone.Frequency(a).toMidi() ? b : a,
-                )
-                s.baixo.triggerAttackRelease(s.tone.Frequency(grave).transpose(-12).toNote(), '4n', hora)
-            }
-        })
-    }
-
-    desligarBanda() {
-        this.desligar?.()
-        this.desligar = null
+    /** Toca a célula da levada no horário do áudio; o baixo segue o acorde, uma oitava abaixo. */
+    tocar(levada: BandaRitmo, celula: number, voz: VozAcorde | null, hora: number) {
+        const s = this.sons
+        if (!s) return
+        const [bumbo, caixa, chimbal] = [levada.bumbo, levada.caixa, levada.chimbal].map((l) =>
+            forcaNaCelula(l, celula),
+        )
+        if (bumbo) s.bumbo.triggerAttackRelease('C1', '8n', hora, bumbo)
+        if (caixa) s.caixa.triggerAttackRelease('16n', hora, caixa)
+        if (chimbal) s.chimbal.triggerAttackRelease('C6', '32n', hora, chimbal * 0.8)
+        const grau = levada.baixo[celula]
+        if (voz && (grau === 'R' || grau === 'Q')) {
+            const corda = grau === 'R' ? voz.baixo : voz.alternado
+            s.baixo.triggerAttackRelease(s.tone.Frequency(corda.nota).transpose(-12).toNote(), '8n', hora)
+        }
     }
 }
 

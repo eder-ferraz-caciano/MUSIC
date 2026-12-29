@@ -2,7 +2,7 @@ import type * as ToneTipos from 'tone'
 import { getCurrentInstance, onUnmounted, ref, watch, type Ref } from 'vue'
 import { ehTempoForte, limitarBpm, passoDoMetronomo, type Compasso } from './metronomo-calculo'
 import { FilaVisual } from './fila-visual'
-import { carregarTone } from './tone-carregador'
+import { carregarTone, protegerSaida } from './tone-carregador'
 
 // #region Contrato de sincronia (cifra, batida e trilha assinam o mesmo relógio)
 
@@ -38,6 +38,7 @@ class Metronomo implements RelogioMetronomo {
     private bpm = 80
     private compasso: Compasso = '4/4'
     private subdividir = false
+    private cliqueLigado = true
     private colcheia = 0
     private sessao = 0
     private loop: ToneTipos.Loop | null = null
@@ -68,7 +69,7 @@ class Metronomo implements RelogioMetronomo {
         const p = passoDoMetronomo(this.colcheia++, this.compasso)
         if (p.ehTempo) {
             const forte = ehTempoForte(this.compasso, p.tempo)
-            this.clique?.triggerAttackRelease(forte ? 'G5' : 'C5', '32n', hora, forte ? 1 : 0.7)
+            if (this.cliqueLigado) this.clique?.triggerAttackRelease(forte ? 'G5' : 'C5', '32n', hora, forte ? 1 : 0.7)
             this.agendarVisual(() => (this.tempoAtual.value = p.tempo), hora)
             this.ouvintesTempo.forEach((cb) => cb(p.tempo, p.compasso, hora))
         } else if (this.subdividir) this.sub?.triggerAttackRelease('C6', '64n', hora, 0.5)
@@ -121,6 +122,7 @@ class Metronomo implements RelogioMetronomo {
     async iniciar() {
         const Tone = (this.tone ??= await carregarTone())
         await Tone.start()
+        protegerSaida(Tone)
         this.garantirSons(Tone)
         this.parar()
         const transporte = Tone.getTransport()
@@ -155,6 +157,11 @@ class Metronomo implements RelogioMetronomo {
 
     definirSubdivisao(ativa: boolean) {
         this.subdividir = ativa
+    }
+
+    /** Liga ou cala o clique; o relógio e a tela continuam andando. */
+    definirClique(ligado: boolean) {
+        this.cliqueLigado = ligado
     }
 }
 

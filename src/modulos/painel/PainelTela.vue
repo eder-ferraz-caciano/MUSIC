@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Activity, BookOpen, Dumbbell, Gauge, Target } from 'lucide-vue-next'
+import { Activity, BookOpen, Drum, Dumbbell, Gauge, Target } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import Botao from '../../componentes/Botao.vue'
@@ -15,6 +15,7 @@ import { useJornada } from '../../compartilhado/jornada/jornada.estado'
 import PlanoDoDia from './componentes/PlanoDoDia.vue'
 import CartaoModulo, { type Situacao } from './componentes/CartaoModulo.vue'
 import { useProgressStore, type IdLicao } from '../../compartilhado/progresso.estado'
+import { RITMOS } from '../../compartilhado/ritmos'
 import { CATEGORY_META, chordDictionary } from '../dicionario/dados/acordes'
 import { CATEGORY_META as CATEGORIAS_PROGRESSAO, progressions } from '../dicionario/dados/progressoes'
 
@@ -154,6 +155,19 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
             <Botao v-for="f in FERRAMENTAS_PRATICA" :key="f.rota" variante="secundario" @click="router.push(f.rota)">
                 <component :is="f.icone" aria-hidden="true" />
                 {{ f.rotulo }}
+            </Botao>
+        </CartaoAtalho>
+        <!-- #endregion -->
+
+        <!-- #region Ritmos: atalho para as batidas -->
+        <CartaoAtalho
+            :icone="Drum"
+            titulo="Ritmos"
+            :texto="`${RITMOS.length} levadas de violão e guitarra, da primeira batida ao samba, com andamento que acelera junto com você.`"
+        >
+            <Botao variante="secundario" @click="router.push('/ritmos')">
+                <Drum aria-hidden="true" />
+                Abrir ritmos
             </Botao>
         </CartaoAtalho>
         <!-- #endregion -->

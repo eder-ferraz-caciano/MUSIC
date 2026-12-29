@@ -26,6 +26,7 @@ describe('interpretarTecla', () => {
         expect(interpretarTecla(true, 'l').acao).toBe('licoes')
         expect(interpretarTecla(true, 'p').acao).toBe('praticar')
         expect(interpretarTecla(true, 'i').acao).toBe('inicio')
+        expect(interpretarTecla(true, 'r').acao).toBe('ritmos')
     })
     it('letra sem g ou g + tecla desconhecida não faz nada', () => {
         expect(interpretarTecla(false, 'd')).toEqual({ aguardandoG: false })

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ref } from 'vue'
 import type { OuvinteGolpe, OuvinteTempo, RelogioMetronomo } from '../../../src/compartilhado/metronomo'
+import { RITMO_POR_ID, type IdRitmo } from '../../../src/compartilhado/ritmos'
 import { musicaPorId } from '../../../src/modulos/musicas/musicas.dados'
 import { criarPlayerMusica, planificar } from '../../../src/modulos/musicas/musicas.player'
 import {
@@ -37,21 +38,25 @@ function criarRelogioFalso(tempos: number) {
     return { relogio, tempo, desenhar, desenhos, ouvintesTempo }
 }
 
-function montar(opcoes: { acompanhar?: boolean } = {}) {
+function montar(opcoes: { acompanhar?: boolean; ritmo?: IdRitmo } = {}) {
     const musica = musicaPorId('primeiros-passos')!
     const player = criarPlayerMusica(musica)
     const falso = criarRelogioFalso(musica.compasso)
-    const acordes: { notas: string[]; hora: number }[] = []
+    const celulas: { celula: number; acorde: string; hora: number }[] = []
     const fins: boolean[] = []
     const visual = ref<QuadroVisual>(quadroDoPlayer(player))
     const cancelar = ligarPlayerAoRelogio(
         player,
         falso.relogio,
-        { tocarAcorde: (notas, hora) => acordes.push({ notas, hora }) },
-        { acompanhar: () => opcoes.acompanhar ?? true, notasDoAcorde: (id) => [id], aoFim: (i) => fins.push(i) },
+        { tocarCelula: (e, acorde, hora) => celulas.push({ celula: e.celula, acorde, hora }) },
+        {
+            ritmo: () => RITMO_POR_ID[opcoes.ritmo ?? 'primeira-batida'],
+            mixagem: () => ({ violao: opcoes.acompanhar ?? true, banda: false }),
+            aoFim: (i) => fins.push(i),
+        },
         visual,
     )
-    return { musica, player, falso, acordes, fins, visual, cancelar, total: planificar(musica).length }
+    return { musica, player, falso, celulas, fins, visual, cancelar, total: planificar(musica).length }
 }
 
 // #endregion
@@ -67,20 +72,36 @@ describe('ligação metrônomo ↔ cifra', () => {
         expect(player.tempoNoCompasso.value).toBe(musica.compasso - 1)
     })
 
-    it('o acorde soa na hora exata do tempo 1 de cada compasso', () => {
-        const { player, falso, musica, acordes } = montar()
+    it('a levada começa depois da contagem e toca cada célula na hora da sua colcheia', () => {
+        const { player, falso, musica, celulas } = montar()
+        player.iniciar()
+        falso.tempo(musica.compasso * 2)
+        expect(celulas.map((c) => c.celula)).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
+        expect(celulas.map((c) => c.hora)).toEqual([2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75])
+        expect(celulas[0]!.acorde).toBe(player.plano[0]!.acorde)
+    })
+
+    it('ritmo 2/4 em semicolcheias cabe duas vezes no compasso 4/4', () => {
+        const { player, falso, musica, celulas } = montar({ ritmo: 'baiao' })
+        player.iniciar()
+        falso.tempo(musica.compasso * 2)
+        expect(celulas.map((c) => c.celula)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7])
+    })
+
+    it('loop: padrão de dois compassos recomeça junto com o trecho', () => {
+        const { player, falso, musica, celulas } = montar({ ritmo: 'samba' })
+        player.irPara(1)
+        player.loop.value = { inicio: 1, fim: 1 }
         player.iniciar()
         falso.tempo(musica.compasso * 3)
-        const horaTempo = (n: number) => n * 0.5
-        expect(acordes.map((a) => a.hora)).toEqual([horaTempo(musica.compasso), horaTempo(musica.compasso * 2)])
-        expect(acordes[0]!.notas).toEqual([player.plano[0]!.acorde])
+        expect([celulas[0]!.celula, celulas[16]!.celula]).toEqual([0, 0])
     })
 
     it('sem acompanhamento (ex.: microfone ligado) não toca acorde', () => {
-        const { player, falso, acordes } = montar({ acompanhar: false })
+        const { player, falso, celulas } = montar({ acompanhar: false })
         player.iniciar()
         falso.tempo(12)
-        expect(acordes).toHaveLength(0)
+        expect(celulas).toHaveLength(0)
     })
 
     it('a tela muda só quando o desenho agendado roda, no horário do áudio', () => {
@@ -95,10 +116,10 @@ describe('ligação metrônomo ↔ cifra', () => {
     })
 
     it('mesmo compasso com o mesmo acorde dispara de novo (conta tempos, não valores)', () => {
-        const { player, falso, musica, acordes } = montar()
+        const { player, falso, musica, celulas } = montar()
         player.iniciar()
         falso.tempo(musica.compasso * 5)
-        expect(acordes).toHaveLength(4)
+        expect(celulas.filter((c) => c.celula === 0)).toHaveLength(4)
     })
 
     it('golpe da batida: -1 na contagem, índice da colcheia depois', () => {

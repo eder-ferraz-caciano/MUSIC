@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { computed, watchEffect } from 'vue'
-import BatidaAnimada from '../../../componentes/BatidaAnimada.vue'
-import { BATIDAS } from '../../../compartilhado/batidas'
 import { usePlayerMusica, type UsoPlayerMusica } from '../usePlayerMusica'
 import { proximoIndice, type Velocidade } from '../musicas.player'
 import type { Musica } from '../musicas.tipos'
@@ -9,6 +7,7 @@ import AvisoSom from '../../../componentes/AvisoSom.vue'
 import PainelAcordeAtual from './PainelAcordeAtual.vue'
 import ControlesPlayer from './ControlesPlayer.vue'
 import CifraMusica from './CifraMusica.vue'
+import RitmoMusica from './RitmoMusica.vue'
 
 // #region Player completo de uma música (estado + metrônomo)
 const props = defineProps<{ musica: Musica; modoMicrofone?: boolean; velocidade?: Velocidade }>()
@@ -53,13 +52,7 @@ defineExpose({ player })
                 :loop="player.loop.value"
                 @escolher="player.irPara"
             />
-            <BatidaAnimada
-                class="player-musica__batida"
-                :padrao="BATIDAS[musica.batida]"
-                :bpm="player.bpm.value"
-                :tocando="quadro.golpe >= 0"
-                :golpe-atual="quadro.golpe"
-            />
+            <RitmoMusica class="player-musica__batida" :player="player" :celula-atual="quadro.golpe" />
         </div>
     </div>
 </template>

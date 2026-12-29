@@ -23,6 +23,7 @@ const DESTINOS: Record<Exclude<AcaoAtalho, 'ajuda'>, string> = {
     dicionario: '/dicionario',
     licoes: '/licoes/introducao',
     praticar: '/praticar/treino',
+    ritmos: '/ritmos',
     inicio: '/painel',
 }
 
