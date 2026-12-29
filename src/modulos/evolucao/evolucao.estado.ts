@@ -4,7 +4,7 @@ import { dataLocal } from '../../compartilhado/treino/sequencia'
 import { registrar, type Medicao, type TipoMedicao } from './evolucao'
 
 // #region Histórico salvo no aparelho (uma lista; telas leem e acrescentam)
-const CHAVE = 'roda:evolucao'
+const CHAVE = 'music-site-evolucao'
 
 function ler(): Medicao[] {
     try {

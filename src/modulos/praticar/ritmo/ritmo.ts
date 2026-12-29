@@ -65,7 +65,7 @@ export const precisao = (avaliacoes: readonly Avaliacao[]): number =>
 // #endregion
 
 // #region Latência guardada no aparelho (cada fone/caixa tem a sua)
-const CHAVE = 'roda:latencia-ms'
+const CHAVE = 'music-site-latencia-ms'
 export const lerLatencia = (armazem: Pick<Storage, 'getItem'> = armazemSeguro): number | null => {
     const v = Number(armazem.getItem(CHAVE))
     return armazem.getItem(CHAVE) !== null && Number.isFinite(v) ? v : null

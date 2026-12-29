@@ -1,8 +1,8 @@
-# Relatório final: Roda
+# Relatório final: Music
 
 ## O que o app faz
 
-O Roda é uma escola de violão e guitarra. É estático: roda no navegador, sem back-end e sem cadastro, e fica publicado no GitHub Pages.
+O Music é uma escola de violão e guitarra. É estático: roda no navegador, sem back-end e sem cadastro, e fica publicado no GitHub Pages.
 
 - **Boas-vindas e diagnóstico:** o aluno escolhe instrumento e timbre e diz até onde já chegou. Os dias anteriores ao ponto de partida ficam como pulados.
 - **Trilha de 7 dias, uma para cada instrumento:**
@@ -40,7 +40,7 @@ O Roda é uma escola de violão e guitarra. É estático: roda no navegador, sem
 
 Não houve regressão visual. Voltando ao critério da r5, a r9 deu 9,4 e a r10 deu 9,5. A correção do timbre (MÉDIO da r8) foi confirmada às cegas na r9 e na r10.
 
-Os relatórios estão em `docs/qa/` (fora do controle de versão) e os prints de antes e depois em `docs/screenshots/roda/`.
+Os relatórios estão em `docs/qa/` (fora do controle de versão) e os prints de antes e depois em `docs/screenshots/music/`.
 
 ## Qualidade
 

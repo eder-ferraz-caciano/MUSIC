@@ -9,10 +9,18 @@ function storage(): Storage | null {
     }
 }
 
+/** Chaves gravadas com o nome anterior do app: lidas enquanto a nova não existir, para o aluno não perder dados. */
+const CHAVE_ANTERIOR: Readonly<Record<string, string>> = {
+    'music-site-evolucao': 'roda:evolucao',
+    'music-site-latencia-ms': 'roda:latencia-ms',
+}
+
 /** Lê o texto bruto de uma chave; null se ausente ou indisponível. */
 export function lerTexto(chave: string): string | null {
     try {
-        return storage()?.getItem(chave) ?? null
+        const s = storage()
+        const anterior = CHAVE_ANTERIOR[chave]
+        return s?.getItem(chave) ?? (anterior ? s?.getItem(anterior) : null) ?? null
     } catch {
         return null
     }
@@ -35,7 +43,7 @@ export const gravarJson = (chave: string, valor: unknown): boolean => gravarText
 
 /** O aparelho consegue guardar dados? (bloqueado, modo privado restrito ou cheio → false) */
 export function armazenamentoDisponivel(): boolean {
-    const chave = 'roda:teste-armazenamento'
+    const chave = 'music-site-teste-armazenamento'
     if (!gravarTexto(chave, '1')) return false
     try {
         storage()?.removeItem(chave)

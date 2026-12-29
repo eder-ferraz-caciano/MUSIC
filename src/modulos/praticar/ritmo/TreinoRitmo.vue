@@ -54,7 +54,7 @@ const ROTULO = { 'no-tempo': 'No tempo', adiantado: 'Adiantado', atrasado: 'Atra
         v-bind="embutido ? { class: 'ritmo ritmo--embutido' } : { titulo: 'Treino de ritmo', class: 'ritmo' }"
     >
         <p class="ritmo__texto">
-            Toque junto com o clique. Antes, calibre: o fone ou a caixa de som atrasa o áudio, e a Roda desconta esse
+            Toque junto com o clique. Antes, calibre: o fone ou a caixa de som atrasa o áudio, e o Music desconta esse
             atraso para julgar só você (tolerância de {{ TOLERANCIA_MS }} ms).
         </p>
         <!-- #region Área de toque: clique, toque na tela ou tecla -->

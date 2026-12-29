@@ -1,4 +1,4 @@
-# Visão 2 — "Roda": a escola de violão e guitarra que escuta você
+# Visão 2 — "Music": a escola de violão e guitarra que escuta você
 
 > Data: 24/12/2026. Pesquisa feita com consulta web pontual (licenças de samples conferidas na fonte) e
 > conhecimento consolidado. Os pontos que não puderam ser conferidos na fonte foram removidos. Preços de concorrentes
@@ -66,11 +66,11 @@ tema roxo-neon de dashboard, cartões iguais, arco-íris de categorias, e a expe
 
 ## 6. A experiência nova
 
-### Identidade "Roda"
-- Nome: **Roda** — de roda de violão (e da roda das quintas). Tom: amigo mais velho que toca bem.
+### Identidade "Music"
+- Nome: **Music**. Tom: amigo mais velho que toca bem.
 - Cor: noite de madeira escura (`#120e0b`), tinta creme, **laranja-sol** como única cor de ação e
   **bronze de corda** para "soando agora". Dados em seis tons de terra, não arco-íris.
-- Tipografia: display pesado (Roda Display = Red Hat Display, OFL), **itálico serifado** editorial para a
+- Tipografia: display pesado (Music Display = Red Hat Display, OFL), **itálico serifado** editorial para a
   voz do professor, monoespaçada para cifras. Tudo empacotado (offline).
 - Assinatura gráfica: **as seis cordas** (linhas de bronze) e a **boca do violão** (logo: roseta).
 - Microanimação: elementos "vibram" como corda ao tocar (mola curta), nunca *bounce* genérico.
@@ -123,7 +123,7 @@ Plano: com o OK, baixar só as notas usadas para `public/samples/<instrumento>/`
 ## 9. Ordem de entrega
 
 1. **Pesquisa e visão** (este documento).
-2. **Design system "Roda" + telas-chave** (boas-vindas, painel, dicionário, tocar música) com prints.
+2. **Design system "Music" + telas-chave** (boas-vindas, painel, dicionário, tocar música) com prints.
 3. **Funcionalidades**: diagnóstico + plano do dia; troca contada pelo microfone; ritmo calibrado;
    tocar junto com banda; trilha de guitarra; evolução; samples locais (após OK).
 

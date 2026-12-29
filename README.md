@@ -1,4 +1,4 @@
-# Master Strings
+# Music
 
 App web estático para estudo de violão/guitarra, em português.
 

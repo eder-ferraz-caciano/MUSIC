@@ -4,73 +4,73 @@
 
 /* #region Fontes próprias (subconjuntos OFL em /fontes, ver public/fontes/LEIAME.md) */
 @font-face {
-    font-family: 'Roda Display';
-    src: url('/fontes/RodaDisplay-Black.woff2') format('woff2');
+    font-family: 'Music Display';
+    src: url('/fontes/MusicDisplay-Black.woff2') format('woff2');
     font-weight: 900;
     font-display: swap;
 }
 @font-face {
-    font-family: 'Roda Display';
-    src: url('/fontes/RodaDisplay-Bold.woff2') format('woff2');
+    font-family: 'Music Display';
+    src: url('/fontes/MusicDisplay-Bold.woff2') format('woff2');
     font-weight: 700;
     font-display: swap;
 }
 @font-face {
-    font-family: 'Roda Display';
-    src: url('/fontes/RodaDisplay-BlackItalic.woff2') format('woff2');
+    font-family: 'Music Display';
+    src: url('/fontes/MusicDisplay-BlackItalic.woff2') format('woff2');
     font-weight: 900;
     font-style: italic;
     font-display: swap;
 }
 @font-face {
-    font-family: 'Roda Texto';
-    src: url('/fontes/RodaTexto-Regular.woff2') format('woff2');
+    font-family: 'Music Texto';
+    src: url('/fontes/MusicTexto-Regular.woff2') format('woff2');
     font-weight: 400;
     font-display: swap;
 }
 @font-face {
-    font-family: 'Roda Texto';
-    src: url('/fontes/RodaTexto-Medium.woff2') format('woff2');
+    font-family: 'Music Texto';
+    src: url('/fontes/MusicTexto-Medium.woff2') format('woff2');
     font-weight: 500;
     font-display: swap;
 }
 @font-face {
-    font-family: 'Roda Texto';
-    src: url('/fontes/RodaTexto-SemiBold.woff2') format('woff2');
+    font-family: 'Music Texto';
+    src: url('/fontes/MusicTexto-SemiBold.woff2') format('woff2');
     font-weight: 600;
     font-display: swap;
 }
 @font-face {
-    font-family: 'Roda Texto';
-    src: url('/fontes/RodaTexto-Bold.woff2') format('woff2');
+    font-family: 'Music Texto';
+    src: url('/fontes/MusicTexto-Bold.woff2') format('woff2');
     font-weight: 700 800;
     font-display: swap;
 }
 @font-face {
-    font-family: 'Roda Serifa';
+    font-family: 'Music Serifa';
     src: url('/fontes/NotoSerif-Italic.woff2') format('woff2');
     font-weight: 300 900;
     font-style: italic;
     font-display: swap;
 }
 @font-face {
-    font-family: 'Roda Mono';
-    src: url('/fontes/RodaMono-Semibold.woff2') format('woff2');
+    font-family: 'Music Mono';
+    src: url('/fontes/MusicMono-Semibold.woff2') format('woff2');
     font-weight: 400 700;
     font-display: swap;
 }
 /* #endregion */
 
-/* #region Tokens do tema "Roda" — ver docs/DESIGN.md */
+/* #region Tokens do tema "Music" — ver docs/DESIGN.md */
 /* static: as paletas de terra são lidas via var() pelos matizes e diagramas; sem isso o Tailwind as descarta */
 @theme static {
     /* Famílias: texto, títulos, destaque editorial (itálico serifado) e cifras */
-    --font-sans: 'Roda Texto', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Roda Display', 'Roda Texto', ui-sans-serif, sans-serif;
-    --font-serifa: 'Roda Serifa', Georgia, serif;
-    --font-mono: 'Roda Mono', ui-monospace, monospace;
+    --font-sans: 'Music Texto', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Music Display', 'Music Texto', ui-sans-serif, sans-serif;
+    --font-serifa: 'Music Serifa', Georgia, serif;
+    --font-mono: 'Music Mono', ui-monospace, monospace;
 
-    /* Superfícies: noite de roda de violão — madeira escura, não cinza nem roxo */
+    /* Superfícies: noite de violão entre amigos — madeira escura, não cinza nem roxo */
     --color-fundo: #120e0b;
     --color-superficie-1: #1b1612;
     --color-superficie-2: #251e18;

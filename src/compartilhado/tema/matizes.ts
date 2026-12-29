@@ -22,7 +22,7 @@ export const MATIZES = [
 
 export type Matiz = (typeof MATIZES)[number]
 
-/** Paleta de terra do tema "Roda": seis tons no lugar do arco-íris do Tailwind. */
+/** Paleta de terra do tema "Music": seis tons no lugar do arco-íris do Tailwind. */
 export type TomTerra = 'barro' | 'ocre' | 'mata' | 'rio' | 'ameixa' | 'pedra'
 
 /** Cada matiz de dados cai num tom de terra (cores vizinhas no mesmo tom). */

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Award } from 'lucide-vue-next'
-import LogoRoda from '../../../componentes/LogoRoda.vue'
+import LogoMusic from '../../../componentes/LogoMusic.vue'
 import Cartao from '../../../componentes/Cartao.vue'
 import type { Conquista } from '../../../compartilhado/jornada/jornada'
 
@@ -12,8 +12,8 @@ defineProps<{ dia: number; xp: number; conquistas: Conquista[]; ultimo: boolean 
 <template>
     <Cartao variante="destaque" class="celebracao" role="status" aria-live="polite">
         <!-- Celebração com a identidade: a roseta da marca vibra como corda tocada -->
-        <LogoRoda class="celebracao__icone" :tamanho="56" />
-        <h2 class="celebracao__titulo">Dia {{ dia }} fechado na roda.</h2>
+        <LogoMusic class="celebracao__icone" :tamanho="56" />
+        <h2 class="celebracao__titulo">Dia {{ dia }} fechado.</h2>
         <p class="celebracao__xp">+{{ xp }} XP</p>
         <ul v-if="conquistas.length" class="celebracao__conquistas" aria-label="Conquistas desbloqueadas">
             <li v-for="c in conquistas" :key="c.id" class="celebracao__conquista">

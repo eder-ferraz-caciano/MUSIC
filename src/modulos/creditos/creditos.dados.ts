@@ -51,7 +51,7 @@ export const CREDITOS: readonly Credito[] = [
         linkObra: 'https://github.com/gleitz/midi-js-soundfonts',
     },
     {
-        obra: 'Red Hat Display e Red Hat Text (subconjuntos "Roda Display" e "Roda Texto")',
+        obra: 'Red Hat Display e Red Hat Text (subconjuntos "Music Display" e "Music Texto")',
         autor: 'Red Hat, Inc.',
         uso: 'Títulos e texto',
         licenca: 'SIL Open Font License 1.1',
@@ -67,7 +67,7 @@ export const CREDITOS: readonly Credito[] = [
         linkObra: 'https://notofonts.github.io',
     },
     {
-        obra: 'Source Code Pro (subconjunto "Roda Mono")',
+        obra: 'Source Code Pro (subconjunto "Music Mono")',
         autor: 'Adobe',
         uso: 'Números e cifras',
         licenca: 'SIL Open Font License 1.1',
@@ -102,6 +102,6 @@ export const CREDITOS: readonly Credito[] = [
 
 /** Repertório: só melodias tradicionais/domínio público e composições próprias; nenhuma letra ou arranjo protegido. */
 export const NOTA_REPERTORIO =
-    'As músicas são de domínio público (folclore e tradicionais) ou composições originais da Roda, com cifras escritas por nós. Progressões de acordes não têm dono; letras e arranjos protegidos não são reproduzidos.'
+    'As músicas são de domínio público (folclore e tradicionais) ou composições originais do Music, com cifras escritas por nós. Progressões de acordes não têm dono; letras e arranjos protegidos não são reproduzidos.'
 
 // #endregion

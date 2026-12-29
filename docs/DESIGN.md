@@ -1,25 +1,25 @@
-# Design — Roda
+# Design — Music
 
-> **24/12/2026:** a direção "Palco" (roxo) foi substituída pela identidade **"Roda"**. As seções abaixo de
+> **24/12/2026:** a direção "Palco" (roxo) foi substituída pela identidade **"Music"**. As seções abaixo de
 > "Histórico" descrevem a versão anterior e ficam como registro.
 
-## Identidade "Roda"
+## Identidade "Music"
 
-- **Conceito:** noite de roda de violão — madeira escura, tinta creme, cordas de bronze, caderno de cifras.
+- **Conceito:** noite de violão entre amigos — madeira escura, tinta creme, cordas de bronze, caderno de cifras.
 - **Cor:** `fundo #120e0b`; superfícies `#1b1612 / #251e18 / #31281f`; texto creme `#f3e9d8`.
   Ação única: **laranja-sol** `#ff6a3d` com texto `tinta #1d1712` (6.9:1). "Soando agora": **bronze** `#e8b04b`.
   Dados (categorias, escalas): seis tons de terra (`barro, ocre, mata, rio, ameixa, pedra`) mapeados de cada
   matiz antigo em `TOM_DO_MATIZ` — sem arco-íris.
-- **Tipografia (empacotada, OFL):** `Roda Display` (Red Hat Display Black, títulos apertados),
-  `Roda Texto` (Red Hat Text), `Roda Serifa` (Noto Serif Itálico — a voz do professor: saudações, títulos
-  de folha) e `Roda Mono` (Source Code Pro — números, cifras). Ver `public/fontes/LEIAME.md`.
-- **Assinaturas gráficas:** a roseta cortada por seis cordas (`LogoRoda.vue`, favicon); as seis cordas como
+- **Tipografia (empacotada, OFL):** `Music Display` (Red Hat Display Black, títulos apertados),
+  `Music Texto` (Red Hat Text), `Music Serifa` (Noto Serif Itálico — a voz do professor: saudações, títulos
+  de folha) e `Music Mono` (Source Code Pro — números, cifras). Ver `public/fontes/LEIAME.md`.
+- **Assinaturas gráficas:** a roseta cortada por seis cordas (`LogoMusic.vue`, favicon); as seis cordas como
   filete sob títulos e fundo da capa; a **folha de caderno** (`Cartao variante="papel"`, `PlanoDoDia`) com
   pautas e margem laranja para o que é do aluno.
 - **Forma:** raios secos (8/12/16 px); botão primário com sombra "tecla" que afunda ao pressionar.
 - **Movimento:** `--ease-corda` (mola curta) e `animate-vibrar` — elementos vibram como corda; respeita
   `prefers-reduced-motion`.
-- **Voz:** amigo mais velho que toca bem — direto, sem infantilizar ("Como a roda te chama?").
+- **Voz:** amigo mais velho que toca bem — direto, sem infantilizar ("Como a gente te chama?").
 
 ## Histórico — direção "Palco"
 

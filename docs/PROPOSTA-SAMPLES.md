@@ -1,6 +1,6 @@
 # Proposta: sons realistas de piano, violão e guitarra
 
-Nada foi baixado. Os bancos abaixo só serão baixados quando o Eder der o OK diretamente na sessão de trabalho do Roda; o OK de outra sessão não vale.
+Nada foi baixado. Os bancos abaixo só serão baixados quando o Eder der o OK diretamente na sessão de trabalho do Music; o OK de outra sessão não vale.
 
 ## Situação atual
 

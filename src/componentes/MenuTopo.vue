@@ -4,7 +4,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useProgressStore } from '../compartilhado/progresso.estado'
 import { BookOpen, Drum, Dumbbell, GraduationCap, LayoutDashboard, Music } from 'lucide-vue-next'
 import MenuAjustes from './MenuAjustes.vue'
-import LogoRoda from './LogoRoda.vue'
+import LogoMusic from './LogoMusic.vue'
 
 const roteador = useRouter()
 const rota = useRoute()
@@ -41,9 +41,9 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
     <!-- #region Cabeçalho fixo -->
     <header class="menu-topo">
         <div class="menu-topo__conteudo">
-            <button type="button" class="menu-topo__marca" aria-label="Roda — início" @click="navegar('/painel')">
-                <LogoRoda :tamanho="30" />
-                <span class="menu-topo__titulo">roda</span>
+            <button type="button" class="menu-topo__marca" aria-label="Music — início" @click="navegar('/painel')">
+                <LogoMusic :tamanho="30" />
+                <span class="menu-topo__titulo">Music</span>
             </button>
 
             <nav class="menu-topo__nav" aria-label="Principal">
@@ -98,7 +98,7 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
 }
 /* #endregion */
 
-/* #region Marca: roseta + "roda" em display pesado; gira de leve no hover */
+/* #region Marca: roseta + "Music" em display pesado; gira de leve no hover */
 .menu-topo__marca {
     @apply transicao flex shrink-0 items-center gap-2 rounded-controle;
 }

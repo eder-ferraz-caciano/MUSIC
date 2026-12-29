@@ -99,7 +99,7 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
         <!-- #region Cabeçalho e progresso -->
         <CabecalhoPagina
             :sobretitulo="`${saudacao}, ${store.userName}.`"
-            titulo="Hoje na roda"
+            titulo="Hora de tocar"
             descricao="Uma sessão curta por dia vale mais que uma maratona no fim de semana."
         />
         <div class="painel__resumo">

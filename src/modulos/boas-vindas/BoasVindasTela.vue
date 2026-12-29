@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import Botao from '../../componentes/Botao.vue'
-import LogoRoda from '../../componentes/LogoRoda.vue'
+import LogoMusic from '../../componentes/LogoMusic.vue'
 import PerguntasDiagnostico from './componentes/PerguntasDiagnostico.vue'
 import { pontoDePartida, type RespostasDiagnostico } from './diagnostico'
 import { audio } from '../../compartilhado/audio'
@@ -60,8 +60,8 @@ const PROMESSAS = [
                 <span v-for="c in 6" :key="c" class="boas-vindas__corda" :style="{ '--i': c }" />
             </div>
             <div class="boas-vindas__marca">
-                <LogoRoda :tamanho="44" />
-                <span class="boas-vindas__nome">roda</span>
+                <LogoMusic :tamanho="44" />
+                <span class="boas-vindas__nome">Music</span>
             </div>
             <h1 class="boas-vindas__titulo">
                 Aprenda violão e guitarra <em class="boas-vindas__enfase">tocando</em>, não decorando.
@@ -80,7 +80,7 @@ const PROMESSAS = [
 
         <!-- #region Formulário de entrada (folha de caderno) -->
         <form class="boas-vindas__folha" @submit.prevent="entrar">
-            <label for="boas-vindas-nome" class="boas-vindas__rotulo">Como a roda te chama?</label>
+            <label for="boas-vindas-nome" class="boas-vindas__rotulo">Como a gente te chama?</label>
             <input
                 id="boas-vindas-nome"
                 v-model="nome"
@@ -102,7 +102,7 @@ const PROMESSAS = [
             <PerguntasDiagnostico v-if="novo" v-model="respostas" />
             <p v-if="novo" class="boas-vindas__nota">{{ pontoDePartida(respostas).explicacao }}</p>
             <Botao tipo="submit" variante="primario" class="boas-vindas__botao">
-                {{ progresso.userName ? 'Voltar para a roda' : 'Puxar uma cadeira' }}
+                {{ progresso.userName ? 'Voltar para a música' : 'Puxar uma cadeira' }}
             </Botao>
             <p class="boas-vindas__nota">
                 {{

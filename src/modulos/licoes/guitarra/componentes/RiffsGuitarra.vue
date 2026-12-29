@@ -83,7 +83,7 @@ async function alternar(r: RiffGuitarra) {
             </div>
         </li>
     </ul>
-    <p class="riffs__legenda">Golpe sublinhado = abafado com a palma. Riffs escritos para o Roda.</p>
+    <p class="riffs__legenda">Golpe sublinhado = abafado com a palma. Riffs escritos para o Music.</p>
 </template>
 
 <style scoped>

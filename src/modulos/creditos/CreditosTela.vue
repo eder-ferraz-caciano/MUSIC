@@ -11,7 +11,7 @@ import { CREDITOS, NOTA_REPERTORIO } from './creditos.dados'
         <CabecalhoPagina
             sobretitulo="Quem toca junto com a gente."
             titulo="Créditos"
-            descricao="Obras de terceiros usadas pela Roda, com autor, licença e link."
+            descricao="Obras de terceiros usadas pelo Music, com autor, licença e link."
         />
 
         <!-- #region Lista de créditos -->

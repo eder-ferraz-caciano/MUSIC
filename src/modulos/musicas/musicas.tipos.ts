@@ -16,7 +16,7 @@ export type OrigemMusica =
     | 'Domínio público — tradicional norte-americano'
     | 'Domínio público — hino (1779)'
     | 'Domínio público — Stephen Foster (1848)'
-    | 'Composição original do Roda'
+    | 'Composição original do Music'
 
 export type NivelMusica = 1 | 2 | 3
 

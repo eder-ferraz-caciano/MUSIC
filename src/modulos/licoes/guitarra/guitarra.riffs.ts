@@ -1,4 +1,4 @@
-// #region Riffs autorais de power chord (escritos para o Roda; sem música protegida)
+// #region Riffs autorais de power chord (escritos para o Music; sem música protegida)
 
 /** Um golpe do riff: power chord (nome do dicionário) ou pausa, e se vai abafado com a palma. */
 export interface GolpeRiff {

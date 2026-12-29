@@ -11,8 +11,8 @@ const pwa = VitePWA({
     injectRegister: false,
     includeAssets: ['favicon.svg', 'icone.svg', 'apple-touch-icon.png'],
     manifest: {
-        name: 'Roda — escola de violão e guitarra',
-        short_name: 'Roda — escola de violão e guitarra',
+        name: 'Music — escola de violão e guitarra',
+        short_name: 'Music',
         description: 'Guitarra e teoria musical: acordes, escalas, lições e treino.',
         lang: 'pt-BR',
         start_url: './',

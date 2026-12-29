@@ -37,6 +37,21 @@ describe('armazenamento', () => {
         expect(lerTexto('x')).toBe('[1]')
     })
 
+    it('lê a evolução e a calibragem salvas com o nome anterior do app, até gravar na chave nova', () => {
+        const m = new Map([
+            ['roda:evolucao', '[1]'],
+            ['roda:latencia-ms', '80'],
+        ])
+        vi.stubGlobal('localStorage', {
+            getItem: (k: string) => m.get(k) ?? null,
+            setItem: (k: string, v: string) => m.set(k, v),
+        })
+        expect(lerTexto('music-site-evolucao')).toBe('[1]')
+        expect(lerTexto('music-site-latencia-ms')).toBe('80')
+        gravarTexto('music-site-evolucao', '[1,2]')
+        expect(lerTexto('music-site-evolucao')).toBe('[1,2]')
+    })
+
     it('ouvirChave só reage à chave pedida e para de ouvir', () => {
         const ouvintes = new Set<(e: { key: string; newValue: string | null }) => void>()
         vi.stubGlobal('window', {

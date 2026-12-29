@@ -94,7 +94,7 @@ export const RITMOS_MUNDO: readonly Ritmo[] = [
         bpm: 92,
         timbre: 'steel',
         progressao: { acordes: ['G', 'D', 'Em', 'Cadd9'], compassosPorAcorde: 1, descricao: 'I–V–vi–IV' },
-        resumo: 'A batida coringa da roda de violão. Serve para uma quantidade enorme de músicas.',
+        resumo: 'A batida coringa do violão. Serve para uma quantidade enorme de músicas.',
         sentir: 'Fale “desce, desce-sobe, sobe-desce-sobe” no ritmo, antes de tocar.',
         dicas: [
             'É a balada com mais uma subida no fim, que emenda um compasso no outro.',
