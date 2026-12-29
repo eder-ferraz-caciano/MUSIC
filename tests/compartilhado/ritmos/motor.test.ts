@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
     RITMOS,
     RITMO_POR_ID,
-    bpmDoTreino,
+    bpmInicial,
+    bpmSeguinte,
     cabeNoCompasso,
     eventosDaColcheia,
     posicaoDaCelula,
@@ -48,9 +49,12 @@ describe('motor dos ritmos', () => {
     it('toque junto: começa lento, sobe por degraus e para no alvo', () => {
         const r = RITMO_POR_ID.pop
         const plano = { alvo: 100, inicio: 0.6 }
-        expect([0, 3, 4, 8].map((n) => bpmDoTreino(plano, r, n))).toEqual([60, 60, 64, 68])
-        expect(bpmDoTreino(plano, r, 400)).toBe(100)
+        expect(bpmInicial(plano)).toBe(60)
+        expect([1, 3, 4, 8].map((n) => bpmSeguinte(60, plano, r, n))).toEqual([60, 60, 64, 64])
+        expect(bpmSeguinte(98, plano, r, 4)).toBe(100)
+        // Alvo baixou no meio: não passa dele
+        expect(bpmSeguinte(90, { alvo: 80, inicio: 0.6 }, r, 1)).toBe(80)
         // Alvo baixo: o mínimo do metrônomo nunca passa do alvo
-        expect(bpmDoTreino({ alvo: 40, inicio: 0.5 }, r, 0)).toBe(40)
+        expect(bpmInicial({ alvo: 40, inicio: 0.5 })).toBe(40)
     })
 })

@@ -115,36 +115,42 @@ function alternar() {
 
 /* #region Linhas de controles */
 .controles {
-    @apply flex flex-col gap-3;
+    @apply flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-6;
 }
-/* Celular: rodapé fixo acima da barra de navegação, para a cifra ficar na tela */
-@media (width < 40rem) {
+/* Tela estreita ou baixa: rodapé fixo, para tocar/pausar e a cifra ficarem na tela */
+@media (width < 40rem) or (height < 40rem) {
     .controles {
         @apply fixed inset-x-0 z-30 border-t border-borda bg-fundo/95 px-3 py-2 backdrop-blur-xl;
+        bottom: 0;
+    }
+}
+/* Até 48rem a barra de navegação ocupa o rodapé: os controles ficam acima dela */
+@media (width < 40rem) or ((height < 40rem) and (width < 48rem)) {
+    .controles {
         bottom: calc(3.9rem + env(safe-area-inset-bottom));
     }
 }
 .controles__transporte {
     @apply flex flex-wrap items-center gap-2;
 }
-/* Celular: acompanhamento e banda ficam atrás do botão "Mais", sem barra que rola escondida */
-.controles__extra {
-    @apply max-sm:hidden;
-}
-.controles__extra--aberto {
-    @apply max-sm:inline-flex;
-}
 .controles__girando {
     @apply animate-spin motion-reduce:animate-none;
 }
 .controles__abrir-ajustes {
-    @apply ml-auto sm:hidden;
+    @apply ml-auto hidden;
 }
 .controles__ajustes {
-    @apply hidden flex-wrap items-center gap-x-6 gap-y-3 sm:flex;
+    @apply flex flex-wrap items-center gap-x-6 gap-y-3;
 }
-.controles__ajustes--aberto {
-    @apply flex;
+/* No rodapé fixo, violão, banda, velocidade e loop ficam atrás do botão "Mais" */
+@media (width < 40rem) or (height < 40rem) {
+    .controles__extra:not(.controles__extra--aberto),
+    .controles__ajustes:not(.controles__ajustes--aberto) {
+        @apply hidden;
+    }
+    .controles__abrir-ajustes {
+        @apply inline-flex;
+    }
 }
 .controles__grupo {
     @apply flex flex-wrap items-center gap-2;

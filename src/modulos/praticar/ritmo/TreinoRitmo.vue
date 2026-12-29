@@ -15,10 +15,19 @@ watch(r.medido, (v) => v !== null && emit('medido', v))
 
 // O pad recebe o foco ao começar: espaço e Enter já contam como toque
 const pad = useTemplateRef('pad')
+// Quem ainda está batendo quando o treino acaba não mexe no metrônomo sem querer
+const FOLGA_FIM_MS = 1500
+let fimEm = 0
+function segurarToque(e: KeyboardEvent) {
+    if (performance.now() - fimEm > FOLGA_FIM_MS) return
+    e.preventDefault()
+    e.stopPropagation()
+}
 const resultado = useTemplateRef('resultado')
 watch(r.fase, async (fase, antes) => {
     // Só leva o foco quem estava no treino (parar o metrônomo mantém o foco no botão dele)
     const noTreino = !!pad.value?.parentElement?.contains(document.activeElement)
+    if (fase === 'parado') fimEm = performance.now()
     await nextTick()
     if (fase !== 'parado') pad.value?.focus()
     else if (antes && noTreino) resultado.value?.focus({ preventScroll: true })
@@ -59,14 +68,14 @@ const ROTULO = { 'no-tempo': 'No tempo', adiantado: 'Adiantado', atrasado: 'Atra
         </button>
         <!-- #endregion -->
 
-        <!-- Resultado: recebe o foco no fim do treino; um toque a mais no espaço não liga nada -->
+        <!-- Resultado: recebe o foco no fim do treino; um toque a mais logo depois não liga nada -->
         <div
             ref="resultado"
             class="ritmo__resultado"
             tabindex="-1"
             role="status"
             :aria-live="r.fase.value === 'parado' ? 'polite' : 'off'"
-            @keydown.space.prevent.stop
+            @keydown.space="segurarToque"
         >
             <p class="ritmo__latencia">
                 {{

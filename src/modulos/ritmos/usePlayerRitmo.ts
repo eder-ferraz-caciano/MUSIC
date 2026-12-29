@@ -20,6 +20,7 @@ export function usePlayerRitmo(ritmo: Ritmo) {
     const bpm = ref(ritmo.bpm)
     /** Fração do andamento em que o "toque junto" começa. */
     const inicio = ref(0.6)
+    let recomecos = 0
     const comViolao = ref(true)
     const comClique = ref(true)
     const comBanda = ref(false)
@@ -43,7 +44,10 @@ export function usePlayerRitmo(ritmo: Ritmo) {
                 metronomo.definirBpm(b)
             },
         },
-        { ativo: () => tocando.value, plano: () => ({ modo: modo.value, alvo: bpm.value, inicio: inicio.value }) },
+        {
+            ativo: () => tocando.value,
+            plano: () => ({ modo: modo.value, alvo: bpm.value, inicio: inicio.value, recomecos }),
+        },
         quadro,
     )
 
@@ -89,7 +93,11 @@ export function usePlayerRitmo(ritmo: Ritmo) {
     }
 
     const definirBpm = (b: number) => (bpm.value = limitarBpm(b))
-    const definirInicio = (fracao: number) => (inicio.value = fracao)
+    /** Vale na hora: tocando, o treino recomeça do novo ponto no próximo compasso. */
+    const definirInicio = (fracao: number) => {
+        inicio.value = fracao
+        recomecos++
+    }
     // No modo ouvir o andamento muda na hora; no treino vale no próximo compasso
     watch(bpm, (b) => {
         if (modo.value !== 'ouvir') return

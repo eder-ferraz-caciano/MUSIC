@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowRight, Play, RotateCcw } from 'lucide-vue-next'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import Botao from '../../../componentes/Botao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
 import { chaveTroca, trocasPorMinuto } from '../../../compartilhado/jornada/jornada'
@@ -99,6 +99,18 @@ const microfone = useTrocaPeloMicrofone(
 const podeConcluir = computed(() => passoTrocaConcluivel(trocas.value, toquesRapidos.value))
 const naoValeu = computed(() => !rodadaValeRecorde(trocasPorMinuto(trocas.value, DURACAO), toquesRapidos.value))
 
+// O botão em foco some a cada fase: o foco segue para "Troquei!" ou para o placar
+const raiz = useTemplateRef('raiz')
+const placar = useTemplateRef('placar')
+const botaoTroca = useTemplateRef('botaoTroca')
+watch(fase, async (f) => {
+    const aqui = !!raiz.value?.contains(document.activeElement)
+    await nextTick()
+    if (!aqui) return
+    const alvo = (f === 'valendo' && botaoTroca.value) || placar.value
+    alvo?.focus({ preventScroll: true })
+})
+
 // Barra de espaço conta troca enquanto vale
 function tecla(e: KeyboardEvent) {
     if (e.code !== 'Space' || fase.value !== 'valendo') return
@@ -115,7 +127,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="passo-troca">
+    <div ref="raiz" class="passo-troca">
         <!-- #region Os dois acordes lado a lado -->
         <div class="passo-troca__acordes">
             <div v-if="chordById[de]" class="passo-troca__mini">
@@ -129,7 +141,7 @@ onBeforeUnmount(() => {
         <!-- #endregion -->
 
         <!-- #region Placar e ação -->
-        <p class="passo-troca__placar" aria-live="polite">
+        <p ref="placar" class="passo-troca__placar" tabindex="-1" aria-live="polite">
             <template v-if="fase === 'pronto'">{{
                 melhor > 0 ? `Recorde ${de}→${para}: ${melhor} trocas/min` : `Primeira medição de ${de}→${para}`
             }}</template>
@@ -154,6 +166,7 @@ onBeforeUnmount(() => {
         <MicrofoneTroca :microfone="microfone" :de="de" :para="para" parte="status" />
         <button
             v-if="(fase === 'valendo' || fase === 'contagem') && !microfone.ligado.value"
+            ref="botaoTroca"
             type="button"
             class="passo-troca__botao"
             :disabled="fase !== 'valendo'"

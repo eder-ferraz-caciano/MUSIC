@@ -3,7 +3,8 @@ import type { RelogioMetronomo } from '../../compartilhado/metronomo'
 import { temposDoCompasso } from '../../compartilhado/metronomo-calculo'
 import {
     acordeDoCompasso,
-    bpmDoTreino,
+    bpmInicial,
+    bpmSeguinte,
     eventosDaColcheia,
     temposDeContagem,
     type EventoRitmo,
@@ -35,7 +36,7 @@ export interface SomRitmo {
 
 export interface OpcoesRitmo {
     ativo: () => boolean
-    plano: () => { modo: ModoRitmo; alvo: number; inicio: number }
+    plano: () => { modo: ModoRitmo; alvo: number; inicio: number; recomecos: number }
 }
 
 // #endregion
@@ -54,10 +55,18 @@ export function ligarRitmoAoRelogio(
     /** Tempos desde o fim da contagem (negativo durante ela). */
     let posicao = -contagem - 1
     let bpm = 0
+    /** Compasso em que o treino (re)começou: "Começar em" tocando recomeça a subida. */
+    let base = 0
+    let recomecos = 0
 
     const andamento = (compasso: number) => {
         const p = opcoes.plano()
-        const novo = p.modo === 'ouvir' ? p.alvo : bpmDoTreino(p, ritmo, compasso)
+        if (compasso === 0 || p.recomecos !== recomecos) {
+            base = compasso
+            recomecos = p.recomecos
+        }
+        const treino = compasso === base ? bpmInicial(p) : bpmSeguinte(bpm, p, ritmo, compasso - base)
+        const novo = p.modo === 'ouvir' ? p.alvo : treino
         if (novo === bpm) return
         bpm = novo
         som.definirBpm(novo)

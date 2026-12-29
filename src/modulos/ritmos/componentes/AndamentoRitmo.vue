@@ -60,7 +60,10 @@ const agora = computed(() => (junto.value && props.player.tocando.value ? props.
             </div>
             <p class="andamento__texto">
                 <template v-if="player.tocando.value">
-                    Agora: <strong class="andamento__agora">{{ agora }}</strong> → {{ bpm }} {{ unidade }}
+                    <template v-if="agora >= bpm">Você chegou: </template>
+                    <template v-else>Agora: </template>
+                    <strong class="andamento__agora">{{ agora }}</strong>
+                    <template v-if="agora < bpm"> → {{ bpm }}</template> {{ unidade }}
                 </template>
                 <template v-else>
                     Sobe 4 {{ unidade }} a cada {{ compassosPorDegrau(player.ritmo) }} compassos. Desligue o violão para

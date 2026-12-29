@@ -128,6 +128,8 @@ export function criarPlayerMusica(musica: Musica) {
     let execucao: Execucao | null = null
     /** Resultado da última execução que chegou ao fim. */
     let concluidaInteira = false
+    /** Chegou ao último compasso: o próximo "tocar" recomeça. */
+    let terminou = false
 
     const atual = computed(() => plano[indice.value]!)
     const proximo = computed(() => {
@@ -138,6 +140,8 @@ export function criarPlayerMusica(musica: Musica) {
 
     /** Começa (ou retoma) com 1 compasso de contagem. */
     function iniciar() {
+        if (terminou) indice.value = loop.value?.inicio ?? 0
+        terminou = false
         if (loop.value && (indice.value < loop.value.inicio || indice.value > loop.value.fim))
             indice.value = loop.value.inicio
         // Retomar após pausa continua a mesma execução; senão começa outra
@@ -158,6 +162,7 @@ export function criarPlayerMusica(musica: Musica) {
     function voltarAoInicio() {
         pausar()
         indice.value = loop.value?.inicio ?? 0
+        terminou = false
         execucao = null
     }
 
@@ -167,6 +172,7 @@ export function criarPlayerMusica(musica: Musica) {
         if (i === null) {
             concluidaInteira = tocouInteira(execucao, plano.length)
             execucao = null
+            terminou = true
             pausar()
             return false
         }
@@ -177,6 +183,7 @@ export function criarPlayerMusica(musica: Musica) {
 
     // Pular para outro compasso invalida a execução (não conta como tocada)
     function irPara(i: number) {
+        terminou = false
         indice.value = Math.min(Math.max(0, i), plano.length - 1)
         execucao = tocando.value ? invalidar(execucao) : null
     }

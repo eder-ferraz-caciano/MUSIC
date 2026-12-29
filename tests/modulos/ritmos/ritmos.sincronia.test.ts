@@ -16,6 +16,7 @@ function montar(id: IdRitmo, modo: ModoRitmo = 'ouvir') {
         aoGolpe: (cb) => (golpes.add(cb), () => golpes.delete(cb)),
         agendarVisual: (fn) => fn(),
     }
+    const plano = { modo, alvo: 60, inicio: 0.75, recomecos: 0 }
     const tocadas: { celula: number; acorde: string; hora: number }[] = []
     const bpms: number[] = []
     let comecou = 0
@@ -28,7 +29,7 @@ function montar(id: IdRitmo, modo: ModoRitmo = 'ouvir') {
             aoComecar: () => comecou++,
             definirBpm: (b) => bpms.push(b),
         },
-        { ativo: () => true, plano: () => ({ modo, alvo: 60, inicio: 0.75 }) },
+        { ativo: () => true, plano: () => plano },
         quadro,
     )
     ligacao.reiniciar()
@@ -40,7 +41,7 @@ function montar(id: IdRitmo, modo: ModoRitmo = 'ouvir') {
             golpes.forEach((cb) => cb(n % n2, n / 2))
         }
     }
-    return { andar, tocadas, bpms, quadro, ligacao, golpes, comecou: () => comecou }
+    return { plano, andar, tocadas, bpms, quadro, ligacao, golpes, comecou: () => comecou }
 }
 
 // #endregion
@@ -79,6 +80,17 @@ describe('ritmo ↔ metrônomo', () => {
         const ouvir = montar('pop')
         ouvir.andar(40)
         expect(ouvir.bpms).toEqual([60])
+    })
+
+    it('toque junto: mudar o alvo não salta; mudar "começar em" recomeça', () => {
+        const { andar, bpms, plano } = montar('pop', 'toque-junto')
+        andar(4 + 4 * 5)
+        plano.alvo = 100
+        andar(4 * 4)
+        expect(bpms).toEqual([45, 49, 53])
+        Object.assign(plano, { inicio: 0.5, recomecos: 1 })
+        andar(4 * 5)
+        expect(bpms).toEqual([45, 49, 53, 50, 54])
     })
 
     it('desligar remove as assinaturas', () => {

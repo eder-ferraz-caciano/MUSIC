@@ -101,6 +101,25 @@ describe('player: quando conta como tocada', () => {
     })
 })
 
+describe('tocar de novo depois do fim', () => {
+    it('recomeça do início, mas respeita o compasso escolhido à mão', () => {
+        const p = criarPlayerMusica(musicaPorId('primeiros-passos')!)
+        const ateOFim = () => {
+            while (p.tocando.value) p.aoTempo()
+        }
+        p.iniciar()
+        ateOFim()
+        expect(p.indice.value).toBe(p.plano.length - 1)
+        p.iniciar()
+        expect(p.indice.value).toBe(0)
+        ateOFim()
+        expect(p.tocadaInteira()).toBe(true)
+        p.irPara(3)
+        p.iniciar()
+        expect(p.indice.value).toBe(3)
+    })
+})
+
 describe('?velocidade= na rota', () => {
     it('aceita 50, 75 e 100; o resto vira null', () => {
         expect(velocidadeDaQuery('50')).toBe(50)

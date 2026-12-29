@@ -51,7 +51,6 @@ const { seguindo } = useSeguirCompasso(raiz, () => quadro.value.indice, player.t
         </header>
         <div class="player-musica__palco">
             <PainelAcordeAtual
-                class="player-musica__acorde"
                 :atual="player.plano[quadro.indice]!.acorde"
                 :proximo="proximo"
                 :contagem="quadro.contagem"
@@ -93,26 +92,20 @@ const { seguindo } = useSeguirCompasso(raiz, () => quadro.value.indice, player.t
 .player-musica__palco {
     @apply flex flex-col gap-3;
 }
-/* Celular: o acorde da vez fica preso no topo enquanto a cifra rola */
-@media (width < 40rem) {
+/* O acorde da vez fica preso no topo enquanto a cifra rola (com os controles, quando não estão no rodapé) */
+@media (width < 40rem) or (height >= 40rem) {
     .player-musica__palco {
         @apply sticky top-14 z-20 -mx-4 bg-fundo px-4 py-2;
     }
 }
-/* Telas maiores: só o acorde fica preso; os controles rolam (contents tira o limite do palco) */
-@media (width >= 40rem) and (height >= 40rem) {
-    .player-musica__palco {
-        @apply contents;
-    }
-    .player-musica__acorde {
-        @apply sticky top-14 z-20;
-    }
-}
 .player-musica__corpo {
-    @apply grid gap-4 pb-28 sm:pb-0 lg:grid-cols-[1fr_20rem] lg:items-start;
+    @apply grid gap-4 lg:grid-cols-[1fr_20rem] lg:items-start;
 }
-/* Painel "Mais" aberto cobre o rodapé: folga extra para a última linha subir */
-@media (width < 40rem) {
+/* Controles no rodapé fixo: folga para a última linha subir, maior com o painel "Mais" aberto */
+@media (width < 40rem) or (height < 40rem) {
+    .player-musica__corpo {
+        @apply pb-28;
+    }
     .player-musica:has(.controles__ajustes--aberto) .player-musica__corpo {
         @apply pb-80;
     }

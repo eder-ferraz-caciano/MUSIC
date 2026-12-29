@@ -14,11 +14,12 @@ const DEGRAU_BPM = 4
 /** Compassos em cada andamento antes de subir (os 2/4 são curtos: contam o dobro). */
 export const compassosPorDegrau = (r: Ritmo): number => (temposDoCompasso(r.compasso) === 2 ? 8 : 4)
 
-/** Andamento no compasso `n` do treino: sobe a cada degrau e para no alvo. */
-export function bpmDoTreino(plano: PlanoAceleracao, r: Ritmo, n: number): number {
-    const inicial = limitarBpm(plano.alvo * plano.inicio)
-    const degraus = Math.floor(Math.max(0, n) / compassosPorDegrau(r))
-    return Math.min(plano.alvo, inicial + degraus * DEGRAU_BPM)
+export const bpmInicial = (p: PlanoAceleracao): number => Math.min(p.alvo, limitarBpm(p.alvo * p.inicio))
+
+/** Andamento ao entrar no compasso `n` desde o começo do treino: sobe um degrau por vez, sem passar do alvo. */
+export function bpmSeguinte(atual: number, p: PlanoAceleracao, r: Ritmo, n: number): number {
+    const sobe = n > 0 && n % compassosPorDegrau(r) === 0
+    return Math.min(p.alvo, atual + (sobe ? DEGRAU_BPM : 0))
 }
 
 // #endregion

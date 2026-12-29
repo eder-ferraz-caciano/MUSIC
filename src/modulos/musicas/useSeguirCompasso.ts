@@ -41,7 +41,7 @@ export function useSeguirCompasso(
     function faixaLivre(el: HTMLElement): Faixa {
         const partes = (seletor: string) => [...document.querySelectorAll<HTMLElement>(seletor)]
         const com = (posicao: string) => (e: HTMLElement) => getComputedStyle(e).position === posicao
-        const presos = partes('.player-musica__palco, .player-musica__acorde').filter((e) => el.contains(e))
+        const presos = partes('.player-musica__palco').filter((e) => el.contains(e))
         const altura = Math.max(0, ...presos.filter(com('sticky')).map((e) => e.offsetHeight))
         const fixos = partes('.controles, .menu-topo__nav').filter(com('fixed'))
         return {
@@ -84,10 +84,12 @@ export function useSeguirCompasso(
     // Barra de rolagem e teclado só aparecem como "scroll": fora da nossa animação, foi o aluno
     const aoRolar = () => performance.now() > nossaAte && soltar()
     // Painel "Mais" abriu ou fechou: a faixa livre mudou
-    const observador = new ResizeObserver(() => tocando.value && void mostrar())
+    const aoMudarControles = () => tocando.value && void mostrar()
+    const observador = new ResizeObserver(aoMudarControles)
     onMounted(() => {
         const controles = raiz.value?.querySelector('.controles')
         if (controles) observador.observe(controles)
+        controles?.addEventListener('click', aoMudarControles)
         window.addEventListener('wheel', soltar, { passive: true })
         window.addEventListener('touchmove', soltar, { passive: true })
         window.addEventListener('scroll', aoRolar, { passive: true, capture: true })

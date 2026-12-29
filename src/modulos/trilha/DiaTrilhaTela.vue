@@ -87,6 +87,7 @@ function concluirPasso() {
 }
 
 /** O botão de concluir sumiu com o passo: o foco vai para o cartão novo, não para o começo da página. */
+const MENU_TOPO_PX = 56
 const etapa = useTemplateRef<ComponentPublicInstance>('etapa')
 async function focarEtapa() {
     await nextTick()
@@ -94,6 +95,10 @@ async function focarEtapa() {
     if (!el?.focus) return
     el.tabIndex = -1
     el.focus({ preventScroll: true })
+    // Passo novo começa pelo título, não pelo ponto em que o anterior terminou
+    if (el.getBoundingClientRect().top >= MENU_TOPO_PX) return
+    el.style.scrollMarginTop = `${MENU_TOPO_PX + 16}px`
+    el.scrollIntoView({ block: 'start' })
 }
 // #endregion
 </script>
