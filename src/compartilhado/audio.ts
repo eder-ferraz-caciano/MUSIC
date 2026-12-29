@@ -166,6 +166,9 @@ class GerenciadorAudio {
         return sampler
     }
 
+    /** Samplers já trocados cujas últimas notas ainda soam: "Parar" cala estes também. */
+    private retirados = new Set<ToneTipos.Sampler>()
+
     /** Segunda leva: baixa só as notas que faltam e troca o Sampler do centro pelo completo. */
     private async completarSampler(
         timbre: Timbre,
@@ -178,7 +181,11 @@ class GerenciadorAudio {
         if (!todos || this.samplers.get(timbre) !== centro) return
         this.samplers.set(timbre, this.samplerDeBuffers(todos))
         // Espera as notas que ainda soam no Sampler do centro antes de liberá-lo
-        setTimeout(() => centro.dispose(), 6000)
+        this.retirados.add(centro)
+        setTimeout(() => {
+            this.retirados.delete(centro)
+            centro.dispose()
+        }, 6000)
     }
 
     /**
@@ -345,6 +352,7 @@ class GerenciadorAudio {
     silenciar() {
         if (this.pendente) this.pendente = () => {}
         this.samplers.forEach((s) => s.releaseAll())
+        this.retirados.forEach((s) => s.releaseAll())
         this.cordas.clear()
     }
 

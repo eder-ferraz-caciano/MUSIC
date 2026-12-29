@@ -217,6 +217,16 @@ describe('audio: primeiro toque da visita', () => {
         expect(ataques).toHaveLength(2)
     })
 
+    it('silenciar cala também o sampler do centro, já trocado pelo completo', async () => {
+        const { audio } = await import('../../src/compartilhado/audio')
+        await audio.iniciar()
+        audio.tocarNota('E2')
+        await esperar()
+        solturas.length = 0
+        audio.silenciar()
+        expect(solturas).toEqual([['tudo'], ['tudo']])
+    })
+
     it('silenciar antes de o som chegar cancela o toque', async () => {
         const { audio } = await import('../../src/compartilhado/audio')
         audio.tocarNota('E2')
