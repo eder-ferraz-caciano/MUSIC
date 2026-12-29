@@ -267,16 +267,35 @@ class GerenciadorAudio {
         return this.samplers.get(this.timbreAtual.value) ?? null
     }
 
+    /** Último toque pedido antes de o som estar pronto. */
+    private pendente: (() => void) | null = null
+
+    /** Primeiro toque da visita: liga o áudio e toca quando os samples chegam (só o último pedido, sem acumular). */
+    private tocarQuandoPronto(tocar: () => void) {
+        const jaEspera = this.pendente !== null
+        this.pendente = tocar
+        if (jaEspera) return
+        void this.iniciar().then(() => {
+            const ultimo = this.pendente
+            this.pendente = null
+            if (this.samplerPronto()) ultimo?.()
+        })
+    }
+
     /** Toca uma nota; `hora` (relógio do AudioContext) agenda com precisão. */
     tocarNota(nota: string, hora?: number) {
         // triggerAttack deixa o sample decair naturalmente
-        this.samplerPronto()?.triggerAttack(nota, hora)
+        const s = this.samplerPronto()
+        if (s) s.triggerAttack(nota, hora)
+        else if (hora === undefined) this.tocarQuandoPronto(() => this.tocarNota(nota))
     }
 
     /** Toca as notas juntas; `hora` vem do callback do metrônomo (junto com o clique). */
     tocarAcorde(notas: string[], hora?: number) {
         const s = this.samplerPronto()
-        if (s && notas.length) s.triggerAttack(notas, hora)
+        if (!notas.length) return
+        if (s) s.triggerAttack(notas, hora)
+        else if (hora === undefined) this.tocarQuandoPronto(() => this.tocarAcorde(notas))
     }
 
     // #region Cordas da mão direita (ritmos): cada corda só tem uma nota soando por vez
@@ -322,6 +341,7 @@ class GerenciadorAudio {
 
     /** Para na hora tudo o que soa ou já estava agendado. */
     silenciar() {
+        if (this.pendente) this.pendente = () => {}
         this.samplers.forEach((s) => s.releaseAll())
         this.cordas.clear()
     }

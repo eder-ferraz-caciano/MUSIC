@@ -201,3 +201,27 @@ describe('audio: cordas dos ritmos', () => {
         expect(ataques.map((a) => a[2])).toEqual([0.8, 0.7, 0.8])
     })
 })
+
+describe('audio: primeiro toque da visita', () => {
+    const esperar = () => new Promise((r) => setTimeout(r, 0))
+
+    it('tocar sem ter ligado o áudio liga e toca só o último pedido', async () => {
+        const { audio } = await import('../../src/compartilhado/audio')
+        audio.definirTimbre('dist')
+        audio.tocarAcorde(['E2', 'B2'])
+        audio.tocarAcorde(['A2', 'E3'])
+        await esperar()
+        expect(audio.estadoSom.value).toBe('pronto')
+        expect(ataques).toEqual([[['A2', 'E3'], undefined]])
+        audio.tocarNota('C4')
+        expect(ataques).toHaveLength(2)
+    })
+
+    it('silenciar antes de o som chegar cancela o toque', async () => {
+        const { audio } = await import('../../src/compartilhado/audio')
+        audio.tocarNota('E2')
+        audio.silenciar()
+        await esperar()
+        expect(ataques).toEqual([])
+    })
+})

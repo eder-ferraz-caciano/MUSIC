@@ -14,6 +14,8 @@ const props = defineProps<{
     animarDedos?: boolean
     /** Mudar o valor reinicia a animação. */
     chave?: number | string
+    /** Com `@click`, o diagrama é um botão; sem ele, só uma figura. */
+    onClick?: (e: MouseEvent) => void
 }>()
 const preferencias = usePreferencias()
 
@@ -61,17 +63,21 @@ defineExpose({ reiniciarDedos: iniciar })
 </script>
 
 <template>
-    <!-- #region Cartão clicável do acorde -->
-    <button
-        type="button"
+    <!-- #region Cartão do acorde: botão quando a tela dá uma ação a ele -->
+    <component
+        :is="onClick ? 'button' : 'div'"
+        :type="onClick ? 'button' : undefined"
+        :role="onClick ? undefined : 'img'"
         class="diagrama-acorde"
         :class="{
+            'diagrama-acorde--clicavel': onClick,
             'diagrama-acorde--md': size === 'md',
             'diagrama-acorde--tocando': playing,
             'diagrama-acorde--selecionado': selected && !playing,
         }"
         :aria-label="`Acorde ${nome}`"
-        :aria-pressed="selected"
+        :aria-pressed="onClick ? selected : undefined"
+        @click="onClick?.($event)"
     >
         <div class="diagrama-acorde__nome">{{ nome }}</div>
 
@@ -158,7 +164,7 @@ defineExpose({ reiniciarDedos: iniciar })
                 :passo="passo"
             />
         </svg>
-    </button>
+    </component>
     <!-- #endregion -->
 </template>
 
@@ -167,7 +173,10 @@ defineExpose({ reiniciarDedos: iniciar })
 
 /* #region Cartão (estados: tocando > selecionado > normal) */
 .diagrama-acorde {
-    @apply transicao flex w-36 cursor-pointer flex-col items-center gap-1 rounded-cartao border border-borda bg-superficie-1 p-2 select-none hover:-translate-y-0.5 hover:border-borda-forte hover:bg-superficie-2 active:translate-y-0;
+    @apply transicao flex w-36 flex-col items-center gap-1 rounded-cartao border border-borda bg-superficie-1 p-2 select-none;
+}
+.diagrama-acorde--clicavel {
+    @apply cursor-pointer hover:-translate-y-0.5 hover:border-borda-forte hover:bg-superficie-2 active:translate-y-0;
 }
 .diagrama-acorde--md {
     @apply w-52;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 import { Play, Square } from 'lucide-vue-next'
 import { audio } from '../../../../compartilhado/audio'
 import { usePreferencias } from '../../../../compartilhado/preferencias.estado'
@@ -13,16 +13,23 @@ const { rotulo, notar } = usePreferencias()
 const agendador = useAgendador()
 const tocando = ref<string | null>(null)
 const golpeAtual = ref(-1)
+/** Parar, trocar de riff ou sair da tela durante o carregamento invalida o pedido. */
+let ultimoPedido = 0
+onBeforeUnmount(() => ultimoPedido++)
 
 const porNome = (nome: string): DictChord | undefined => Object.values(chordById).find((c) => c.name === nome)
 const notas = (c: DictChord) =>
     c.positions.filter((p) => !c.mutedStrings.includes(p.string)).map((p) => audio.notaDaCasa(p.string, p.fret))
 
-function alternar(r: RiffGuitarra) {
+async function alternar(r: RiffGuitarra) {
     agendador.cancelarTudo()
     golpeAtual.value = -1
-    if (tocando.value === r.id) return void (tocando.value = null)
+    if (tocando.value === r.id) return void ((tocando.value = null), ultimoPedido++)
     tocando.value = r.id
+    const pedido = ++ultimoPedido
+    // Espera o som ligar: sem isso, a primeira volta passaria muda
+    await audio.iniciar()
+    if (pedido !== ultimoPedido || tocando.value !== r.id) return
     const golpes = lerNotacao(r.notacao)
     const passo = msColcheia(r.bpm)
     for (let i = 0; i < golpes.length * 2; i++) {
