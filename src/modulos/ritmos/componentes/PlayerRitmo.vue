@@ -17,12 +17,7 @@ const props = defineProps<{ ritmo: Ritmo }>()
 const player = usePlayerRitmo(props.ritmo)
 const contagem = computed(() => (player.tocando.value ? player.quadro.value.contagem : 0))
 const meta = computed(() =>
-    [
-        props.ritmo.origem === 'brasil' ? 'Brasileiro' : 'Internacional',
-        NIVEIS_RITMO[props.ritmo.nivel],
-        props.ritmo.compasso,
-        TECNICAS_RITMO[props.ritmo.tecnica],
-    ].join(' · '),
+    [NIVEIS_RITMO[props.ritmo.nivel], props.ritmo.compasso, TECNICAS_RITMO[props.ritmo.tecnica]].join(' · '),
 )
 // #endregion
 

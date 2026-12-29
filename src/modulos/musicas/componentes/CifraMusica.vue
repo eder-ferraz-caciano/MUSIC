@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
+import { rolagemDaCaixa } from '../useSeguirCompasso'
 import type { TrechoLoop } from '../musicas.player'
 import type { CompassoPlano, Musica } from '../musicas.tipos'
 
@@ -21,7 +22,7 @@ const inicioDaLinha = (secao: number, linha: number) =>
 
 const noLoop = (i: number) => !!props.loop && i >= props.loop.inicio && i <= props.loop.fim
 
-// Rola só a caixa da cifra (a página fica parada), suave se permitido
+// Rola a caixa da cifra (a página é com useSeguirCompasso), suave se permitido
 watch(
     () => props.indiceAtual,
     async (i) => {
@@ -30,7 +31,7 @@ watch(
         if (!el || !caixa.value) return
         const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
         caixa.value.scrollTo({
-            top: el.offsetTop - caixa.value.clientHeight / 3,
+            top: rolagemDaCaixa(el.offsetTop, caixa.value.clientHeight, caixa.value.scrollHeight),
             behavior: reduzir ? 'auto' : 'smooth',
         })
     },
@@ -70,7 +71,7 @@ watch(
 
 /* #region Caixa rolável da cifra */
 .cifra {
-    @apply scrollbar-fina relative flex max-h-[60vh] flex-col gap-5 overflow-y-auto rounded-cartao border border-borda bg-superficie-1 p-3 sm:p-5;
+    @apply scrollbar-fina relative flex max-h-[45vh] flex-col gap-5 overflow-y-auto rounded-cartao border border-borda bg-superficie-1 p-3 sm:max-h-[60vh] sm:p-5;
 }
 .cifra__titulo {
     @apply mb-2 text-sobretitulo text-texto-3 uppercase tracking-wider;

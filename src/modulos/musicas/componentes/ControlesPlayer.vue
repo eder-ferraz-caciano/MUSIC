@@ -74,7 +74,7 @@ const alternar = () =>
                 class="controles__abrir-ajustes"
                 variante="fantasma"
                 :aria-expanded="ajustesAbertos"
-                aria-label="Violão, banda, metrônomo, velocidade e loop"
+                :aria-label="`${ajustesAbertos ? 'Fechar' : 'Mais'}: violão, banda, metrônomo, velocidade e loop`"
                 @click="ajustesAbertos = !ajustesAbertos"
             >
                 <SlidersHorizontal />

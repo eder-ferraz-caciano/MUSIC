@@ -23,7 +23,7 @@ export const RITMOS_BRASIL: readonly Ritmo[] = [
         dicas: [
             'Toque só a corda grave no tempo e deixe o acorde para o “e”.',
             'No segundo tempo, mude a corda do baixo: é isso que faz a marcha andar.',
-            'O acorde é curto. Relaxe a mão esquerda logo depois de tocar para calar as cordas.',
+            'O acorde é curto. Encoste a lateral da mão direita nas cordas logo depois de tocar para calar todas.',
         ],
     },
     {

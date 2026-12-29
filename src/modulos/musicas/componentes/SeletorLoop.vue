@@ -39,7 +39,7 @@ watch([modo, inicio, fim], aplicar)
         </select>
     </label>
     <!-- lazy: o número só vale ao sair do campo ou no Enter, para dar tempo de digitar dois dígitos -->
-    <template v-if="modo === 'c'">
+    <span v-if="modo === 'c'" class="seletor-loop__trecho">
         <input
             v-model.lazy.number="inicio"
             class="seletor-loop__numero"
@@ -57,7 +57,7 @@ watch([modo, inicio, fim], aplicar)
             :max="total"
             aria-label="Compasso final"
         />
-    </template>
+    </span>
 </template>
 
 <style scoped>
@@ -66,6 +66,10 @@ watch([modo, inicio, fim], aplicar)
 /* #region Campos compactos do loop */
 .seletor-loop {
     @apply flex items-center gap-2;
+}
+/* Início e fim juntos: no celular descem para a linha de baixo em par */
+.seletor-loop__trecho {
+    @apply inline-flex items-center gap-2;
 }
 .seletor-loop__rotulo {
     @apply text-legenda text-texto-3;

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { watch } from 'vue'
+import { nextTick, useTemplateRef, watch } from 'vue'
+import { contar } from '../../../compartilhado/texto'
 import Cartao from '../../../componentes/Cartao.vue'
 import Botao from '../../../componentes/Botao.vue'
 import { TOLERANCIA_MS, TOQUES_CALIBRAGEM } from './ritmo'
@@ -11,6 +12,20 @@ defineProps<{ embutido?: boolean }>()
 const emit = defineEmits<{ medido: [percentual: number] }>()
 const r = useTreinoRitmo()
 watch(r.medido, (v) => v !== null && emit('medido', v))
+
+// O pad recebe o foco ao começar: espaço e Enter já contam como toque
+const pad = useTemplateRef('pad')
+watch(r.fase, async (fase) => {
+    if (fase === 'parado') return
+    await nextTick()
+    pad.value?.focus()
+})
+function tocarNoPad(e: PointerEvent | KeyboardEvent) {
+    // Tecla segurada não vira vários toques
+    if (e instanceof KeyboardEvent && e.repeat) return
+    pad.value?.focus()
+    r.tocar()
+}
 const ROTULO = { 'no-tempo': 'No tempo', adiantado: 'Adiantado', atrasado: 'Atrasado' } as const
 // #endregion
 </script>
@@ -35,10 +50,12 @@ const ROTULO = { 'no-tempo': 'No tempo', adiantado: 'Adiantado', atrasado: 'Atra
         <!-- #region Área de toque: clique, toque na tela ou tecla -->
         <button
             v-if="r.fase.value !== 'parado'"
+            ref="pad"
             type="button"
             class="ritmo__pad"
             :class="r.ultimo.value && `ritmo__pad--${r.ultimo.value}`"
-            @pointerdown.prevent="r.tocar"
+            @pointerdown.prevent="tocarNoPad"
+            @keydown.space.enter.prevent="tocarNoPad"
         >
             <template v-if="r.fase.value === 'calibrando'">
                 Toque junto com o clique · {{ r.desviosCalibragem.value.length }}/{{ TOQUES_CALIBRAGEM }}
@@ -51,7 +68,7 @@ const ROTULO = { 'no-tempo': 'No tempo', adiantado: 'Adiantado', atrasado: 'Atra
             Os toques variaram demais para medir. Tente de novo, acompanhando o clique com calma.
         </p>
         <p v-if="r.avaliacoes.value.length" class="ritmo__placar">
-            {{ r.percentual.value }}% no tempo em {{ r.avaliacoes.value.length }} toques
+            {{ r.percentual.value }}% no tempo em {{ contar(r.avaliacoes.value.length, 'toque', 'toques') }}
         </p>
 
         <div class="ritmo__acoes">

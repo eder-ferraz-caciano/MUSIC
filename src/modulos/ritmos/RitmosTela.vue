@@ -4,7 +4,11 @@ import Pagina from '../../componentes/Pagina.vue'
 import CabecalhoPagina from '../../componentes/CabecalhoPagina.vue'
 import Botao from '../../componentes/Botao.vue'
 import { NIVEIS_RITMO, ORIGENS_RITMO, RITMOS, type NivelRitmo, type OrigemRitmo } from '../../compartilhado/ritmos'
+import { usePreferencias } from '../../compartilhado/preferencias.estado'
+import { lateralizar } from '../../compartilhado/texto'
 import LinhaRitmo from './componentes/LinhaRitmo.vue'
+
+const preferencias = usePreferencias()
 
 // #region Filtro por origem; a numeração segue a ordem de aprendizado completa
 const FILTROS: { valor: OrigemRitmo | null; rotulo: string }[] = [
@@ -30,7 +34,7 @@ const niveis = computed(() =>
 <template>
     <Pagina largura="ampla">
         <CabecalhoPagina
-            sobretitulo="A mão direita"
+            :sobretitulo="lateralizar('A mão direita', preferencias.canhoto)"
             titulo="Ritmos"
             :descricao="`${RITMOS.length} levadas, do primeiro golpe ao samba. Siga a ordem: cada uma usa o que a anterior ensinou.`"
         />
