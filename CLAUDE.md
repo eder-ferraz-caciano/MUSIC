@@ -1,4 +1,4 @@
-# CLAUDE.md — Master Strings (MUSIC)
+# CLAUDE.md — Music
 
 App estático Vue 3 + TypeScript + Vite + Tailwind 4 para estudo de violão
 (dicionário de acordes, progressões, escalas, fretboard, áudio Tone.js).
