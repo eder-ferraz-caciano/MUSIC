@@ -66,6 +66,15 @@ describe('conjunto de ritmos', () => {
         expect(ritmoPorId('blues-shuffle')!.progressao.acordes).toHaveLength(12)
     })
 
+    it('reggae e funk usam acordes sem corda solta (dá para calar relaxando a mão)', () => {
+        for (const id of ['reggae', 'funk'])
+            for (const a of ritmoPorId(id)!.progressao.acordes)
+                expect(
+                    chordById[a]!.positions.every((p) => p.fret > 0),
+                    a,
+                ).toBe(true)
+    })
+
     it('notação desconhecida é recusada', () => {
         expect(() => lerGolpes('B w')).toThrow()
         expect(lerGolpes("B!' | .")).toEqual([

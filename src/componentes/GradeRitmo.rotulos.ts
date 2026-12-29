@@ -88,7 +88,7 @@ const NOMES: Record<AcaoGolpe, string> = {
     indicador: 'indicador',
     medio: 'médio',
     anelar: 'anelar',
-    passa: 'passa sem tocar',
+    passa: 'pausa',
 }
 
 export interface ItemLegenda {
@@ -114,7 +114,7 @@ export function legendaDoRitmo(r: Ritmo): ItemLegenda[] {
         [tem('indicador', 'medio', 'anelar'), 'i m a', 'indicador, médio e anelar, um por vez'],
         [r.golpes.some((g) => g.acento), '>', 'acento, mais forte'],
         [r.golpes.some((g) => g.curto), '•', 'curto, cale as cordas'],
-        [tem('passa'), '–', 'a mão passa sem tocar'],
+        [tem('passa'), '–', r.tecnica === 'dedilhado' ? 'pausa, nenhum dedo toca' : 'a mão passa sem tocar'],
     ]
     return itens.filter(([usa]) => usa).map(([, simbolo, texto]) => ({ simbolo, texto }))
 }

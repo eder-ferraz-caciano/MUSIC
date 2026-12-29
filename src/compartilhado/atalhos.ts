@@ -44,6 +44,15 @@ export function deveIgnorar(alvo: AlvoTecla | null): boolean {
     return alvo.isContentEditable === true || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA'
 }
 
+/** Espaço continua sendo do campo de texto, da lista, do link ou do botão em foco (barra e rádio não o usam). */
+const DONOS_DO_ESPACO =
+    'input:not([type="range"]), textarea, select, a, button:not([role="radio"]), [contenteditable], [role="dialog"]'
+
+/** Espaço livre para tocar/parar a tela atual. */
+export function ehEspacoLivre(e: KeyboardEvent): boolean {
+    return e.code === 'Space' && !e.repeat && !(e.target as HTMLElement | null)?.closest?.(DONOS_DO_ESPACO)
+}
+
 /** Interpreta uma tecla dado se "g" foi pressionado antes; devolve ação e novo estado. */
 export function interpretarTecla(aguardandoG: boolean, tecla: string): { acao?: AcaoAtalho; aguardandoG: boolean } {
     if (aguardandoG) {

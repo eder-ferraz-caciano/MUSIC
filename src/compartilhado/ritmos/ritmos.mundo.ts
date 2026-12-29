@@ -220,7 +220,7 @@ export const RITMOS_MUNDO: readonly Ritmo[] = [
         id: 'reggae',
         nome: 'Reggae',
         origem: 'mundo',
-        nivel: 2,
+        nivel: 3,
         tecnica: 'batida',
         compasso: '4/4',
         porTempo: 2,
@@ -229,13 +229,17 @@ export const RITMOS_MUNDO: readonly Ritmo[] = [
         banda: { bumbo: '--X---X-', caixa: '--x---x-', chimbal: 'xxxxxxxx', baixo: 'R--R-Q--' },
         bpm: 76,
         timbre: 'electric',
-        progressao: { acordes: ['Am', 'Dm', 'Am', 'Em'], compassosPorAcorde: 1, descricao: 'i–iv–i–v' },
+        progressao: {
+            acordes: ['Fsm', 'Bm', 'Fsm', 'Csm'],
+            compassosPorAcorde: 1,
+            descricao: 'i–iv–i–v, tudo com pestana',
+        },
         resumo: 'O acorde só aparece no “e”, curto e seco. No tempo, a guitarra fica calada.',
         sentir: 'O pé bate no silêncio. Quando o pé sobe, a mão toca.',
         dicas: [
             'Golpe para baixo, pegando só as cordas agudas.',
             'Solte a pressão da mão esquerda logo após tocar, sem tirar os dedos das cordas.',
-            'Acordes com pestana facilitam: sem corda solta, é só relaxar para o som parar.',
+            'Os acordes são de pestana de propósito: sem corda solta, basta relaxar para o som parar. Pode prender só as agudas.',
         ],
     },
     {
@@ -282,7 +286,11 @@ export const RITMOS_MUNDO: readonly Ritmo[] = [
         },
         bpm: 92,
         timbre: 'electric',
-        progressao: { acordes: ['E9', 'E9', 'A9', 'E9'], compassosPorAcorde: 1, descricao: 'Quase tudo num acorde só' },
+        progressao: {
+            acordes: ['D9', 'D9', 'C9', 'D9'],
+            compassosPorAcorde: 1,
+            descricao: 'Quase tudo num acorde só (I9–♭VII9)',
+        },
         resumo: 'Guitarra como percussão: a mão raspa as cordas abafadas em semicolcheias e o acorde só pipoca.',
         sentir: 'O tempo 1 manda em tudo. Acerte o 1 e deixe o resto borbulhar.',
         dicas: [

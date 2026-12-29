@@ -28,7 +28,7 @@ export const QUADRO_PARADO: QuadroRitmo = { celula: -1, contagem: 0, acorde: 0 }
 
 export interface SomRitmo {
     tocarCelula(e: EventoRitmo, acorde: string, hora: number, bpm: number): void
-    /** Fim da contagem: o clique passa a seguir a escolha do aluno. */
+    /** Último tempo da contagem: o clique passa a seguir a escolha do aluno. */
     aoComecar(): void
     definirBpm(bpm: number): void
 }
@@ -74,12 +74,13 @@ export function ligarRitmoAoRelogio(
     const semTempo = relogio.aoTempo((_t, _c, hora) => {
         if (!opcoes.ativo()) return
         posicao++
+        // O clique do tempo já soou: a escolha do aluno vale a partir do próximo
+        if (posicao === -1) som.aoComecar()
         if (posicao < 0) {
             const falta = -posicao
             relogio.agendarVisual(() => (visual.value = { ...QUADRO_PARADO, contagem: falta }), hora)
             return
         }
-        if (posicao === 0) som.aoComecar()
         if (posicao % tempos === 0) andamento(posicao / tempos)
     })
 

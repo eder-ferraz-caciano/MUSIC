@@ -118,7 +118,7 @@ export const RITMOS_BRASIL: readonly Ritmo[] = [
             compassosPorAcorde: 2,
             descricao: 'Descida menor até a dominante',
         },
-        resumo: 'A batida de palheta do forró: o violão imita a zabumba nos graves e o triângulo nas subidas.',
+        resumo: 'A batida de palheta do forró: os acentos seguem os dois toques da zabumba, e o vaivém da mão corre como o triângulo.',
         sentir: 'Zabumba bate “tum… tum” no 1 e um pouco antes do 2. Os dois acentos da mão são esses.',
         dicas: [
             'A mão vai e volta em semicolcheias o tempo todo; só algumas passadas encostam nas cordas.',
@@ -238,7 +238,7 @@ export const RITMOS_BRASIL: readonly Ritmo[] = [
         dicas: [
             'Começa com um abafado leve no 1 e a primeira nota de verdade já é para cima.',
             'Palhetada leve, só com o pulso. O braço quase não mexe.',
-            'Aprenda um compasso por vez. O segundo é mais reto; o primeiro é onde mora o suingue.',
+            'Aprenda um compasso por vez. No primeiro, a síncope está no tempo 1; no segundo, ela muda para o tempo 2.',
         ],
     },
     {

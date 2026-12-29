@@ -19,7 +19,6 @@ const TIMBRES_RITMO: { valor: Timbre; rotulo: string }[] = [
     { valor: 'steel', rotulo: 'Aço' },
     { valor: 'electric', rotulo: 'Guitarra' },
 ]
-const contagem = computed(() => props.player.quadro.value.contagem)
 const rotuloTocar = computed(() => {
     if (props.player.preparando.value) return 'Carregando…'
     return props.player.tocando.value ? 'Parar' : 'Tocar'
@@ -56,9 +55,6 @@ const timbreNaLista = computed(() => TIMBRES_RITMO.some((t) => t.valor === props
                     {{ m.rotulo }}
                 </Botao>
             </div>
-            <p class="controles-ritmo__contagem" role="status">
-                {{ contagem > 0 && player.tocando.value ? `Prepare-se… ${contagem}` : '' }}
-            </p>
         </div>
 
         <AndamentoRitmo :player="player" />
@@ -128,9 +124,6 @@ const timbreNaLista = computed(() => TIMBRES_RITMO.some((t) => t.valor === props
 }
 .controles-ritmo__girando {
     @apply animate-spin motion-reduce:animate-none;
-}
-.controles-ritmo__contagem {
-    @apply min-h-6 font-display text-subtitulo text-destaque tabular-nums;
 }
 /* #endregion */
 </style>

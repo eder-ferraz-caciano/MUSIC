@@ -23,7 +23,7 @@ const agora = computed(() => (junto.value && props.player.tocando.value ? props.
     <div class="andamento">
         <div class="andamento__linha">
             <label :for="id" class="andamento__rotulo">{{ junto ? 'Chegar em' : 'Andamento' }}</label>
-            <Botao tamanho="sm" aria-label="Diminuir 2 bpm" @click="bpm -= 2"><Minus /></Botao>
+            <Botao tamanho="sm" :aria-label="`Diminuir 2 ${unidade}`" @click="bpm -= 2"><Minus /></Botao>
             <input
                 :id="id"
                 v-model.number="bpm"
@@ -33,7 +33,7 @@ const agora = computed(() => (junto.value && props.player.tocando.value ? props.
                 :max="BPM_MAX"
                 :aria-valuetext="`${bpm} ${unidade}`"
             />
-            <Botao tamanho="sm" aria-label="Aumentar 2 bpm" @click="bpm += 2"><Plus /></Botao>
+            <Botao tamanho="sm" :aria-label="`Aumentar 2 ${unidade}`" @click="bpm += 2"><Plus /></Botao>
             <span class="andamento__valor">{{ bpm }} {{ unidade }}</span>
         </div>
         <div v-if="junto" class="andamento__treino">
@@ -80,17 +80,17 @@ const agora = computed(() => (junto.value && props.player.tocando.value ? props.
     @apply flex flex-col gap-3;
 }
 .andamento__linha {
-    @apply grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-2 sm:justify-start sm:grid-cols-[6rem_auto_minmax(0,20rem)_auto_auto];
+    @apply grid grid-cols-[auto_minmax(0,1fr)_auto_2.75rem] items-center gap-x-3 gap-y-2 sm:justify-start sm:grid-cols-[6rem_auto_minmax(0,20rem)_auto_auto];
 }
 /* Celular: rótulo e valor dividem a primeira linha, o controle ocupa a segunda */
 .andamento__rotulo {
     @apply text-legenda font-semibold text-texto-2 max-sm:col-span-2;
 }
 .andamento__controle {
-    @apply h-9 w-full min-w-0 cursor-pointer accent-marca;
+    @apply h-9 w-full min-w-0 cursor-pointer accent-marca max-sm:col-span-2;
 }
 .andamento__valor {
-    @apply font-mono text-sm whitespace-nowrap text-destaque tabular-nums max-sm:col-start-3 max-sm:row-start-1;
+    @apply font-mono text-sm whitespace-nowrap text-destaque tabular-nums max-sm:col-span-2 max-sm:col-start-3 max-sm:row-start-1 max-sm:text-right;
 }
 .andamento__treino {
     @apply flex flex-wrap items-center gap-x-3 gap-y-2;

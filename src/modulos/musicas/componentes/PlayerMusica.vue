@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watchEffect } from 'vue'
+import { computed, useTemplateRef, watch, watchEffect } from 'vue'
 import { usePlayerMusica, type UsoPlayerMusica } from '../usePlayerMusica'
 import { proximoIndice, type Velocidade } from '../musicas.player'
 import type { Musica } from '../musicas.tipos'
@@ -8,6 +8,9 @@ import PainelAcordeAtual from './PainelAcordeAtual.vue'
 import ControlesPlayer from './ControlesPlayer.vue'
 import CifraMusica from './CifraMusica.vue'
 import RitmoMusica from './RitmoMusica.vue'
+
+const ALTURA_RODAPE_PX = 120
+const TOPO_FIXO_PX = 60
 
 // #region Player completo de uma música (estado + metrônomo)
 const props = defineProps<{ musica: Musica; modoMicrofone?: boolean; velocidade?: Velocidade }>()
@@ -23,10 +26,27 @@ const proximo = computed(() => {
 })
 defineExpose({ player })
 // #endregion
+
+// #region Celular: ao tocar, traz a batida e a cifra para a tela se o compasso da vez estiver escondido
+const raiz = useTemplateRef('raiz')
+watch(player.tocando, (tocando) => {
+    if (!tocando || !window.matchMedia('(width < 40rem)').matches) return
+    const palco = raiz.value?.querySelector('.player-musica__palco')
+    const compasso = raiz.value?.querySelector(`[data-indice="${quadro.value.indice}"]`)
+    const corpo = raiz.value?.querySelector<HTMLElement>('.player-musica__corpo')
+    if (!palco || !compasso || !corpo) return
+    const { top, bottom } = compasso.getBoundingClientRect()
+    // A barra de tocar e o menu cobrem o rodapé
+    if (top > palco.getBoundingClientRect().bottom && bottom < window.innerHeight - ALTURA_RODAPE_PX) return
+    corpo.style.scrollMarginTop = `${TOPO_FIXO_PX + palco.clientHeight}px`
+    const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    corpo.scrollIntoView({ block: 'start', behavior: reduzir ? 'auto' : 'smooth' })
+})
+// #endregion
 </script>
 
 <template>
-    <div class="player-musica">
+    <div ref="raiz" class="player-musica">
         <header class="player-musica__cabecalho">
             <h1 class="player-musica__titulo">{{ musica.titulo }}</h1>
             <p class="player-musica__origem">{{ musica.origem }}</p>

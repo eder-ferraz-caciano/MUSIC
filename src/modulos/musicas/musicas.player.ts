@@ -65,6 +65,19 @@ export function compassoNoInstante(
 
 // #endregion
 
+// #region Trecho digitado (1-based) → inteiros dentro da música, com o fim nunca antes do início
+
+export function ajustarTrecho(inicio: unknown, fim: unknown, total: number): [number, number] {
+    const limitar = (v: unknown, minimo: number) => {
+        const n = typeof v === 'number' && Number.isFinite(v) ? Math.round(v) : minimo
+        return Math.min(Math.max(minimo, n), total)
+    }
+    const a = limitar(inicio, 1)
+    return [a, limitar(fim, a)]
+}
+
+// #endregion
+
 // #region Regra "tocada inteira": do 1º ao último compasso, sem loop nem pulos
 
 /** Uma execução contínua da música (do play até o fim, atravessando pausas). */

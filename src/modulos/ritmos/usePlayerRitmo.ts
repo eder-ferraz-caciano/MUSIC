@@ -103,7 +103,7 @@ export function usePlayerRitmo(ritmo: Ritmo) {
     }
     function alternarClique() {
         comClique.value = !comClique.value
-        if (!quadro.value.contagem) metronomo.definirClique(comClique.value)
+        if (quadro.value.contagem <= 1) metronomo.definirClique(comClique.value)
     }
     async function alternarBanda() {
         comBanda.value = !comBanda.value

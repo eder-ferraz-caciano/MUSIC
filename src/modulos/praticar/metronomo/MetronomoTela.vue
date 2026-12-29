@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ehEspacoLivre } from '../../../compartilhado/atalhos'
 import { navegarGrupoRadio } from '../../../compartilhado/navegacao-setas'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Hand, Play, Square } from 'lucide-vue-next'
@@ -34,8 +35,7 @@ const tocarTap = () => {
 
 // #region Atalho: espaço inicia/para (ignorado em campos e botões)
 const aoTeclar = (e: KeyboardEvent) => {
-    const alvo = e.target as HTMLElement | null
-    if (e.code !== 'Space' || alvo?.closest('input, textarea, select, button, [contenteditable]')) return
+    if (!ehEspacoLivre(e)) return
     e.preventDefault()
     alternar()
 }

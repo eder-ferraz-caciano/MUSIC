@@ -26,12 +26,11 @@ const escolhido = computed({
     <section class="ritmo-musica" aria-label="Ritmo da música">
         <div class="ritmo-musica__topo">
             <label class="ritmo-musica__campo">
-                <span class="ritmo-musica__rotulo">Ritmo</span>
+                <span class="ritmo-musica__rotulo">Ritmo · {{ NIVEIS_RITMO[player.ritmo.value.nivel] }}</span>
                 <select v-model="escolhido" class="ritmo-musica__seletor">
                     <optgroup v-for="g in grupos" :key="g.rotulo" :label="g.rotulo">
                         <option v-for="r in g.ritmos" :key="r.id" :value="r.id">
-                            {{ r.nome }}{{ r.id === player.musica.ritmo ? ' (sugerido)' : '' }} ·
-                            {{ NIVEIS_RITMO[r.nivel] }}
+                            {{ r.nome }}{{ r.id === player.musica.ritmo ? ' (sugerido)' : '' }}
                         </option>
                     </optgroup>
                 </select>
@@ -50,19 +49,25 @@ const escolhido = computed({
     @apply flex min-w-0 flex-col gap-3 rounded-cartao border border-borda bg-superficie-1 p-3 sm:p-4;
 }
 .ritmo-musica__topo {
-    @apply flex items-center gap-3;
+    @apply relative;
 }
 .ritmo-musica__campo {
-    @apply flex min-w-0 flex-1 items-center gap-2;
+    @apply flex min-w-0 flex-col gap-1;
 }
 .ritmo-musica__rotulo {
-    @apply text-legenda text-texto-3;
+    @apply flex h-8 items-center text-legenda text-texto-3;
 }
 .ritmo-musica__seletor {
     @apply h-10 w-full min-w-0 rounded-controle border border-borda bg-superficie-2 px-2 text-sm font-semibold text-texto;
 }
 .ritmo-musica__link {
-    @apply transicao inline-flex h-10 shrink-0 items-center text-legenda font-semibold text-marca-clara hover:text-texto;
+    @apply transicao absolute top-0 right-0 inline-flex h-8 items-center text-legenda font-semibold text-marca-clara hover:text-texto;
+}
+/* Celular: a legenda fica na página do ritmo ("Aprender"), para a cifra caber na tela */
+@media (width < 40rem) {
+    .ritmo-musica :deep(.grade-ritmo__legenda) {
+        @apply hidden;
+    }
 }
 /* #endregion */
 </style>

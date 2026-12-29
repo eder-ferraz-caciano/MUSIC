@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deveIgnorar, interpretarTecla } from '../../src/compartilhado/atalhos'
+import { deveIgnorar, ehEspacoLivre, interpretarTecla } from '../../src/compartilhado/atalhos'
 
 // #region Campos editáveis
 describe('deveIgnorar', () => {
@@ -34,3 +34,14 @@ describe('interpretarTecla', () => {
     })
 })
 // #endregion
+
+describe('ehEspacoLivre', () => {
+    const tecla = (code: string, dono: boolean, repeat = false) =>
+        ({ code, repeat, target: { closest: () => (dono ? {} : null) } }) as unknown as KeyboardEvent
+    it('vale fora de botões e campos, sem repetição da tecla segurada', () => {
+        expect(ehEspacoLivre(tecla('Space', false))).toBe(true)
+        expect(ehEspacoLivre(tecla('Space', true))).toBe(false)
+        expect(ehEspacoLivre(tecla('Space', false, true))).toBe(false)
+        expect(ehEspacoLivre(tecla('Enter', false))).toBe(false)
+    })
+})

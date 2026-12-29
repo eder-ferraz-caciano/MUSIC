@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { trechoDaSecao } from '../musicas.player'
+import { ajustarTrecho, trechoDaSecao } from '../musicas.player'
 import type { UsoPlayerMusica } from '../usePlayerMusica'
 
 // #region Loop por seção ou por compassos (1-based na tela)
@@ -16,8 +16,7 @@ function aplicar() {
     const p = props.player
     if (modo.value === '') return p.definirLoop(null)
     if (modo.value === 'c') {
-        const a = Math.min(Math.max(1, inicio.value), total.value)
-        const b = Math.min(Math.max(a, fim.value), total.value)
+        const [a, b] = ajustarTrecho(inicio.value, fim.value, total.value)
         // Mostra nos campos o trecho realmente usado (ex.: fim antes do início)
         if (inicio.value !== a || fim.value !== b) [inicio.value, fim.value] = [a, b]
         return p.definirLoop({ inicio: a - 1, fim: b - 1 })
@@ -39,9 +38,10 @@ watch([modo, inicio, fim], aplicar)
             <option value="c">Compassos…</option>
         </select>
     </label>
+    <!-- lazy: o número só vale ao sair do campo ou no Enter, para dar tempo de digitar dois dígitos -->
     <template v-if="modo === 'c'">
         <input
-            v-model.number="inicio"
+            v-model.lazy.number="inicio"
             class="seletor-loop__numero"
             type="number"
             min="1"
@@ -50,7 +50,7 @@ watch([modo, inicio, fim], aplicar)
         />
         <span class="seletor-loop__rotulo">a</span>
         <input
-            v-model.number="fim"
+            v-model.lazy.number="fim"
             class="seletor-loop__numero"
             type="number"
             min="1"
