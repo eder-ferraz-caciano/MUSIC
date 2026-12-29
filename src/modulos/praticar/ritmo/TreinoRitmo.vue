@@ -146,6 +146,12 @@ const ROTULO = { 'no-tempo': 'No tempo', adiantado: 'Adiantado', atrasado: 'Atra
 .ritmo__pad {
     @apply transicao flex h-32 w-full touch-manipulation items-center justify-center rounded-cartao border-2 border-borda-forte bg-superficie-2 font-display text-xl font-black text-texto select-none active:scale-[0.99];
 }
+/* Celular deitado: área mais baixa, para o placar e o botão de parar caberem junto */
+@media (height < 40rem) {
+    .ritmo__pad {
+        @apply h-20;
+    }
+}
 .ritmo__pad--no-tempo {
     @apply border-sucesso text-sucesso;
 }

@@ -109,3 +109,23 @@ describe('plano do dia', () => {
     })
 })
 // #endregion
+
+describe('notação no plano', () => {
+    it('riff, troca e música saem na notação do aluno, sem marcas', () => {
+        const jornada = { ...jornadaVazia(), diasConcluidos: [1, 2, 3], recordesTroca: { 'E5→A5': 20 } }
+        const plano = (notacao: 'letras' | 'solfejo') =>
+            JSON.stringify(
+                planoDoDia({
+                    ...base,
+                    jornada,
+                    trilha: trilhaDo('guitarra', notacao),
+                    instrumento: 'guitarra',
+                    notacao,
+                }),
+            )
+        expect(plano('solfejo')).toContain('Troca Mi5→Lá5')
+        expect(plano('solfejo')).not.toMatch(/\b[A-G]5\b|\{[A-G]/)
+        expect(plano('letras')).toContain('Troca E5→A5')
+        expect(plano('letras')).not.toMatch(/\{[A-G]/)
+    })
+})

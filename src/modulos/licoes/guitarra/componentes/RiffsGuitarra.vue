@@ -2,9 +2,12 @@
 import { ref } from 'vue'
 import { Play, Square } from 'lucide-vue-next'
 import { audio } from '../../../../compartilhado/audio'
+import { usePreferencias } from '../../../../compartilhado/preferencias.estado'
 import { useAgendador } from '../../../../compartilhado/agendador'
 import { chordById, type DictChord } from '../../../dicionario/dados/acordes'
 import { lerNotacao, msColcheia, RIFFS_GUITARRA, type RiffGuitarra } from '../guitarra.riffs'
+
+const { rotulo, notar } = usePreferencias()
 
 // #region Tocar um riff duas vezes, acendendo o golpe da vez
 const agendador = useAgendador()
@@ -52,7 +55,7 @@ function alternar(r: RiffGuitarra) {
                 <p class="riff__titulo">
                     {{ r.titulo }} <span class="riff__bpm">{{ r.bpm }} bpm</span>
                 </p>
-                <p class="riff__dica">{{ r.dica }}</p>
+                <p class="riff__dica">{{ notar(r.dica) }}</p>
                 <ol class="riff__golpes" :aria-label="`Golpes de ${r.titulo}`">
                     <li
                         v-for="(g, i) in lerNotacao(r.notacao)"
@@ -63,7 +66,7 @@ function alternar(r: RiffGuitarra) {
                             'riff__golpe--abafado': g.abafado,
                         }"
                     >
-                        {{ g.acorde ?? '·' }}
+                        {{ g.acorde ? rotulo(g.acorde) : '·' }}
                     </li>
                 </ol>
             </div>
@@ -101,7 +104,7 @@ function alternar(r: RiffGuitarra) {
     @apply text-corpo text-texto-2;
 }
 .riff__golpes {
-    @apply mt-1 grid grid-cols-8 gap-1;
+    @apply mt-1 grid grid-cols-4 gap-1 sm:grid-cols-8;
 }
 .riff__golpe {
     @apply rounded border border-borda py-1 text-center font-mono text-legenda text-texto;

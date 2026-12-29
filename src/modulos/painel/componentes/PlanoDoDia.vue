@@ -22,7 +22,7 @@ const plano = computed(() =>
         musicas: MUSICAS,
         revisoesHoje: estatisticas.revisaoHoje.length,
         instrumento: preferencias.instrumento,
-        rotulo: preferencias.rotulo,
+        notacao: preferencias.notacao,
     }),
 )
 const minutos = computed(() => minutosDoPlano(plano.value))

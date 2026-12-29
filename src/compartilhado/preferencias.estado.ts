@@ -3,7 +3,14 @@ import { computed, ref, watch } from 'vue'
 import { gravarJson, lerTexto } from './armazenamento'
 import { audio, type Timbre } from './audio'
 import { formatarAcidentes } from './teoria/grafia'
-import { CHAVE_PREFERENCIAS, lerPreferencias, NOME_INSTRUMENTO, rotuloNota, timbreDoAluno } from './preferencias'
+import {
+    CHAVE_PREFERENCIAS,
+    lerPreferencias,
+    NOME_INSTRUMENTO,
+    notarAcordes,
+    rotuloNota,
+    timbreDoAluno,
+} from './preferencias'
 
 export { NOME_INSTRUMENTO, rotuloNota, type InstrumentoAluno, type Notacao, type Preferencias } from './preferencias'
 
@@ -27,6 +34,8 @@ export const usePreferencias = defineStore('preferencias', () => {
 
     /** Rótulo da nota (ou cifra) na notação atual, com acidentes em ♯/♭. */
     const rotulo = (nome: string) => rotuloNota(formatarAcidentes(nome), notacao.value)
+    /** Texto com acordes marcados ("{Em}") na notação escolhida. */
+    const notar = (texto: string) => notarAcordes(texto, notacao.value)
 
     /** Textos do instrumento escolhido: "o violão" / "a guitarra" e o nome com maiúscula. */
     const textoInstrumento = computed(() => {
@@ -45,7 +54,7 @@ export const usePreferencias = defineStore('preferencias', () => {
     // O som segue o timbre salvo desde o carregamento da página
     watch(timbreDasLicoes, (t) => audio.definirTimbre(t), { immediate: true })
 
-    return { canhoto, notacao, instrumento, timbre, textoInstrumento, timbreDasLicoes, rotulo }
+    return { canhoto, notacao, instrumento, timbre, textoInstrumento, timbreDasLicoes, rotulo, notar }
 })
 
 // #endregion

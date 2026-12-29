@@ -1,7 +1,14 @@
 import { diasVencidos, type DadosJornada } from '../../compartilhado/jornada/jornada'
 import type { DiaTrilha } from '../trilha/trilha.dados'
 import type { Musica } from '../musicas/musicas.tipos'
-import { NOME_INSTRUMENTO, type InstrumentoAluno } from '../../compartilhado/preferencias'
+import {
+    NOME_INSTRUMENTO,
+    notarAcordes,
+    rotuloNota,
+    type InstrumentoAluno,
+    type Notacao,
+} from '../../compartilhado/preferencias'
+import { formatarAcidentes } from '../../compartilhado/teoria/grafia'
 import { RIFFS_GUITARRA, lerNotacao } from '../licoes/guitarra/guitarra.riffs'
 import { musicaNoInstrumento } from '../musicas/musicas.instrumento'
 
@@ -25,11 +32,11 @@ export interface EntradaPlano {
     revisoesHoje: number
     /** Guitarra troca o bloco "tocar" por um riff e ajusta os textos. */
     instrumento?: InstrumentoAluno
-    /** Nome do acorde na notação do aluno (padrão: cifra). */
-    rotulo?: (acorde: string) => string
+    /** Notação dos nomes de acorde (padrão: cifra). */
+    notacao?: Notacao
 }
 
-const nomeDoAcorde = (e: EntradaPlano, acorde: string) => e.rotulo?.(acorde) ?? acorde
+const nomeDoAcorde = (e: EntradaPlano, acorde: string) => rotuloNota(formatarAcidentes(acorde), e.notacao ?? 'letras')
 const nomeDoPar = (e: EntradaPlano, par: string) =>
     par
         .split('→')
@@ -168,7 +175,7 @@ function blocoRiff(e: EntradaPlano): BlocoPlano {
     return {
         tipo: 'tocar',
         titulo: `Riff: ${r.titulo}`,
-        detalhe: `${r.dica} ${r.bpm} bpm.`,
+        detalhe: `${notarAcordes(r.dica, e.notacao ?? 'letras')} ${r.bpm} bpm.`,
         minutos: 5,
         rota: '/licoes/guitarra#riffs',
     }

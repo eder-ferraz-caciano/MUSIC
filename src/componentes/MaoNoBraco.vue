@@ -12,7 +12,7 @@ const NOMES = ['', 'indicador', 'médio', 'anelar', 'mínimo']
 const descricao = computed(() => {
     const tocam = mao.value.dedos.filter((d) => d.toca)
     return (
-        `Mão no ${props.chord.name}: ` +
+        `Mão no ${preferencias.rotulo(props.chord.name)}: ` +
         (tocam.length ? tocam.map((d) => `${NOMES[d.dedo]} (${d.dedo})`).join(', ') : 'nenhum dedo apertando') +
         '. Os outros dedos ficam dobrados, sem encostar; o polegar fica atrás do braço.'
     )

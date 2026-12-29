@@ -108,12 +108,13 @@ const naoValeu = computed(() => !rodadaValeRecorde(trocasPorMinuto(trocas.value,
 // O botão em foco some a cada fase: o foco segue para "Troquei!" ou para o placar
 const raiz = useTemplateRef('raiz')
 const placar = useTemplateRef('placar')
+const par = useTemplateRef('par')
 const botaoTroca = useTemplateRef('botaoTroca')
 watch(fase, async (f) => {
     const aqui = !!raiz.value?.contains(document.activeElement)
     await nextTick()
     // "Troquei!" inteiro na tela já na contagem, fora do menu do celular
-    if (f === 'contagem' && placar.value) trazerParaVista(placar.value, botaoTroca.value ?? placar.value)
+    if (f === 'contagem' && par.value) trazerParaVista(par.value, botaoTroca.value ?? placar.value ?? par.value)
     if (!aqui) return
     const alvo = (f === 'valendo' && botaoTroca.value) || placar.value
     alvo?.focus({ preventScroll: true })
@@ -149,6 +150,9 @@ onBeforeUnmount(() => {
         <!-- #endregion -->
 
         <!-- #region Placar e ação -->
+        <p v-if="fase === 'contagem' || fase === 'valendo'" ref="par" class="passo-troca__par" aria-hidden="true">
+            {{ nomeDe }} → {{ nomePara }}
+        </p>
         <p ref="placar" class="passo-troca__placar" tabindex="-1" aria-live="polite">
             <template v-if="fase === 'pronto'">{{
                 melhor > 0
@@ -230,13 +234,22 @@ onBeforeUnmount(() => {
     @apply flex flex-col items-center gap-4 text-center;
 }
 .passo-troca__acordes {
-    @apply flex items-center justify-center gap-3;
+    @apply flex w-full items-center justify-center gap-2 sm:gap-3;
 }
 .passo-troca__mini {
-    @apply w-28;
+    @apply w-36 min-w-0;
 }
+/* Os dois diagramas encolhem juntos para caber no cartão do celular */
+.passo-troca__mini :deep(.diagrama-acorde) {
+    @apply w-full;
+}
+/* Lembrete do par: em tela baixa, os diagramas ficam acima do que cabe */
+.passo-troca__par {
+    @apply text-corpo font-extrabold text-destaque;
+}
+
 .passo-troca__seta {
-    @apply h-6 w-6 text-texto-3;
+    @apply h-6 w-6 shrink-0 text-texto-3;
 }
 .passo-troca__placar {
     @apply min-h-7 text-titulo text-texto;
