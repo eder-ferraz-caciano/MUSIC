@@ -11,6 +11,8 @@ import {
 } from '../../../../src/modulos/licoes/vozes/vozes.dados'
 import {
     cliquesDeEntrada,
+    fraseDaVoz,
+    nomearNoCoral,
     criarSustentacao,
     segundaVoz,
     sortearAlvo,
@@ -60,6 +62,13 @@ describe.each(PECAS_CORAL)('coral: $titulo', (peca) => {
                         expect(midi).toBeLessThanOrEqual(DADOS_NAIPE[n].aguda)
                     }
     })
+    it('frases: as quatro vozes duram o mesmo em cada uma e juntas dão a peça', () => {
+        const { frases = [0] } = peca
+        for (const n of NAIPES) expect(frases.flatMap((_, i) => fraseDaVoz(vozes[n], frases, i))).toEqual(vozes[n])
+        frases.forEach((_, i) =>
+            expect(new Set(NAIPES.map((n) => duracaoEmTempos(fraseDaVoz(vozes[n], frases, i)))).size).toBe(1),
+        )
+    })
     it('vozes não se cruzam', () => {
         for (const c of colunas(vozes)) {
             const soando = c.filter((m) => m !== null)
@@ -91,10 +100,13 @@ it('Amazing Grace do coral traz a mesma melodia da lição, em Sol', () => {
     const melodia = (ns: readonly { midi: number | null; tempos: number }[]) => ns.map((n) => [n.midi, n.tempos])
     const licao = transporVoz(melodiaPorId('amazing-grace').notas, -5)
     const coral = PECAS_CORAL.find((p) => p.id === 'amazing-grace')!.vozes.soprano
-    // No coral a nota longa do meio é repetida, para trocar o acorde
-    const junta = melodia(coral).filter((_, i) => i !== 16)
-    junta[15] = [junta[15]![0]!, 5]
-    expect(junta).toEqual(melodia(licao))
+    expect(melodia(coral)).toEqual(melodia(licao))
+})
+
+it('nomes no coral: quarta elevada com sustenido, sétima menor com bemol', () => {
+    const quarta = (t: number) => nomearNoCoral(t)(mod12(t + 6)).replace('♯', '#')
+    expect([0, 2, 4, 5, 6, 7, 1, 3].map(quarta)).toEqual(['F#', 'G#', 'A#', 'B', 'B#', 'C#', 'G', 'A'])
+    expect(nomearNoCoral(0)(10).replace('♭', 'b')).toBe('Bb')
 })
 
 it('contagem de entrada completa a anacruse', () => {

@@ -38,8 +38,10 @@ const rotulo = computed(() => {
     return faltam.value ? 'Concluir a aula' : 'Concluir o curso'
 })
 const concluir = () => {
+    // Lido antes de concluir: depois, a aula conta como revisão e a seguinte muda
+    const destino = seguinte.value ? rotaDaAula(props.curso, seguinte.value.id) : '/painel'
     aprendizados.concluirAula(props.curso, props.aula)
-    void roteador.push(seguinte.value ? rotaDaAula(props.curso, seguinte.value.id) : '/painel')
+    void roteador.push(destino)
 }
 // #endregion
 </script>

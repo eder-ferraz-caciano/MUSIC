@@ -20,9 +20,9 @@ const { soando, darNota, mic, lida, progresso, ouvindo, erro, alternarMic } = us
     if (acabou.value) return
     feitas.value++
     estatisticas.registrarNota()
+    if (acabou.value) return mic.parar()
     proxima()
-    if (acabou.value) mic.parar()
-    else void darNota(alvo.value)
+    void darNota(alvo.value)
 })
 const nome = computed(() => preferencias.rotulo(noteName(alvo.value)))
 

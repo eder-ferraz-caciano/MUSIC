@@ -129,7 +129,12 @@ const router = createRouter({
     history: createWebHashHistory(),
     routes: [...rotas, ...caminhosAntigos],
     // Tela nova começa no topo; voltar restaura a posição; trocar só a aba não rola
-    scrollBehavior: (para, de, salva) => salva ?? (para.path === de.path ? false : { top: 0 }),
+    // `#exercicio`: abre a aula já no exercício, abaixo do cabeçalho fixo
+    scrollBehavior: (para, de, salva) => {
+        if (salva) return salva
+        if (para.hash) return { el: para.hash, top: 72 }
+        return para.path === de.path ? false : { top: 0 }
+    },
 })
 
 // #region Guarda: telas que exigem nome redirecionam antes de renderizar (sem "flash")

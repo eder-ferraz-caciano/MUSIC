@@ -22,7 +22,11 @@ const exercicio = computed(() => EXERCICIOS_DEDOS.find((e) => e.id === escolhido
             <li>Os dedos têm número, iguais nas duas mãos: 1 polegar, 2 indicador, 3 médio, 4 anelar, 5 mindinho.</li>
         </ul>
     </Cartao>
-    <Cartao titulo="Cinco dedos, cinco notas" subtitulo="A mão fica parada; cada dedo cuida de uma tecla.">
+    <Cartao
+        id="exercicio"
+        titulo="Cinco dedos, cinco notas"
+        subtitulo="A mão fica parada; cada dedo cuida de uma tecla."
+    >
         <p class="aula-maos__texto">
             {{
                 preferencias.notar(

@@ -153,6 +153,7 @@ const ESTUDOS: readonly DadosPeca[] = [
         compasso: 4,
         anacruse: 0,
         tonica: 7,
+        frases: [0, 16],
         vozes: juntar(ODE_INICIO, ODE_MEIO, ODE_PAUSA, ODE_INICIO, ODE_MEIO, ODE_FINAL),
     },
 ]

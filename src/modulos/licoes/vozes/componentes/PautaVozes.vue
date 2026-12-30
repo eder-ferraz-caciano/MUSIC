@@ -17,6 +17,8 @@ const props = withDefaults(
     { nomear: (midi: number) => noteName(midi) },
 )
 const preferencias = usePreferencias()
+// "Fá♯" precisa de mais espaço que "F♯"
+const largura = computed(() => (preferencias.notacao === 'solfejo' ? '2.1rem' : '1.35rem'))
 // Meio tempo = uma coluna
 const colunas = computed(() => Math.max(...props.linhas.map((l) => duracaoEmTempos(l.notas))) * 2)
 // #endregion
@@ -51,7 +53,7 @@ watch(
                 class="pauta__linha"
                 :class="{ 'pauta__linha--minha': l.minha }"
                 :aria-label="l.nome"
-                :style="{ '--colunas': colunas }"
+                :style="{ '--colunas': colunas, '--largura': largura }"
             >
                 <li
                     v-for="(n, i) in l.notas"
@@ -88,7 +90,7 @@ watch(
 }
 .pauta__linha {
     @apply grid;
-    grid-template-columns: repeat(var(--colunas), 1.35rem);
+    grid-template-columns: repeat(var(--colunas), var(--largura));
 }
 /* #endregion */
 

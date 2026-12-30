@@ -29,6 +29,6 @@ Teclado ligado por cabo (MIDI), partitura, hinos à escolha do grupo e cifra de 
   (Dykes, 1861, com as vozes originais), Amazing Grace (1829) e Noite Feliz (Gruber, 1818).
   Nos outros três, contralto, tenor e baixo foram escritos para o app e conferidos por regras (extensão, cruzamento,
   quintas e oitavas paralelas). Falta um regente ouvir.
-- Coral: troca de tom dentro da extensão dos naipes, nota inicial de cada voz e contagem de entrada.
+- Coral: estudo frase por frase, troca de tom dentro da extensão dos naipes, nota inicial de cada voz e contagem de entrada.
 - Duas mãos: tom menor, sus4, add9, m7 e V7, seis levadas e contagem.
 - Plano do dia e meta diária também para quem estuda teclado ou voz.

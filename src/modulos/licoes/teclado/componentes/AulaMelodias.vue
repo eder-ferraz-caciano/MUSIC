@@ -18,7 +18,11 @@ const DICAS: Record<string, string> = {
 </script>
 
 <template>
-    <Cartao titulo="Toque a melodia" subtitulo="Ouça uma vez. Depois toque: o app espera a tecla certa, sem pressa.">
+    <Cartao
+        id="exercicio"
+        titulo="Toque a melodia"
+        subtitulo="Ouça uma vez. Depois toque: o app espera a tecla certa, sem pressa."
+    >
         <SeletorOpcoes v-model="escolhida" rotulo="Melodia" :opcoes="OPCOES" />
         <p class="aula-melodias__texto">{{ DICAS[melodia.id] }}</p>
         <MelodiaGuiada :notas="melodia.notas" :bpm="melodia.bpm" />

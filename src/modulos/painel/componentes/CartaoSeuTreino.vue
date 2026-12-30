@@ -34,7 +34,7 @@ const trocarMeta = (e: Event) => estatisticas.definirMeta(Number((e.target as HT
             v-if="!resumo.tentativas"
             cena="notas"
             :icone="Target"
-            titulo="Você ainda não treinou"
+            :titulo="curso ? 'Treine também o ouvido' : 'Você ainda não treinou'"
             :texto="`Alguns minutos por dia de ${curso ? 'ouvido' : 'notas e ouvido'} fazem diferença. Que tal começar agora?`"
         >
             <Botao variante="secundario" @click="abrirTreino">Começar a treinar</Botao>

@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { Play, Square } from 'lucide-vue-next'
 import { useTocadorVozes } from '../../../../compartilhado/melodias/useTocadorVozes'
 import { usePreferencias } from '../../../../compartilhado/preferencias.estado'
-import { TONS_MAIORES } from '../../../../compartilhado/teoria'
+import { mod12, TONS_MAIORES } from '../../../../compartilhado/teoria'
 import Botao from '../../../../componentes/Botao.vue'
 import Cartao from '../../../../componentes/Cartao.vue'
 import ControleBpm from '../../../../componentes/ControleBpm.vue'
@@ -27,10 +27,10 @@ const opcoes = computed(() => PROGRESSOES_TECLADO.filter((p) => p.modo === modo.
 const idProgressao = ref('tres-acordes')
 const idLevada = ref('segurar')
 const levada = computed(() => LEVADAS.find((l) => l.id === idLevada.value)!)
-// Menor começa em Lá, que só usa brancas, como Dó no maior
+// Troca pelo tom relativo: as mesmas notas, com outro ponto de repouso
 watch(modo, (m) => {
     idProgressao.value = opcoes.value[0]!.id
-    tom.value = m === 'menor' ? 9 : 0
+    tom.value = mod12(tom.value + (m === 'menor' ? 9 : 3))
 })
 const bpm = ref(72)
 const progressao = computed(() => PROGRESSOES_TECLADO.find((p) => p.id === idProgressao.value)!)
@@ -44,6 +44,12 @@ const tons = computed(() =>
 )
 const nomear = (midi: number) => nomePc.value(midi % 12)
 const cifra = (a: { raiz: number; sufixo: string }) => preferencias.rotulo(nomePc.value(a.raiz) + a.sufixo)
+const relativo = computed(() => {
+    const outro: Modo = modo.value === 'menor' ? 'maior' : 'menor'
+    const pc = mod12(tom.value + (outro === 'menor' ? 9 : 3))
+    const nome = nomearNoModo(pc, outro)(pc) + (outro === 'menor' ? 'm' : '')
+    return `${tons.value[tom.value]!.rotulo} usa as mesmas notas de ${preferencias.rotulo(nome)}, seu relativo ${outro}.`
+})
 // #endregion
 
 // #region Tocar em volta contínua; parado, o aluno escolhe o acorde que quer ver
@@ -77,7 +83,11 @@ const direita = computed<MarcasTeclado>(() =>
 </script>
 
 <template>
-    <Cartao titulo="Baixo e acorde" subtitulo="A esquerda toca a nota que dá nome ao acorde. A direita toca o acorde.">
+    <Cartao
+        id="exercicio"
+        titulo="Baixo e acorde"
+        subtitulo="A esquerda toca a nota que dá nome ao acorde. A direita toca o acorde."
+    >
         <SeletorOpcoes
             v-model="modo"
             rotulo="Modo"
@@ -93,6 +103,7 @@ const direita = computed<MarcasTeclado>(() =>
         />
         <p v-if="progressao.dica" class="duas-maos__texto">{{ progressao.dica }}</p>
         <SeletorOpcoes v-model="tom" rotulo="Tom" :opcoes="tons" />
+        <p class="duas-maos__texto">{{ relativo }}</p>
         <SeletorOpcoes
             v-model="idLevada"
             rotulo="Levada"

@@ -62,7 +62,7 @@ const mensagem = computed(() => {
 </script>
 
 <template>
-    <Cartao titulo="Jogo: ache a nota" :subtitulo="`${RODADAS} notas, em qualquer oitava.`">
+    <Cartao id="exercicio" titulo="Jogo: ache a nota" :subtitulo="`${RODADAS} notas, em qualquer oitava.`">
         <SeletorOpcoes
             v-model="nivel"
             rotulo="Teclas"

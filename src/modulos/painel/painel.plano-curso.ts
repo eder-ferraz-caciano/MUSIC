@@ -69,7 +69,15 @@ export function planoDoCurso({ curso, concluidas, inicio, revisoesHoje }: Entrad
     const sabe = [...concluidas, ...aulasPuladas(curso, inicio)].filter((id) => id !== proxima?.id)
     const montar = (tipo: BlocoPlano['tipo'], lista: readonly Sugestao[]): BlocoPlano | undefined => {
         const s = lista.find((x) => sabe.includes(x.aula))
-        return s && { tipo, titulo: s.titulo, detalhe: s.detalhe, minutos: s.minutos, rota: rotaDaAula(curso, s.aula) }
+        return (
+            s && {
+                tipo,
+                titulo: s.titulo,
+                detalhe: s.detalhe,
+                minutos: s.minutos,
+                rota: `${rotaDaAula(curso, s.aula)}#exercicio`,
+            }
+        )
     }
     const aprender: BlocoPlano = proxima
         ? {

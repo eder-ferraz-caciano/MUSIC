@@ -17,6 +17,8 @@ interface BasePeca {
     anacruse: number
     /** Classe de altura da tônica (tom maior). */
     tonica: number
+    /** Tempo em que cada frase começa, igual nas quatro vozes; ausente = peça sem divisão. */
+    frases?: readonly number[]
 }
 export interface DadosPeca extends BasePeca {
     vozes: QuatroVozes

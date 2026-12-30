@@ -27,7 +27,7 @@ const nomear = (midi: number) => nomePc.value(midi % 12)
 </script>
 
 <template>
-    <Cartao titulo="Escala maior" subtitulo="Uma oitava, subindo e descendo, uma mão de cada vez.">
+    <Cartao id="exercicio" titulo="Escala maior" subtitulo="Uma oitava, subindo e descendo, uma mão de cada vez.">
         <p class="aula-escalas__texto">
             São oito notas e só cinco dedos. O segredo é passar o polegar por baixo da mão, ou outro dedo por cima dele,
             sem torcer o pulso. O polegar cai sempre em tecla branca.

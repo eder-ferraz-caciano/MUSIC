@@ -1,6 +1,9 @@
 import type { Melodia, NotaMelodia } from '../../../compartilhado/melodias/melodias.tipos'
 import {
     DADOS_NAIPE,
+    ESCALA_MAIOR,
+    nomearNoTom,
+    TONS_MAIORES,
     mod12,
     NAIPES,
     regiaoConfortavel,
@@ -53,13 +56,18 @@ export interface TomDaPeca {
     tom: number
 }
 
+/** O soprano alcança Lá5, mas não é nota para cantar em casa: ao subir o tom, para no Sol5. */
+const TETO_DO_TOM = 79
+
 /** Tons em que todas as vozes ainda cabem no naipe, do mais grave ao mais agudo. */
 export function tonsDaPeca(peca: PecaCoral): TomDaPeca[] {
     const cabe = (desvio: number) =>
         NAIPES.every((n) =>
             peca.vozes[n].every(
                 ({ midi }) =>
-                    midi === null || (midi + desvio >= DADOS_NAIPE[n].grave && midi + desvio <= DADOS_NAIPE[n].aguda),
+                    midi === null ||
+                    (midi + desvio >= DADOS_NAIPE[n].grave &&
+                        midi + desvio <= Math.min(DADOS_NAIPE[n].aguda, TETO_DO_TOM)),
             ),
         )
     return Array.from({ length: 12 }, (_, i) => i - 6)
@@ -69,6 +77,29 @@ export function tonsDaPeca(peca: PecaCoral): TomDaPeca[] {
 
 export const transporVoz = (notas: readonly NotaMelodia[], desvio: number): NotaMelodia[] =>
     notas.map((n) => ({ ...n, midi: n.midi === null ? null : n.midi + desvio }))
+
+/** Uma frase da voz (0 = a primeira); as frases começam sempre em nota nova. */
+export function fraseDaVoz(
+    notas: readonly NotaMelodia[],
+    frases: readonly number[],
+    qual: number,
+): readonly NotaMelodia[] {
+    const [de, ate] = [frases[qual] ?? 0, frases[qual + 1] ?? Infinity]
+    let em = 0
+    return notas.filter((n) => {
+        const inicio = em
+        em += n.tempos
+        return inicio >= de && inicio < ate
+    })
+}
+
+/** Nomes no tom da peça; a quarta elevada, comum em hinos, sobe com sustenido (Fá♯ em Dó, e não Sol♭). */
+export function nomearNoCoral(tom: number): (pc: number) => string {
+    const naEscala = nomearNoTom(TONS_MAIORES[tom]!, ESCALA_MAIOR)
+    const quarta = naEscala(mod12(tom + 5))
+    const elevada = quarta.endsWith('b') || quarta.endsWith('♭') ? quarta[0]! : `${quarta[0]}#`
+    return (pc) => (pc === mod12(tom + 6) ? elevada : naEscala(pc))
+}
 
 /** Cliques antes de cantar: completam o compasso da anacruse; com menos de três, soma um compasso. */
 export function cliquesDeEntrada({ compasso, anacruse }: { compasso: number; anacruse: number }): number {

@@ -26,7 +26,7 @@ const feitas = ref(0)
             você ataca direto nela.
         </p>
     </Cartao>
-    <Cartao titulo="Cante e sustente" subtitulo="Segure cada nota afinada por um segundo e meio.">
+    <Cartao id="exercicio" titulo="Cante e sustente" subtitulo="Segure cada nota afinada por um segundo e meio.">
         <SeletorNaipe @click="feitas = 0" />
         <CantarAlvo
             v-if="naipe"

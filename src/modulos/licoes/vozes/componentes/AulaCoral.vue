@@ -4,13 +4,14 @@ import { Play, Repeat, Square } from 'lucide-vue-next'
 import { useAprendizados } from '../../../../compartilhado/aprendizados/aprendizados.estado'
 import { useTocadorVozes } from '../../../../compartilhado/melodias/useTocadorVozes'
 import { usePreferencias } from '../../../../compartilhado/preferencias.estado'
-import { DADOS_NAIPE, ESCALA_MAIOR, mod12, NAIPES, nomearNoTom, TONS_MAIORES } from '../../../../compartilhado/teoria'
+import { DADOS_NAIPE, mod12, NAIPES, TONS_MAIORES } from '../../../../compartilhado/teoria'
 import Botao from '../../../../componentes/Botao.vue'
 import Cartao from '../../../../componentes/Cartao.vue'
 import ControleBpm from '../../../../componentes/ControleBpm.vue'
 import SeletorOpcoes from '../../../../componentes/SeletorOpcoes.vue'
+import { HINOS } from '../hinos.dados'
 import { PECAS_CORAL } from '../vozes.dados'
-import { cliquesDeEntrada, tonsDaPeca, transporVoz } from '../vozes.regras'
+import { cliquesDeEntrada, fraseDaVoz, nomearNoCoral, tonsDaPeca, transporVoz } from '../vozes.regras'
 import PautaVozes from './PautaVozes.vue'
 import SeletorNaipe from './SeletorNaipe.vue'
 
@@ -26,7 +27,7 @@ const aprendizados = useAprendizados()
 const preferencias = usePreferencias()
 const naipe = computed(() => aprendizados.dados.voz.naipe)
 const mistura = ref<Mistura>('todas')
-const idPeca = ref(PECAS_CORAL[0]!.id)
+const idPeca = ref(aprendizados.concluida('vozes', 'coral') ? HINOS[0]!.id : PECAS_CORAL[0]!.id)
 const peca = computed(() => PECAS_CORAL.find((p) => p.id === idPeca.value)!)
 const bpm = ref(peca.value.bpm)
 const repetir = ref(false)
@@ -40,10 +41,17 @@ const volume = (voz: number) => {
 }
 const desvio = ref(0)
 const tons = computed(() => tonsDaPeca(peca.value))
-const nomeDoTom = computed(() => TONS_MAIORES[mod12(peca.value.tonica + desvio.value)]!)
-const nomePc = computed(() => nomearNoTom(nomeDoTom.value, ESCALA_MAIOR))
+const nomePc = computed(() => nomearNoCoral(mod12(peca.value.tonica + desvio.value)))
+/** Frase em estudo; -1 = a música toda. */
+const frase = ref(-1)
+const frases = computed(() => peca.value.frases ?? [])
 const nomear = (midi: number) => nomePc.value(mod12(midi))
-const vozes = computed(() => NAIPES.map((n) => transporVoz(peca.value.vozes[n], desvio.value)))
+const vozes = computed(() =>
+    NAIPES.map((n) => {
+        const voz = transporVoz(peca.value.vozes[n], desvio.value)
+        return frase.value < 0 ? voz : fraseDaVoz(voz, frases.value, frase.value)
+    }),
+)
 const { tocando, indices, entrada, tocar, parar } = useTocadorVozes({
     bpm,
     volume,
@@ -52,9 +60,10 @@ const { tocando, indices, entrada, tocar, parar } = useTocadorVozes({
 watch(peca, (p) => {
     parar()
     desvio.value = 0
+    frase.value = -1
     bpm.value = p.bpm
 })
-watch(desvio, parar)
+watch([desvio, frase], parar)
 const linhas = computed(() =>
     NAIPES.map((n, i) => ({ nome: DADOS_NAIPE[n].nome, notas: vozes.value[i]!, minha: n === naipe.value })),
 )
@@ -90,7 +99,7 @@ const aviso = computed(() => {
             contralto e tenor completam o meio. Cantar bem a sua parte é ouvir as outras três sem ir atrás delas.
         </p>
     </Cartao>
-    <Cartao titulo="Cante a sua voz" :subtitulo="peca.descricao">
+    <Cartao id="exercicio" titulo="Cante a sua voz" :subtitulo="peca.descricao">
         <SeletorNaipe />
         <SeletorOpcoes
             v-model="idPeca"
@@ -101,6 +110,12 @@ const aviso = computed(() => {
             v-model="desvio"
             rotulo="Tom"
             :opcoes="tons.map((t) => ({ id: t.desvio, rotulo: preferencias.rotulo(TONS_MAIORES[t.tom]!) }))"
+        />
+        <SeletorOpcoes
+            v-if="frases.length"
+            v-model="frase"
+            rotulo="Trecho"
+            :opcoes="[{ id: -1, rotulo: 'Inteira' }, ...frases.map((_, i) => ({ id: i, rotulo: `Frase ${i + 1}` }))]"
         />
         <SeletorOpcoes v-if="naipe" v-model="mistura" rotulo="O que ouvir" :opcoes="MISTURAS" />
         <p v-else class="coral__texto">Escolha a sua voz acima para ouvir só ela, deixá-la mais forte ou tirá-la.</p>

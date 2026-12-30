@@ -50,7 +50,11 @@ const mensagem = computed(() => {
             <li>Solte o maxilar: abra a boca como num bocejo e deixe a língua descansar.</li>
         </ul>
     </Cartao>
-    <Cartao titulo="Respiração guiada" subtitulo="O som de “sss” deve sair igual do começo ao fim, sem empurrar.">
+    <Cartao
+        id="exercicio"
+        titulo="Respiração guiada"
+        subtitulo="O som de “sss” deve sair igual do começo ao fim, sem empurrar."
+    >
         <SeletorOpcoes
             v-model="nivel"
             rotulo="Quanto tempo soltar"

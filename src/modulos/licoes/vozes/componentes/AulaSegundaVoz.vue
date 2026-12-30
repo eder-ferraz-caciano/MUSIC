@@ -57,7 +57,7 @@ watch(melodia, (m) => (bpm.value = m.bpm))
             abaixo, a última nota já vem trocada.
         </p>
     </Cartao>
-    <Cartao titulo="Ouça as duas, cante uma">
+    <Cartao id="exercicio" titulo="Ouça as duas, cante uma">
         <SeletorOpcoes v-model="id" rotulo="Melodia" :opcoes="MELODIAS.map((m) => ({ id: m.id, rotulo: m.titulo }))" />
         <SeletorOpcoes
             v-model="direcao"

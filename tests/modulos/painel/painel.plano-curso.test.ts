@@ -22,7 +22,8 @@ describe.each(CURSOS_IDS)('plano do dia de %s', (curso) => {
             expect(new Set(p.map((b) => b.rota)).size).toBe(3)
             expect(p[1]!.rota).toBe(n < ids.length ? `${CURSOS[curso].rota}/${ids[n]}` : '/praticar/treino')
             for (const b of [p[0]!, p[2]!])
-                if (b.rota !== '/praticar/treino') expect(feitas).toContain(b.rota.split('/').at(-1))
+                if (b.rota !== '/praticar/treino')
+                    expect(feitas).toContain(b.rota.split('/').at(-1)!.replace('#exercicio', ''))
         }
     })
 })
