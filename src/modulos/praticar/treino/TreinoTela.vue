@@ -2,6 +2,7 @@
 // #region Tela de treino ativo: quiz no braço e treino de ouvido
 import { ref } from 'vue'
 import { Ear, Guitar } from 'lucide-vue-next'
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import Pagina from '../../../componentes/Pagina.vue'
 import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
 import Abas from '../../../componentes/Abas.vue'
@@ -15,7 +16,8 @@ const ABAS = [
     { id: 'braco', rotulo: 'Notas no braço', icone: Guitar },
     { id: 'ouvido', rotulo: 'Ouvido', icone: Ear },
 ] as const
-const aba = ref<AbaTreino>('braco')
+// Notas no braço são das cordas: teclado e voz começam pelo ouvido
+const aba = ref<AbaTreino>(usePreferencias().curso ? 'ouvido' : 'braco')
 // #endregion
 </script>
 

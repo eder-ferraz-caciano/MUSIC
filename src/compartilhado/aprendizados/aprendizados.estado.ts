@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { gravarJson, lerTexto, ouvirChave } from '../armazenamento'
 import { useJornada } from '../jornada/jornada.estado'
 import type { Extensao, Naipe } from '../teoria'
-import { CURSOS, lerAprendizados, mesclarAprendizados, type Aula, type IdCurso } from './aprendizados'
+import { CURSOS, rotaDaAula, lerAprendizados, mesclarAprendizados, type Aula, type IdCurso } from './aprendizados'
 
 export const CHAVE_APRENDIZADOS = 'music-site-aprendizados'
 /** XP de cada aula concluída, só na primeira vez. */
@@ -29,6 +29,12 @@ export const useAprendizados = defineStore('aprendizados', () => {
     /** Primeira aula por fazer; undefined com o curso completo. */
     const proximaAula = (curso: IdCurso): Aula | undefined => CURSOS[curso].aulas.find((a) => !concluida(curso, a.id))
 
+    /** Onde continuar o curso: a próxima aula ou, com tudo feito, o começo. */
+    const rotaContinuar = (curso: IdCurso): string => {
+        const proxima = proximaAula(curso)
+        return proxima ? rotaDaAula(curso, proxima.id) : CURSOS[curso].rota
+    }
+
     /** Marca a aula e conta o dia de prática. */
     const concluirAula = (curso: IdCurso, aula: string) => {
         if (!concluida(curso, aula)) dados.value.concluidas[curso].push(aula)
@@ -51,6 +57,7 @@ export const useAprendizados = defineStore('aprendizados', () => {
         totalConcluidas,
         cursoConcluido,
         proximaAula,
+        rotaContinuar,
         concluirAula,
         definirNaipe,
         definirExtensao,

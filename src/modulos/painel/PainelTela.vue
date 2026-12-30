@@ -54,8 +54,10 @@ const MODULOS: readonly Modulo[] = [
 ]
 const concluidos = computed(() => MODULOS.filter((m) => store.isLessonComplete(m.id)).length)
 
-// Próximo módulo = primeiro ainda não concluído
-const idProximo = computed<IdLicao | undefined>(() => MODULOS.find((m) => !store.isLessonComplete(m.id))?.id)
+// Próximo módulo = primeiro ainda não concluído; quem estuda teclado ou voz tem a próxima aula no próprio curso
+const idProximo = computed<IdLicao | undefined>(() =>
+    preferencias.curso ? undefined : MODULOS.find((m) => !store.isLessonComplete(m.id))?.id,
+)
 
 const situacao = (id: IdLicao): Situacao =>
     store.isLessonComplete(id) ? 'concluido' : id === idProximo.value ? 'proximo' : 'pendente'

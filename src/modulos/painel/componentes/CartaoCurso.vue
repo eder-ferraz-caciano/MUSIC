@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { MicVocal, Piano } from 'lucide-vue-next'
-import { CURSOS, rotaDaAula, type IdCurso } from '../../../compartilhado/aprendizados/aprendizados'
+import { CURSOS, type IdCurso } from '../../../compartilhado/aprendizados/aprendizados'
 import { useAprendizados } from '../../../compartilhado/aprendizados/aprendizados.estado'
 import Botao from '../../../componentes/Botao.vue'
 import CartaoAtalho from './CartaoAtalho.vue'
@@ -16,7 +16,7 @@ const dados = computed(() => CURSOS[props.curso])
 const feitas = computed(() => aprendizados.totalConcluidas(props.curso))
 const proxima = computed(() => aprendizados.proximaAula(props.curso))
 const acao = computed(() => (!proxima.value ? 'Revisar' : feitas.value ? 'Continuar' : 'Começar'))
-const abrir = () => roteador.push(proxima.value ? rotaDaAula(props.curso, proxima.value.id) : dados.value.rota)
+const abrir = () => roteador.push(aprendizados.rotaContinuar(props.curso))
 // #endregion
 </script>
 

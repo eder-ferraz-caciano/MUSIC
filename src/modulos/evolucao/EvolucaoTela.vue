@@ -26,7 +26,8 @@ const dias = computed(() => [
     ...new Set([...jornada.dados.dias, ...treino.dados.dias, ...historico.value.map((m) => m.data)]),
 ])
 
-const { rotulo } = usePreferencias()
+const preferencias = usePreferencias()
+const { rotulo } = preferencias
 /** Par ("Em→G") na notação do aluno. */
 const nomeDoPar = (p: string) => p.split('→').map(rotulo).join('→')
 const pares = computed(() => paresMedidos(historico.value))
@@ -45,7 +46,11 @@ const comparaRitmo = computed(() => diaUmXHoje(serieRitmo.value, 'pontos de prec
         <CabecalhoPagina
             sobretitulo="Seu caderno de bordo"
             titulo="Evolução"
-            descricao="Números medidos pelo app: trocas de acorde por minuto, precisão no ritmo e dias de prática."
+            :descricao="
+                preferencias.curso
+                    ? 'Seus dias de prática e as aulas concluídas.'
+                    : 'Números medidos pelo app: trocas de acorde por minuto, precisão no ritmo e dias de prática.'
+            "
         />
 
         <!-- #region Dia 1 × hoje: a primeira coisa que o aluno vê -->
@@ -67,7 +72,8 @@ const comparaRitmo = computed(() => diaUmXHoje(serieRitmo.value, 'pontos de prec
         <AulasDosCursos />
 
         <!-- #region Trocas por minuto, um par por vez -->
-        <Cartao titulo="Trocas por minuto">
+        <!-- Teclado e voz não passam pela trilha: sem medição, o cartão não aparece -->
+        <Cartao v-if="par || !preferencias.curso" titulo="Trocas por minuto">
             <template v-if="par">
                 <div class="evolucao__pares" role="group" aria-label="Par de acordes">
                     <button
@@ -100,7 +106,7 @@ const comparaRitmo = computed(() => diaUmXHoje(serieRitmo.value, 'pontos de prec
         </Cartao>
         <!-- #endregion -->
 
-        <Cartao titulo="Precisão no ritmo">
+        <Cartao v-if="serieRitmo.length || !preferencias.curso" titulo="Precisão no ritmo">
             <GraficoLinha
                 v-if="serieRitmo.length"
                 :pontos="serieRitmo"

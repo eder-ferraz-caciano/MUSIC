@@ -34,6 +34,8 @@ export function useMelodiaGuiada(notas: Ref<readonly NotaMelodia[]>, bpm: Ref<nu
         if (terminou.value) return
         if (tocador.tocando.value) tocador.parar()
         if (midi === notas.value[posicao.value]!.midi) return avancar()
+        // Repetir a nota que acabou de acertar não é erro
+        if (midi === notas.value[posicao.value - 1]?.midi) return
         // Cada nota conta um erro só, por mais teclas que a pessoa tente
         if (errada.value === null) erros.value++
         errada.value = midi
