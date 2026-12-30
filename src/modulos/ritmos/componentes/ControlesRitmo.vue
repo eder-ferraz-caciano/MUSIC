@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { Guitar, LoaderCircle, Metronome, Play, Square } from 'lucide-vue-next'
 import Botao from '../../../componentes/Botao.vue'
 import OpcaoBanda from '../../../componentes/OpcaoBanda.vue'
-import type { Timbre } from '../../../compartilhado/audio'
+import SeletorTimbre from '../../../componentes/SeletorTimbre.vue'
 import { navegarGrupoRadio } from '../../../compartilhado/navegacao-setas'
 import type { UsoPlayerRitmo } from '../usePlayerRitmo'
 import type { ModoRitmo } from '../ritmos.sincronia'
@@ -14,13 +14,6 @@ const props = defineProps<{ player: UsoPlayerRitmo }>()
 const MODOS: { valor: ModoRitmo; rotulo: string }[] = [
     { valor: 'ouvir', rotulo: 'Ouvir' },
     { valor: 'toque-junto', rotulo: 'Toque junto' },
-]
-const TIMBRES_RITMO: { valor: Timbre; rotulo: string }[] = [
-    { valor: 'nylon', rotulo: 'Nylon' },
-    { valor: 'steel', rotulo: 'Aço' },
-    { valor: 'electric', rotulo: 'Guitarra' },
-    { valor: 'dist', rotulo: 'Distorcida' },
-    { valor: 'piano', rotulo: 'Piano' },
 ]
 const rotuloTocar = computed(() => {
     if (props.player.preparando.value) return 'Carregando…'
@@ -80,22 +73,9 @@ const rotuloTocar = computed(() => {
                 </Botao>
                 <OpcaoBanda :banda="player.banda" :tocando="player.tocando.value" />
             </div>
-            <div class="controles-ritmo__grupo" role="radiogroup" aria-label="Timbre" @keydown="navegarGrupoRadio">
-                <Botao
-                    v-for="t in TIMBRES_RITMO"
-                    :key="t.valor"
-                    tamanho="sm"
-                    forma="pilula"
-                    role="radio"
-                    :ativo="player.timbre.value === t.valor"
-                    :aria-checked="player.timbre.value === t.valor"
-                    :tabindex="player.timbre.value === t.valor ? 0 : -1"
-                    @click="player.definirTimbre(t.valor)"
-                >
-                    {{ t.rotulo }}{{ t.valor === player.ritmo.timbre ? ' · do estilo' : '' }}
-                </Botao>
-            </div>
         </div>
+
+        <SeletorTimbre :tipico="player.ritmo.timbre" />
     </div>
 </template>
 

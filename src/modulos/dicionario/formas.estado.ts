@@ -16,6 +16,7 @@ import {
 } from '../../compartilhado/teoria/formas'
 import type { PedidoDeAbertura } from './dicionario.acordes'
 import {
+    caberNoBraco,
     cifraDoPedido,
     comFormaDoDicionario,
     ehMenor,
@@ -34,16 +35,17 @@ export type VerNoBraco = 'acordes' | 'arpejos' | 'escalas'
 
 const FAMILIAS: readonly FamiliaForma[] = ['caged', 'pestana', 'triade', 'drop2', 'drop3']
 
-export function useFormas(inicial: PedidoDeAbertura | null) {
+export function useFormas(aberto: PedidoDeAbertura | null) {
     const preferencias = usePreferencias()
     const alcance = computed(() => ALCANCE[preferencias.instrumento])
+    const doDicionario = computed(() => aberto && caberNoBraco(aberto, alcance.value.casaMaxima))
 
     const ver = ref<VerNoBraco>('acordes')
-    const raiz = ref(inicial?.raiz ?? 0)
-    const qualidade = ref<IdQualidade>(inicial?.qualidade ?? 'maior')
+    const raiz = ref(aberto?.raiz ?? 0)
+    const qualidade = ref<IdQualidade>(aberto?.qualidade ?? 'maior')
     const escala = ref<IdEscala>('penta-menor')
     const sistema = ref<SistemaEscala>('caged')
-    const familia = ref<FamiliaForma | 'todas'>(inicial ? 'todas' : 'caged')
+    const familia = ref<FamiliaForma | 'todas'>(aberto ? 'todas' : 'caged')
     const rotulo = ref<RotuloNota>('notas')
     const comVizinhos = ref(true)
     const indice = ref(0)
@@ -61,6 +63,7 @@ export function useFormas(inicial: PedidoDeAbertura | null) {
             .filter((f) => familia.value === 'todas' || f.familia === familia.value)
             .map((f) => itemDaForma(f, pedido.value))
         // O acorde de onde o aluno veio entra na lista enquanto for ele em foco
+        const inicial = doDicionario.value
         const doAcorde =
             inicial && inicial.raiz === raiz.value && inicial.qualidade === qualidade.value && familia.value === 'todas'
         return doAcorde ? comFormaDoDicionario(lista, inicial) : lista
@@ -98,7 +101,7 @@ export function useFormas(inicial: PedidoDeAbertura | null) {
         { immediate: true },
     )
     // Vindo de um acorde: abre na forma que ele mostrava
-    if (inicial) indice.value = formaMaisProxima(itens.value, inicial.tons)
+    if (aberto) indice.value = formaMaisProxima(itens.value, (doDicionario.value ?? aberto).tons)
     // Lista nova: fica na mesma região do braço, em vez de pular para a pestana
     watch(itens, (novos, antigos) => {
         const casa = antigos[indice.value]?.menorCasa ?? 0

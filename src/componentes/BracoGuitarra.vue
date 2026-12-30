@@ -60,6 +60,9 @@ const larguraMinima = computed(() =>
 // #region Região em foco: faixa sobre as casas e rolagem até ela
 
 const raiz = ref<HTMLElement | null>(null)
+/** Quanto a bolinha da corda solta passa da pestana, e meia bolinha dentro da casa. */
+const SOLTA_PX = 32
+const MEIA_NOTA_PX = 12
 const estiloRegiao = computed(() => {
     if (!props.regiao) return undefined
     const de = Math.max(1, props.regiao[0])
@@ -74,7 +77,10 @@ watch(
         // Centro da faixa clara, medido na madeira (as bordas do braço não contam como casa)
         const madeira = el.firstElementChild as HTMLElement
         const meio = (Math.max(1, props.regiao[0]) - 1 + props.regiao[1]) / 2 / props.frets
-        const centro = madeira.offsetLeft + madeira.clientLeft + meio * madeira.clientWidth
+        // Com corda solta, o que precisa caber vai da bolinha dela até a última nota
+        const fimDasNotas = ((props.regiao[1] - 0.5) / props.frets) * madeira.clientWidth + MEIA_NOTA_PX
+        const noBraco = props.regiao[0] === 0 ? (fimDasNotas - SOLTA_PX) / 2 : meio * madeira.clientWidth
+        const centro = madeira.offsetLeft + madeira.clientLeft + noBraco
         const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
         el.scrollTo({ left: centro - el.clientWidth / 2, behavior: suave ? 'smooth' : 'auto' })
     },

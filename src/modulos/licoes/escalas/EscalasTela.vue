@@ -3,6 +3,7 @@ import FechamentoLicao from '../componentes/FechamentoLicao.vue'
 import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
+import SeletorTimbre from '../../../componentes/SeletorTimbre.vue'
 import NavegacaoLicoes from '../componentes/NavegacaoLicoes.vue'
 import Pagina from '../../../componentes/Pagina.vue'
 import { useProgressStore } from '../../../compartilhado/progresso.estado'
@@ -83,6 +84,7 @@ const concluirLicao = () => {
             </template>
         </CabecalhoPagina>
         <NavegacaoLicoes />
+        <SeletorTimbre />
         <!-- #endregion -->
 
         <!-- #region Seletores compactos: tom, escala e shape logo acima do braço -->

@@ -40,7 +40,7 @@ const REGRAS: readonly Regra[] = [
     {
         nome: 'mudar o timbre do aluno',
         padrao: /audio\.definirTimbre\s*\(/,
-        podem: ['src/compartilhado/preferencias.estado.ts', 'src/componentes/MenuAjustes.vue'],
+        podem: ['src/compartilhado/preferencias.estado.ts'],
     },
     {
         nome: 'trocar o timbre da tela sem useTimbreDaTela',
@@ -60,6 +60,22 @@ describe('som centralizado', () => {
     it('nenhuma tela toca som por fora do serviço central', () => {
         expect(arquivos.length).toBeGreaterThan(100)
         expect(arquivos.flatMap((f) => violacoes(f, readFileSync(f, 'utf8')))).toEqual([])
+    })
+
+    // Tela que toca mostra a escolha do som; metrônomo e reconhecedor não usam instrumento
+    it.each([
+        'dicionario/DicionarioTela',
+        'licoes/introducao/IntroducaoTela',
+        'licoes/acordes/AcordesTela',
+        'licoes/escalas/EscalasTela',
+        'licoes/guitarra/GuitarraTela',
+        'musicas/componentes/PlayerMusica',
+        'ritmos/componentes/ControlesRitmo',
+        'praticar/treino/TreinoTela',
+        'praticar/afinador/AfinadorTela',
+        'trilha/DiaTrilhaTela',
+    ])('%s mostra o seletor de som', (tela) => {
+        expect(readFileSync(`src/modulos/${tela}.vue`, 'utf8')).toMatch(/<SeletorTimbre\b/)
     })
 
     it.each([

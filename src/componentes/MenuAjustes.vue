@@ -35,11 +35,7 @@ const aoNavegar = async (e: KeyboardEvent, i: number) => {
 
 // Aplica o timbre escolhido (mantém aberto para ajustar o resto)
 const preferencias = usePreferencias()
-// Grava o timbre (volta igual ao recarregar) e aplica já, mesmo fora das lições
-const escolher = (timbre: Timbre) => {
-    preferencias.timbre = timbre
-    audio.definirTimbre(timbre)
-}
+const escolher = preferencias.escolherTimbre
 
 // Fecha ao clicar fora do componente
 const aoClicarFora = (e: PointerEvent) => {

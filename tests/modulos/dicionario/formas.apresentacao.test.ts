@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { ALCANCE, desenhosDaEscala, formasDoAcorde } from '../../../src/compartilhado/teoria/formas'
 import { chordById, chordDictionary } from '../../../src/modulos/dicionario/dados/acordes'
-import { grafiaDoAcorde, nomeComCapo, pedidoDeFormas } from '../../../src/modulos/dicionario/dicionario.acordes'
 import {
+    grafiaDoAcorde,
+    nomeComCapo,
+    pedidoDeFormas,
+    posicoesSoando,
+} from '../../../src/modulos/dicionario/dicionario.acordes'
+import {
+    caberNoBraco,
     comFormaDoDicionario,
     formaMaisProxima,
     itemDaForma,
@@ -12,6 +18,32 @@ import {
 } from '../../../src/modulos/dicionario/formas.apresentacao'
 
 describe('aba Braço', () => {
+    it('com qualquer capo, a forma do dicionário nunca passa do fim do braço', () => {
+        const casaMaxima = ALCANCE.violao.casaMaxima
+        for (const c of chordDictionary)
+            for (let capo = 0; capo <= 11; capo++) {
+                const p = pedidoDeFormas(c, capo)
+                const cabe = p && caberNoBraco(p, casaMaxima)
+                if (!p || !cabe) continue
+                const casas = cabe.tons.map((t) => t.fret)
+                expect(Math.min(...casas), `${c.id} capo ${capo}`).toBeGreaterThanOrEqual(0)
+                expect(Math.max(...casas), `${c.id} capo ${capo}`).toBeLessThanOrEqual(casaMaxima)
+                // O diagrama mostra as mesmas casas que o braço
+                const chaves = (ts: readonly { string: number; fret: number }[]) =>
+                    ts.map((t) => `${t.string}:${t.fret}`).sort()
+                expect(chaves(posicoesSoando(cabe.diagrama)), `${c.id} capo ${capo}`).toEqual(chaves(cabe.tons))
+            }
+    })
+
+    it('forma do CAGED uma oitava acima leva o nome dela', () => {
+        const p = pedidoDeFormas(chordById['Eb']!, 7)!
+        const itens = comFormaDoDicionario(
+            formasDoAcorde(p, ALCANCE.violao).map((f) => itemDaForma(f, p)),
+            p,
+        )
+        expect(itens[formaMaisProxima(itens, p.tons)]!.titulo).toBe('Forma de {A} · casa 13')
+    })
+
     it('abre a partir do acorde do dicionário, contando o capo', () => {
         expect(pedidoDeFormas(chordById['Am']!)).toMatchObject({ raiz: 9, qualidade: 'menor' })
         expect(pedidoDeFormas(chordById['C']!, 2)).toMatchObject({ raiz: 2, qualidade: 'maior' })

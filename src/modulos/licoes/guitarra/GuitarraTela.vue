@@ -4,6 +4,7 @@ import Pagina from '../../../componentes/Pagina.vue'
 import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
 import Cartao from '../../../componentes/Cartao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
+import SeletorTimbre from '../../../componentes/SeletorTimbre.vue'
 import NavegacaoLicoes from '../componentes/NavegacaoLicoes.vue'
 import TreinoBend from './componentes/TreinoBend.vue'
 import LegendaDiagrama from '../../../componentes/LegendaDiagrama.vue'
@@ -54,6 +55,7 @@ const tocar = (c: DictChord) =>
             </template>
         </CabecalhoPagina>
         <NavegacaoLicoes />
+        <SeletorTimbre />
 
         <!-- #region 1. Power chords -->
         <Cartao titulo="1. Power chords" subtitulo="Só fundamental e quinta: soam limpos mesmo com muita distorção.">

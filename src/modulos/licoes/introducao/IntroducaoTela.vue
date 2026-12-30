@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
+import SeletorTimbre from '../../../componentes/SeletorTimbre.vue'
 import NavegacaoLicoes from '../componentes/NavegacaoLicoes.vue'
 import Cartao from '../../../componentes/Cartao.vue'
 import Pagina from '../../../componentes/Pagina.vue'
@@ -42,6 +43,7 @@ const concluirLicao = () => {
             </template>
         </CabecalhoPagina>
         <NavegacaoLicoes />
+        <SeletorTimbre />
         <!-- #endregion -->
 
         <!-- #region As 12 notas -->

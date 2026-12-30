@@ -13,6 +13,17 @@ describe('CAGED', () => {
         }
     })
 
+    it('nome e texto do shape batem com o desenho', () => {
+        for (const acorde of Object.values(chordDefinitions))
+            for (const s of acorde.shapes) {
+                const casas = s.notes.map((n) => n.fret)
+                const menor = Math.min(...casas)
+                expect(s.name, acorde.name).toContain(menor === 0 ? '(aberto)' : `(Casa ${menor})`)
+                expect(s.desc.includes('próprio acorde aberto'), `${acorde.name} ${s.name}`).toBe(menor === 0)
+                if (menor === 0) expect(s.desc).not.toContain('indicador')
+            }
+    })
+
     it('escreve as notas como o texto do acorde', () => {
         const notas = (id: string) => [...new Set(chordDefinitions[id]!.shapes[0]!.notes.map((n) => n.label))].sort()
         expect(notas('C_min')).toEqual(['C', 'Eb', 'G'])

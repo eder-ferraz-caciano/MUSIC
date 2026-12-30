@@ -5,6 +5,7 @@ import CabecalhoPagina from '../../componentes/CabecalhoPagina.vue'
 import Cartao from '../../componentes/Cartao.vue'
 import EstadoVazio from '../../componentes/EstadoVazio.vue'
 import Pagina from '../../componentes/Pagina.vue'
+import SeletorTimbre from '../../componentes/SeletorTimbre.vue'
 import { conquistaPorId, diaLiberado, TOTAL_DIAS_TRILHA, type Conquista } from '../../compartilhado/jornada/jornada'
 import { useJornada } from '../../compartilhado/jornada/jornada.estado'
 import CelebracaoDia from './componentes/CelebracaoDia.vue'
@@ -128,6 +129,7 @@ async function focarEtapa() {
                 :ultimo="info.dia === TOTAL_DIAS_TRILHA"
             />
             <template v-else>
+                <SeletorTimbre />
                 <PassosDia :passos="info.passos" :atual="atual" :feitos="feitos" @ir="atual = $event" />
                 <Cartao v-if="passo" ref="etapa" :key="`${info.dia}-${atual}`" :titulo="passo.titulo">
                     <template #acoes>

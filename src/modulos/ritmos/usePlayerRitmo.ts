@@ -4,7 +4,6 @@ import { useBandaPreferida } from '../../compartilhado/banda.preferida'
 import { metronomo } from '../../compartilhado/metronomo'
 import { limitarBpm } from '../../compartilhado/metronomo-calculo'
 import type { Ritmo } from '../../compartilhado/ritmos'
-import { useTimbreDaTela } from '../../compartilhado/timbre'
 import { criarCondutor } from '../../compartilhado/ritmos/condutor'
 import { vozDoAcorde } from '../dicionario/dicionario.voz'
 import { ligarRitmoAoRelogio, QUADRO_PARADO, type ModoRitmo, type QuadroRitmo } from './ritmos.sincronia'
@@ -114,9 +113,6 @@ export function usePlayerRitmo(ritmo: Ritmo) {
         if (quadro.value.contagem <= 1) metronomo.definirClique(comClique.value)
     }
 
-    // Começa no timbre do aluno; outro escolhido aqui vale só nesta tela
-    const { timbre, definirTimbre } = useTimbreDaTela()
-
     onUnmounted(() => {
         ligacao.desligar()
         parar()
@@ -135,13 +131,11 @@ export function usePlayerRitmo(ritmo: Ritmo) {
         comClique,
         banda,
         quadro,
-        timbre,
         alternar,
         parar,
         definirModo,
         definirBpm,
         definirInicio,
-        definirTimbre,
         alternarViolao,
         alternarClique,
     }

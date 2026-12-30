@@ -5,6 +5,7 @@ import { Ear, Guitar } from 'lucide-vue-next'
 import Pagina from '../../../componentes/Pagina.vue'
 import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
 import Abas from '../../../componentes/Abas.vue'
+import SeletorTimbre from '../../../componentes/SeletorTimbre.vue'
 import NavegacaoPratica from '../componentes/NavegacaoPratica.vue'
 import QuizBraco from './componentes/QuizBraco.vue'
 import TreinoOuvido from './componentes/TreinoOuvido.vue'
@@ -23,6 +24,7 @@ const aba = ref<AbaTreino>('braco')
         <CabecalhoPagina sobretitulo="Praticar" titulo="Treino" />
         <NavegacaoPratica />
         <Abas v-model="aba" :itens="ABAS" rotulo-grupo="Tipo de treino" />
+        <SeletorTimbre />
         <QuizBraco v-if="aba === 'braco'" />
         <TreinoOuvido v-else />
     </Pagina>

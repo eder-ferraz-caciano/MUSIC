@@ -10,11 +10,10 @@ O teste `tests/compartilhado/som-central.test.ts` falha se qualquer outro arquiv
 
 ## Regra
 
-1. O timbre do aluno (Ajustes, salvo em `music-site-preferencias`) vale em **todas** as telas.
-2. Uma tela só troca de timbre, enquanto estiver aberta, por `useTimbreDaTela` (`timbre.ts`):
-   - Lição de Guitarra: distorção, porque é o assunto da lição.
-   - Ritmos: quando o aluno escolhe outro ali. O botão do timbre típico traz "do estilo".
-3. Escolher nos Ajustes vence a troca da tela.
+1. O som escolhido pelo aluno vale em **todas** as telas e fica salvo (`music-site-preferencias`).
+2. A escolha fica **à vista** em toda tela que toca, com os mesmos cinco sons (`SeletorTimbre.vue`), além do menu Ajustes. Escolher em qualquer lugar muda no app inteiro.
+3. Só a lição de Guitarra abre em outro som, a distorção (`useTimbreDaTela`). Se o aluno escolher outro, a escolha dele vence.
+4. Em Ritmos, o som típico do estilo traz "do estilo".
 
 ## Tela × timbre
 
@@ -27,7 +26,7 @@ O teste `tests/compartilhado/som-central.test.ts` falha se qualquer outro arquiv
 | Lições: exercícios de nota e de ouvido | Aluno | Aluno |
 | Lição de Guitarra (power chords, riffs, bends) | Distorcida | Distorcida |
 | Músicas (acompanhamento) | Aluno | Aluno |
-| Ritmos (violão e acordes da progressão) | **Timbre do estilo, ignorando o do aluno** | Aluno; outro só se ele escolher ali, agora também distorcida e piano |
+| Ritmos (violão e acordes da progressão) | **Timbre do estilo, ignorando o do aluno** | Aluno, com os cinco sons para escolher |
 | Dicionário: acordes, prévia do ataque, painel | Aluno | Aluno |
 | Dicionário: Braço (acordes, arpejos, escalas) | Aluno | Aluno |
 | Dicionário: progressões e Minha | Aluno | Aluno |

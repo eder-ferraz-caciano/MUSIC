@@ -62,6 +62,12 @@ export const usePreferencias = defineStore('preferencias', () => {
     // O som segue o timbre salvo desde o carregamento da página
     watch(timbreDasLicoes, (t) => audio.definirTimbre(t), { immediate: true })
 
+    /** O aluno escolheu um som (Ajustes ou seletor da tela): grava, aplica já e vence a troca da tela. */
+    const escolherTimbre = (t: Timbre) => {
+        timbre.value = t
+        audio.definirTimbre(t)
+    }
+
     return {
         canhoto,
         notacao,
@@ -70,6 +76,7 @@ export const usePreferencias = defineStore('preferencias', () => {
         textoInstrumento,
         timbreDasLicoes,
         definirInstrumento,
+        escolherTimbre,
         rotulo,
         notar,
     }

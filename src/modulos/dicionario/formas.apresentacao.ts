@@ -18,7 +18,7 @@ import {
     type PedidoForma,
 } from '../../compartilhado/teoria/formas'
 import type { DictChord, NoteRole } from './dados/acordes'
-import type { PedidoDeAbertura } from './dicionario.acordes'
+import { posicoesSoando, type PedidoDeAbertura } from './dicionario.acordes'
 
 // #region Formas da teoria → o que a aba Braço mostra
 
@@ -202,11 +202,46 @@ export function itemDoDicionario(p: PedidoDeAbertura): ItemBraco {
     }
 }
 
+/** Diagrama 12 casas abaixo; o que cai na casa 0 vira corda solta, sem dedo nem pestana. */
+function diagramaOitavaAbaixo(d: DictChord): DictChord {
+    const semPestana = d.barre?.fret === 12
+    return {
+        ...d,
+        baseFret: Math.max(1, d.baseFret - 12),
+        positions: (semPestana ? posicoesSoando(d) : d.positions).map((x) => ({
+            ...x,
+            fret: x.fret - 12,
+            finger: x.fret === 12 ? undefined : x.finger,
+        })),
+        barre: d.barre && !semPestana ? { ...d.barre, fret: d.barre.fret - 12 } : undefined,
+    }
+}
+
+/** Capo alto pode passar do fim do braço: a mesma forma 12 casas abaixo, ou undefined se nem assim couber. */
+export function caberNoBraco(p: PedidoDeAbertura, casaMaxima: number): PedidoDeAbertura | undefined {
+    if (p.tons.every((t) => t.fret <= casaMaxima)) return p
+    if (p.tons.some((t) => t.fret < 12)) return undefined
+    return {
+        ...p,
+        tons: p.tons.map((t) => ({ ...t, fret: t.fret - 12 })),
+        diagrama: diagramaOitavaAbaixo(p.diagrama),
+    }
+}
+
 /** Lista com o desenho do dicionário no lugar dele no braço, se ainda não estiver nela. */
 export function comFormaDoDicionario(itens: readonly ItemBraco[], p: PedidoDeAbertura): ItemBraco[] {
-    const alvo = new Set(p.tons.map(chave))
-    if (itens.some((i) => i.tons.length === alvo.size && i.tons.every((t) => alvo.has(chave(t))))) return [...itens]
+    const igualA = (tons: readonly FretPosition[]) => {
+        const alvo = new Set(tons.map(chave))
+        return itens.find((i) => i.tons.length === alvo.size && i.tons.every((t) => alvo.has(chave(t))))
+    }
+    if (igualA(p.tons)) return [...itens]
     const novo = itemDoDicionario(p)
+    // Forma conhecida, só que uma oitava acima: leva o nome dela ("Forma de A · casa 13")
+    const conhecida = igualA(p.tons.map((t) => ({ ...t, fret: t.fret - 12 })))
+    if (conhecida) {
+        novo.titulo = `${conhecida.titulo.split(' · ')[0]} · ${casaDe(novo.menorCasa)}`
+        novo.curto = conhecida.curto.startsWith('{') ? conhecida.curto : casaDe(novo.menorCasa)
+    }
     const onde = itens.findIndex((i) => i.menorCasa >= novo.menorCasa)
     return onde < 0 ? [...itens, novo] : [...itens.slice(0, onde), novo, ...itens.slice(onde)]
 }

@@ -5,6 +5,7 @@ import Pagina from '../../../componentes/Pagina.vue'
 import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
 import Cartao from '../../../componentes/Cartao.vue'
 import Botao from '../../../componentes/Botao.vue'
+import SeletorTimbre from '../../../componentes/SeletorTimbre.vue'
 import EstadoVazio from '../../../componentes/EstadoVazio.vue'
 import NavegacaoPratica from '../componentes/NavegacaoPratica.vue'
 import AvisoSom from '../../../componentes/AvisoSom.vue'
@@ -63,6 +64,7 @@ watch([afinadas, ouvidas], () => {
     <Pagina largura="ampla">
         <CabecalhoPagina sobretitulo="Praticar" titulo="Afinador" />
         <NavegacaoPratica />
+        <SeletorTimbre />
 
         <!-- #region Erros de microfone -->
         <EstadoVazio v-if="erro" :titulo="erro.titulo" :texto="erro.texto" :icone="MicOff">

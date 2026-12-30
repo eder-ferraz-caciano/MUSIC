@@ -5,6 +5,7 @@ import { usePlayerMusica, type UsoPlayerMusica } from '../usePlayerMusica'
 import { proximoIndice, type Velocidade } from '../musicas.player'
 import type { Musica } from '../musicas.tipos'
 import { ehEspacoLivre } from '../../../compartilhado/atalhos'
+import SeletorTimbre from '../../../componentes/SeletorTimbre.vue'
 import AvisoSom from '../../../componentes/AvisoSom.vue'
 import PainelAcordeAtual from './PainelAcordeAtual.vue'
 import ControlesPlayer from './ControlesPlayer.vue'
@@ -49,6 +50,7 @@ const { seguindo } = useSeguirCompasso(raiz, () => quadro.value.indice, player.t
             <h1 class="player-musica__titulo">{{ musica.titulo }}</h1>
             <p class="player-musica__origem">{{ musica.origem }}</p>
         </header>
+        <SeletorTimbre />
         <div class="player-musica__palco">
             <PainelAcordeAtual
                 :atual="player.plano[quadro.indice]!.acorde"

@@ -4,6 +4,7 @@ import { BookOpen, Grid3x3, ListMusic, ListPlus } from 'lucide-vue-next'
 import Abas from '../../componentes/Abas.vue'
 import CabecalhoPagina from '../../componentes/CabecalhoPagina.vue'
 import Pagina from '../../componentes/Pagina.vue'
+import SeletorTimbre from '../../componentes/SeletorTimbre.vue'
 import AbaAcordes from './componentes/AbaAcordes.vue'
 import AbaBraco from './componentes/AbaBraco.vue'
 import AbaMinhaProgressao from './componentes/AbaMinhaProgressao.vue'
@@ -42,6 +43,7 @@ watch(formaPedida, (p) => p && (aba.value = 'braco'))
                 <Abas v-model="aba" :itens="ABAS" rotulo-grupo="Seções do dicionário" />
             </template>
         </CabecalhoPagina>
+        <SeletorTimbre />
 
         <AbaAcordes v-if="aba === 'acordes'" />
         <AbaBraco v-else-if="aba === 'braco'" />

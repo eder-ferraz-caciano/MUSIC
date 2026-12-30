@@ -52,11 +52,23 @@ const S7: EstiloNota = { matiz: 'amber', enfase: 'especial' }
 // #region CAGED: cada forma é o acorde aberto (C, A, G, E, D) deslocado até a tônica
 
 const DESC_CAGED: Record<LetraCaged, string> = {
-    C: 'Formato de Dó: tônica na 5ª corda, notas descendo em escada.',
-    A: 'Formato de Lá: tônica na 5ª corda sob o indicador.',
-    G: 'Formato de Sol: tônica na 6ª corda, posição ampla.',
-    E: 'Formato de Mi: tônica na 6ª corda sob o indicador.',
-    D: 'Formato de Ré: tônica na 4ª corda, notas agudas.',
+    C: 'Formato de Dó: tônica na 5ª corda, notas descendo em escada',
+    A: 'Formato de Lá: tônica na 5ª corda',
+    G: 'Formato de Sol: tônica na 6ª corda, posição ampla',
+    E: 'Formato de Mi: tônica na 6ª corda',
+    D: 'Formato de Ré: tônica na 4ª corda, notas agudas',
+}
+
+/** Texto do shape: onde fica a tônica e quanto o acorde aberto andou. */
+function descreverShape(f: ReturnType<typeof formasCaged>[number]): string {
+    const temSolta = f.cordas.some((c) => c.casa === 0)
+    const dedoDaTonica = f.letra === 'A' || f.letra === 'E' ? (temSolta ? ' solta' : ' sob o indicador') : ''
+    const lugar = f.casa
+        ? `É o acorde aberto levado ${f.casa} ${f.casa === 1 ? 'casa' : 'casas'} acima.`
+        : temSolta
+          ? 'Aqui é o próprio acorde aberto.'
+          : 'Aqui fica no começo do braço, sem cordas soltas.'
+    return `${DESC_CAGED[f.letra]}${dedoDaTonica}. ${lugar}`
 }
 
 /** Tônicas alteradas como os títulos desta lição as escrevem. */
@@ -75,8 +87,9 @@ function caged(raiz: number, intervals: Intervals): Pick<ChordDef, 'shapes' | 'n
             name: noteName(raiz + c.intervalo),
         }))
         return {
-            name: `Shape ${f.letra} (${f.casa === 0 ? 'aberto' : `Casa ${f.casa}`})`,
-            desc: `${DESC_CAGED[f.letra]} ${f.casa === 0 ? 'Aqui é o próprio acorde aberto.' : `É o acorde aberto levado ${f.casa} ${f.casa === 1 ? 'casa' : 'casas'} acima.`}`,
+            // A casa do nome é a primeira com nota no desenho
+            name: `Shape ${f.letra} (${f.cordas.some((c) => c.casa === 0) ? 'aberto' : `Casa ${f.menorCasa}`})`,
+            desc: descreverShape(f),
             notes: pintarTons(tons, {
                 raiz: R,
                 terca: T3,
