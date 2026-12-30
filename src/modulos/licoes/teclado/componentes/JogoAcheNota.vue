@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useAgendador } from '../../../../compartilhado/agendador'
 import { usePreferencias } from '../../../../compartilhado/preferencias.estado'
 import { mod12, noteName } from '../../../../compartilhado/teoria'
+import { useEstatisticasTreino } from '../../../../compartilhado/treino/estatisticas.estado'
 import Botao from '../../../../componentes/Botao.vue'
 import Cartao from '../../../../componentes/Cartao.vue'
 import SeletorOpcoes from '../../../../componentes/SeletorOpcoes.vue'
@@ -15,6 +16,7 @@ const RODADAS = 8
 const PAUSA_MS = 700
 const preferencias = usePreferencias()
 const agendador = useAgendador()
+const estatisticas = useEstatisticasTreino()
 const nivel = ref<'brancas' | 'todas'>('brancas')
 const rodada = ref(0)
 const dePrimeira = ref(0)
@@ -45,6 +47,7 @@ const responder = (midi: number) => {
         marcas.value = { [midi]: { tom: 'erro', texto: preferencias.rotulo(noteName(midi)) } }
         return
     }
+    estatisticas.registrarNota()
     if (!errou.value) dePrimeira.value++
     travado.value = true
     marcas.value = { [midi]: { tom: 'soando', texto: nomeAlvo.value } }

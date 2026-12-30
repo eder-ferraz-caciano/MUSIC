@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { Mic, MicOff, SkipForward, Volume2 } from 'lucide-vue-next'
 import { usePreferencias } from '../../../../compartilhado/preferencias.estado'
 import { noteName, TOLERANCIA_VOZ } from '../../../../compartilhado/teoria'
+import { useEstatisticasTreino } from '../../../../compartilhado/treino/estatisticas.estado'
 import Botao from '../../../../componentes/Botao.vue'
 import MedidorCents from '../../../../componentes/MedidorCents.vue'
 import { useAlvoCantado } from '../useVoz'
@@ -11,12 +12,14 @@ import { useAlvoCantado } from '../useVoz'
 const props = defineProps<{ total: number; sortear: (anterior?: number) => number }>()
 const feitas = defineModel<number>('feitas', { required: true })
 const preferencias = usePreferencias()
+const estatisticas = useEstatisticasTreino()
 const alvo = ref(props.sortear())
 const proxima = () => (alvo.value = props.sortear(alvo.value))
 const acabou = computed(() => feitas.value >= props.total)
 const { soando, darNota, mic, lida, progresso, ouvindo, erro, alternarMic } = useAlvoCantado(alvo, () => {
     if (acabou.value) return
     feitas.value++
+    estatisticas.registrarNota()
     proxima()
     if (acabou.value) mic.parar()
     else void darNota(alvo.value)

@@ -102,10 +102,10 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
             <ResumoTreinoTopo />
             <RouterLink to="/evolucao" class="painel__evolucao">Ver sua evolução →</RouterLink>
         </div>
-        <!-- Quem estuda teclado ou voz vê o curso no lugar do plano de cordas -->
+        <PlanoDoDia />
+        <!-- Quem estuda teclado ou voz vê o curso no lugar da jornada das cordas -->
         <CartaoCurso v-if="preferencias.curso" :curso="preferencias.curso" principal />
         <template v-else>
-            <PlanoDoDia />
             <CartaoGuitarra v-if="preferencias.instrumento === 'guitarra' && !guitarraDepois" />
             <CartaoJornada />
             <!-- Nos Dias 1–3 a jornada vem primeiro: power chords e bends ficam para depois -->

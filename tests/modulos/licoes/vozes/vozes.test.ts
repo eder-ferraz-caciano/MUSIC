@@ -10,10 +10,13 @@ import {
     VOCALISES,
 } from '../../../../src/modulos/licoes/vozes/vozes.dados'
 import {
+    cliquesDeEntrada,
     criarSustentacao,
     segundaVoz,
     sortearAlvo,
+    tonsDaPeca,
     transporMelodia,
+    transporVoz,
 } from '../../../../src/modulos/licoes/vozes/vozes.regras'
 
 // #region Coral
@@ -26,7 +29,8 @@ const colunas = (vozes: (typeof PECAS_CORAL)[number]['vozes']) => {
     })
 }
 
-describe.each(PECAS_CORAL)('coral: $titulo', ({ vozes }) => {
+describe.each(PECAS_CORAL)('coral: $titulo', (peca) => {
+    const { vozes } = peca
     it('todas as vozes duram o mesmo e cabem no naipe', () => {
         expect(new Set(NAIPES.map((n) => duracaoEmTempos(vozes[n]))).size).toBe(1)
         for (const n of NAIPES)
@@ -35,6 +39,26 @@ describe.each(PECAS_CORAL)('coral: $titulo', ({ vozes }) => {
                     expect(midi).toBeGreaterThanOrEqual(DADOS_NAIPE[n].grave)
                     expect(midi).toBeLessThanOrEqual(DADOS_NAIPE[n].aguda)
                 }
+    })
+    it('fecha os compassos', () => {
+        const { compasso } = peca
+        if (peca.id !== 'acorde') expect(duracaoEmTempos(vozes.soprano) % compasso).toBe(0)
+    })
+    it('termina no acorde da tônica, com ela no baixo', () => {
+        expect(mod12(vozes.baixo.at(-1)!.midi!)).toBe(peca.tonica)
+        for (const n of NAIPES) expect([0, 4, 7]).toContain(mod12(vozes[n].at(-1)!.midi! - peca.tonica))
+    })
+    it('troca de tom: ao menos três, todos dentro dos naipes', () => {
+        const tons = tonsDaPeca(peca)
+        expect(tons.length).toBeGreaterThanOrEqual(3)
+        expect(tons.map((t) => t.desvio)).toContain(0)
+        for (const { desvio } of tons)
+            for (const n of NAIPES)
+                for (const { midi } of transporVoz(vozes[n], desvio))
+                    if (midi !== null) {
+                        expect(midi).toBeGreaterThanOrEqual(DADOS_NAIPE[n].grave)
+                        expect(midi).toBeLessThanOrEqual(DADOS_NAIPE[n].aguda)
+                    }
     })
     it('vozes não se cruzam', () => {
         for (const c of colunas(vozes)) {
@@ -61,6 +85,22 @@ describe.each(PECAS_CORAL)('coral: $titulo', ({ vozes }) => {
                     expect(de === para && (de === 0 || de === 7), `instante ${i}, vozes ${a} e ${b}`).toBe(false)
                 }
     })
+})
+
+it('Amazing Grace do coral traz a mesma melodia da lição, em Sol', () => {
+    const melodia = (ns: readonly { midi: number | null; tempos: number }[]) => ns.map((n) => [n.midi, n.tempos])
+    const licao = transporVoz(melodiaPorId('amazing-grace').notas, -5)
+    const coral = PECAS_CORAL.find((p) => p.id === 'amazing-grace')!.vozes.soprano
+    // No coral a nota longa do meio é repetida, para trocar o acorde
+    const junta = melodia(coral).filter((_, i) => i !== 16)
+    junta[15] = [junta[15]![0]!, 5]
+    expect(junta).toEqual(melodia(licao))
+})
+
+it('contagem de entrada completa a anacruse', () => {
+    expect(cliquesDeEntrada({ compasso: 4, anacruse: 0 })).toBe(4)
+    expect(cliquesDeEntrada({ compasso: 4, anacruse: 1 })).toBe(3)
+    expect(cliquesDeEntrada({ compasso: 3, anacruse: 1 })).toBe(5)
 })
 
 it('a Ode do coral traz a mesma melodia da lição, em Sol', () => {

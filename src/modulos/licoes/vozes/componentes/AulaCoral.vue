@@ -3,12 +3,14 @@ import { computed, ref, watch } from 'vue'
 import { Play, Repeat, Square } from 'lucide-vue-next'
 import { useAprendizados } from '../../../../compartilhado/aprendizados/aprendizados.estado'
 import { useTocadorVozes } from '../../../../compartilhado/melodias/useTocadorVozes'
-import { DADOS_NAIPE, NAIPES } from '../../../../compartilhado/teoria'
+import { usePreferencias } from '../../../../compartilhado/preferencias.estado'
+import { DADOS_NAIPE, ESCALA_MAIOR, mod12, NAIPES, nomearNoTom, TONS_MAIORES } from '../../../../compartilhado/teoria'
 import Botao from '../../../../componentes/Botao.vue'
 import Cartao from '../../../../componentes/Cartao.vue'
 import ControleBpm from '../../../../componentes/ControleBpm.vue'
 import SeletorOpcoes from '../../../../componentes/SeletorOpcoes.vue'
 import { PECAS_CORAL } from '../vozes.dados'
+import { cliquesDeEntrada, tonsDaPeca, transporVoz } from '../vozes.regras'
 import PautaVozes from './PautaVozes.vue'
 import SeletorNaipe from './SeletorNaipe.vue'
 
@@ -21,6 +23,7 @@ const MISTURAS: readonly { id: Mistura; rotulo: string }[] = [
     { id: 'sem-minha', rotulo: 'Sem a minha' },
 ]
 const aprendizados = useAprendizados()
+const preferencias = usePreferencias()
 const naipe = computed(() => aprendizados.dados.voz.naipe)
 const mistura = ref<Mistura>('todas')
 const idPeca = ref(PECAS_CORAL[0]!.id)
@@ -35,19 +38,48 @@ const volume = (voz: number) => {
     if (mistura.value === 'sem-minha') return minha ? 0 : 0.7
     return minha ? 1 : 0.3
 }
-const vozes = computed(() => NAIPES.map((n) => peca.value.vozes[n]))
-const { tocando, indices, tocar, parar } = useTocadorVozes({
+const desvio = ref(0)
+const tons = computed(() => tonsDaPeca(peca.value))
+const nomeDoTom = computed(() => TONS_MAIORES[mod12(peca.value.tonica + desvio.value)]!)
+const nomePc = computed(() => nomearNoTom(nomeDoTom.value, ESCALA_MAIOR))
+const nomear = (midi: number) => nomePc.value(mod12(midi))
+const vozes = computed(() => NAIPES.map((n) => transporVoz(peca.value.vozes[n], desvio.value)))
+const { tocando, indices, entrada, tocar, parar } = useTocadorVozes({
     bpm,
     volume,
     aoTerminar: () => repetir.value && void tocar(vozes.value),
 })
 watch(peca, (p) => {
     parar()
+    desvio.value = 0
     bpm.value = p.bpm
 })
+watch(desvio, parar)
 const linhas = computed(() =>
-    NAIPES.map((n) => ({ nome: DADOS_NAIPE[n].nome, notas: peca.value.vozes[n], minha: n === naipe.value })),
+    NAIPES.map((n, i) => ({ nome: DADOS_NAIPE[n].nome, notas: vozes.value[i]!, minha: n === naipe.value })),
 )
+
+// Entrada: do baixo ao soprano, como o regente faz; em "Só a minha", só a nota da pessoa
+const primeiras = computed(() => vozes.value.map((v) => v.find((n) => n.midi !== null)!.midi!))
+const comecar = () => {
+    const notas = primeiras.value
+        .map((midi, voz) => ({ voz, midi }))
+        .filter(({ voz }) => mistura.value !== 'minha' || !naipe.value || NAIPES[voz] === naipe.value)
+        .reverse()
+    void tocar(vozes.value, { cliques: cliquesDeEntrada(peca.value), notas })
+}
+const nota = (voz: number) => preferencias.rotulo(nomear(primeiras.value[voz]!))
+const aviso = computed(() => {
+    const e = entrada.value
+    if (e)
+        return 'conta' in e
+            ? `Entre depois do ${cliquesDeEntrada(peca.value)}: ${e.conta}`
+            : `${DADOS_NAIPE[NAIPES[e.voz]!].nome}: ${nota(e.voz)}`
+    if (tocando.value) return 'Cante!'
+    return naipe.value
+        ? `Sua primeira nota: ${nota(NAIPES.indexOf(naipe.value))}`
+        : 'Antes de tocar, cada voz ouve a sua nota.'
+})
 // #endregion
 </script>
 
@@ -62,14 +94,20 @@ const linhas = computed(() =>
         <SeletorNaipe />
         <SeletorOpcoes
             v-model="idPeca"
-            rotulo="Trecho"
+            rotulo="Música"
             :opcoes="PECAS_CORAL.map((p) => ({ id: p.id, rotulo: p.titulo }))"
+        />
+        <SeletorOpcoes
+            v-model="desvio"
+            rotulo="Tom"
+            :opcoes="tons.map((t) => ({ id: t.desvio, rotulo: preferencias.rotulo(TONS_MAIORES[t.tom]!) }))"
         />
         <SeletorOpcoes v-if="naipe" v-model="mistura" rotulo="O que ouvir" :opcoes="MISTURAS" />
         <p v-else class="coral__texto">Escolha a sua voz acima para ouvir só ela, deixá-la mais forte ou tirá-la.</p>
-        <PautaVozes :linhas="linhas" :indices="indices" />
+        <p class="coral__aviso" role="status">{{ aviso }}</p>
+        <PautaVozes :linhas="linhas" :indices="indices" :nomear="nomear" />
         <div class="coral__acoes">
-            <Botao variante="primario" @click="tocando ? parar() : tocar(vozes)">
+            <Botao variante="primario" @click="tocando ? parar() : comecar()">
                 <component :is="tocando ? Square : Play" aria-hidden="true" />{{ tocando ? 'Parar' : 'Tocar' }}
             </Botao>
             <Botao :ativo="repetir" :aria-pressed="repetir" @click="repetir = !repetir">
@@ -91,6 +129,9 @@ const linhas = computed(() =>
 /* #region Textos, passos e ações */
 .coral__texto {
     @apply max-w-prose text-corpo text-texto-2;
+}
+.coral__aviso {
+    @apply text-subtitulo text-destaque;
 }
 .coral__acoes {
     @apply flex flex-wrap gap-2;

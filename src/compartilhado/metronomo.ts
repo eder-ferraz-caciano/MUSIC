@@ -146,6 +146,15 @@ class Metronomo implements RelogioMetronomo {
         this.tocando.value = true
     }
 
+    /** Clique avulso, sem ligar o relógio: contagem de entrada de quem tem o próprio tempo. */
+    async prepararClique() {
+        this.garantirSons((this.tone ??= await carregarTone()))
+    }
+
+    clicar(forte: boolean) {
+        this.clique?.triggerAttackRelease(forte ? 'G5' : 'C5', '32n', undefined, forte ? 1 : 0.7)
+    }
+
     /** Para e remove só o próprio loop (não cancela outros eventos do Transport). */
     parar() {
         this.tone?.getTransport().stop()

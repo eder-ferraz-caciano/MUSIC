@@ -152,6 +152,21 @@ export const useEstatisticasTreino = defineStore('estatisticas-treino', () => {
         base = salvo
     })
 
+    /** Soma um à meta de hoje e marca o dia. */
+    function contarHoje() {
+        const d = dados.value
+        hoje.value = dataLocal(new Date())
+        d.dias = marcarDia(d.dias, hoje.value)
+        d.respostasHoje = d.respostasDia === hoje.value ? d.respostasHoje + 1 : 1
+        d.respostasDia = hoje.value
+    }
+
+    /** Nota achada no teclado ou cantada: vale para a meta, fora da precisão do treino. */
+    function registrarNota() {
+        contarHoje()
+        salvar()
+    }
+
     /** Registra uma resposta, a sequência da sessão e (opcional) o item para revisão espaçada. */
     function registrar(modo: ModoTreino, acerto: boolean, sequenciaAtual = 0, item?: string) {
         const d = dados.value
@@ -159,10 +174,7 @@ export const useEstatisticasTreino = defineStore('estatisticas-treino', () => {
         c.tentativas++
         if (acerto) c.acertos++
         d.melhorSequencia = Math.max(d.melhorSequencia, sequenciaAtual)
-        hoje.value = dataLocal(new Date())
-        d.dias = marcarDia(d.dias, hoje.value)
-        d.respostasHoje = d.respostasDia === hoje.value ? d.respostasHoje + 1 : 1
-        d.respostasDia = hoje.value
+        contarHoje()
         if (item) d.caixas = registrarResposta(d.caixas, item, acerto, hoje.value)
         salvar()
     }
@@ -190,7 +202,7 @@ export const useEstatisticasTreino = defineStore('estatisticas-treino', () => {
         }
     })
 
-    return { dados, diasSeguidos, respostasHoje, revisaoHoje, resumo, registrar, definirMeta }
+    return { dados, diasSeguidos, respostasHoje, revisaoHoje, resumo, registrar, registrarNota, definirMeta }
 })
 
 // #endregion

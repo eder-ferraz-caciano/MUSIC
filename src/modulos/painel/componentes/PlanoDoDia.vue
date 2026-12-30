@@ -7,6 +7,9 @@ import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { useEstatisticasTreino } from '../../../compartilhado/treino/estatisticas.estado'
 import { trilhaDo } from '../../trilha/trilha.dados'
 import { MUSICAS } from '../../musicas/musicas.dados'
+import type { IdCurso } from '../../../compartilhado/aprendizados/aprendizados'
+import { useAprendizados } from '../../../compartilhado/aprendizados/aprendizados.estado'
+import { planoDoCurso } from '../painel.plano-curso'
 import { minutosDoPlano, planoDoDia, type TipoBloco } from '../painel.plano'
 
 // #region Plano de hoje montado a partir do que o aluno já fez
@@ -15,7 +18,14 @@ const jornada = useJornada()
 const estatisticas = useEstatisticasTreino()
 const preferencias = usePreferencias()
 
-const plano = computed(() =>
+const aprendizados = useAprendizados()
+const doCurso = (curso: IdCurso) =>
+    planoDoCurso({
+        curso,
+        concluidas: aprendizados.dados.concluidas[curso],
+        revisoesHoje: estatisticas.revisaoHoje.length,
+    })
+const dasCordas = () =>
     planoDoDia({
         jornada: jornada.dados,
         trilha: trilhaDo(preferencias.instrumento, preferencias.notacao),
@@ -23,11 +33,15 @@ const plano = computed(() =>
         revisoesHoje: estatisticas.revisaoHoje.length,
         instrumento: preferencias.instrumento,
         notacao: preferencias.notacao,
-    }),
-)
+    })
+const plano = computed(() => (preferencias.curso ? doCurso(preferencias.curso) : dasCordas()))
 const minutos = computed(() => minutosDoPlano(plano.value))
 
-const VERBO: Record<TipoBloco, string> = { aquecer: 'Aquecer', aprender: 'Aprender', tocar: 'Tocar' }
+const VERBO = computed<Record<TipoBloco, string>>(() => ({
+    aquecer: 'Aquecer',
+    aprender: 'Aprender',
+    tocar: preferencias.curso === 'vozes' ? 'Cantar' : 'Tocar',
+}))
 // #endregion
 </script>
 

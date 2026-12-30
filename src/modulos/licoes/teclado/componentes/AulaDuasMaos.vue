@@ -3,43 +3,67 @@ import { computed, ref, watch } from 'vue'
 import { Play, Square } from 'lucide-vue-next'
 import { useTocadorVozes } from '../../../../compartilhado/melodias/useTocadorVozes'
 import { usePreferencias } from '../../../../compartilhado/preferencias.estado'
-import { ESCALA_MAIOR, nomearNoTom, TONS_MAIORES } from '../../../../compartilhado/teoria'
+import { TONS_MAIORES } from '../../../../compartilhado/teoria'
 import Botao from '../../../../componentes/Botao.vue'
 import Cartao from '../../../../componentes/Cartao.vue'
 import ControleBpm from '../../../../componentes/ControleBpm.vue'
 import SeletorOpcoes from '../../../../componentes/SeletorOpcoes.vue'
 import TecladoPiano from '../../../../componentes/TecladoPiano.vue'
 import type { MarcasTeclado } from '../../../../componentes/TecladoPiano.tipos'
-import { montarDuasMaos, PROGRESSOES_TECLADO, vozesDuasMaos, type Levada } from '../teclado.regras'
+import {
+    LEVADAS,
+    montarDuasMaos,
+    PROGRESSOES_TECLADO,
+    nomearNoModo,
+    vozesDuasMaos,
+    type Modo,
+} from '../duas-maos.regras'
 
 // #region Aula 5: baixo na esquerda, acorde na direita, em qualquer tom
 const preferencias = usePreferencias()
 const tom = ref(0)
+const modo = ref<Modo>('maior')
+const opcoes = computed(() => PROGRESSOES_TECLADO.filter((p) => p.modo === modo.value))
 const idProgressao = ref('tres-acordes')
-const levada = ref<Levada>('segurar')
+const idLevada = ref('segurar')
+const levada = computed(() => LEVADAS.find((l) => l.id === idLevada.value)!)
+// Menor começa em Lá, que só usa brancas, como Dó no maior
+watch(modo, (m) => {
+    idProgressao.value = opcoes.value[0]!.id
+    tom.value = m === 'menor' ? 9 : 0
+})
 const bpm = ref(72)
 const progressao = computed(() => PROGRESSOES_TECLADO.find((p) => p.id === idProgressao.value)!)
 const acordes = computed(() => montarDuasMaos(tom.value, progressao.value.graus))
-const nomePc = computed(() => nomearNoTom(TONS_MAIORES[tom.value]!, ESCALA_MAIOR))
+const nomePc = computed(() => nomearNoModo(tom.value, progressao.value.modo))
+const tons = computed(() =>
+    TONS_MAIORES.map((_, i) => {
+        const nome = nomearNoModo(i, modo.value)(i)
+        return { id: i, rotulo: preferencias.rotulo(nome + (modo.value === 'menor' ? 'm' : '')) }
+    }),
+)
 const nomear = (midi: number) => nomePc.value(midi % 12)
 const cifra = (a: { raiz: number; sufixo: string }) => preferencias.rotulo(nomePc.value(a.raiz) + a.sufixo)
 // #endregion
 
 // #region Tocar em volta contínua; parado, o aluno escolhe o acorde que quer ver
 const vozes = computed(() => vozesDuasMaos(acordes.value, levada.value))
-const { tocando, indices, tocar, parar } = useTocadorVozes({
+const { tocando, indices, entrada, tocar, parar } = useTocadorVozes({
     bpm,
     // O baixo sustenta; a mão direita fica um pouco atrás
     volume: (voz) => (voz === 0 ? 0.9 : 0.65),
     aoTerminar: () => void tocar(vozes.value),
 })
 const vista = ref(0)
-const atual = computed(() => (tocando.value ? (indices.value[0] ?? 0) : vista.value))
-watch([tom, idProgressao, levada], () => {
+const atual = computed(() =>
+    tocando.value ? Math.floor((indices.value[0] ?? 0) / levada.value.baixo.length) : vista.value,
+)
+watch([tom, idProgressao, idLevada], () => {
     parar()
     vista.value = 0
 })
-const alternar = () => (tocando.value ? parar() : void tocar(vozes.value))
+const alternar = () => (tocando.value ? parar() : void tocar(vozes.value, { cliques: levada.value.compasso }))
+const contagem = computed(() => (entrada.value && 'conta' in entrada.value ? `Contando: ${entrada.value.conta}` : ''))
 const verAcorde = (i: number) => {
     parar()
     vista.value = i
@@ -55,23 +79,26 @@ const direita = computed<MarcasTeclado>(() =>
 <template>
     <Cartao titulo="Baixo e acorde" subtitulo="A esquerda toca a nota que dá nome ao acorde. A direita toca o acorde.">
         <SeletorOpcoes
-            v-model="idProgressao"
-            rotulo="Sequência"
-            :opcoes="PROGRESSOES_TECLADO.map((p) => ({ id: p.id, rotulo: p.nome }))"
-        />
-        <SeletorOpcoes
-            v-model="tom"
-            rotulo="Tom"
-            :opcoes="TONS_MAIORES.map((t, i) => ({ id: i, rotulo: preferencias.rotulo(t) }))"
-        />
-        <SeletorOpcoes
-            v-model="levada"
-            rotulo="Mão direita"
+            v-model="modo"
+            rotulo="Modo"
             :opcoes="[
-                { id: 'segurar', rotulo: 'Segura 4 tempos' },
-                { id: 'pulsar', rotulo: 'Toca em cada tempo' },
+                { id: 'maior', rotulo: 'Tom maior' },
+                { id: 'menor', rotulo: 'Tom menor' },
             ]"
         />
+        <SeletorOpcoes
+            v-model="idProgressao"
+            rotulo="Sequência"
+            :opcoes="opcoes.map((p) => ({ id: p.id, rotulo: p.nome }))"
+        />
+        <p v-if="progressao.dica" class="duas-maos__texto">{{ progressao.dica }}</p>
+        <SeletorOpcoes v-model="tom" rotulo="Tom" :opcoes="tons" />
+        <SeletorOpcoes
+            v-model="idLevada"
+            rotulo="Levada"
+            :opcoes="LEVADAS.map((l) => ({ id: l.id, rotulo: l.rotulo }))"
+        />
+        <p class="duas-maos__texto">{{ levada.dica }}</p>
         <ol class="duas-maos__sequencia">
             <li v-for="(a, i) in acordes" :key="i">
                 <button
@@ -97,6 +124,7 @@ const direita = computed<MarcasTeclado>(() =>
                 <TecladoPiano :de="53" :ate="79" :marcas="direita" :nomear="nomear" rotulo="Mão direita" />
             </div>
         </div>
+        <p class="duas-maos__contagem" role="status">{{ contagem }}</p>
         <Botao class="duas-maos__tocar" variante="primario" @click="alternar">
             <component :is="tocando ? Square : Play" aria-hidden="true" />{{ tocando ? 'Parar' : 'Tocar a sequência' }}
         </Botao>
@@ -142,6 +170,9 @@ const direita = computed<MarcasTeclado>(() =>
 }
 .duas-maos__legenda {
     @apply text-legenda text-texto-2;
+}
+.duas-maos__contagem {
+    @apply min-h-6 text-subtitulo text-destaque;
 }
 .duas-maos__tocar {
     @apply self-start;

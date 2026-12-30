@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { META_SEMANAL } from '../../../compartilhado/treino/sequencia'
-import { rotuloMetaDiaria } from '../../../compartilhado/treino/meta'
+import { rotuloMetaDiaria, UNIDADE_CURSO } from '../../../compartilhado/treino/meta'
 import { computed } from 'vue'
 import { Flame, GraduationCap, RotateCcw, Target } from 'lucide-vue-next'
 import { CURSOS } from '../../../compartilhado/aprendizados/aprendizados'
@@ -13,7 +13,7 @@ import { useEstatisticasTreino } from '../../../compartilhado/treino/estatistica
 const estatisticas = useEstatisticasTreino()
 // Sequência única do app (trilha + treino), a mesma do cartão da jornada
 const jornada = useJornada()
-// Quem estuda teclado ou voz vê as aulas do curso no lugar da meta do treino
+// Quem estuda teclado ou voz vê também as aulas do curso
 const preferencias = usePreferencias()
 const aprendizados = useAprendizados()
 const curso = computed(() => (preferencias.curso ? CURSOS[preferencias.curso] : null))
@@ -34,9 +34,11 @@ const rotulo = computed(() =>
             <GraduationCap class="resumo-topo__icone" aria-hidden="true" />
             {{ curso.titulo }}: {{ aprendizados.totalConcluidas(curso.id) }} de {{ curso.aulas.length }} aulas
         </span>
-        <span v-else class="resumo-topo__item">
+        <span class="resumo-topo__item">
             <Target class="resumo-topo__icone" aria-hidden="true" />
-            {{ rotuloMetaDiaria(estatisticas.respostasHoje, estatisticas.dados.meta) }}
+            {{
+                rotuloMetaDiaria(estatisticas.respostasHoje, estatisticas.dados.meta, curso ? UNIDADE_CURSO : undefined)
+            }}
         </span>
         <span v-if="!curso && estatisticas.revisaoHoje.length" class="resumo-topo__item">
             <RotateCcw class="resumo-topo__icone" aria-hidden="true" />

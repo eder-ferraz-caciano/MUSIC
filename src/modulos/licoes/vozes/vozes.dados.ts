@@ -1,5 +1,7 @@
 import type { NotaMelodia } from '../../../compartilhado/melodias/melodias.tipos'
 import { DADOS_NAIPE, type Naipe } from '../../../compartilhado/teoria'
+import type { DadosPeca, PecaCoral, QuatroVozes } from './coral.tipos'
+import { HINOS } from './hinos.dados'
 
 // #region Respiração guiada
 
@@ -88,15 +90,7 @@ export function notasDoAquecimento(vocalise: Vocalise, tonicas: readonly number[
 
 // #endregion
 
-// #region Peças a quatro vozes: arranjo próprio, na ordem soprano, contralto, tenor, baixo
-
-export interface PecaCoral {
-    id: string
-    titulo: string
-    descricao: string
-    bpm: number
-    vozes: Record<Naipe, readonly NotaMelodia[]>
-}
+// #region Peças a quatro vozes: estudos do app e hinos
 
 /** "71 72/2 -/2" → notas MIDI com duração (1 tempo quando omitida). */
 export const lerVozCoral = (texto: string): NotaMelodia[] =>
@@ -108,21 +102,11 @@ export const lerVozCoral = (texto: string): NotaMelodia[] =>
             return { midi: nota === '-' ? null : Number(nota), tempos: Number(tempos ?? 1) }
         })
 
-/** Escrita curta de soprano, contralto, tenor e baixo. */
-type QuatroVozes = readonly [string, string, string, string]
-
-const peca = (id: string, titulo: string, descricao: string, bpm: number, vozes: QuatroVozes): PecaCoral => ({
-    id,
-    titulo,
-    descricao,
-    bpm,
-    vozes: {
-        soprano: lerVozCoral(vozes[0]),
-        contralto: lerVozCoral(vozes[1]),
-        tenor: lerVozCoral(vozes[2]),
-        baixo: lerVozCoral(vozes[3]),
-    },
-})
+const lerPeca = (d: DadosPeca): PecaCoral => {
+    const [soprano, contralto, tenor, baixo] = d.vozes.map(lerVozCoral) as [Voz, Voz, Voz, Voz]
+    return { ...d, vozes: { soprano, contralto, tenor, baixo } }
+}
+type Voz = NotaMelodia[]
 
 const ODE_INICIO: QuatroVozes = [
     '71 71 72 74 74 72 71 69',
@@ -140,27 +124,39 @@ const juntar = (...trechos: QuatroVozes[]): QuatroVozes => {
     return [voz(0), voz(1), voz(2), voz(3)]
 }
 
-export const PECAS_CORAL: readonly PecaCoral[] = [
-    peca('acorde', 'Montando o acorde', 'Uma voz entra de cada vez até o acorde ficar completo.', 60, [
-        '-/6 71/4',
-        '-/4 67/6',
-        '-/2 62/8',
-        '43/10',
-    ]),
-    peca(
-        'amem',
-        'Amém',
-        'Dois acordes, o fim de tantos hinos. Repare: soprano e tenor descem um passo, o contralto fica.',
-        60,
-        ['72/4 71/4', '67/4 67/4', '64/4 62/4', '48/4 43/4'],
-    ),
-    peca(
-        'ode',
-        'Ode à Alegria',
-        'Beethoven (domínio público), em arranjo simples feito para o Music. A melodia está no soprano.',
-        72,
-        juntar(ODE_INICIO, ODE_MEIO, ODE_PAUSA, ODE_INICIO, ODE_MEIO, ODE_FINAL),
-    ),
+const ESTUDOS: readonly DadosPeca[] = [
+    {
+        id: 'acorde',
+        titulo: 'Montando o acorde',
+        descricao: 'Uma voz entra de cada vez até o acorde ficar completo.',
+        bpm: 60,
+        compasso: 4,
+        anacruse: 0,
+        tonica: 7,
+        vozes: ['-/6 71/4', '-/4 67/6', '-/2 62/8', '43/10'],
+    },
+    {
+        id: 'amem',
+        titulo: 'Amém',
+        descricao: 'Dois acordes, o fim de tantos hinos. Repare: soprano e tenor descem um passo, o contralto fica.',
+        bpm: 60,
+        compasso: 4,
+        anacruse: 0,
+        tonica: 7,
+        vozes: ['72/4 71/4', '67/4 67/4', '64/4 62/4', '48/4 43/4'],
+    },
+    {
+        id: 'ode',
+        titulo: 'Ode à Alegria',
+        descricao: 'Beethoven (1824), em arranjo simples feito para o Music. A melodia está no soprano.',
+        bpm: 72,
+        compasso: 4,
+        anacruse: 0,
+        tonica: 7,
+        vozes: juntar(ODE_INICIO, ODE_MEIO, ODE_PAUSA, ODE_INICIO, ODE_MEIO, ODE_FINAL),
+    },
 ]
+
+export const PECAS_CORAL: readonly PecaCoral[] = [...ESTUDOS, ...HINOS].map(lerPeca)
 
 // #endregion

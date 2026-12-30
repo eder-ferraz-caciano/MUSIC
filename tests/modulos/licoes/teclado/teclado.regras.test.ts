@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { ehTeclaPreta, mod12, TONS_MAIORES } from '../../../../src/compartilhado/teoria'
 import { criarDetectorNotas } from '../../../../src/modulos/licoes/teclado/detector-notas'
+import { duracaoEmTempos } from '../../../../src/compartilhado/melodias/linha-do-tempo'
 import {
+    LEVADAS,
     montarDuasMaos,
     PROGRESSOES_TECLADO,
-    sortearNota,
+    nomearNoModo,
     vozesDuasMaos,
-} from '../../../../src/modulos/licoes/teclado/teclado.regras'
+} from '../../../../src/modulos/licoes/teclado/duas-maos.regras'
+import { sortearNota } from '../../../../src/modulos/licoes/teclado/teclado.regras'
 
 describe('ache a nota', () => {
     it('não repete a anterior e respeita "só brancas"', () => {
@@ -29,19 +32,46 @@ describe('duas mãos', () => {
                 )
                 expect(mod12(a.baixo)).toBe(a.raiz)
                 expect(a.baixo).toBeLessThan(a.direita[0]!)
-                // Cada dedo anda no máximo dois tons
+                // Cada dedo anda no máximo uma quarta
                 if (i)
                     a.direita.forEach((n, d) =>
-                        expect(Math.abs(n - acordes[i - 1]!.direita[d]!)).toBeLessThanOrEqual(4),
+                        expect(Math.abs(n - acordes[i - 1]!.direita[d]!)).toBeLessThanOrEqual(5),
                     )
             })
         })
     })
-    it('pulsar ataca quatro vezes e segurar, uma', () => {
+    it.each(LEVADAS)('$rotulo: toda voz fecha o compasso e o baixo entra no 1', (l) => {
         const a = montarDuasMaos(0, PROGRESSOES_TECLADO[0]!.graus)
-        expect(vozesDuasMaos(a, 'segurar')[1]).toHaveLength(4)
-        expect(vozesDuasMaos(a, 'pulsar')[1]).toHaveLength(16)
-        expect(vozesDuasMaos(a, 'pulsar')[0]).toHaveLength(4)
+        const vozes = vozesDuasMaos(a, l)
+        expect(vozes).toHaveLength(4)
+        for (const v of vozes) expect(duracaoEmTempos(v)).toBe(4 * l.compasso)
+        // A tela descobre o acorde da vez pela posição do baixo
+        expect(vozes[0]).toHaveLength(4 * l.baixo.length)
+        a.forEach((acorde, i) => expect(vozes[0]![i * l.baixo.length]!.midi).toBe(acorde.baixo))
+    })
+    it('baixo e mão direita juntos dão o acorde inteiro, mesmo sem a fundamental na direita', () => {
+        const ESPERADO: Record<string, number[]> = {
+            add9: [0, 2, 4, 7],
+            m7: [0, 3, 7, 10],
+            '7': [0, 4, 7, 10],
+            sus4: [0, 5, 7],
+        }
+        for (const p of PROGRESSOES_TECLADO)
+            for (const a of montarDuasMaos(5, p.graus))
+                if (ESPERADO[a.sufixo])
+                    expect(new Set([a.baixo, ...a.direita].map((m) => mod12(m - a.raiz)))).toEqual(
+                        new Set(ESPERADO[a.sufixo]),
+                    )
+    })
+    it('tom menor usa a grafia do relativo maior', () => {
+        const cifras = (t: number, id: string) =>
+            montarDuasMaos(t, PROGRESSOES_TECLADO.find((p) => p.id === id)!.graus).map(
+                (a) => nomearNoModo(t, 'menor')(a.raiz) + a.sufixo,
+            )
+        expect(cifras(9, 'menor-banda')).toEqual(['Am', 'F', 'C', 'G'])
+        expect(cifras(0, 'menor-cadencia')).toEqual(['Cm', 'Fm', 'G7', 'Cm'])
+        const setima = (t: number) => nomearNoModo(t, 'menor')(mod12(t + 11))
+        expect([9, 4, 2, 0, 6].map(setima)).toEqual(['G#', 'D#', 'C#', 'B', 'E#'])
     })
 })
 

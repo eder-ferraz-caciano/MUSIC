@@ -2,7 +2,10 @@
 import { META_SEMANAL } from '../../../compartilhado/treino/sequencia'
 // #region "Seu treino": sequência, precisão, meta de hoje e itens para revisar
 import { Flame, RotateCcw, Target } from 'lucide-vue-next'
+import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
+import { UNIDADE_CURSO } from '../../../compartilhado/treino/meta'
 import { useRouter } from 'vue-router'
 import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
 import { METAS, useEstatisticasTreino } from '../../../compartilhado/treino/estatisticas.estado'
@@ -13,6 +16,7 @@ import EstadoVazio from '../../../componentes/EstadoVazio.vue'
 
 const estatisticas = useEstatisticasTreino()
 const router = useRouter()
+const { curso } = storeToRefs(usePreferencias())
 // Sequência única do app (mesma do topo e da jornada)
 const jornada = useJornada()
 const resumo = computed(() => estatisticas.resumo)
@@ -31,7 +35,7 @@ const trocarMeta = (e: Event) => estatisticas.definirMeta(Number((e.target as HT
             cena="notas"
             :icone="Target"
             titulo="Você ainda não treinou"
-            texto="Alguns minutos por dia de notas e ouvido fazem diferença. Que tal começar agora?"
+            :texto="`Alguns minutos por dia de ${curso ? 'ouvido' : 'notas e ouvido'} fazem diferença. Que tal começar agora?`"
         >
             <Botao variante="secundario" @click="abrirTreino">Começar a treinar</Botao>
         </EstadoVazio>
@@ -49,7 +53,11 @@ const trocarMeta = (e: Event) => estatisticas.definirMeta(Number((e.target as HT
                     <dd class="seu-treino__valor">{{ Math.round(resumo.precisao * 100) }}%</dd>
                 </div>
             </dl>
-            <BarraMeta :feitas="estatisticas.respostasHoje" :meta="estatisticas.dados.meta" />
+            <BarraMeta
+                :feitas="estatisticas.respostasHoje"
+                :meta="estatisticas.dados.meta"
+                :unidade="curso ? UNIDADE_CURSO : undefined"
+            />
             <label class="seu-treino__meta">
                 Meta diária
                 <select class="seu-treino__seletor" :value="estatisticas.dados.meta" @change="trocarMeta">

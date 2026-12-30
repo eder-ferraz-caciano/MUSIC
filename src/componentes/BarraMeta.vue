@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { progressoMeta, textoMeta } from '../compartilhado/treino/meta'
+import { progressoMeta, textoMeta, UNIDADE_TREINO } from '../compartilhado/treino/meta'
 
 // #region Barra "Meta de hoje N/M" (treino e Painel)
-const props = defineProps<{ feitas: number; meta: number }>()
+const props = withDefaults(defineProps<{ feitas: number; meta: number; unidade?: string }>(), {
+    unidade: UNIDADE_TREINO,
+})
 const percentual = computed(() => Math.min(100, Math.round((props.feitas / Math.max(1, props.meta)) * 100)))
 const batida = computed(() => progressoMeta(props.feitas, props.meta).batida)
 // #endregion
@@ -12,7 +14,7 @@ const batida = computed(() => progressoMeta(props.feitas, props.meta).batida)
 <template>
     <div class="barra-meta">
         <p class="barra-meta__texto">
-            <span>Meta de hoje (respostas no treino)</span>
+            <span>Meta de hoje ({{ unidade }})</span>
             <span class="barra-meta__numeros">{{ textoMeta(feitas, meta) }}</span>
         </p>
         <div

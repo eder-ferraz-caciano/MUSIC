@@ -1,5 +1,14 @@
 import type { Melodia, NotaMelodia } from '../../../compartilhado/melodias/melodias.tipos'
-import { mod12, regiaoConfortavel, tercaNaEscala, type Direcao, type Naipe } from '../../../compartilhado/teoria'
+import {
+    DADOS_NAIPE,
+    mod12,
+    NAIPES,
+    regiaoConfortavel,
+    tercaNaEscala,
+    type Direcao,
+    type Naipe,
+} from '../../../compartilhado/teoria'
+import type { PecaCoral } from './coral.tipos'
 
 // #region Afinar: alvos sorteados e nota sustentada
 
@@ -31,6 +40,40 @@ export function criarSustentacao(duracaoMs: number) {
             inicio = null
         },
     }
+}
+
+// #endregion
+
+// #region Coral: tom e entrada
+
+export interface TomDaPeca {
+    /** Semitons somados a todas as vozes. */
+    desvio: number
+    /** Classe de altura da nova tônica. */
+    tom: number
+}
+
+/** Tons em que todas as vozes ainda cabem no naipe, do mais grave ao mais agudo. */
+export function tonsDaPeca(peca: PecaCoral): TomDaPeca[] {
+    const cabe = (desvio: number) =>
+        NAIPES.every((n) =>
+            peca.vozes[n].every(
+                ({ midi }) =>
+                    midi === null || (midi + desvio >= DADOS_NAIPE[n].grave && midi + desvio <= DADOS_NAIPE[n].aguda),
+            ),
+        )
+    return Array.from({ length: 12 }, (_, i) => i - 6)
+        .filter(cabe)
+        .map((desvio) => ({ desvio, tom: mod12(peca.tonica + desvio) }))
+}
+
+export const transporVoz = (notas: readonly NotaMelodia[], desvio: number): NotaMelodia[] =>
+    notas.map((n) => ({ ...n, midi: n.midi === null ? null : n.midi + desvio }))
+
+/** Cliques antes de cantar: completam o compasso da anacruse; com menos de três, soma um compasso. */
+export function cliquesDeEntrada({ compasso, anacruse }: { compasso: number; anacruse: number }): number {
+    const resto = compasso - anacruse
+    return resto < 3 ? resto + compasso : resto
 }
 
 // #endregion
