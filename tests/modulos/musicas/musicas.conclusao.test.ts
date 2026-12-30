@@ -93,6 +93,21 @@ describe('player: quando conta como tocada', () => {
         expect(q.tocadaInteira()).toBe(false)
     })
 
+    it('em pausa: voltar um compasso conta; pular adiante não', () => {
+        const comPausa = (salto: number) => {
+            const p = criarPlayerMusica(musica)
+            p.iniciar()
+            for (let n = 0; n < musica.compasso * 4; n++) p.aoTempo()
+            p.pausar()
+            p.irPara(p.indice.value + salto)
+            p.iniciar()
+            tocarAteOFim(p)
+            return p.tocadaInteira()
+        }
+        expect(comPausa(-1)).toBe(true)
+        expect(comPausa(2)).toBe(false)
+    })
+
     it('voltar um compasso, ou tocar no atual, continua valendo', () => {
         const p = criarPlayerMusica(musica)
         p.iniciar()

@@ -178,9 +178,9 @@ export function criarPlayerMusica(musica: Musica) {
         return true
     }
 
-    /** Muda de compasso fora da ordem: tocando, a execução deixa de valer, a não ser que volte ao 1º. */
+    /** Muda de compasso à mão, tocando ou em pausa: voltar mantém a execução; pular adiante a invalida. */
     function mudarPara(i: number) {
-        execucao = tocando.value && execucao ? percorrer(execucao, indice.value, i) : null
+        if (execucao) execucao = percorrer(execucao, indice.value, i)
         indice.value = i
     }
 

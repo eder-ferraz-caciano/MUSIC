@@ -8,6 +8,7 @@ import {
     parseListaNotas,
 } from '../../../src/compartilhado/teoria'
 import { chordDictionary } from '../../../src/modulos/dicionario/dados/acordes'
+import { chordDefinitions } from '../../../src/modulos/licoes/acordes/acordes.dados'
 import { buscarAcordesPorTexto } from '../../../src/modulos/dicionario/dicionario.acordes'
 
 // #region Busca do Dicionário sem acentos
@@ -64,6 +65,19 @@ describe('busca do Dicionário', () => {
         ['si diminuto', 'Bdim'],
         ['C-7', 'Cm7'],
         ['D-', 'Dm'],
+        ['Lá Menor (Am)', 'Am'],
+        ['Dó com 7ª Dominante (C7)', 'C7'],
+        ['Lá Menor com 7ª (Am7)', 'Am7'],
+        ['Dó com 7ª Maior (Cmaj7)', 'Cmaj7'],
+        ['Am (Lá menor)', 'Am'],
+        ['sol c/ 7ª', 'G7'],
+        ['dó c/ mi', 'C/E'],
+        ['Am c/ G', 'Am/G'],
+        ['dó com 7ª dominante', 'C7'],
+        ['dó com 7ª menor', 'C7'],
+        ['ré com 4ª suspensa', 'Dsus4'],
+        ['A-11', 'Am11'],
+        ['dó com 9ª', 'Cadd9'],
         ['mi com sétima e nona aumentada', 'E7♯9'],
         ['lá com sétima e nona menor', 'A7♭9'],
         ['sol com sétima e quinta aumentada', 'G7♯5'],
@@ -86,6 +100,18 @@ describe('busca do Dicionário', () => {
         ['C7M', 'Cmaj7'],
     ])('nome por extenso: %s abre com %s', (busca, nome) => {
         expect(chaveBusca(buscarAcordesPorTexto(chordDictionary, busca)[0]?.name ?? '')).toBe(chaveBusca(nome))
+    })
+
+    it('todo nome das Lições de acordes acha o acorde quando ele existe no Dicionário', () => {
+        const cifras = new Set(chordDictionary.map((c) => chaveBusca(c.name)))
+        for (const d of Object.values(chordDefinitions)) {
+            const nome = d.name.replace(/[{}]/g, '')
+            const cifra = /\(([^()/]+)/.exec(nome)?.[1]
+            if (!cifra || !cifras.has(chaveBusca(cifra))) continue
+            expect(chaveBusca(buscarAcordesPorTexto(chordDictionary, nome)[0]?.name ?? ''), nome).toBe(
+                chaveBusca(cifra),
+            )
+        }
     })
 
     it('palavra solta não vira acorde', () => {
