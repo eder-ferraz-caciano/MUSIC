@@ -3,6 +3,8 @@ import {
     cordaMaisProxima,
     detectarFrequencia,
     frequenciaParaNota,
+    instrucaoDaCorda,
+    lerCorda,
     mediana,
     notaDaCorda,
     sentidoAfinacao,
@@ -76,6 +78,23 @@ describe('afinacaoConcluida', () => {
         expect(afinacaoConcluida(new Set([6, 5]), new Set([1, 2, 3]))).toBe(false)
         expect(afinacaoConcluida(todas, new Set())).toBe(true)
         expect(afinacaoConcluida(new Set(), todas)).toBe(true)
+    })
+})
+// #endregion
+
+// #region Afinação por corda: a nota certa é a da corda, não a mais próxima
+describe('lerCorda', () => {
+    it.each([61.7, 78, 87.3, 92.5, 103.8, 311.1])('%s Hz não é corda afinada', (hz) => {
+        expect(instrucaoDaCorda(lerCorda(hz))).not.toBe('Afinado')
+    })
+    it.each([82.41, 110, 146.83, 196, 246.94, 329.63])('%s Hz é corda afinada', (hz) => {
+        expect(instrucaoDaCorda(lerCorda(hz))).toBe('Afinado')
+    })
+    it('compara com a corda escolhida e diz quanto falta', () => {
+        expect(lerCorda(92.5)).toEqual({ corda: 6, cents: 200 })
+        expect(instrucaoDaCorda(lerCorda(92.5))).toMatch(/^Afrouxe.*2 semitons/)
+        expect(lerCorda(110, 6).corda).toBe(6)
+        expect(instrucaoDaCorda(lerCorda(comCents(82.41, -20)))).toBe('Aperte')
     })
 })
 // #endregion

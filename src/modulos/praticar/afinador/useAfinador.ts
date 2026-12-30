@@ -1,10 +1,10 @@
 import { onBeforeUnmount, ref, shallowRef } from 'vue'
-import { abrirMicrofone } from '../../../compartilhado/microfone'
+import { abrirMicrofone, type ErroMicrofone } from '../../../compartilhado/microfone'
 import { detectarFrequencia, frequenciaParaNota, mediana, type LeituraNota } from '../../../compartilhado/afinacao-mic'
 
 // #region Estados do afinador
 
-export type EstadoAfinador = 'ocioso' | 'pedindo' | 'ouvindo' | 'negado' | 'sem-suporte' | 'sem-microfone'
+export type EstadoAfinador = 'ocioso' | 'pedindo' | 'ouvindo' | ErroMicrofone
 
 const JANELA_SUAVIZACAO = 5
 // Silêncio por N quadros antes de apagar a leitura

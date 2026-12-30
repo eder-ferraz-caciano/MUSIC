@@ -5,6 +5,7 @@ import Botao from '../../componentes/Botao.vue'
 import LogoMusic from '../../componentes/LogoMusic.vue'
 import PerguntasDiagnostico from './componentes/PerguntasDiagnostico.vue'
 import { pontoDePartida, type RespostasDiagnostico } from './diagnostico'
+import { apagarRascunho, gravarRascunho, lerRascunho } from './rascunho'
 import { armazenamentoDisponivel } from '../../compartilhado/armazenamento'
 import { useJornada } from '../../compartilhado/jornada/jornada.estado'
 import { usePreferencias } from '../../compartilhado/preferencias.estado'
@@ -17,7 +18,11 @@ const progresso = useProgressStore()
 const nome = ref(progresso.userName)
 // Quem chega pela primeira vez responde o diagnóstico; quem volta vai direto ao painel
 const novo = !progresso.userName
-const respostas = ref<RespostasDiagnostico>({ instrumento: 'violao-nylon', experiencia: 'nunca' })
+const rascunho = novo ? lerRascunho() : null
+if (rascunho) nome.value = rascunho.nome
+const respostas = ref<RespostasDiagnostico>(rascunho ?? { instrumento: 'violao-nylon', experiencia: 'nunca' })
+// Atualizar a página no meio não apaga o que já foi preenchido
+watch([nome, respostas], () => novo && gravarRascunho({ nome: nome.value, ...respostas.value }), { deep: true })
 
 // Salva o nome, aplica o diagnóstico (timbre e ponto de partida) e entra
 const erroNome = ref('')
@@ -30,6 +35,7 @@ const entrar = () => {
     erroNome.value = nomeLimpo ? '' : 'Escreva um nome ou apelido com pelo menos uma letra.'
     if (!nomeLimpo) return
     progresso.setUserName(nomeLimpo)
+    apagarRascunho()
     if (!novo) return void roteador.push('/painel')
     const ponto = pontoDePartida(respostas.value)
     // Dias antes do ponto de partida ficam "pulados": liberam a trilha sem fingir que foram feitos
@@ -65,7 +71,8 @@ const PROMESSAS = [
                 Aprenda violão e guitarra <em class="boas-vindas__enfase">tocando</em>, não decorando.
             </h1>
             <p class="boas-vindas__subtitulo">
-                Uma escola que cabe no seu celular, funciona sem internet e não pede cadastro.
+                Uma escola que cabe no seu celular e não pede cadastro. Baixe os sons uma vez nos Ajustes e toque até
+                sem internet.
             </p>
             <ol class="boas-vindas__promessas">
                 <li v-for="p in PROMESSAS" :key="p.numero" class="boas-vindas__promessa">
@@ -100,7 +107,7 @@ const PROMESSAS = [
             <PerguntasDiagnostico v-if="novo" v-model="respostas" />
             <p v-if="novo" class="boas-vindas__nota">{{ pontoDePartida(respostas).explicacao }}</p>
             <Botao tipo="submit" variante="primario" class="boas-vindas__botao">
-                {{ progresso.userName ? 'Voltar para a música' : 'Puxar uma cadeira' }}
+                {{ progresso.userName ? 'Voltar para a música' : 'Começar' }}
             </Botao>
             <p class="boas-vindas__nota">
                 {{
@@ -129,7 +136,7 @@ const PROMESSAS = [
 
 /* #region Página em duas colunas no desktop */
 .boas-vindas {
-    @apply mx-auto grid min-h-screen w-full max-w-6xl items-center gap-10 px-5 py-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16;
+    @apply mx-auto grid min-h-screen w-full max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-10 overflow-x-clip px-5 py-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16;
 }
 .boas-vindas__capa {
     @apply relative flex flex-col gap-6;
@@ -188,13 +195,13 @@ const PROMESSAS = [
     @apply pl-8 font-serifa text-2xl text-tinta italic;
 }
 .boas-vindas__campo {
-    @apply h-12 rounded-controle border-2 border-tinta/20 bg-white/60 px-4 text-lg font-semibold text-tinta placeholder:text-tinta/40 focus:border-marca focus:outline-none;
+    @apply h-12 rounded-controle border-2 border-tinta/20 bg-white/60 px-4 text-lg font-semibold text-tinta placeholder:text-tinta/70 focus:border-marca focus:outline-none;
 }
 .boas-vindas__botao {
     @apply h-12 w-full text-base;
 }
 .boas-vindas__nota {
-    @apply text-center text-legenda text-tinta/60;
+    @apply text-center text-legenda text-tinta/80;
 }
 /* #endregion */
 </style>

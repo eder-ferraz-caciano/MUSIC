@@ -112,6 +112,21 @@ const { seguindo } = useSeguirCompasso(raiz, () => quadro.value.indice, player.t
         @apply pb-80;
     }
 }
+/* Celular deitado: acorde preso de um lado, cifra rolando do outro */
+@media (height < 26rem) and (width >= 40rem) {
+    .player-musica {
+        @apply grid grid-cols-[minmax(0,17rem)_minmax(0,1fr)] items-start gap-3;
+    }
+    .player-musica > :deep(*) {
+        @apply col-span-2;
+    }
+    .player-musica > .player-musica__palco {
+        @apply sticky top-1 z-20 order-1 col-span-1 m-0 p-0;
+    }
+    .player-musica > .player-musica__corpo {
+        @apply order-1 col-span-1 grid-cols-[minmax(0,1fr)];
+    }
+}
 .player-musica__cifra {
     @apply order-2 lg:order-1;
 }

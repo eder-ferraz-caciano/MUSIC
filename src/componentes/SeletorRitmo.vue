@@ -51,13 +51,13 @@ const grupos = computed(() =>
     @apply flex min-w-0 flex-col gap-1;
 }
 .seletor-ritmo__rotulo {
-    @apply flex h-8 items-center text-legenda text-texto-3;
+    @apply flex h-10 items-center text-legenda text-texto-3;
 }
 .seletor-ritmo__lista {
     @apply h-10 w-full min-w-0 rounded-controle border border-borda bg-superficie-2 px-2 text-sm font-semibold text-texto;
 }
 .seletor-ritmo__link {
-    @apply transicao absolute top-0 right-0 inline-flex h-8 items-center text-legenda font-semibold text-marca-clara hover:text-texto;
+    @apply transicao absolute top-0 right-0 inline-flex h-10 items-center text-legenda font-semibold text-marca-clara hover:text-texto;
 }
 /* #endregion */
 </style>

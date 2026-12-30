@@ -58,7 +58,7 @@ const itens = computed(() =>
 
 /* #region Pílula de categoria */
 .pilula {
-    @apply transicao h-9 shrink-0 rounded-full border border-borda bg-superficie-1 px-4 text-legenda font-semibold whitespace-nowrap text-texto-2 hover:border-borda-forte hover:text-texto;
+    @apply transicao h-10 shrink-0 rounded-full border border-borda bg-superficie-1 px-4 text-legenda font-semibold whitespace-nowrap text-texto-2 hover:border-borda-forte hover:text-texto;
 }
 
 /* Ativa: fundo translúcido e borda no matiz da categoria */

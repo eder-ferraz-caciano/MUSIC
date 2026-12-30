@@ -39,6 +39,9 @@ export function chaveBusca(texto: string): string {
 
 // #region Casamento de busca por nome em português
 
+/** Sétima maior como se escreve no Brasil: "C7M", "C7+", "CM7" → "Cmaj7" (o M maiúsculo é que distingue). */
+const setimaMaior = (texto: string): string => texto.replace(/7M|7\+|(?<=[A-Ga-g][#b♯♭]?|[oóeéiíaál])M7/g, 'maj7')
+
 const SOLFEJO: Record<string, string> = { do: 'c', re: 'd', mi: 'e', fa: 'f', sol: 'g', la: 'a', si: 'b' }
 
 /**
@@ -47,8 +50,7 @@ const SOLFEJO: Record<string, string> = { do: 'c', re: 'd', mi: 'e', fa: 'f', so
  * "Dó Sustenido", "do#", "réb" e "C♯" → "c#"; "Lá Menor" → "a menor".
  */
 export function chaveFalada(texto: string): string {
-    return texto
-        .trim()
+    return setimaMaior(texto.trim())
         .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
@@ -73,8 +75,7 @@ const CIFRA_SOLFEJO = /(^|\/)(do|re|mi|fa|sol|la|si)(?=$|[#b/°ø+(\d]|m(?:$|[\d
 
 /** Cifra escrita em solfejo, na forma única: "Lám" → "am", "Sol/Si" → "g/b". Outra coisa: undefined. */
 export function cifraDeSolfejo(texto: string): string | undefined {
-    const t = texto
-        .trim()
+    const t = setimaMaior(texto.trim())
         .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')

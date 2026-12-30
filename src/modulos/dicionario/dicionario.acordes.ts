@@ -104,6 +104,23 @@ export function pedidoDeFormas(c: DictChord, semitons = 0): PedidoDeAbertura | u
 
 // #endregion
 
+// #region Mesmo acorde, outro nome
+
+/** Outras cifras do dicionário com o mesmo desenho e a mesma tônica (F♯7 ↔ G♭7). */
+export function nomesDoMesmoDesenho(c: DictChord, todos: readonly DictChord[]): string[] {
+    const desenho = (x: DictChord) =>
+        [
+            tonicaDoAcorde(x),
+            ...posicoesSoando(x)
+                .map((p) => `${p.string}:${p.fret}`)
+                .sort(),
+        ].join()
+    const meu = desenho(c)
+    return todos.filter((x) => x.name !== c.name && desenho(x) === meu).map((x) => x.name)
+}
+
+// #endregion
+
 // #region Busca por notas e transposição com capotraste
 
 /** Acordes cujo conjunto de notas contém todas as notas pedidas. */

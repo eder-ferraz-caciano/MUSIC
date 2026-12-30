@@ -45,7 +45,7 @@ defineEmits<{ selecionar: [chave: string] }>()
 
 /* #region Itens (acorde) */
 .biblioteca-caged__item {
-    @apply transicao h-9 shrink-0 rounded-full border border-borda bg-superficie-2 px-4 text-legenda font-semibold whitespace-nowrap text-texto-2 hover:border-borda-forte hover:text-texto lg:h-auto lg:rounded-controle lg:border-transparent lg:bg-transparent lg:px-3 lg:py-2.5 lg:text-left lg:whitespace-normal lg:hover:bg-superficie-2;
+    @apply transicao h-10 shrink-0 rounded-full border border-borda bg-superficie-2 px-4 text-legenda font-semibold whitespace-nowrap text-texto-2 hover:border-borda-forte hover:text-texto lg:h-auto lg:rounded-controle lg:border-transparent lg:bg-transparent lg:px-3 lg:py-2.5 lg:text-left lg:whitespace-normal lg:hover:bg-superficie-2;
 }
 .biblioteca-caged__item--ativo,
 .biblioteca-caged__item--ativo:hover {

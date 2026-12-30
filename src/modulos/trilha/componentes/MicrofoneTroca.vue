@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { erroDoMicrofone } from '../../../compartilhado/microfone'
 import { Mic, MicOff } from 'lucide-vue-next'
 import type { useTrocaPeloMicrofone } from '../useTrocaPeloMicrofone'
 
@@ -31,8 +32,8 @@ defineProps<{
             <component :is="microfone.ligado.value ? MicOff : Mic" aria-hidden="true" />
             {{ microfone.ligado.value ? 'Desligar microfone' : 'Contar pelo microfone' }}
         </button>
-        <p v-if="microfone.estado.value === 'negado'" class="mic-troca__aviso">
-            Microfone bloqueado: libere nas permissões do navegador ou use o botão.
+        <p v-if="erroDoMicrofone(microfone.estado.value)" class="mic-troca__aviso" role="alert">
+            {{ erroDoMicrofone(microfone.estado.value)!.titulo }}: enquanto isso, conte pelo botão.
         </p>
     </template>
 </template>

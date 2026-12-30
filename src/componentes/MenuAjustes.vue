@@ -5,6 +5,7 @@ import IconeGuitarra from './IconeGuitarra.vue'
 import { audio, TIMBRES, META_TIMBRE, MENSAGEM_SOM_INDISPONIVEL } from '../compartilhado/audio'
 import type { Timbre } from '../compartilhado/audio'
 import { usePreferencias } from '../compartilhado/preferencias.estado'
+import SonsOffline from './SonsOffline.vue'
 import OpcoesPreferencias from './OpcoesPreferencias.vue'
 import { proximoIndice } from '../compartilhado/navegacao-setas'
 
@@ -106,6 +107,10 @@ onBeforeUnmount(() => {
                 {{ MENSAGEM_SOM_INDISPONIVEL }}
             </p>
             <OpcoesPreferencias />
+            <SonsOffline />
+            <RouterLink to="/boas-vindas" class="menu-ajustes__creditos" @click="aberto = false"
+                >Trocar meu nome</RouterLink
+            >
             <RouterLink to="/creditos" class="menu-ajustes__creditos" @click="aberto = false"
                 >Créditos e licenças</RouterLink
             >
@@ -125,7 +130,7 @@ onBeforeUnmount(() => {
 
 /* #region Botão compacto (cabe no cabeçalho do celular) */
 .menu-ajustes__botao {
-    @apply transicao flex h-9 items-center gap-1.5 rounded-controle border border-borda bg-superficie-1 px-2.5 text-legenda font-semibold text-texto-2 hover:border-borda-forte hover:text-texto;
+    @apply transicao flex h-10 items-center gap-1.5 rounded-controle border border-borda bg-superficie-1 px-2.5 text-legenda font-semibold text-texto-2 hover:border-borda-forte hover:text-texto;
 }
 .menu-ajustes__botao--aberto,
 .menu-ajustes__botao--aberto:hover {
@@ -160,7 +165,7 @@ onBeforeUnmount(() => {
     @apply flex flex-col gap-1;
 }
 .menu-ajustes__opcao {
-    @apply transicao flex h-9 items-center gap-2 rounded-controle px-2.5 text-left text-legenda font-semibold text-texto-2 hover:bg-superficie-3 hover:text-texto;
+    @apply transicao flex min-h-10 items-center gap-2 rounded-controle px-2.5 text-left text-legenda font-semibold text-texto-2 hover:bg-superficie-3 hover:text-texto;
 }
 .menu-ajustes__opcao--ativa,
 .menu-ajustes__opcao--ativa:hover {

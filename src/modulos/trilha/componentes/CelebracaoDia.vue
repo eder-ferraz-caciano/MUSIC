@@ -25,7 +25,7 @@ defineProps<{ dia: number; xp: number; conquistas: Conquista[]; ultimo: boolean 
             <RouterLink v-if="!ultimo" :to="`/trilha/dia/${dia + 1}`" class="celebracao__proximo">
                 Ir para o Dia {{ dia + 1 }}
             </RouterLink>
-            <RouterLink to="/painel" class="celebracao__painel">Voltar ao Painel</RouterLink>
+            <RouterLink to="/painel" class="celebracao__painel">Voltar ao Início</RouterLink>
         </div>
     </Cartao>
 </template>

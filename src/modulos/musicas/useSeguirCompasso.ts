@@ -34,7 +34,11 @@ export function useSeguirCompasso(
     function faixaLivre(el: HTMLElement): Faixa {
         const partes = (seletor: string) => [...document.querySelectorAll<HTMLElement>(seletor)]
         const com = (posicao: string) => (e: HTMLElement) => getComputedStyle(e).position === posicao
-        const presos = partes('.player-musica__palco').filter((e) => el.contains(e))
+        // Com o celular deitado o palco fica ao lado da cifra: não tira altura dela
+        const cifra = el.querySelector('.cifra')?.getBoundingClientRect()
+        const presos = partes('.player-musica__palco').filter(
+            (e) => el.contains(e) && (!cifra || e.getBoundingClientRect().right > cifra.left),
+        )
         const altura = Math.max(0, ...presos.filter(com('sticky')).map((e) => e.offsetHeight))
         return {
             topo: MENU_TOPO_PX + altura + FOLGA_PX,

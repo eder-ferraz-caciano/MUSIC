@@ -40,6 +40,10 @@ const legenda = computed(() => `${total.value} ${total.value === 1 ? 'dia' : 'di
 <style scoped>
 @reference "../../../estilos/principal.css";
 
+/* Letra ampliada: o calendário rola sozinho, a página não */
+.calendario {
+    @apply min-w-0 overflow-x-auto;
+}
 /* #region Rótulos: meses em cima, dias da semana à esquerda */
 .calendario__corpo {
     @apply grid w-max grid-cols-[auto_repeat(12,auto)] gap-x-1 gap-y-1;

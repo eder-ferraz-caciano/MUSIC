@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 // Testes de layout sem DOM: conferem as medidas no código-fonte
 describe('rótulos que não se sobrepõem', () => {
-    it('"3fr" termina antes da bolinha da 6ª corda', () => {
+    it('"3ª" termina antes da bolinha da 6ª corda', () => {
         const diagrama = readFileSync('src/componentes/DiagramaAcorde.vue', 'utf8')
         const dedos = readFileSync('src/componentes/DiagramaAcordeDedos.vue', 'utf8')
         const padX = Number(/const PAD_X = (\d+)/.exec(diagrama)![1])

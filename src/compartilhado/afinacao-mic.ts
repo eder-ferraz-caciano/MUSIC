@@ -100,6 +100,30 @@ export const cordaMaisProxima = (midi: number): StringNumber => {
     return melhor
 }
 
+/** Leitura comparada com uma corda: é ela que precisa chegar ao tom, não a nota mais próxima. */
+export interface LeituraCorda {
+    corda: StringNumber
+    /** Distância até a corda solta, em cents (pode passar de ±50: a corda está longe). */
+    cents: number
+}
+
+/** Compara o som com a corda escolhida ou, sem escolha, com a mais próxima. */
+export const lerCorda = (frequencia: number, escolhida: StringNumber | null = null, la = 440): LeituraCorda => {
+    const midi = 69 + 12 * Math.log2(frequencia / la)
+    const corda = escolhida ?? cordaMaisProxima(midi)
+    return { corda, cents: Math.round((midi - midiAt(corda, 0)!) * 100) }
+}
+
+/** O que fazer com a corda, dizendo quanto falta quando ela está longe do tom. */
+export const instrucaoDaCorda = ({ cents }: LeituraCorda): string => {
+    const sentido = sentidoAfinacao(cents)
+    if (sentido === 'afinado') return 'Afinado'
+    const verbo = sentido === 'aperte' ? 'Aperte' : 'Afrouxe'
+    const semitons = Math.round(Math.abs(cents) / 100)
+    if (semitons < 1) return verbo
+    return `${verbo} bastante: ${semitons === 1 ? 'falta cerca de 1 semitom' : `faltam cerca de ${semitons} semitons`}`
+}
+
 /** Nota científica da corda solta (ex.: "E2"). */
 export const notaDaCorda = (s: StringNumber): string => midiToNote(midiAt(s, 0)!)
 

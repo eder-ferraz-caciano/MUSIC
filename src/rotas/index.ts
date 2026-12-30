@@ -1,3 +1,4 @@
+import { nextTick } from 'vue'
 import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router'
 import { useProgressStore } from '../compartilhado/progresso.estado'
 
@@ -5,25 +6,92 @@ import { useProgressStore } from '../compartilhado/progresso.estado'
 
 const rotas: RouteRecordRaw[] = [
     { path: '/', redirect: '/painel' },
-    { path: '/dicionario', component: () => import('../modulos/dicionario/DicionarioTela.vue') },
-    { path: '/boas-vindas', component: () => import('../modulos/boas-vindas/BoasVindasTela.vue') },
-    { path: '/painel', component: () => import('../modulos/painel/PainelTela.vue'), meta: { exigeNome: true } },
-    { path: '/licoes/introducao', component: () => import('../modulos/licoes/introducao/IntroducaoTela.vue') },
-    { path: '/licoes/acordes', component: () => import('../modulos/licoes/acordes/AcordesTela.vue') },
-    { path: '/licoes/escalas', component: () => import('../modulos/licoes/escalas/EscalasTela.vue') },
+    {
+        path: '/dicionario',
+        component: () => import('../modulos/dicionario/DicionarioTela.vue'),
+        meta: { titulo: 'Dicionário' },
+    },
+    {
+        path: '/boas-vindas',
+        component: () => import('../modulos/boas-vindas/BoasVindasTela.vue'),
+        meta: { titulo: 'Boas-vindas' },
+    },
+    {
+        path: '/painel',
+        component: () => import('../modulos/painel/PainelTela.vue'),
+        meta: { titulo: 'Início', exigeNome: true },
+    },
+    {
+        path: '/licoes/introducao',
+        component: () => import('../modulos/licoes/introducao/IntroducaoTela.vue'),
+        meta: { titulo: 'Introdução' },
+    },
+    {
+        path: '/licoes/acordes',
+        component: () => import('../modulos/licoes/acordes/AcordesTela.vue'),
+        meta: { titulo: 'Acordes' },
+    },
+    {
+        path: '/licoes/escalas',
+        component: () => import('../modulos/licoes/escalas/EscalasTela.vue'),
+        meta: { titulo: 'Escalas' },
+    },
     { path: '/praticar', redirect: '/praticar/treino' },
-    { path: '/praticar/treino', component: () => import('../modulos/praticar/treino/TreinoTela.vue') },
-    { path: '/praticar/afinador', component: () => import('../modulos/praticar/afinador/AfinadorTela.vue') },
-    { path: '/praticar/metronomo', component: () => import('../modulos/praticar/metronomo/MetronomoTela.vue') },
-    { path: '/praticar/reconhecer', component: () => import('../modulos/praticar/reconhecer/ReconhecerTela.vue') },
-    { path: '/licoes/guitarra', component: () => import('../modulos/licoes/guitarra/GuitarraTela.vue') },
-    { path: '/evolucao', component: () => import('../modulos/evolucao/EvolucaoTela.vue') },
-    { path: '/creditos', component: () => import('../modulos/creditos/CreditosTela.vue') },
-    { path: '/musicas', component: () => import('../modulos/musicas/MusicasTela.vue') },
-    { path: '/musicas/:id', component: () => import('../modulos/musicas/TocarMusicaTela.vue'), props: true },
-    { path: '/ritmos', component: () => import('../modulos/ritmos/RitmosTela.vue') },
-    { path: '/ritmos/:id', component: () => import('../modulos/ritmos/TocarRitmoTela.vue'), props: true },
-    { path: '/trilha/dia/:dia', component: () => import('../modulos/trilha/DiaTrilhaTela.vue'), props: true },
+    {
+        path: '/praticar/treino',
+        component: () => import('../modulos/praticar/treino/TreinoTela.vue'),
+        meta: { titulo: 'Treino' },
+    },
+    {
+        path: '/praticar/afinador',
+        component: () => import('../modulos/praticar/afinador/AfinadorTela.vue'),
+        meta: { titulo: 'Afinador' },
+    },
+    {
+        path: '/praticar/metronomo',
+        component: () => import('../modulos/praticar/metronomo/MetronomoTela.vue'),
+        meta: { titulo: 'Metrônomo' },
+    },
+    {
+        path: '/praticar/reconhecer',
+        component: () => import('../modulos/praticar/reconhecer/ReconhecerTela.vue'),
+        meta: { titulo: 'Reconhecer acordes' },
+    },
+    {
+        path: '/licoes/guitarra',
+        component: () => import('../modulos/licoes/guitarra/GuitarraTela.vue'),
+        meta: { titulo: 'Guitarra' },
+    },
+    {
+        path: '/evolucao',
+        component: () => import('../modulos/evolucao/EvolucaoTela.vue'),
+        meta: { titulo: 'Sua evolução' },
+    },
+    {
+        path: '/creditos',
+        component: () => import('../modulos/creditos/CreditosTela.vue'),
+        meta: { titulo: 'Créditos' },
+    },
+    { path: '/musicas', component: () => import('../modulos/musicas/MusicasTela.vue'), meta: { titulo: 'Músicas' } },
+    {
+        path: '/musicas/:id',
+        component: () => import('../modulos/musicas/TocarMusicaTela.vue'),
+        props: true,
+        meta: { titulo: 'Música' },
+    },
+    { path: '/ritmos', component: () => import('../modulos/ritmos/RitmosTela.vue'), meta: { titulo: 'Ritmos' } },
+    {
+        path: '/ritmos/:id',
+        component: () => import('../modulos/ritmos/TocarRitmoTela.vue'),
+        props: true,
+        meta: { titulo: 'Ritmo' },
+    },
+    {
+        path: '/trilha/dia/:dia',
+        component: () => import('../modulos/trilha/DiaTrilhaTela.vue'),
+        props: true,
+        meta: { titulo: 'Trilha' },
+    },
 ]
 
 // #endregion
@@ -56,11 +124,33 @@ const router = createRouter({
 declare module 'vue-router' {
     interface RouteMeta {
         exigeNome?: boolean
+        /** Nome da tela na aba do navegador e no leitor de tela. */
+        titulo?: string
     }
 }
 
 router.beforeEach((destino) => {
     if (destino.meta.exigeNome && !useProgressStore().userName) return '/boas-vindas'
+})
+
+// #endregion
+
+// #region Tela nova: título próprio e foco no conteúdo (leitor de tela percebe a troca)
+
+router.afterEach((para, de) => {
+    const { titulo } = para.meta
+    void nextTick(() => {
+        // Telas de um item (música, ritmo, dia) usam o título que mostram
+        const daTela = document.querySelector('main h1')?.textContent?.trim()
+        const nome = Object.keys(para.params).length && daTela ? daTela : titulo
+        document.title = nome ? `${nome} · Music` : 'Music'
+        // Só quando o foco se perdeu com a tela antiga; a primeira abertura não mexe nele
+        const perdido = !document.activeElement || document.activeElement === document.body
+        if (!de.matched.length || para.path === de.path || !perdido) return
+        const main = document.querySelector<HTMLElement>('main')
+        main?.setAttribute('tabindex', '-1')
+        main?.focus({ preventScroll: true })
+    })
 })
 
 // #endregion

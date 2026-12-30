@@ -198,6 +198,8 @@
 /* #region Base do documento */
 html {
     color-scheme: dark;
+    /* O item com foco não fica atrás do menu nem da barra inferior do celular */
+    scroll-padding: 4rem 0 6rem;
     -webkit-tap-highlight-color: transparent;
 }
 
@@ -208,7 +210,9 @@ body {
         radial-gradient(70rem 32rem at 15% -12rem, rgb(255 106 61 / 0.1), transparent 70%),
         repeating-linear-gradient(97deg, rgb(243 233 216 / 0.012) 0 2px, transparent 2px 9px);
     background-attachment: fixed;
-    font-feature-settings: 'ss01', 'tnum' 0;
+    font-feature-settings:
+        'ss01',
+        'tnum' 0;
 }
 
 ::selection {
@@ -219,6 +223,12 @@ body {
 :focus-visible {
     outline: 2px solid var(--color-marca-clara);
     outline-offset: 2px;
+}
+
+/* Foco levado ao conteúdo na troca de tela: anuncia, sem desenhar contorno na página inteira */
+main:focus,
+.painel-acorde:focus {
+    outline: none;
 }
 
 /* Sem movimento para quem prefere */
@@ -263,11 +273,7 @@ body {
 
 /* Seis cordas: assinatura gráfica (linhas finas horizontais de bronze) */
 @utility fundo-cordas {
-    background-image: repeating-linear-gradient(
-        180deg,
-        transparent 0 13px,
-        rgb(232 176 75 / 0.22) 13px 14px
-    );
+    background-image: repeating-linear-gradient(180deg, transparent 0 13px, rgb(232 176 75 / 0.22) 13px 14px);
 }
 
 /* Alvo de toque mínimo (44 px) para links e botões de texto */

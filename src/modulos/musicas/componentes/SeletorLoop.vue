@@ -75,10 +75,10 @@ watch([modo, inicio, fim], aplicar)
     @apply text-legenda text-texto-3;
 }
 .seletor-loop__campo {
-    @apply h-9 rounded-controle border border-borda bg-superficie-2 px-2 text-legenda text-texto;
+    @apply h-10 rounded-controle border border-borda bg-superficie-2 px-2 text-legenda text-texto;
 }
 .seletor-loop__numero {
-    @apply h-9 w-16 rounded-controle border border-borda bg-superficie-2 px-2 text-legenda text-texto tabular-nums;
+    @apply h-10 w-16 rounded-controle border border-borda bg-superficie-2 px-2 text-legenda text-texto tabular-nums;
 }
 /* #endregion */
 </style>

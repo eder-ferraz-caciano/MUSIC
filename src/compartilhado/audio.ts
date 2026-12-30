@@ -21,8 +21,8 @@ export const TIMBRES: Timbre[] = ['nylon', 'steel', 'electric', 'dist', 'piano']
 export const META_TIMBRE: Record<Timbre, { label: string; curto: string; icon: string }> = {
     nylon: { label: 'Violão Nylon', curto: 'Nylon', icon: '🎸' },
     steel: { label: 'Violão Aço', curto: 'Aço', icon: '🪕' },
-    electric: { label: 'Elétrica Limpa', curto: 'Guitarra', icon: '⚡' },
-    dist: { label: 'Elétrica Distorcida', curto: 'Distorcida', icon: '🎸' },
+    electric: { label: 'Guitarra Limpa', curto: 'Guitarra', icon: '⚡' },
+    dist: { label: 'Guitarra Distorcida', curto: 'Distorcida', icon: '🎸' },
     piano: { label: 'Piano', curto: 'Piano', icon: '🎹' },
 }
 
@@ -40,7 +40,7 @@ const CFG: Record<Timbre, ConfigTimbre> = {
     steel: { pasta: 'steel', reverbWet: 0.12, distWet: 0, volume: 0 },
     electric: { pasta: 'electric', reverbWet: 0.08, distWet: 0, volume: 0 },
     // Distorcida = a guitarra limpa gravada passando pela distorção da cadeia
-    dist: { pasta: 'electric', reverbWet: 0.1, distWet: 0.5, volume: -1 },
+    dist: { pasta: 'electric', reverbWet: 0.1, distWet: 0.5, volume: -5 },
     piano: { pasta: 'piano', reverbWet: 0.15, distWet: 0, volume: 0 },
 }
 
@@ -62,7 +62,7 @@ const ESPERA_SAMPLES_MS = 8000
 /** Situação do som: a UI avisa quando 'indisponivel'. */
 export type EstadoSom = 'ocioso' | 'carregando' | 'pronto' | 'indisponivel'
 
-export const MENSAGEM_SOM_INDISPONIVEL = 'Som indisponível — verifique a conexão.'
+export const MENSAGEM_SOM_INDISPONIVEL = 'Este som ainda não está no aparelho: conecte-se à internet e toque de novo.'
 
 export const MENSAGEM_SOM_CARREGANDO = 'Carregando os sons do instrumento…'
 
@@ -199,7 +199,10 @@ class GerenciadorAudio {
             }
             this.samplers.set(timbre, this.samplerDeBuffers(centro))
             this.carregados.add(timbre)
-            if (this.timbreAtual.value === timbre) this.estadoSom.value = 'pronto'
+            if (this.timbreAtual.value === timbre) {
+                this.estadoSom.value = 'pronto'
+                this.aplicarTimbre()
+            }
             void this.completarSampler(timbre)
         })()
         this.esperas.set(timbre, espera)
@@ -267,14 +270,24 @@ class GerenciadorAudio {
         if (timbre === this.timbreAtual.value) return
         // Toque que ainda esperava era do timbre anterior
         if (this.pendente) this.pendente = () => {}
+        if (this.carregados.has(this.timbreAtual.value)) this.anterior = this.timbreAtual.value
         this.timbreAtual.value = timbre
-        this.aplicarTimbre()
+        // Som ainda baixando: o efeito muda junto com ele, porque o anterior segue tocando
+        if (this.carregados.has(timbre) || !this.anterior) this.aplicarTimbre()
         if (!this.tone) return
         this.atualizarEstado()
         if (!this.carregados.has(timbre)) void this.carregarSampler(timbre)
     }
 
     // #endregion
+
+    /** Último timbre que soou: segura a música enquanto o recém-escolhido baixa. */
+    private anterior: Timbre | null = null
+
+    /** Para notas agendadas (música, ritmo): o timbre atual ou, enquanto ele baixa, o anterior. */
+    private samplerDaMusica(): ToneTipos.Sampler | null {
+        return this.samplerPronto() ?? (this.anterior && this.samplers.get(this.anterior)) ?? null
+    }
 
     private samplerPronto(): ToneTipos.Sampler | null {
         if (!this.tone || !this.carregados.has(this.timbreAtual.value)) return null
@@ -299,14 +312,14 @@ class GerenciadorAudio {
     /** Toca uma nota; `hora` (relógio do AudioContext) agenda com precisão. */
     tocarNota(nota: string, hora?: number) {
         // triggerAttack deixa o sample decair naturalmente
-        const s = this.samplerPronto()
+        const s = hora === undefined ? this.samplerPronto() : this.samplerDaMusica()
         if (s) s.triggerAttack(nota, hora)
         else if (hora === undefined) this.tocarQuandoPronto(() => this.tocarNota(nota))
     }
 
     /** Toca as notas juntas; `hora` vem do callback do metrônomo (junto com o clique). */
     tocarAcorde(notas: string[], hora?: number) {
-        const s = this.samplerPronto()
+        const s = hora === undefined ? this.samplerPronto() : this.samplerDaMusica()
         if (!notas.length) return
         if (s) s.triggerAttack(notas, hora)
         else if (hora === undefined) this.tocarQuandoPronto(() => this.tocarAcorde(notas))
@@ -321,7 +334,7 @@ class GerenciadorAudio {
 
     /** Ataca uma corda e cala a nota que ela sustentava (como na corda de verdade). */
     pulsarCorda(corda: number, nota: string, hora: number, forca: number) {
-        const s = this.samplerPronto()
+        const s = this.samplerDaMusica()
         if (!s) return
         const anterior = this.cordas.get(corda)
         if (anterior) s.triggerRelease(anterior, hora)
@@ -331,14 +344,14 @@ class GerenciadorAudio {
 
     /** Cala todas as cordas que soam (mão encosta, ou troca de acorde). */
     abafarCordas(hora: number) {
-        const s = this.samplerPronto()
+        const s = this.samplerDaMusica()
         if (s && this.cordas.size) s.triggerRelease([...this.cordas.values()], hora)
         this.cordas.clear()
     }
 
     /** Golpe abafado (x): chiado curto das cordas sem nota definida. */
     rasparCordas(hora: number, forca: number) {
-        if (!this.samplerPronto() || !this.tone || !this.cadeia) return
+        if (!this.samplerDaMusica() || !this.tone || !this.cadeia) return
         if (!this.chiado) {
             const filtro = new this.tone.Filter({ type: 'bandpass', frequency: 1900, Q: 0.9 })
             filtro.connect(this.cadeia.volume)

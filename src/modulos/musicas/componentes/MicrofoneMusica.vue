@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onBeforeUnmount, watch } from 'vue'
+import { computed, onBeforeUnmount, watch } from 'vue'
+import { erroDoMicrofone } from '../../../compartilhado/microfone'
 import { Mic, MicOff } from 'lucide-vue-next'
 import { chordById } from '../../dicionario/dados/acordes'
 import type { UsoPlayerMusica } from '../usePlayerMusica'
@@ -42,12 +43,11 @@ watch(resultado, (r) => {
 
 onBeforeUnmount(parar)
 
-const MENSAGEM: Partial<Record<typeof estado.value, string>> = {
-    pedindo: 'Aguardando permissão do microfone…',
-    negado: 'Microfone bloqueado: libere nas permissões do navegador.',
-    'sem-suporte': 'Este navegador não oferece microfone.',
-    'sem-microfone': 'Nenhum microfone encontrado.',
-}
+const mensagem = computed(() => {
+    const erro = erroDoMicrofone(estado.value)
+    if (erro) return `${erro.titulo}. ${erro.texto}`
+    return estado.value === 'pedindo' ? 'Aguardando permissão do microfone…' : undefined
+})
 // #endregion
 </script>
 
@@ -61,7 +61,7 @@ const MENSAGEM: Partial<Record<typeof estado.value, string>> = {
         <span class="microfone-musica__selo">Beta</span>
         <p class="microfone-musica__estado" role="status" aria-live="polite">
             {{
-                MENSAGEM[estado] ??
+                mensagem ??
                 (ligado ? `Ouvindo… ${resultado?.melhor ? `parece ${resultado.melhor}` : 'toque o acorde'}` : '')
             }}
         </p>
@@ -76,7 +76,7 @@ const MENSAGEM: Partial<Record<typeof estado.value, string>> = {
     @apply flex flex-wrap items-center gap-2;
 }
 .microfone-musica__botao {
-    @apply transicao inline-flex items-center gap-2 rounded-full border border-borda px-3 py-1.5 text-legenda text-texto-2 hover:text-texto aria-pressed:border-destaque aria-pressed:text-destaque;
+    @apply transicao alvo-toque gap-2 rounded-full border border-borda px-3 text-legenda text-texto-2 hover:text-texto aria-pressed:border-destaque aria-pressed:text-destaque;
 }
 .microfone-musica__botao :deep(svg) {
     @apply h-4 w-4;

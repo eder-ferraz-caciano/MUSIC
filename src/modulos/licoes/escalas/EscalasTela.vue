@@ -114,7 +114,7 @@ const concluirLicao = () => {
         <FechamentoLicao
             exercicio="intervalos"
             titulo-exercicio="intervalos pelo ouvido"
-            rotulo="Dominado! Concluir."
+            rotulo="Concluir lição"
             @concluir="concluirLicao"
         />
     </Pagina>

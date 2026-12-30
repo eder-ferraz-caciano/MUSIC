@@ -31,7 +31,7 @@ const LEGENDA: { rotulo: string; matiz: Matiz }[] = [
 <template>
     <Cartao
         titulo="Acordes abertos — o ponto de partida"
-        subtitulo="Os shapes mais fáceis: soam incríveis porque usam as cordas soltas como ressonância natural."
+        subtitulo="As formas mais fáceis: soam incríveis porque usam as cordas soltas como ressonância natural."
     >
         <!-- #region Seletores -->
         <div class="seletor-abertos" role="group" aria-label="Acordes abertos">
@@ -57,7 +57,7 @@ const LEGENDA: { rotulo: string; matiz: Matiz }[] = [
                 <p class="acorde-aberto__dica"><strong>Dica:</strong> {{ definicao.tip }}</p>
             </div>
             <BracoGuitarra :active-notes="definicao.notes" :frets="5" :interactive-notes="true" />
-            <LegendaNotas :itens="LEGENDA" dica="Clique nas notas para ouvir cada uma." />
+            <LegendaNotas :itens="LEGENDA" dica="Toque nas notas para ouvir cada uma." />
         </div>
         <!-- #endregion -->
     </Cartao>

@@ -90,7 +90,7 @@ onBeforeUnmount(() => {
                     </Botao>
                 </div>
                 <div class="metronomo__acoes">
-                    <Botao variante="secundario" @click="tocarTap"><Hand />Tap</Botao>
+                    <Botao variante="secundario" @click="tocarTap"><Hand />Marcar tempo</Botao>
                     <Botao variante="primario" @click="alternar">
                         <component :is="tocando ? Square : Play" />{{ tocando ? 'Parar' : 'Iniciar' }}
                     </Botao>

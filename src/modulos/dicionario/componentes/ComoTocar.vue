@@ -123,7 +123,7 @@ usarPopover(aberto)
     @apply relative;
 }
 .como-tocar__gatilho {
-    @apply transicao flex h-9 items-center gap-2 rounded-full border border-borda bg-superficie-1 px-3.5 text-legenda font-semibold text-texto-2 hover:border-borda-forte hover:text-texto;
+    @apply transicao flex h-10 items-center gap-2 rounded-full border border-borda bg-superficie-1 px-3.5 text-legenda font-semibold text-texto-2 hover:border-borda-forte hover:text-texto;
 }
 .como-tocar__gatilho--aberto,
 .como-tocar__gatilho--aberto:hover {

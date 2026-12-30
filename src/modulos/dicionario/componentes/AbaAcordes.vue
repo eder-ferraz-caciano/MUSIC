@@ -177,7 +177,7 @@ const grupos = computed(() => {
     background-color: var(--matiz-500);
 }
 .grupo__titulo {
-    @apply text-titulo text-texto;
+    @apply min-w-0 text-titulo wrap-anywhere text-texto;
 }
 .grupo__contagem {
     @apply text-legenda text-texto-3 tabular-nums;

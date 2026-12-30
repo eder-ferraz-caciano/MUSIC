@@ -9,6 +9,14 @@ import { buscarAcordesPorTexto } from '../../../src/modulos/dicionario/dicionari
 const nomes = (busca: string): string[] => buscarAcordesPorTexto(chordDictionary, busca).map((c) => c.fullName)
 
 describe('busca do Dicionário', () => {
+    it('entende a sétima maior como se escreve no Brasil', () => {
+        const cifras = (b: string) => buscarAcordesPorTexto(chordDictionary, b).map((c) => c.name)
+        for (const b of ['C7M', 'C7+', 'CM7', 'dó7M']) expect(cifras(b), b).toContain('Cmaj7')
+        // C7 continua sendo a dominante, e m minúsculo continua menor
+        expect(cifras('C7')).toContain('C7')
+        expect(cifras('Cm7')).not.toContain('Cmaj7')
+    })
+
     it('ignora acentos e caixa', () => {
         expect(chaveBusca('Lá MENOR')).toBe('la menor')
         expect(nomes('la menor')).toEqual(nomes('lá menor'))

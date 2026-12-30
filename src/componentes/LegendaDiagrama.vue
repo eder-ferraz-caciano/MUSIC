@@ -19,6 +19,10 @@
             <span class="legenda-diagrama__marca" aria-hidden="true">○</span>
             corda solta
         </li>
+        <li class="legenda-diagrama__item">
+            <span class="legenda-diagrama__marca" aria-hidden="true">3ª</span>
+            ao lado do desenho: a casa em que ele começa
+        </li>
     </ul>
 </template>
 

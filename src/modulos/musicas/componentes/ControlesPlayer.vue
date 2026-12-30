@@ -11,6 +11,7 @@ import {
     SlidersHorizontal,
     Volume2,
 } from 'lucide-vue-next'
+import { audio } from '../../../compartilhado/audio'
 import Botao from '../../../componentes/Botao.vue'
 import { VELOCIDADES } from '../musicas.player'
 import type { UsoPlayerMusica } from '../usePlayerMusica'
@@ -51,7 +52,7 @@ function alternar() {
                 @click="player.alternarAcompanhamento()"
             >
                 <Volume2 />
-                Violão
+                Instrumento
             </Botao>
             <Botao
                 class="controles__extra"
@@ -78,14 +79,21 @@ function alternar() {
                 class="controles__abrir-ajustes"
                 variante="fantasma"
                 :aria-expanded="ajustesAbertos"
-                :aria-label="`${ajustesAbertos ? 'Fechar' : 'Mais'}: violão, banda, metrônomo, velocidade e loop`"
+                :aria-label="`${ajustesAbertos ? 'Fechar' : 'Mais'}: instrumento, banda, metrônomo, velocidade e loop`"
                 @click="ajustesAbertos = !ajustesAbertos"
             >
                 <SlidersHorizontal />
                 {{ ajustesAbertos ? 'Fechar' : 'Mais' }}
             </Botao>
+            <span
+                v-if="player.comBanda.value && audio.bandaIncompleta.value"
+                class="controles__aviso controles__aviso--banda"
+                role="status"
+            >
+                Parte da banda não carregou. Desligue e ligue a Banda para tentar de novo.
+            </span>
             <span v-if="player.modoMicrofone.value" class="controles__aviso">
-                Violão mudo enquanto o microfone ouve
+                Instrumento mudo enquanto o microfone ouve
             </span>
         </div>
         <div class="controles__ajustes" :class="{ 'controles__ajustes--aberto': ajustesAbertos }">
@@ -157,6 +165,9 @@ function alternar() {
 }
 .controles__bpm {
     @apply text-legenda text-texto-3 tabular-nums;
+}
+.controles__aviso--banda {
+    @apply w-full sm:w-auto;
 }
 .controles__aviso {
     @apply text-legenda text-texto-3;

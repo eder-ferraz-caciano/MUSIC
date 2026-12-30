@@ -51,6 +51,8 @@ const rotuloTocar = computed(() => {
             </div>
         </div>
 
+        <SeletorTimbre :tipico="player.ritmo.timbre" />
+
         <AndamentoRitmo :player="player" />
 
         <div class="controles-ritmo__linha">
@@ -74,8 +76,6 @@ const rotuloTocar = computed(() => {
                 <OpcaoBanda :banda="player.banda" :tocando="player.tocando.value" />
             </div>
         </div>
-
-        <SeletorTimbre :tipico="player.ritmo.timbre" />
     </div>
 </template>
 

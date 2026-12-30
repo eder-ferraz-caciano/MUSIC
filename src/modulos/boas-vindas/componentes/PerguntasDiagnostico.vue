@@ -32,7 +32,7 @@ const GRUPOS = [
 
 /* #region Pergunta e opções em pílulas sobre o papel */
 .diagnostico {
-    @apply flex flex-wrap gap-2;
+    @apply flex min-w-0 flex-wrap gap-2;
 }
 .diagnostico__pergunta {
     @apply mb-2 font-serifa text-lg text-tinta italic;

@@ -53,6 +53,25 @@ export function armazenamentoDisponivel(): boolean {
     return true
 }
 
+/** Rascunhos que vivem só até fechar a aba (sessionStorage), sem lançar se estiver bloqueado. */
+export const armazemDaAba = {
+    ler(chave: string): string | null {
+        try {
+            return sessionStorage.getItem(chave)
+        } catch {
+            return null
+        }
+    },
+    gravar(chave: string, valor: string | null) {
+        try {
+            if (valor === null) sessionStorage.removeItem(chave)
+            else sessionStorage.setItem(chave, valor)
+        } catch {
+            /* bloqueado: só perde o rascunho */
+        }
+    },
+}
+
 /** Armazém com a forma do Storage que nunca lança: padrão seguro para parâmetros injetáveis. */
 export const armazemSeguro: Pick<Storage, 'getItem' | 'setItem'> = {
     getItem: lerTexto,

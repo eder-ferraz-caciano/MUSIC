@@ -69,7 +69,7 @@ export const CATEGORY_META: Record<ChordCategory, { label: string; matiz: Matiz;
         blurb: 'Shapes móveis que reutilizam a mesma forma ao longo do braço.',
     },
     slash: {
-        label: 'Inversões (slash)',
+        label: 'Inversões (outro baixo)',
         matiz: 'blue',
         blurb: 'Acorde com uma nota específica no baixo — bordaduras e linhas de baixo.',
     },
@@ -155,7 +155,7 @@ export const chordDictionary: DictChord[] = [
         category: 'triad_barre',
         baseFret: 1,
         desc: 'O "rito de passagem" — primeira pestana do iniciante.',
-        tip: 'Indicador pressiona todas as cordas na casa 1; os demais dedos formam o E-shape.',
+        tip: 'Indicador pressiona todas as cordas na casa 1; os demais dedos formam o forma de E.',
         mutedStrings: [],
         barre: { fret: 1, fromString: 6, toString: 1, role: 'root' },
         positions: [
@@ -201,7 +201,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Si Maior (pestana)',
         category: 'triad_open',
         baseFret: 2,
-        desc: 'A-shape deslocado para a casa 2. Base para todo acorde maior móvel.',
+        desc: 'Forma de A deslocada para a casa 2. Base para todo acorde maior móvel.',
         mutedStrings: [6],
         barre: { fret: 2, fromString: 5, toString: 1, role: 'root' },
         positions: [
@@ -257,7 +257,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Si Bemol Maior (pestana)',
         category: 'triad_barre',
         baseFret: 1,
-        desc: 'A-shape barre na casa 1. Tonalidade muito usada em jazz e sopros.',
+        desc: 'Forma de A com pestana na casa 1. Tonalidade muito usada em jazz e sopros.',
         mutedStrings: [6],
         barre: { fret: 1, fromString: 5, toString: 1, role: 'root' },
         positions: [
@@ -274,7 +274,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Fá Sustenido Menor (pestana)',
         category: 'triad_barre',
         baseFret: 2,
-        desc: 'Em-shape menor na casa 2. Som escuro e profundo.',
+        desc: 'Forma de Em menor na casa 2. Som escuro e profundo.',
         mutedStrings: [],
         barre: { fret: 2, fromString: 6, toString: 1, role: 'root' },
         positions: [
@@ -292,7 +292,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Dó Menor (pestana)',
         category: 'triad_barre',
         baseFret: 3,
-        desc: 'Am-shape na casa 3 — mesma forma do {Am} deslocada.',
+        desc: 'Forma de Am na casa 3 — mesma forma do {Am} deslocada.',
         mutedStrings: [6],
         barre: { fret: 3, fromString: 5, toString: 1, role: 'root' },
         positions: [
@@ -309,7 +309,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Si Menor (pestana)',
         category: 'triad_barre',
         baseFret: 2,
-        desc: 'Am-shape na casa 2. Rock, pop, bossa — onipresente.',
+        desc: 'Forma de Am na casa 2. Rock, pop, bossa — onipresente.',
         mutedStrings: [6],
         barre: { fret: 2, fromString: 5, toString: 1, role: 'root' },
         positions: [
@@ -326,7 +326,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Sol Menor (pestana)',
         category: 'triad_barre',
         baseFret: 3,
-        desc: 'Em-shape na casa 3. Muito comum em sambas e baladas.',
+        desc: 'Forma de Em na casa 3. Muito comum em sambas e baladas.',
         mutedStrings: [],
         barre: { fret: 3, fromString: 6, toString: 1, role: 'root' },
         positions: [
@@ -344,7 +344,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Dó Sustenido Maior (pestana)',
         category: 'triad_barre',
         baseFret: 4,
-        desc: 'A-shape barre na casa 4 — a mesma forma de {B} deslocada 2 casas.',
+        desc: 'Forma de A com pestana na casa 4 — a mesma forma de {B} deslocada 2 casas.',
         mutedStrings: [6],
         barre: { fret: 4, fromString: 5, toString: 1, role: 'root' },
         positions: [
@@ -361,7 +361,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Mi Bemol Maior (pestana)',
         category: 'triad_barre',
         baseFret: 6,
-        desc: 'A-shape barre na casa 6 — tonalidade clássica do jazz.',
+        desc: 'Forma de A com pestana na casa 6 — tonalidade clássica do jazz.',
         mutedStrings: [6],
         barre: { fret: 6, fromString: 5, toString: 1, role: 'root' },
         positions: [
@@ -378,7 +378,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Fá Sustenido Maior (pestana)',
         category: 'triad_barre',
         baseFret: 2,
-        desc: 'E-shape barre na casa 2 — a versão maior do {F♯m}, base do rock.',
+        desc: 'Forma de E com pestana na casa 2 — a versão maior do {F♯m}, base do rock.',
         mutedStrings: [],
         barre: { fret: 2, fromString: 6, toString: 1, role: 'root' },
         positions: [
@@ -396,7 +396,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Sol Sustenido Maior (pestana)',
         category: 'triad_barre',
         baseFret: 4,
-        desc: 'E-shape barre na casa 4 — enharmônico a {A♭}.',
+        desc: 'Forma de E com pestana na casa 4 — enharmônico a {A♭}.',
         mutedStrings: [],
         barre: { fret: 4, fromString: 6, toString: 1, role: 'root' },
         positions: [
@@ -671,7 +671,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Fá Dominante 7 (pestana)',
         category: 'dom7',
         baseFret: 1,
-        desc: 'E-shape dom7 na casa 1 — dominante do Si bemol.',
+        desc: 'Forma de E7 na casa 1 — dominante do Si bemol.',
         mutedStrings: [],
         barre: { fret: 1, fromString: 6, toString: 1, role: 'root' },
         positions: [
@@ -732,7 +732,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Si Bemol Dominante 7 (pestana)',
         category: 'dom7',
         baseFret: 1,
-        desc: 'A7-shape barre na casa 1. V de Mi♭ — tonalidade frequente de sopros.',
+        desc: 'Forma de A7 com pestana na casa 1. V de Mi♭ — tonalidade frequente de sopros.',
         mutedStrings: [6],
         barre: { fret: 1, fromString: 5, toString: 1, role: 'root' },
         positions: [
@@ -749,7 +749,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Fá♯ Dominante 7 (pestana)',
         category: 'dom7',
         baseFret: 2,
-        desc: 'E7-shape barre na casa 2 — V de Si.',
+        desc: 'Forma de E7 com pestana na casa 2 — V de Si.',
         mutedStrings: [],
         barre: { fret: 2, fromString: 6, toString: 1, role: 'root' },
         positions: [
@@ -785,7 +785,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Dó♯ Dominante 7 (pestana)',
         category: 'dom7',
         baseFret: 4,
-        desc: 'A7-shape barre na casa 4 — V de Fá♯.',
+        desc: 'Forma de A7 com pestana na casa 4 — V de Fá♯.',
         mutedStrings: [6],
         barre: { fret: 4, fromString: 5, toString: 1, role: 'root' },
         positions: [
@@ -861,7 +861,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Mi Bemol com 7ª Maior',
         category: 'maj7',
         baseFret: 6,
-        desc: 'A-shape barre de maj7 — tonalidade frequente em jazz.',
+        desc: 'Forma de A com pestana de maj7 — tonalidade frequente em jazz.',
         mutedStrings: [6],
         barre: { fret: 6, fromString: 5, toString: 1, role: 'root' },
         positions: [
@@ -987,7 +987,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Dó Menor com 7ª (pestana)',
         category: 'min7',
         baseFret: 3,
-        desc: 'Am7-shape barre na casa 3 — mesma forma, outra tonalidade.',
+        desc: 'Forma de Am7 com pestana na casa 3 — mesma forma, outra tonalidade.',
         mutedStrings: [6],
         barre: { fret: 3, fromString: 5, toString: 1, role: 'root' },
         positions: [
@@ -1004,7 +1004,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Sol Menor com 7ª (pestana)',
         category: 'min7',
         baseFret: 3,
-        desc: 'Em7-shape barre na casa 3 — soa grave e encorpado.',
+        desc: 'Forma de Em7 com pestana na casa 3 — soa grave e encorpado.',
         mutedStrings: [],
         barre: { fret: 3, fromString: 6, toString: 1, role: 'root' },
         positions: [
@@ -1022,7 +1022,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Si Menor com 7ª (pestana)',
         category: 'min7',
         baseFret: 2,
-        desc: 'Am7-shape barre na casa 2 — leve e versátil.',
+        desc: 'Forma de Am7 com pestana na casa 2 — leve e versátil.',
         mutedStrings: [6],
         barre: { fret: 2, fromString: 5, toString: 1, role: 'root' },
         positions: [
@@ -1039,7 +1039,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Fá Menor com 7ª (pestana)',
         category: 'min7',
         baseFret: 1,
-        desc: 'Em7-shape barre na casa 1 — escuro, brasileiro, bossa.',
+        desc: 'Forma de Em7 com pestana na casa 1 — escuro, brasileiro, bossa.',
         mutedStrings: [],
         barre: { fret: 1, fromString: 6, toString: 1, role: 'root' },
         positions: [
@@ -1057,7 +1057,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Fá♯ Menor com 7ª (pestana)',
         category: 'min7',
         baseFret: 2,
-        desc: 'Em7-shape barre na casa 2 — melancólico em tonalidade de Mi.',
+        desc: 'Forma de Em7 com pestana na casa 2 — melancólico em tonalidade de Mi.',
         mutedStrings: [],
         barre: { fret: 2, fromString: 6, toString: 1, role: 'root' },
         positions: [
@@ -1075,7 +1075,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Dó♯ Menor com 7ª (pestana)',
         category: 'min7',
         baseFret: 4,
-        desc: 'Am7-shape barre na casa 4 — ii em tonalidade de Si.',
+        desc: 'Forma de Am7 com pestana na casa 4 — ii em tonalidade de Si.',
         mutedStrings: [6],
         barre: { fret: 4, fromString: 5, toString: 1, role: 'root' },
         positions: [
@@ -1092,7 +1092,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Sol♯ Menor com 7ª (pestana)',
         category: 'min7',
         baseFret: 4,
-        desc: 'Em7-shape barre na casa 4 — enharmônico a {A♭m7}.',
+        desc: 'Forma de Em7 com pestana na casa 4 — enharmônico a {A♭m7}.',
         mutedStrings: [],
         barre: { fret: 4, fromString: 6, toString: 1, role: 'root' },
         positions: [
@@ -1703,7 +1703,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Dó Meio-Diminuto (pestana)',
         category: 'half_dim',
         baseFret: 3,
-        desc: 'A-shape m7♭5 barre na casa 3 — iiø em tonalidade de Si♭ menor.',
+        desc: 'Forma de Am7♭5 com pestana na casa 3 — iiø em tonalidade de Si♭ menor.',
         mutedStrings: [6, 1],
         positions: [p(5, 3, 'root', 2), p(4, 4, 'fifth', 3), p(3, 3, 'seventh', 1), p(2, 4, 'third', 4)],
     },
@@ -2061,7 +2061,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Sol Sustenido Menor (pestana)',
         category: 'triad_barre',
         baseFret: 4,
-        desc: 'Em-shape na casa 4 — o iii de Mi maior.',
+        desc: 'Forma de Em na casa 4 — o iii de Mi maior.',
         mutedStrings: [],
         barre: { fret: 4, fromString: 6, toString: 1, role: 'root' },
         positions: [
@@ -2079,7 +2079,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Lá Bemol Menor (pestana)',
         category: 'triad_barre',
         baseFret: 4,
-        desc: 'Em-shape na casa 4 — enharmônico a {G♯m}.',
+        desc: 'Forma de Em na casa 4 — enharmônico a {G♯m}.',
         mutedStrings: [],
         barre: { fret: 4, fromString: 6, toString: 1, role: 'root' },
         positions: [
@@ -2097,7 +2097,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Mi Bemol Menor (pestana)',
         category: 'triad_barre',
         baseFret: 6,
-        desc: 'Am-shape na casa 6 — tonalidade lírica do jazz menor.',
+        desc: 'Forma de Am na casa 6 — tonalidade lírica do jazz menor.',
         mutedStrings: [6],
         barre: { fret: 6, fromString: 5, toString: 1, role: 'root' },
         positions: [
@@ -2114,7 +2114,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Si Bemol Menor (pestana)',
         category: 'triad_barre',
         baseFret: 1,
-        desc: 'Am-shape na casa 1 — dedilhado intenso, muito usado no choro.',
+        desc: 'Forma de Am na casa 1 — dedilhado intenso, muito usado no choro.',
         mutedStrings: [6],
         barre: { fret: 1, fromString: 5, toString: 1, role: 'root' },
         positions: [
@@ -2131,7 +2131,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Dó Sustenido Menor (pestana)',
         category: 'triad_barre',
         baseFret: 4,
-        desc: 'Am-shape na casa 4 — enharmônico a {D♭m}.',
+        desc: 'Forma de Am na casa 4 — enharmônico a {D♭m}.',
         mutedStrings: [6],
         barre: { fret: 4, fromString: 5, toString: 1, role: 'root' },
         positions: [
@@ -2150,7 +2150,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Mi Bemol Dominante 7 (pestana)',
         category: 'dom7',
         baseFret: 6,
-        desc: 'A7-shape na casa 6 — a dominante do blues em Lá bemol.',
+        desc: 'Forma de A7 na casa 6 — a dominante do blues em Lá bemol.',
         mutedStrings: [6],
         barre: { fret: 6, fromString: 5, toString: 1, role: 'root' },
         positions: [
@@ -2167,7 +2167,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Lá Bemol Dominante 7 (pestana)',
         category: 'dom7',
         baseFret: 4,
-        desc: 'E7-shape na casa 4 — enharmônico a {G♯7}.',
+        desc: 'Forma de E7 na casa 4 — enharmônico a {G♯7}.',
         mutedStrings: [],
         barre: { fret: 4, fromString: 6, toString: 1, role: 'root' },
         positions: [
@@ -2185,7 +2185,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Ré Bemol Dominante 7 (pestana)',
         category: 'dom7',
         baseFret: 4,
-        desc: 'A7-shape na casa 4 — dominante de {G♭} / {F♯}.',
+        desc: 'Forma de A7 na casa 4 — dominante de {G♭} / {F♯}.',
         mutedStrings: [6],
         barre: { fret: 4, fromString: 5, toString: 1, role: 'root' },
         positions: [
@@ -2204,7 +2204,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Mi Bemol Menor com 7ª (pestana)',
         category: 'min7',
         baseFret: 6,
-        desc: 'Am7-shape na casa 6 — tonalidade jazzística do "So What".',
+        desc: 'Forma de Am7 na casa 6 — tonalidade jazzística do "So What".',
         mutedStrings: [6],
         barre: { fret: 6, fromString: 5, toString: 1, role: 'root' },
         positions: [
@@ -2221,7 +2221,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Lá Bemol Menor com 7ª (pestana)',
         category: 'min7',
         baseFret: 4,
-        desc: 'Em7-shape na casa 4 — cor noturna, muito usada no R&B.',
+        desc: 'Forma de Em7 na casa 4 — cor noturna, muito usada no R&B.',
         mutedStrings: [],
         barre: { fret: 4, fromString: 6, toString: 1, role: 'root' },
         positions: [
@@ -2239,7 +2239,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Si Bemol Menor com 7ª (pestana)',
         category: 'min7',
         baseFret: 1,
-        desc: 'Am7-shape na casa 1 — clássico do jazz em tonalidades de sopro.',
+        desc: 'Forma de Am7 na casa 1 — clássico do jazz em tonalidades de sopro.',
         mutedStrings: [6],
         barre: { fret: 1, fromString: 5, toString: 1, role: 'root' },
         positions: [
@@ -2258,7 +2258,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Lá Bemol com 7ª Maior (pestana)',
         category: 'maj7',
         baseFret: 4,
-        desc: 'Emaj7-shape na casa 4 — cor de balada jazz.',
+        desc: 'Forma de Emaj7 na casa 4 — cor de balada jazz.',
         mutedStrings: [],
         barre: { fret: 4, fromString: 6, toString: 1, role: 'root' },
         positions: [
@@ -2276,7 +2276,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Ré Bemol com 7ª Maior (pestana)',
         category: 'maj7',
         baseFret: 4,
-        desc: 'Amaj7-shape na casa 4 — cor sonhadora, muito usada em bossa.',
+        desc: 'Forma de Amaj7 na casa 4 — cor sonhadora, muito usada em bossa.',
         mutedStrings: [6],
         barre: { fret: 4, fromString: 5, toString: 1, role: 'root' },
         positions: [
@@ -2435,7 +2435,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Fá Suspenso 4 (pestana)',
         category: 'sus',
         baseFret: 1,
-        desc: 'E-shape sus4 na casa 1 — tensão pedindo resolução pra {F}.',
+        desc: 'Forma de E sus4 na casa 1 — tensão pedindo resolução pra {F}.',
         mutedStrings: [],
         barre: { fret: 1, fromString: 6, toString: 1, role: 'root' },
         positions: [

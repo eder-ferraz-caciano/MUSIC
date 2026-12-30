@@ -11,6 +11,7 @@ import {
     notarAcordes,
     rotuloNota,
     timbreDoAluno,
+    trocarInstrumento,
 } from './preferencias'
 
 export { NOME_INSTRUMENTO, rotuloNota, type InstrumentoAluno, type Notacao, type Preferencias } from './preferencias'
@@ -23,13 +24,15 @@ export const usePreferencias = defineStore('preferencias', () => {
     const notacao = ref(inicial.notacao)
     const instrumento = ref(inicial.instrumento)
     const timbre = ref<Timbre | undefined>(inicial.timbre)
+    const outroTimbre = ref<Timbre | undefined>(inicial.outroTimbre)
 
-    watch([canhoto, notacao, instrumento, timbre], () =>
+    watch([canhoto, notacao, instrumento, timbre, outroTimbre], () =>
         gravarJson(CHAVE_PREFERENCIAS, {
             canhoto: canhoto.value,
             notacao: notacao.value,
             instrumento: instrumento.value,
             timbre: timbre.value,
+            outroTimbre: outroTimbre.value,
         }),
     )
 
@@ -48,11 +51,15 @@ export const usePreferencias = defineStore('preferencias', () => {
         }
     })
 
-    /** Troca o instrumento do aluno; o som acompanha se era do outro instrumento (piano fica). */
+    /** Troca o instrumento do aluno; o som escolhido em cada um volta ao alternar (piano fica). */
     const definirInstrumento = (novo: InstrumentoAluno) => {
-        const doOutro: Timbre[] = novo === 'guitarra' ? ['nylon', 'steel'] : ['electric', 'dist']
-        if (timbre.value && doOutro.includes(timbre.value)) timbre.value = undefined
-        instrumento.value = novo
+        const p = trocarInstrumento(
+            { instrumento: instrumento.value, timbre: timbre.value, outroTimbre: outroTimbre.value },
+            novo,
+        )
+        instrumento.value = p.instrumento
+        timbre.value = p.timbre
+        outroTimbre.value = p.outroTimbre
     }
 
     /** Timbre das lições: o escolhido pelo aluno, se combina com o instrumento. */

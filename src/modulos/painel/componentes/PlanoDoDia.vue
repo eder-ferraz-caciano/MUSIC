@@ -71,42 +71,42 @@ const VERBO: Record<TipoBloco, string> = { aquecer: 'Aquecer', aprender: 'Aprend
         repeating-linear-gradient(180deg, transparent 0 31px, rgb(29 23 18 / 0.07) 31px 32px);
 }
 .plano__cabecalho {
-    @apply flex items-baseline justify-between gap-4 pl-6;
+    @apply flex flex-wrap items-baseline justify-between gap-x-4 pl-6;
 }
 .plano__titulo {
     @apply font-serifa text-3xl text-tinta italic;
 }
 .plano__tempo {
-    @apply font-mono text-sm text-tinta/60;
+    @apply font-mono text-sm text-tinta/80;
 }
 /* #endregion */
 
 /* #region Blocos: número grande, verbo, nome e detalhe */
 .plano__lista {
-    @apply grid gap-2 lg:grid-cols-3 lg:gap-4;
+    @apply grid grid-cols-[minmax(0,1fr)] gap-2 lg:grid-cols-3 lg:gap-4;
 }
 .plano__bloco {
     @apply transicao flex w-full items-start gap-3 rounded-controle p-3 text-left hover:bg-tinta/5 active:translate-y-px;
 }
 .plano__numero {
     /* largura fixa: o "1" estreito não desalinha o texto dos itens */
-    @apply w-8 shrink-0 text-center font-display text-5xl leading-[0.8] font-black text-marca;
+    @apply w-[min(2rem,9vw)] shrink-0 text-center font-display text-[min(3rem,14vw)] leading-[0.8] font-black text-marca;
 }
 .plano__textos {
     @apply flex min-w-0 flex-1 flex-col gap-0.5;
 }
 .plano__verbo {
-    @apply text-sobretitulo text-tinta/55 uppercase;
+    @apply text-sobretitulo text-tinta/80 uppercase;
 }
 /* "7 min" nunca se separa; a seta fica fora do texto */
 .plano__minutos {
     @apply whitespace-nowrap;
 }
 .plano__nome {
-    @apply font-display text-subtitulo leading-tight font-black text-tinta;
+    @apply font-display text-subtitulo leading-tight font-black wrap-anywhere text-tinta;
 }
 .plano__detalhe {
-    @apply text-legenda text-tinta/70;
+    @apply text-legenda text-tinta/85;
 }
 .plano__seta {
     @apply h-5 w-5 shrink-0 text-tinta/40;

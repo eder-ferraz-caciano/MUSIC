@@ -37,7 +37,7 @@ const emit = defineEmits<{ ir: [indice: number] }>()
     @apply flex;
 }
 .passos-dia__botao {
-    @apply transicao flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-borda bg-superficie-2 text-legenda font-bold text-texto-2 hover:border-borda-forte;
+    @apply transicao flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-borda bg-superficie-2 text-legenda font-bold text-texto-2 hover:border-borda-forte;
 }
 .passos-dia__botao--feito {
     @apply border-sucesso/50 text-sucesso;

@@ -43,25 +43,16 @@ interface Modulo {
     rota: string
 }
 
-const MODULOS_BASE: readonly Modulo[] = [
+const MODULOS: readonly Modulo[] = [
     { id: 'intro', titulo: 'Introdução', descricao: 'O Básico do Instrumento e Teoria', rota: '/licoes/introducao' },
     { id: 'chords', titulo: 'Formação de Acordes', descricao: 'Acordes Básicos e Avançados', rota: '/licoes/acordes' },
     { id: 'scales', titulo: 'Escalas Musicais', descricao: 'Mapeando o braço, casa a casa', rota: '/licoes/escalas' },
+    { id: 'guitar', titulo: 'Guitarra', descricao: 'Power chords, abafado e bends', rota: '/licoes/guitarra' },
 ]
-// Quem escolheu guitarra tem o módulo Guitarra na conta
-const MODULO_GUITARRA: Modulo = {
-    id: 'guitar',
-    titulo: 'Guitarra',
-    descricao: 'Power chords, abafado e bends',
-    rota: '/licoes/guitarra',
-}
-const MODULOS = computed(() =>
-    preferencias.instrumento === 'guitarra' ? [...MODULOS_BASE, MODULO_GUITARRA] : MODULOS_BASE,
-)
-const concluidos = computed(() => MODULOS.value.filter((m) => store.isLessonComplete(m.id)).length)
+const concluidos = computed(() => MODULOS.filter((m) => store.isLessonComplete(m.id)).length)
 
 // Próximo módulo = primeiro ainda não concluído
-const idProximo = computed<IdLicao | undefined>(() => MODULOS.value.find((m) => !store.isLessonComplete(m.id))?.id)
+const idProximo = computed<IdLicao | undefined>(() => MODULOS.find((m) => !store.isLessonComplete(m.id))?.id)
 
 const situacao = (id: IdLicao): Situacao =>
     store.isLessonComplete(id) ? 'concluido' : id === idProximo.value ? 'proximo' : 'pendente'
@@ -70,7 +61,7 @@ const situacao = (id: IdLicao): Situacao =>
 const numero = (indice: number): string => String(indice + 1).padStart(2, '0')
 
 // Percentual concluído para a barra de progresso
-const percentual = computed(() => Math.round((concluidos.value / MODULOS.value.length) * 100))
+const percentual = computed(() => Math.round((concluidos.value / MODULOS.length) * 100))
 
 // #endregion
 
@@ -209,9 +200,9 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
 }
 /* #endregion */
 
-/* #region Grade de módulos (1/2/3 colunas) */
+/* #region Grade de módulos (1/2/4 colunas) */
 .grade-modulos {
-    @apply grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3;
+    @apply grid gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-4;
 }
 /* #endregion */
 /* #region Resumo do topo + link para a evolução */

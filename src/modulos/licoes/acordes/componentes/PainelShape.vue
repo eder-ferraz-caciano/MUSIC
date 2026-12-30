@@ -88,7 +88,7 @@ const LEGENDA: { rotulo: string; matiz: Matiz }[] = [
                 :interactive-notes="true"
             />
         </template>
-        <LegendaNotas :itens="LEGENDA" dica="Clique em qualquer casa para ouvir a nota individualmente." />
+        <LegendaNotas :itens="LEGENDA" dica="Toque em qualquer casa para ouvir a nota individualmente." />
         <!-- #endregion -->
     </Cartao>
 </template>
@@ -122,13 +122,13 @@ const LEGENDA: { rotulo: string; matiz: Matiz }[] = [
     @apply flex flex-wrap items-end gap-3;
 }
 .controle-velocidade {
-    @apply flex flex-col gap-1.5;
+    @apply flex max-w-full min-w-0 flex-col gap-1.5;
 }
 .controle-velocidade__rotulo {
     @apply text-sobretitulo text-texto-3 uppercase;
 }
 .controle-velocidade__seletor {
-    @apply transicao h-10 cursor-pointer rounded-controle border border-borda bg-superficie-2 px-3 text-sm font-semibold text-texto hover:border-borda-forte focus:border-marca focus:outline-none;
+    @apply transicao h-10 max-w-full min-w-0 cursor-pointer rounded-controle border border-borda bg-superficie-2 px-3 text-sm font-semibold text-texto hover:border-borda-forte focus:border-marca focus:outline-none;
 }
 /* #endregion */
 </style>

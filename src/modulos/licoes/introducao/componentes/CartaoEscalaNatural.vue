@@ -24,7 +24,7 @@ const notasDoMaior: NotaBraco[] = [
     <Cartao titulo="A escala natural" subtitulo="Dó · Ré · Mi · Fá · Sol · Lá · Si">
         <p class="cartao-escala__texto">
             Vamos visualizar apenas as notas <strong>naturais</strong> (sem o sustenido) ocorrendo em sequência na
-            <strong>5ª corda (A)</strong>. Clique para ouvir: <strong>C</strong> (Dó, casa 3) → <strong>D</strong> (Ré,
+            <strong>5ª corda (A)</strong>. Toque para ouvir: <strong>C</strong> (Dó, casa 3) → <strong>D</strong> (Ré,
             casa 5) → <strong>E</strong> (Mi, casa 7)... até chegar no <strong>C</strong> novamente (uma oitava acima,
             casa 15).
         </p>

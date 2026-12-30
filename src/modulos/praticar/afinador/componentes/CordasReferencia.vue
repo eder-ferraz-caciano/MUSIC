@@ -2,8 +2,10 @@
 import { STRING_NUMBERS, type StringNumber } from '../../../../compartilhado/teoria'
 import { usePedidoSom } from '../../../../compartilhado/pedido-som'
 import { notaDaCorda } from '../../../../compartilhado/afinacao-mic'
+import { usePreferencias } from '../../../../compartilhado/preferencias.estado'
 import { audio } from '../../../../compartilhado/audio'
 
+const preferencias = usePreferencias()
 // Linha das 6 cordas (grave → aguda); destaca a corda mais próxima
 defineProps<{ destaque: StringNumber | null }>()
 const emit = defineEmits<{ ouviu: [corda: StringNumber] }>()
@@ -26,11 +28,11 @@ const ouvir = async (s: StringNumber) => {
                 type="button"
                 class="cordas__botao"
                 :class="{ 'cordas__botao--ativa': destaque === s }"
-                :aria-label="`Ouvir corda ${s}, ${notaDaCorda(s)}`"
+                :aria-label="`Ouvir corda ${s}, ${preferencias.rotulo(notaDaCorda(s).replace(/\d/, ''))}`"
                 @click="ouvir(s)"
             >
-                {{ notaDaCorda(s).replace(/\d/, '') }}
-                <span class="cordas__oitava">{{ notaDaCorda(s).replace(/\D/g, '') }}</span>
+                {{ preferencias.rotulo(notaDaCorda(s).replace(/\d/, '')) }}
+                <span class="cordas__numero">{{ s }}ª</span>
             </button>
         </li>
     </ul>
@@ -48,13 +50,13 @@ const ouvir = async (s: StringNumber) => {
 }
 /* Botão quadrado com a nota da corda */
 .cordas__botao {
-    @apply transicao flex aspect-square cursor-pointer items-baseline justify-center rounded-controle border border-borda bg-superficie-2 pt-3 text-titulo text-texto-2 hover:border-borda-forte hover:text-texto;
+    @apply transicao flex aspect-square min-h-11 w-full cursor-pointer flex-col items-center justify-center rounded-controle border border-borda bg-superficie-2 text-subtitulo leading-tight text-texto-2 hover:border-borda-forte hover:text-texto;
 }
 /* Corda mais próxima do som captado */
 .cordas__botao--ativa {
     @apply border-marca bg-marca/15 text-texto shadow-marca;
 }
-.cordas__oitava {
+.cordas__numero {
     @apply text-legenda text-texto-3;
 }
 /* #endregion */

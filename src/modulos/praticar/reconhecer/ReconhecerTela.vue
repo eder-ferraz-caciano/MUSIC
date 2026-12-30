@@ -6,6 +6,7 @@ import Pagina from '../../../componentes/Pagina.vue'
 import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
 import Cartao from '../../../componentes/Cartao.vue'
 import Botao from '../../../componentes/Botao.vue'
+import { erroDoMicrofone } from '../../../compartilhado/microfone'
 import EstadoVazio from '../../../componentes/EstadoVazio.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
 import NavegacaoPratica from '../componentes/NavegacaoPratica.vue'
@@ -59,24 +60,13 @@ const mensagem = computed(() => {
         : 'Quase: tem nota sobrando'
 })
 
-const ERROS = {
-    negado: {
-        titulo: 'Microfone bloqueado',
-        texto: 'Permita o acesso ao microfone nas configurações do navegador e tente de novo.',
-    },
-    'sem-suporte': {
-        titulo: 'Navegador sem suporte',
-        texto: 'Este navegador não permite captar áudio. Use um navegador atual em HTTPS.',
-    },
-    'sem-microfone': { titulo: 'Nenhum microfone encontrado', texto: 'Conecte um microfone e tente novamente.' },
-} as const
-const erro = computed(() => (estado.value in ERROS ? ERROS[estado.value as keyof typeof ERROS] : null))
+const erro = computed(() => erroDoMicrofone(estado.value))
 // #endregion
 </script>
 
 <template>
     <Pagina largura="ampla">
-        <CabecalhoPagina sobretitulo="Praticar" titulo="Toque o acorde" />
+        <CabecalhoPagina sobretitulo="Praticar" titulo="Reconhecer acordes" />
         <NavegacaoPratica />
 
         <!-- #region Aviso de beta -->
@@ -153,7 +143,7 @@ const erro = computed(() => (estado.value in ERROS ? ERROS[estado.value as keyof
     @apply shrink-0 rounded-full bg-destaque px-2.5 py-0.5 text-sobretitulo text-fundo uppercase;
 }
 .reconhecer-aviso__link {
-    @apply font-semibold text-marca-clara underline;
+    @apply alvo-toque font-semibold text-marca-clara underline;
 }
 /* #endregion */
 

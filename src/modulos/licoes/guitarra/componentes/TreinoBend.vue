@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { Mic, MicOff, Volume2 } from 'lucide-vue-next'
 import Botao from '../../../../componentes/Botao.vue'
 import { audio } from '../../../../compartilhado/audio'
+import { erroDoMicrofone } from '../../../../compartilhado/microfone'
 import { midiToNote } from '../../../../compartilhado/teoria'
 import { useAfinador } from '../../../praticar/afinador/useAfinador'
 import { EXERCICIOS_BEND, lerBend, midiAlvo } from '../guitarra.bend'
@@ -15,6 +16,7 @@ const bend = computed(() => (leitura.value ? lerBend(leitura.value.frequencia, e
 const largura = computed(() => `${Math.min(100, ((bend.value?.progresso ?? 0) * 100) / 1.1)}%`)
 const TEXTO = { falta: 'Suba mais', 'no-alvo': 'No alvo!', passou: 'Passou do alvo' } as const
 const ouvirAlvo = () => audio.tocarNota(midiToNote(midiAlvo(escolhido.value)))
+const erro = computed(() => erroDoMicrofone(estado.value))
 const alternar = () => (estado.value === 'ouvindo' ? parar() : void iniciar())
 // #endregion
 </script>
@@ -62,7 +64,7 @@ const alternar = () => (estado.value === 'ouvindo' ? parar() : void iniciar())
                 {{ estado === 'ouvindo' ? 'Desligar microfone' : 'Medir pelo microfone' }}
             </Botao>
         </div>
-        <p v-if="estado === 'negado'" class="bend__aviso">Microfone bloqueado: libere nas permissões do navegador.</p>
+        <p v-if="erro" class="bend__aviso" role="alert">{{ erro.titulo }}: {{ erro.texto }}</p>
     </div>
 </template>
 

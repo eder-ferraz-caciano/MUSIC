@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { Guitar, Hand, Lightbulb, ListPlus, Play } from 'lucide-vue-next'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { Guitar, Hand, Lightbulb, ListPlus, Play, X } from 'lucide-vue-next'
 import Botao from '../../../componentes/Botao.vue'
 import DiagramaAcorde from '../../../componentes/DiagramaAcorde.vue'
+import SeletorTimbre from '../../../componentes/SeletorTimbre.vue'
 import EtiquetaCategoria from '../../../componentes/EtiquetaCategoria.vue'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
-import { CATEGORY_META } from '../dados/acordes'
-import { aplicarCapo, casaDoCapo, nomeComCapo, pedidoDeFormas } from '../dicionario.acordes'
+import { CATEGORY_META, chordDictionary } from '../dados/acordes'
+import { aplicarCapo, casaDoCapo, nomeComCapo, nomesDoMesmoDesenho, pedidoDeFormas } from '../dicionario.acordes'
 import { useEstadoDicionario } from '../dicionario.estado'
 import AcordeNoBraco from './AcordeNoBraco.vue'
 import ControleCapo from './ControleCapo.vue'
@@ -37,6 +38,29 @@ const adicionar = () => {
 }
 watch(acordeSelecionado, () => (adicionado.value = false))
 
+/** Mesmo desenho com outra grafia no dicionário (F♯7 e G♭7). */
+const outrosNomes = computed(() =>
+    acordeSelecionado.value && capo.value === 0
+        ? nomesDoMesmoDesenho(acordeSelecionado.value, chordDictionary).map(preferencias.rotulo).join(' ou ')
+        : '',
+)
+
+/** Abrir leva o foco ao painel (o leitor de tela o anuncia); fechar devolve ao cartão do acorde. */
+const painel = useTemplateRef<HTMLElement>('painel')
+watch(
+    () => acordeSelecionado.value?.id,
+    async (id) => {
+        if (!id) return
+        await nextTick()
+        painel.value?.focus({ preventScroll: true })
+    },
+)
+const fechar = () => {
+    const cartao = document.querySelector<HTMLElement>('.grade-acordes [aria-pressed="true"]')
+    acordeSelecionado.value = null
+    cartao?.focus({ preventScroll: true })
+}
+
 /** "Ver dedos": cada clique reinicia a animação dos dedos no diagrama. */
 const chaveDedos = ref(0)
 watch(acordeSelecionado, () => (chaveDedos.value = 0))
@@ -45,7 +69,23 @@ watch(acordeSelecionado, () => (chaveDedos.value = 0))
 
 <template>
     <transition name="surgir-painel">
-        <aside v-if="acordeSelecionado" class="painel-acorde" aria-label="Acorde selecionado">
+        <aside
+            v-if="acordeSelecionado"
+            ref="painel"
+            class="painel-acorde"
+            :aria-label="`Acorde selecionado: ${nome}`"
+            tabindex="-1"
+        >
+            <!-- #region Barra fixa: nome, tocar e fechar sempre à vista -->
+            <div class="painel-acorde__barra">
+                <h3 class="painel-acorde__nome">{{ nome }}</h3>
+                <Botao variante="primario" tamanho="sm" @click="tocar">
+                    <Play fill="currentColor" aria-hidden="true" />
+                    Tocar
+                </Botao>
+                <Botao variante="fantasma" tamanho="sm" @click="fechar"><X aria-hidden="true" />Fechar</Botao>
+            </div>
+            <!-- #endregion -->
             <div class="painel-acorde__corpo">
                 <!-- #region Diagrama com o shape original + capo -->
                 <div class="painel-acorde__diagrama">
@@ -68,7 +108,7 @@ watch(acordeSelecionado, () => (chaveDedos.value = 0))
                         :rotulo="CATEGORY_META[acordeSelecionado.category].label"
                         :matiz="CATEGORY_META[acordeSelecionado.category].matiz"
                     />
-                    <h3 class="painel-acorde__nome">{{ nome }}</h3>
+                    <p v-if="outrosNomes" class="painel-acorde__descricao">Também se escreve {{ outrosNomes }}</p>
                     <p v-if="capo > 0" class="painel-acorde__descricao">
                         Shape de {{ preferencias.rotulo(acordeSelecionado.name) }} com capotraste
                     </p>
@@ -83,13 +123,11 @@ watch(acordeSelecionado, () => (chaveDedos.value = 0))
 
             <!-- #region Transposição e ações (linha inteira) -->
             <div class="painel-acorde__controles">
+                <!-- No celular o painel cobre a linha de som da tela -->
+                <SeletorTimbre class="painel-acorde__som" />
                 <ControleCapo v-model="transposicao" />
 
                 <div class="painel-acorde__acoes">
-                    <Botao variante="primario" tamanho="sm" @click="tocar">
-                        <Play fill="currentColor" aria-hidden="true" />
-                        Tocar
-                    </Botao>
                     <Botao tamanho="sm" aria-label="Ver dedos entrando no acorde" @click="chaveDedos++">
                         <Hand aria-hidden="true" />
                         Ver dedos
@@ -104,7 +142,6 @@ watch(acordeSelecionado, () => (chaveDedos.value = 0))
                     </Botao>
                     <!-- Atalho para o popover do cabeçalho, que o painel pode cobrir -->
                     <Botao tamanho="sm" @click.stop="comoTocarAberto = true">Como tocar</Botao>
-                    <Botao variante="fantasma" tamanho="sm" @click="acordeSelecionado = null">Fechar</Botao>
                 </div>
             </div>
             <!-- #endregion -->
@@ -123,6 +160,13 @@ watch(acordeSelecionado, () => (chaveDedos.value = 0))
 .painel-acorde {
     @apply fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-4 z-40 flex max-h-[60vh] flex-col gap-4 overflow-y-auto rounded-painel border border-borda-forte bg-superficie-2 p-4 shadow-elevada sm:p-5 lg:top-20 lg:bottom-4 lg:left-auto lg:max-h-none lg:w-[30rem];
 }
+/* Gruda no alto do painel enquanto o resto rola */
+.painel-acorde__barra {
+    @apply sticky -top-4 z-10 -mx-4 -mt-4 flex items-center gap-2 border-b border-borda bg-superficie-2 px-4 py-2 sm:-top-5 sm:-mx-5 sm:-mt-5 sm:px-5;
+}
+.painel-acorde__som {
+    @apply lg:hidden;
+}
 .painel-acorde__corpo {
     @apply flex flex-col items-center gap-4 sm:flex-row sm:items-start;
 }
@@ -136,7 +180,7 @@ watch(acordeSelecionado, () => (chaveDedos.value = 0))
 
 /* #region Textos */
 .painel-acorde__nome {
-    @apply mt-1 text-titulo text-texto;
+    @apply mr-auto min-w-0 truncate text-titulo text-texto;
 }
 .painel-acorde__descricao {
     @apply text-legenda text-texto-2;

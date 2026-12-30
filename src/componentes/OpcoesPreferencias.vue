@@ -90,7 +90,7 @@ const INSTRUMENTOS: readonly { valor: InstrumentoAluno; rotulo: string }[] = [
     @apply px-2 pt-1 pb-1.5 text-sobretitulo text-texto-3 uppercase;
 }
 .opcoes-preferencias__linha {
-    @apply flex h-9 cursor-pointer items-center justify-between rounded-controle px-2.5 text-legenda font-semibold text-texto-2 hover:bg-superficie-3;
+    @apply flex min-h-10 cursor-pointer items-center justify-between rounded-controle px-2.5 text-legenda font-semibold text-texto-2 hover:bg-superficie-3;
 }
 .opcoes-preferencias__caixa {
     @apply size-4 accent-marca;
@@ -102,7 +102,7 @@ const INSTRUMENTOS: readonly { valor: InstrumentoAluno; rotulo: string }[] = [
     @apply grid grid-cols-2 gap-1 px-1;
 }
 .opcoes-preferencias__notacao {
-    @apply transicao h-9 rounded-controle border border-borda text-legenda font-semibold text-texto-2 hover:bg-superficie-3;
+    @apply transicao min-h-10 rounded-controle border border-borda text-legenda font-semibold text-texto-2 hover:bg-superficie-3;
 }
 .opcoes-preferencias__notacao--ativa,
 .opcoes-preferencias__notacao--ativa:hover {

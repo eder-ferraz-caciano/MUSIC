@@ -16,6 +16,32 @@ export interface Preferencias {
     instrumento: InstrumentoAluno
     /** Timbre escolhido (nas boas-vindas ou nos ajustes); ausente = padrão do instrumento. */
     timbre?: Timbre
+    /** Som que o aluno usava no outro instrumento, para voltar igual ao alternar. */
+    outroTimbre?: Timbre
+}
+
+const DO_INSTRUMENTO: Record<InstrumentoAluno, readonly Timbre[]> = {
+    violao: ['nylon', 'steel'],
+    guitarra: ['electric', 'dist'],
+}
+
+const ehTimbre = (t: unknown): t is Timbre =>
+    t === 'piano' ||
+    Object.values(DO_INSTRUMENTO)
+        .flat()
+        .includes(t as Timbre)
+
+/** Alterna violão ↔ guitarra: o som acompanha, e o escolhido em cada um fica guardado. */
+export function trocarInstrumento<P extends Pick<Preferencias, 'instrumento' | 'timbre' | 'outroTimbre'>>(
+    p: P,
+    novo: InstrumentoAluno,
+): Pick<Preferencias, 'instrumento' | 'timbre' | 'outroTimbre'> {
+    const { instrumento, timbre, outroTimbre } = p
+    // Piano, ou um som que já é do novo instrumento, fica como está
+    const fica = novo === instrumento || timbre === 'piano' || (timbre && DO_INSTRUMENTO[novo].includes(timbre))
+    return fica
+        ? { instrumento: novo, timbre, outroTimbre }
+        : { instrumento: novo, timbre: outroTimbre, outroTimbre: timbre }
 }
 
 export const PREFERENCIAS_PADRAO: Preferencias = { canhoto: false, notacao: 'letras', instrumento: 'violao' }
@@ -63,14 +89,8 @@ export function lerPreferencias(bruto: string | null): Preferencias {
         if (typeof r.canhoto === 'boolean') p.canhoto = r.canhoto
         if (r.notacao === 'letras' || r.notacao === 'solfejo') p.notacao = r.notacao
         if (r.instrumento === 'violao' || r.instrumento === 'guitarra') p.instrumento = r.instrumento
-        if (
-            r.timbre === 'nylon' ||
-            r.timbre === 'steel' ||
-            r.timbre === 'electric' ||
-            r.timbre === 'dist' ||
-            r.timbre === 'piano'
-        )
-            p.timbre = r.timbre
+        if (ehTimbre(r.timbre)) p.timbre = r.timbre
+        if (ehTimbre(r.outroTimbre)) p.outroTimbre = r.outroTimbre
     } catch {
         /* mantém o padrão */
     }

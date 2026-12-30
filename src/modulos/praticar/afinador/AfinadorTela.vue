@@ -12,7 +12,14 @@ import AvisoSom from '../../../componentes/AvisoSom.vue'
 import MedidorCents from './componentes/MedidorCents.vue'
 import CordasReferencia from './componentes/CordasReferencia.vue'
 import { useAfinador } from './useAfinador'
-import { afinacaoConcluida, cordaMaisProxima, sentidoAfinacao } from '../../../compartilhado/afinacao-mic'
+import {
+    afinacaoConcluida,
+    instrucaoDaCorda,
+    lerCorda,
+    notaDaCorda,
+    sentidoAfinacao,
+} from '../../../compartilhado/afinacao-mic'
+import { erroDoMicrofone } from '../../../compartilhado/microfone'
 import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import type { StringNumber } from '../../../compartilhado/teoria'
@@ -21,23 +28,22 @@ import type { StringNumber } from '../../../compartilhado/teoria'
 const { estado, leitura, iniciar, parar } = useAfinador()
 const instrumento = usePreferencias()
 
-const ROTULO = { afinado: 'Afinado', aperte: 'Aperte', afrouxe: 'Afrouxe' } as const
-const sentido = computed(() => (leitura.value ? sentidoAfinacao(leitura.value.cents) : null))
-const corda = computed(() => (leitura.value ? cordaMaisProxima(leitura.value.midi) : null))
+/** Corda escolhida pelo aluno; sem escolha, vale a mais próxima do som. */
+const escolhida = ref<StringNumber | null>(null)
+const lida = computed(() => (leitura.value ? lerCorda(leitura.value.frequencia, escolhida.value) : null))
+const sentido = computed(() => (lida.value ? sentidoAfinacao(lida.value.cents) : null))
+const corda = computed(() => lida.value?.corda ?? escolhida.value)
+const notaDaVez = computed(() => (corda.value ? instrumento.rotulo(notaDaCorda(corda.value).replace(/\d/, '')) : '—'))
+const instrucao = computed(() => {
+    if (lida.value) return instrucaoDaCorda(lida.value)
+    return escolhida.value ? `Toque a ${escolhida.value}ª corda…` : 'Toque uma corda…'
+})
+const erro = computed(() => erroDoMicrofone(estado.value))
 
-// Mensagens amigáveis para os estados de erro
-const ERROS = {
-    negado: {
-        titulo: 'Microfone bloqueado',
-        texto: 'Permita o acesso ao microfone nas configurações do navegador e tente de novo.',
-    },
-    'sem-suporte': {
-        titulo: 'Navegador sem suporte',
-        texto: 'Este navegador não permite captar áudio. Use um navegador atual em HTTPS.',
-    },
-    'sem-microfone': { titulo: 'Nenhum microfone encontrado', texto: 'Conecte um microfone e tente novamente.' },
-} as const
-const erro = computed(() => (estado.value in ERROS ? ERROS[estado.value as keyof typeof ERROS] : null))
+function ouviu(c: StringNumber) {
+    ouvidas.add(c)
+    escolhida.value = c
+}
 // #endregion
 
 // #region Conquista: cordas afinadas no microfone ou referências ouvidas
@@ -85,25 +91,30 @@ watch([afinadas, ouvidas], () => {
         <Cartao v-else variante="destaque">
             <div class="afinador">
                 <p class="afinador__nota" :class="{ 'afinador__nota--afinada': sentido === 'afinado' }">
-                    {{ leitura?.nota ?? '—' }}<span class="afinador__oitava">{{ leitura?.oitava }}</span>
+                    {{ notaDaVez }}
                 </p>
                 <p class="afinador__sentido" aria-live="polite">
-                    <template v-if="estado === 'ouvindo'">{{
-                        sentido ? ROTULO[sentido] : 'Toque uma corda…'
-                    }}</template>
+                    <template v-if="estado === 'ouvindo'">{{ instrucao }}</template>
                     <template v-else-if="estado === 'pedindo'">Aguardando permissão do microfone…</template>
                     <template v-else>Ative o microfone para afinar</template>
                 </p>
-                <MedidorCents :cents="leitura?.cents ?? null" />
+                <p v-if="corda" class="afinador__detalhe">
+                    {{ corda }}ª corda{{ escolhida ? '' : ' (a mais próxima do som)' }}
+                </p>
+                <MedidorCents :cents="lida?.cents ?? null" />
                 <p class="afinador__detalhe">
                     {{
                         leitura
-                            ? `${leitura.frequencia.toFixed(1)} Hz · ${leitura.cents > 0 ? '+' : ''}${leitura.cents} cents`
+                            ? `Som ouvido: ${instrumento.rotulo(leitura.nota)} · ${leitura.frequencia.toFixed(1)} Hz`
                             : '— Hz'
                     }}
                 </p>
                 <AvisoSom />
-                <CordasReferencia :destaque="corda" @ouviu="ouvidas.add($event)" />
+                <CordasReferencia :destaque="corda" @ouviu="ouviu" />
+                <Botao v-if="escolhida" tamanho="sm" variante="fantasma" @click="escolhida = null">
+                    Detectar a corda sozinho
+                </Botao>
+                <p v-else class="afinador__detalhe">Corda muito frouxa? Toque no nome dela para afinar só por ela.</p>
                 <p v-if="concluiu" class="afinador__detalhe" role="status">
                     {{ textoConquista }}
                 </p>
@@ -130,9 +141,6 @@ watch([afinadas, ouvidas], () => {
 }
 .afinador__nota--afinada {
     @apply text-sucesso;
-}
-.afinador__oitava {
-    @apply ml-1 text-titulo text-texto-3;
 }
 .afinador__sentido {
     @apply text-subtitulo text-texto-2;

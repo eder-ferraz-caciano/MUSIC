@@ -1,11 +1,11 @@
 import { onBeforeUnmount, ref, shallowRef } from 'vue'
-import { abrirMicrofone } from '../../../compartilhado/microfone'
+import { abrirMicrofone, type ErroMicrofone } from '../../../compartilhado/microfone'
 import { rms } from '../../../compartilhado/afinacao-mic'
 import { cromagrama, reconhecer, verificar, type Croma, type Verificacao } from '../../../compartilhado/reconhecimento'
 
 // #region Tipos e parâmetros
 
-export type EstadoMicrofone = 'ocioso' | 'pedindo' | 'ouvindo' | 'negado' | 'sem-suporte' | 'sem-microfone'
+export type EstadoMicrofone = 'ocioso' | 'pedindo' | 'ouvindo' | ErroMicrofone
 
 export interface ResultadoAcorde {
     melhor: string | null

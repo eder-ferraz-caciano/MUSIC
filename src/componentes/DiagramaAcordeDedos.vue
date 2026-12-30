@@ -120,7 +120,7 @@ const numeroFill = (r: NoteRole) => (ehTonica(r) ? 'var(--color-papel)' : 'var(-
     @apply text-texto-3;
 }
 .dedos__abafada {
-    @apply text-texto-3/60;
+    @apply text-texto-3;
 }
 .dedos__marcas {
     @apply transition-opacity duration-300;

@@ -94,13 +94,13 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
     content: '';
 }
 .menu-topo__conteudo {
-    @apply mx-auto flex h-14 w-full max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8;
+    @apply mx-auto flex h-14 w-full max-w-7xl items-center gap-[min(1rem,4vw)] px-[min(1rem,4vw)] sm:px-6 lg:px-8;
 }
 /* #endregion */
 
 /* #region Marca: roseta + "Music" em display pesado; gira de leve no hover */
 .menu-topo__marca {
-    @apply transicao flex shrink-0 items-center gap-2 rounded-controle;
+    @apply transicao flex min-h-11 shrink-0 items-center gap-2 rounded-controle;
 }
 .menu-topo__marca :deep(svg) {
     transition: transform 0.6s var(--ease-corda);
@@ -109,7 +109,7 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
     transform: rotate(30deg);
 }
 .menu-topo__titulo {
-    @apply font-display text-[1.6rem] leading-none font-black tracking-[-0.05em] text-texto italic md:max-lg:sr-only;
+    @apply font-display text-[min(1.6rem,8vw)] leading-none font-black tracking-[-0.05em] text-texto italic md:max-lg:sr-only;
 }
 /* #endregion */
 
@@ -131,6 +131,21 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
 .menu-topo__link-rotulo {
     @apply leading-none;
 }
+/* Letra ampliada no celular: o rótulo para no espaço da coluna, sem encostar no vizinho */
+@media (width < 48rem) {
+    .menu-topo__link-rotulo {
+        font-size: min(0.75rem, 3.3vw);
+    }
+}
+/* Celular deitado: menu e barra inferior mais baixos, para sobrar tela */
+@media (height < 26rem) {
+    .menu-topo {
+        @apply relative;
+    }
+    .menu-topo__link-rotulo {
+        @apply max-md:sr-only;
+    }
+}
 /* #endregion */
 
 /* #region Lado direito: timbre + usuário / entrar */
@@ -145,10 +160,10 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
     @apply hidden max-w-[10rem] min-w-0 truncate text-sm text-texto-2 sm:block md:max-lg:hidden;
 }
 .menu-topo__avatar {
-    @apply flex h-8 w-8 items-center justify-center rounded-full bg-destaque font-display text-sm font-black text-tinta;
+    @apply flex size-[min(2.5rem,14vw)] shrink-0 items-center justify-center rounded-full bg-destaque font-display text-sm font-black text-tinta;
 }
 .menu-topo__entrar {
-    @apply transicao h-9 rounded-controle bg-marca px-4 text-sm font-bold text-tinta hover:bg-marca-clara;
+    @apply transicao h-10 rounded-controle bg-marca px-4 text-sm font-bold text-tinta hover:bg-marca-clara;
 }
 /* #endregion */
 </style>

@@ -47,7 +47,7 @@ defineProps<{ titulo: string; sobretitulo?: string; descricao?: string }>()
     @apply text-corpo text-texto-2;
 }
 .cabecalho-pagina__acoes {
-    @apply flex shrink-0 flex-wrap items-center gap-2;
+    @apply flex max-w-full min-w-0 flex-wrap items-center gap-2 sm:shrink-0;
 }
 /* #endregion */
 </style>

@@ -29,7 +29,7 @@ const ritmo = computed(() => ritmoPorId(props.id))
 
 /* #region Link de volta à lista */
 .tocar-ritmo__voltar {
-    @apply transicao -mb-4 inline-flex min-h-9 items-center gap-1 self-start text-legenda text-texto-3 hover:text-texto sm:-mb-6;
+    @apply transicao alvo-toque -mb-6 pr-3 gap-1 self-start text-legenda text-texto-3 hover:text-texto sm:-mb-8;
 }
 .tocar-ritmo__voltar :deep(svg) {
     @apply h-4 w-4;

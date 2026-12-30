@@ -1,6 +1,27 @@
 // #region Abertura do microfone compatível com iOS/Safari (afinador e reconhecimento)
 
-export type ErroMicrofone = 'negado' | 'sem-suporte' | 'sem-microfone'
+export type ErroMicrofone = 'negado' | 'sem-suporte' | 'sem-microfone' | 'ocupado'
+
+/** O que dizer ao aluno em cada falha (uma fonte só para todas as telas). */
+export const MENSAGEM_MICROFONE: Record<ErroMicrofone, { titulo: string; texto: string }> = {
+    negado: {
+        titulo: 'Microfone bloqueado',
+        texto: 'Permita o acesso ao microfone nas configurações do navegador e tente de novo.',
+    },
+    'sem-suporte': {
+        titulo: 'Navegador sem suporte',
+        texto: 'Este navegador não permite usar o microfone. Abra o app num navegador atual.',
+    },
+    'sem-microfone': { titulo: 'Nenhum microfone encontrado', texto: 'Conecte um microfone e tente de novo.' },
+    ocupado: {
+        titulo: 'Microfone em uso',
+        texto: 'Outro programa está usando o microfone. Feche chamadas e gravadores e tente de novo.',
+    },
+}
+
+/** Mensagem do estado atual, ou null se não é uma falha. */
+export const erroDoMicrofone = (estado: string) =>
+    estado in MENSAGEM_MICROFONE ? MENSAGEM_MICROFONE[estado as ErroMicrofone] : null
 
 export interface MicrofoneAberto {
     contexto: AudioContext
@@ -31,7 +52,8 @@ export async function abrirMicrofone(
     } catch (e) {
         void contexto.close()
         const nome = e instanceof Error ? e.name : ''
-        return nome === 'NotFoundError' || nome === 'OverconstrainedError' ? 'sem-microfone' : 'negado'
+        if (nome === 'NotFoundError' || nome === 'OverconstrainedError') return 'sem-microfone'
+        return nome === 'NotReadableError' || nome === 'AbortError' ? 'ocupado' : 'negado'
     }
     if (cancelado()) {
         stream.getTracks().forEach((t) => t.stop())

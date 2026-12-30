@@ -98,7 +98,7 @@ const classeSolta = () => [
                     :style="estiloNota(f)"
                     :aria-label="clicavel(f) ? undefined : descricao(f)"
                 >
-                    <span v-if="!notaEm(f)?.apagada" class="nota__casa">{{ f }}</span>
+                    <span v-if="!notaEm(f)?.apagada" class="nota__casa">{{ f }}ª</span>
                     {{ rotulo(f) }}
                 </span>
             </component>
@@ -156,7 +156,8 @@ const classeSolta = () => [
 /* Marcador de nota ativa; a cor vem do matiz (--matiz-*) */
 .nota {
     @apply pointer-events-none absolute z-20 flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white shadow-lg ring-2 ring-white/50 transition-all duration-300;
-    background-color: var(--matiz-500);
+    /* Tom fundo do matiz: letra branca com contraste acima de 4,5:1 */
+    background-color: color-mix(in oklab, var(--matiz-600) 88%, black);
 }
 /* Raiz: sombra no próprio matiz */
 .nota--raiz {
@@ -191,6 +192,11 @@ const classeSolta = () => [
 }
 .corda-solta--nome {
     @apply text-texto-3;
+}
+/* Área de toque maior que a bolinha */
+.corda-solta--interativa::before {
+    @apply absolute -inset-x-1.5 -inset-y-[3px];
+    content: '';
 }
 /* Alvo vazio da corda solta no modo seleção */
 .corda-solta--alvo {

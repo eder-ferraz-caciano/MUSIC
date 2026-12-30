@@ -84,7 +84,7 @@ const alternar = () => (emUso.value ? player.parar() : void player.tocar(props.i
                     :aria-pressed="player.loop.value"
                     @click="player.loop.value = !player.loop.value"
                 >
-                    <Repeat aria-hidden="true" />Loop
+                    <Repeat aria-hidden="true" />Repetir
                 </Botao>
                 <Botao
                     tamanho="sm"

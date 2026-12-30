@@ -54,7 +54,7 @@ const acordeProximo = computed(() => (props.proximo ? chordById[props.proximo] :
     @apply flex items-center justify-between gap-4 rounded-painel border border-borda bg-superficie-1 p-3 sm:p-6 lg:grid lg:grid-cols-[minmax(12rem,auto)_auto_auto] lg:justify-center lg:gap-16;
 }
 .painel-acorde__textos {
-    @apply flex flex-col gap-1;
+    @apply flex min-w-0 flex-col gap-1;
 }
 .painel-acorde__anuncio {
     @apply flex flex-col gap-1;
@@ -63,16 +63,16 @@ const acordeProximo = computed(() => (props.proximo ? chordById[props.proximo] :
     @apply text-sobretitulo text-texto-3 uppercase tracking-wider;
 }
 .painel-acorde__nome {
-    @apply text-5xl leading-none font-bold text-destaque sm:text-7xl;
+    @apply text-[min(3rem,15vw)] leading-none font-bold text-destaque sm:text-7xl;
 }
 .painel-acorde__proximo {
     @apply text-legenda text-texto-2;
 }
 .painel-acorde__diagrama {
-    @apply w-[8.5rem] shrink-0 sm:w-40 lg:w-64;
+    @apply w-[min(8.5rem,42vw)] shrink-0 sm:w-40 lg:w-64;
 }
 .painel-acorde__diagrama-proximo {
-    @apply hidden opacity-60 lg:flex lg:w-36;
+    @apply hidden opacity-85 lg:flex lg:w-36;
 }
 /* #endregion */
 
@@ -93,12 +93,26 @@ const acordeProximo = computed(() => (props.proximo ? chordById[props.proximo] :
 }
 /* #endregion */
 
+/* #region Celular deitado: cabe na coluna ao lado da cifra */
+@media (height < 26rem) and (min-width: 40rem) {
+    .painel-acorde {
+        @apply gap-2 p-2;
+    }
+    .painel-acorde__diagrama {
+        @apply w-36;
+    }
+    .painel-acorde__nome {
+        @apply text-4xl;
+    }
+}
+/* #endregion */
+
 /* #region Pontos dos tempos do compasso */
 .painel-acorde__tempos {
     @apply my-1 flex gap-1.5;
 }
 .painel-acorde__tempo {
-    @apply h-2 w-6 rounded-full bg-superficie-3;
+    @apply h-2 w-[min(1.5rem,6vw)] rounded-full bg-superficie-3;
 }
 .painel-acorde__tempo--ativo {
     @apply bg-destaque;

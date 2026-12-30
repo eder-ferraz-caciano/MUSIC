@@ -31,12 +31,19 @@ const ROTULO: Record<SituacaoDia, string> = {
     depois: 'recomendado depois do dia anterior',
 }
 
+// Quem pulou dias no começo já toca: não promete a "primeira música"
+const titulo = computed(() =>
+    jornada.dados.diasPulados.length
+        ? 'Sua jornada: do seu ponto às músicas no tempo'
+        : 'Sua jornada: toque sua primeira música em 7 dias',
+)
+
 const percentualXp = computed(() => Math.round((jornada.nivel.atual / jornada.nivel.necessario) * 100))
 // #endregion
 </script>
 
 <template>
-    <Cartao variante="destaque" titulo="Sua jornada: toque sua primeira música em 7 dias" :subtitulo="jornada.frase">
+    <Cartao variante="destaque" :titulo="titulo" :subtitulo="jornada.frase">
         <template #acoes>
             <RouterLink :to="`/trilha/dia/${jornada.proximoDia}`" class="jornada__continuar">
                 <Play class="jornada__icone" aria-hidden="true" />
@@ -104,7 +111,7 @@ const percentualXp = computed(() => Math.round((jornada.nivel.atual / jornada.ni
 
 /* #region Dias (7 bolinhas, cabem em 375px) */
 .jornada__dias {
-    @apply grid grid-cols-7 gap-1.5 sm:max-w-md sm:gap-2;
+    @apply grid grid-cols-7 gap-1.5 max-[24rem]:grid-cols-4 sm:max-w-md sm:gap-2;
 }
 .jornada__dia-item {
     @apply flex;
@@ -116,7 +123,7 @@ const percentualXp = computed(() => Math.round((jornada.nivel.atual / jornada.ni
     @apply border-sucesso/50 bg-sucesso/15 text-sucesso;
 }
 .jornada__dia--pulado {
-    @apply border-dashed border-tinta/30 text-tinta/50;
+    @apply border-dashed border-borda-forte text-texto-2;
 }
 .jornada__dia--hoje {
     @apply border-marca bg-marca/25 text-texto;

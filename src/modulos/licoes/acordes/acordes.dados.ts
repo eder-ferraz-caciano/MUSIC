@@ -117,7 +117,7 @@ export const openChordDefinitions: Record<string, OpenChordDef> = {
     E_open: {
         name: 'Mi Maior (E) — Aberto',
         desc: 'Um dos primeiros acordes de todo violonista. Tônica na 6ª corda, todas as cordas soam.',
-        tip: 'Dedo 1 na 1ª casa da 3ª corda (G#), dedo 2 na 2ª casa da 5ª corda (B), dedo 3 na 2ª casa da 4ª corda (E). Todas as 6 cordas soam!',
+        tip: 'Dedo 1 na 1ª casa da 3ª corda (G♯), dedo 2 na 2ª casa da 5ª corda (B), dedo 3 na 2ª casa da 4ª corda (E). Todas as 6 cordas soam!',
         notes: [
             { string: 6, fret: 0, label: 'E', ...R },
             { string: 5, fret: 2, label: 'B', ...N5 },
@@ -180,7 +180,7 @@ export const openChordDefinitions: Record<string, OpenChordDef> = {
     D_open: {
         name: 'Ré Maior (D) — Aberto',
         desc: 'Posição compacta e brilhante na região das casas 2-3. Muito comum em pop e rock.',
-        tip: 'Dedo 1 na 2ª casa da 3ª corda (A), dedo 2 na 2ª casa da 1ª corda (F#), dedo 3 na 3ª casa da 2ª corda (D). Apenas as 4 cordas agudas soam.',
+        tip: 'Dedo 1 na 2ª casa da 3ª corda (A), dedo 2 na 2ª casa da 1ª corda (F♯), dedo 3 na 3ª casa da 2ª corda (D). Apenas as 4 cordas agudas soam.',
         notes: [
             { string: 4, fret: 0, label: 'D', ...R },
             { string: 3, fret: 2, label: 'A', ...N5 },
@@ -222,7 +222,7 @@ export const chordDefinitions: Record<string, ChordDef> = {
     // ── Ré (D) ──
     D_maj: {
         name: 'Ré Maior (D)',
-        desc: 'Tríade: Ré + Fá# + Lá (1 + 3 + 5).',
+        desc: 'Tríade: Ré + Fá♯ + Lá (1 + 3 + 5).',
         ...caged(D, MAJ),
     },
     D_min: {
@@ -232,14 +232,14 @@ export const chordDefinitions: Record<string, ChordDef> = {
     },
     D_dom7: {
         name: 'Ré com 7ª Dominante (D7)',
-        desc: 'O dominante: Ré + Fá# + Lá + Dó.',
+        desc: 'O dominante: Ré + Fá♯ + Lá + Dó.',
         ...caged(D, DOM7),
     },
 
     // ── Mi (E) ──
     E_maj: {
         name: 'Mi Maior (E)',
-        desc: 'Tríade: Mi + Sol# + Si (1 + 3 + 5).',
+        desc: 'Tríade: Mi + Sol♯ + Si (1 + 3 + 5).',
         ...caged(E, MAJ),
     },
     E_min: {
@@ -249,7 +249,7 @@ export const chordDefinitions: Record<string, ChordDef> = {
     },
     E_dom7: {
         name: 'Mi com 7ª Dominante (E7)',
-        desc: 'O dominante: Mi + Sol# + Si + Ré.',
+        desc: 'O dominante: Mi + Sol♯ + Si + Ré.',
         ...caged(E, DOM7),
     },
 
@@ -285,7 +285,7 @@ export const chordDefinitions: Record<string, ChordDef> = {
     // ── Lá (A) ──
     A_maj: {
         name: 'Lá Maior (A)',
-        desc: 'Tríade: Lá + Dó# + Mi (1 + 3 + 5).',
+        desc: 'Tríade: Lá + Dó♯ + Mi (1 + 3 + 5).',
         ...caged(A, MAJ),
     },
     A_min: {
@@ -295,7 +295,7 @@ export const chordDefinitions: Record<string, ChordDef> = {
     },
     A_maj7: {
         name: 'Lá com 7ª Maior (Amaj7)',
-        desc: 'Acorde jazz: Lá + Dó# + Mi + Sol#.',
+        desc: 'Acorde jazz: Lá + Dó♯ + Mi + Sol♯.',
         ...caged(A, MAJ7),
     },
     A_min7: {
@@ -307,17 +307,17 @@ export const chordDefinitions: Record<string, ChordDef> = {
     // ── Si (B) ──
     B_maj: {
         name: 'Si Maior (B)',
-        desc: 'Tríade: Si + Ré# + Fá# (1 + 3 + 5).',
+        desc: 'Tríade: Si + Ré♯ + Fá♯ (1 + 3 + 5).',
         ...caged(B, MAJ),
     },
     B_min: {
         name: 'Si Menor (Bm)',
-        desc: 'Tríade menor: Si + Ré + Fá#.',
+        desc: 'Tríade menor: Si + Ré + Fá♯.',
         ...caged(B, MIN),
     },
     B_dom7: {
         name: 'Si com 7ª Dominante (B7)',
-        desc: 'O dominante: Si + Ré# + Fá# + Lá.',
+        desc: 'O dominante: Si + Ré♯ + Fá♯ + Lá.',
         ...caged(B, DOM7),
     },
 
@@ -327,85 +327,85 @@ export const chordDefinitions: Record<string, ChordDef> = {
 
     // ── Dó# / Ré♭ ──
     Cs_maj: {
-        name: 'Dó# Maior / Ré♭ (C#/D♭)',
-        desc: 'Tríade: Dó# + Mi# + Sol# (enarmônico de Ré♭ Maior).',
+        name: 'Dó♯ Maior / Ré♭ (C♯/D♭)',
+        desc: 'Tríade: Dó♯ + Mi♯ + Sol♯ (enarmônico de Ré♭ Maior).',
         ...caged(1, MAJ),
     },
     Cs_min: {
-        name: 'Dó# Menor / Ré♭m (C#m/D♭m)',
-        desc: 'Tríade menor: Dó# + Mi + Sol#.',
+        name: 'Dó♯ Menor / Ré♭m (C♯m/D♭m)',
+        desc: 'Tríade menor: Dó♯ + Mi + Sol♯.',
         ...caged(1, MIN),
     },
     Cs_dom7: {
-        name: 'Dó# com 7ª Dom. (C#7/D♭7)',
-        desc: 'Dominante: Dó# + Mi# + Sol# + Si.',
+        name: 'Dó♯ com 7ª Dom. (C♯7/D♭7)',
+        desc: 'Dominante: Dó♯ + Mi♯ + Sol♯ + Si.',
         ...caged(1, DOM7),
     },
 
     // ── Ré# / Mi♭ ──
     Eb_maj: {
-        name: 'Mi♭ Maior / Ré# (E♭/D#)',
+        name: 'Mi♭ Maior / Ré♯ (E♭/D♯)',
         desc: 'Tríade: Mi♭ + Sol + Si♭.',
         ...caged(3, MAJ),
     },
     Eb_min: {
-        name: 'Mi♭ Menor (E♭m/D#m)',
+        name: 'Mi♭ Menor (E♭m/D♯m)',
         desc: 'Tríade menor: Mi♭ + Sol♭ + Si♭.',
         ...caged(3, MIN),
     },
     Eb_dom7: {
-        name: 'Mi♭ com 7ª Dom. (E♭7/D#7)',
+        name: 'Mi♭ com 7ª Dom. (E♭7/D♯7)',
         desc: 'Dominante: Mi♭ + Sol + Si♭ + Ré♭.',
         ...caged(3, DOM7),
     },
 
     // ── Fá# / Sol♭ ──
     Fs_maj: {
-        name: 'Fá# Maior / Sol♭ (F#/G♭)',
-        desc: 'Tríade: Fá# + Lá# + Dó#.',
+        name: 'Fá♯ Maior / Sol♭ (F♯/G♭)',
+        desc: 'Tríade: Fá♯ + Lá♯ + Dó♯.',
         ...caged(6, MAJ),
     },
     Fs_min: {
-        name: 'Fá# Menor (F#m/G♭m)',
-        desc: 'Tríade menor: Fá# + Lá + Dó#. Muito usado em worship!',
+        name: 'Fá♯ Menor (F♯m/G♭m)',
+        desc: 'Tríade menor: Fá♯ + Lá + Dó♯. Muito usado em worship!',
         ...caged(6, MIN),
     },
     Fs_dom7: {
-        name: 'Fá# com 7ª Dom. (F#7/G♭7)',
-        desc: 'Dominante: Fá# + Lá# + Dó# + Mi.',
+        name: 'Fá♯ com 7ª Dom. (F♯7/G♭7)',
+        desc: 'Dominante: Fá♯ + Lá♯ + Dó♯ + Mi.',
         ...caged(6, DOM7),
     },
 
     // ── Sol# / Lá♭ ──
     Ab_maj: {
-        name: 'Lá♭ Maior / Sol# (A♭/G#)',
+        name: 'Lá♭ Maior / Sol♯ (A♭/G♯)',
         desc: 'Tríade: Lá♭ + Dó + Mi♭.',
         ...caged(8, MAJ),
     },
     Ab_min: {
-        name: 'Lá♭ Menor (A♭m/G#m)',
+        name: 'Lá♭ Menor (A♭m/G♯m)',
         desc: 'Tríade menor: Lá♭ + Dó♭ + Mi♭.',
         ...caged(8, MIN),
     },
     Ab_dom7: {
-        name: 'Lá♭ com 7ª Dom. (A♭7/G#7)',
+        name: 'Lá♭ com 7ª Dom. (A♭7/G♯7)',
         desc: 'Dominante: Lá♭ + Dó + Mi♭ + Sol♭.',
         ...caged(8, DOM7),
     },
 
     // ── Lá# / Si♭ ──
     Bb_maj: {
-        name: 'Si♭ Maior / Lá# (B♭/A#)',
+        name: 'Si♭ Maior / Lá♯ (B♭/A♯)',
         desc: 'Tríade: Si♭ + Ré + Fá. Tonalidade frequente em Jazz e Worship.',
         ...caged(10, MAJ),
     },
     Bb_min: {
-        name: 'Si♭ Menor (B♭m/A#m)',
+        name: 'Si♭ Menor (B♭m/A♯m)',
         desc: 'Tríade menor: Si♭ + Ré♭ + Fá.',
         ...caged(10, MIN),
     },
     Bb_dom7: {
-        name: 'Si♭ com 7ª Dom. (B♭7/A#7)',
+        name: 'Si♭ com 7ª Dom. (B♭7/A♯7)',
         desc: 'Dominante: Si♭ + Ré + Fá + Lá♭.',
         ...caged(10, DOM7),
     },

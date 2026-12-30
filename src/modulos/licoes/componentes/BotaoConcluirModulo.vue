@@ -7,7 +7,7 @@ import Cartao from '../../../componentes/Cartao.vue'
 
 /** Área de conclusão única ao fim de cada lição (cartão em destaque + botão primário). */
 withDefaults(defineProps<{ rotulo?: string; recomendado?: boolean }>(), {
-    rotulo: 'Concluir Módulo',
+    rotulo: 'Concluir lição',
     recomendado: true,
 })
 defineEmits<{ concluir: [] }>()
@@ -23,7 +23,7 @@ defineEmits<{ concluir: [] }>()
                 <p class="conclusao-licao__texto">
                     {{
                         recomendado
-                            ? 'Marque a lição como concluída e volte ao painel.'
+                            ? 'Marque a lição como concluída e volte ao Início.'
                             : 'Recomendado: acerte 3 de 5 no exercício acima antes de concluir.'
                     }}
                 </p>

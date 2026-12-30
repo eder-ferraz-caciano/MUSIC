@@ -43,12 +43,12 @@ const dispensado = usarDispensaAutomatica(
 <style scoped>
 @reference "../estilos/principal.css";
 
-/* #region Faixa discreta de aviso; a global entra no topo da página, no fluxo, sem cobrir controles */
+/* #region Faixa discreta de aviso; a global gruda no alto da janela, sobre o menu, sem cobrir a tela */
 .aviso-som {
     @apply inline-flex items-center gap-2 self-start rounded-controle border border-borda-forte bg-superficie-2 px-3 py-1.5 text-legenda text-texto-2;
 }
 .aviso-som--global {
-    @apply flex w-full justify-center rounded-none border-x-0 border-t-0 py-2;
+    @apply pointer-events-none fixed inset-x-0 top-0 z-[55] flex w-full justify-center rounded-none border-x-0 border-t-0 py-2;
 }
 .aviso-som__girando {
     @apply animate-spin motion-reduce:animate-none;

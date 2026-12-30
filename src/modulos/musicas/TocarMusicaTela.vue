@@ -51,7 +51,7 @@ const microfone = ref(!!props.modoMicrofone)
 
 /* #region Link de volta à lista */
 .tocar-musica__voltar {
-    @apply transicao -mb-4 inline-flex items-center gap-1 self-start text-legenda text-texto-3 hover:text-texto sm:-mb-6;
+    @apply transicao alvo-toque -mb-6 gap-1 self-start pr-3 text-legenda text-texto-3 hover:text-texto sm:-mb-8;
 }
 .tocar-musica__voltar :deep(svg) {
     @apply h-4 w-4;

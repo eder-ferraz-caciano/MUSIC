@@ -28,10 +28,10 @@ const PAD_X = 12
 const PAD_TOP = 34
 const PAD_BOT = 14
 const GRID_H = H - PAD_TOP - PAD_BOT
-/** Folga lateral do viewBox: cabe o número da casa-base ("12fr") à esquerda da grade. */
+/** Folga lateral do viewBox: cabe o número da casa-base ("12ª") à esquerda da grade. */
 const MARGEM = 22
 
-/** Fim do rótulo "3fr": antes da bolinha da 6ª corda (raio 8,5), para o ponto não cobrir o "r". */
+/** Fim do rótulo "3ª": antes da bolinha da 6ª corda (raio 8,5), para o ponto não cobrir o rótulo. */
 const X_CASA_BASE = PAD_X - 11
 
 // #endregion
@@ -153,7 +153,7 @@ defineExpose({ reiniciarDedos: iniciar })
                 fill="currentColor"
                 class="diagrama-acorde__casa-base"
             >
-                {{ chord.baseFret }}fr
+                {{ chord.baseFret }}ª
             </text>
 
             <DiagramaAcordeDedos

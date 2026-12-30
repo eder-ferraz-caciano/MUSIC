@@ -47,7 +47,7 @@ import { CREDITOS, NOTA_REPERTORIO } from './creditos.dados'
     @apply text-sobretitulo text-texto-3 uppercase;
 }
 .creditos__obra {
-    @apply font-display text-subtitulo font-black text-texto underline decoration-borda-forte underline-offset-4 hover:decoration-marca;
+    @apply alvo-toque self-start font-display text-subtitulo font-black text-texto underline decoration-borda-forte underline-offset-4 hover:decoration-marca;
 }
 .creditos__autor {
     @apply text-legenda text-texto-2;

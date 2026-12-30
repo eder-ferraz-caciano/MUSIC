@@ -44,7 +44,7 @@ const AJUSTES = [-5, -1, 1, 5]
     @apply text-subtitulo text-marca-clara;
 }
 .bpm__slider {
-    @apply w-full cursor-pointer accent-marca;
+    @apply h-10 w-full cursor-pointer accent-marca;
 }
 .bpm__ajustes {
     @apply grid w-full grid-cols-4 gap-2;

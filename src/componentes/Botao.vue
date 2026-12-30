@@ -28,16 +28,16 @@ withDefaults(
 
 /* #region Base: ícone + texto, encolhe ao pressionar */
 .botao {
-    @apply transicao inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-controle font-semibold whitespace-nowrap select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+    @apply transicao inline-flex max-w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-controle font-semibold select-none sm:whitespace-nowrap active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
 }
 .botao :deep(svg) {
     @apply h-4 w-4 shrink-0;
 }
 .botao--sm {
-    @apply h-9 px-3 text-legenda;
+    @apply min-h-10 px-3 text-legenda;
 }
 .botao--md {
-    @apply h-10 px-4 text-sm;
+    @apply min-h-11 px-4 text-sm;
 }
 /* Forma de pílula para chips de seleção */
 .botao--pilula {

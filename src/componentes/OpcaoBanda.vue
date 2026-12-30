@@ -45,7 +45,7 @@ const gradual = computed({
     @apply flex flex-wrap items-center gap-x-3 gap-y-2;
 }
 .opcao-banda__gradual {
-    @apply flex min-h-9 cursor-pointer items-center gap-2 text-legenda text-texto-2;
+    @apply flex min-h-10 cursor-pointer items-center gap-2 text-legenda text-texto-2;
 }
 .opcao-banda__caixa {
     @apply h-4 w-4 accent-marca;

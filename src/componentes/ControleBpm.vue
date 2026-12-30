@@ -41,7 +41,7 @@ const id = useId()
     @apply text-legenda font-semibold text-texto-2 max-sm:col-span-2;
 }
 .controle-bpm__faixa {
-    @apply h-9 w-full min-w-0 cursor-pointer accent-marca max-sm:col-span-2;
+    @apply h-10 w-full min-w-0 cursor-pointer accent-marca max-sm:col-span-2;
 }
 .controle-bpm__valor {
     @apply font-mono text-sm whitespace-nowrap text-destaque tabular-nums max-sm:col-span-2 max-sm:col-start-3 max-sm:row-start-1 max-sm:text-right;

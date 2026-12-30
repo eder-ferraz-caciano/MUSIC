@@ -37,8 +37,8 @@ const concluirLicao = () => {
             <template #descricao>
                 Bem-vindo ao início da sua jornada<template v-if="progresso.userName"
                     >, <strong>{{ progresso.userName }}</strong></template
-                >! O braço {{ instrumento.instrumento === 'guitarra' ? 'da guitarra' : 'do violão' }} é basicamente uma
-                tabela matemática de frequências: existem <strong>12 notas musicais no total</strong> na música
+                >! O braço {{ instrumento.instrumento === 'guitarra' ? 'da guitarra' : 'do violão' }} mostra as notas em
+                ordem: cada casa sobe um pouquinho o som. Existem <strong>12 notas musicais no total</strong> na música
                 ocidental.
             </template>
         </CabecalhoPagina>
@@ -47,7 +47,7 @@ const concluirLicao = () => {
         <!-- #endregion -->
 
         <!-- #region As 12 notas -->
-        <Cartao titulo="As 12 notas" subtitulo="Dó, Dó#, Ré, Ré#, Mi, Fá, Fá#, Sol, Sol#, Lá, Lá#, Si">
+        <Cartao titulo="As 12 notas" subtitulo="Dó, Dó♯, Ré, Ré♯, Mi, Fá, Fá♯, Sol, Sol♯, Lá, Lá♯, Si">
             <NotasCromaticas />
             <p class="observacao-notas">
                 Repare que entre Mi (E) e Fá (F), e entre Si (B) e Dó (C), <strong>não há nota intermediária</strong>: a

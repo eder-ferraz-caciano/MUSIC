@@ -6,6 +6,8 @@ import Botao from '../../../componentes/Botao.vue'
 import { audio } from '../../../compartilhado/audio'
 import { useAfinador } from '../../praticar/afinador/useAfinador'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
+import { instrucaoDaCorda, lerCorda } from '../../../compartilhado/afinacao-mic'
+import { erroDoMicrofone } from '../../../compartilhado/microfone'
 import { acertouPrimeiroSom } from '../trilha.regras'
 
 // #region Primeiro som: ouvir a corda, tocar e ganhar o primeiro acerto
@@ -21,6 +23,13 @@ watch(leitura, (l) => {
     }
 })
 
+/** Última instrução enquanto o som não é o Mi grave (fica na tela no silêncio entre toques). */
+const desafinada = ref('')
+watch(leitura, (l) => {
+    if (acertou.value) desafinada.value = ''
+    else if (l) desafinada.value = instrucaoDaCorda(lerCorda(l.frequencia, 6))
+})
+
 const som = usePedidoSom()
 async function ouvirModelo() {
     if (!(await som.ligar())) return
@@ -28,9 +37,7 @@ async function ouvirModelo() {
 }
 
 const AVISO = computed(() =>
-    estado.value === 'negado' || estado.value === 'sem-microfone' || estado.value === 'sem-suporte'
-        ? 'Sem microfone por aqui: toque a corda, ouça o som e siga quando soar limpo.'
-        : '',
+    erroDoMicrofone(estado.value) ? 'Sem microfone por aqui: toque a corda, ouça o som e siga quando soar limpo.' : '',
 )
 // #endregion
 </script>
@@ -63,11 +70,17 @@ const AVISO = computed(() =>
             </svg>
             <p v-if="acertou" class="primeiro-som__grande">Acertou! Esse é o Mi grave.</p>
             <p v-else-if="estado === 'ouvindo'" class="primeiro-som__grande">
-                {{ leitura ? `Ouvindo ${leitura.nota}…` : 'Pode tocar.' }}
+                {{ leitura ? `Ouvindo ${instrumento.rotulo(leitura.nota)}…` : 'Pode tocar.' }}
             </p>
             <p v-else class="primeiro-som__grande">6ª corda, solta</p>
         </div>
         <!-- #endregion -->
+        <!-- Corda fora do tom: diz o que fazer, em vez de só repetir a nota ouvida -->
+        <p v-if="desafinada" class="primeiro-som__aviso" role="status">
+            {{ desafinada }}. A corda pode estar desafinada: gire a tarraxa dela aos poucos ou
+            <RouterLink class="primeiro-som__link" to="/praticar/afinador">abra o afinador</RouterLink>. Se preferir,
+            siga: afinar é o último passo de hoje.
+        </p>
         <p v-if="AVISO" class="primeiro-som__aviso">{{ AVISO }}</p>
         <div class="primeiro-som__acoes">
             <Botao variante="secundario" @click="ouvirModelo">
@@ -149,6 +162,9 @@ const AVISO = computed(() =>
 }
 .primeiro-som__aviso {
     @apply text-legenda text-texto-2;
+}
+.primeiro-som__link {
+    @apply font-semibold text-marca-clara underline;
 }
 .primeiro-som__acoes {
     @apply flex flex-wrap gap-2;
