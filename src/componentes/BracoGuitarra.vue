@@ -49,10 +49,10 @@ const MARCA_DUPLA = [12, 24]
 
 const casas = computed(() => Array.from({ length: props.frets }, (_, i) => i + 1))
 
-/** Largura mínima: 60px por casa, nunca menos que 800px (braços curtos: 560px).
+/** Largura mínima: 56px por casa (5 casas cabem a 320 px), nunca menos que 800px (braços curtos: 560px).
  *  No modo seleção (quiz) fica compacto, 36px por casa, para caber mais casas no celular. */
 const larguraMinima = computed(() =>
-    props.selecionavel ? `${props.frets * 36}px` : `${Math.max(props.frets <= 12 ? 560 : 800, props.frets * 60)}px`,
+    props.selecionavel ? `${props.frets * 36}px` : `${Math.max(props.frets <= 12 ? 560 : 800, props.frets * 56)}px`,
 )
 
 // #endregion
