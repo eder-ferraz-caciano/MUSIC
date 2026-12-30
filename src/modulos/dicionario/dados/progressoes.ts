@@ -89,7 +89,7 @@ export const progressions: Progression[] = [
     },
     {
         id: 'pop_pachelbel',
-        name: 'Canon de Pachelbel (em {D})',
+        name: 'Cânone de Pachelbel (em {D})',
         category: 'pop',
         roman: 'I – V – vi – iii – IV – I – IV – V',
         desc: 'Oito acordes que já sustentaram metade dos hits de 200 anos.',

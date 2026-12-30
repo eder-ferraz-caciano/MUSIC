@@ -34,7 +34,10 @@ const ROTULO: Record<SituacaoDia, string> = {
 // Quem pulou dias no começo já toca: não promete a "primeira música"
 const completa = computed(() => jornada.vencidos.length >= TOTAL_DIAS_TRILHA)
 const titulo = computed(() => {
-    if (completa.value) return 'Sua jornada: os 7 dias estão completos'
+    if (completa.value)
+        return jornada.dados.diasPulados.length
+            ? 'Sua jornada: você chegou ao fim da trilha'
+            : 'Sua jornada: os 7 dias estão completos'
     return jornada.dados.diasPulados.length
         ? 'Sua jornada: do seu ponto às músicas no tempo'
         : 'Sua jornada: toque sua primeira música em 7 dias'

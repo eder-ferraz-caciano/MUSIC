@@ -16,6 +16,6 @@ describe('lições na notação do aluno', () => {
             ...Object.values(openChordDefinitions).flatMap((d) => [d.name, d.tip]),
             ...Object.values(chordDefinitions).flatMap((d) => [d.name, ...d.shapes.map((s) => s.name)]),
         ].map((t) => notarAcordes(t, 'solfejo'))
-        expect(textos.filter((t) => /\([A-G][♯♭#b]?[ )]|[{}]/.test(t))).toEqual([])
+        expect(textos.filter((t) => /\([A-G](?!asa|ó|á)|[{}]/.test(t))).toEqual([])
     })
 })

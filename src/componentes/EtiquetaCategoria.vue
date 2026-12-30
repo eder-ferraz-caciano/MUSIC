@@ -15,7 +15,7 @@ defineProps<{ rotulo: string; matiz: Matiz }>()
 
 /* #region Etiqueta */
 .etiqueta {
-    @apply inline-flex h-5 items-center rounded-full px-2 text-[0.6875rem] font-bold tracking-wide uppercase;
+    @apply inline-flex min-h-5 items-center rounded-[0.625rem] px-2 py-0.5 text-[0.6875rem] font-bold tracking-wide uppercase;
     background-color: color-mix(in oklab, var(--matiz-500) 15%, transparent);
     color: var(--matiz-300);
 }

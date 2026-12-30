@@ -18,7 +18,7 @@ export const TEORIA_ESCALAS: Record<string, TeoriaEscala> = {
         carater: 'Alegre · Melódico · Leve',
         usadaEm: 'Pop, Country, Rock melódico, solos de Blues “feliz”',
         segredo:
-            'A escala maior sem a 4ª e a 7ª — as duas notas que causam mais tensão. O resultado é pura melodia sem atrito. Toque sobre qualquer acorde maior ou dominante e vai soar bem.',
+            'A escala maior sem a 4ª e a 7ª — as duas notas que causam mais tensão. O resultado é pura melodia sem atrito. Toque sobre os acordes do mesmo tom e vai soar bem.',
     },
     minor_pentatonic: {
         formula: '1 – ♭3 – 4 – 5 – ♭7',

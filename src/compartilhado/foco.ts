@@ -17,6 +17,17 @@ function coberto(el: HTMLElement): boolean {
     })
 }
 
+/** Numa faixa que rola de lado, parte do elemento está fora dela? */
+function cortadoDeLado(el: HTMLElement): boolean {
+    const r = el.getBoundingClientRect()
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+        if (p.scrollWidth <= p.clientWidth + 1 || !/auto|scroll/.test(getComputedStyle(p).overflowX)) continue
+        const faixa = p.getBoundingClientRect()
+        return r.left < Math.max(0, faixa.left) || r.right > Math.min(window.innerWidth, faixa.right)
+    }
+    return false
+}
+
 /** Usar uma vez, na casca do app. */
 export function usarFocoFirme() {
     let caminho: HTMLElement[] = []
@@ -25,7 +36,9 @@ export function usarFocoFirme() {
         caminho = []
         for (let p = el.parentElement; p; p = p.parentElement) caminho.push(p)
         caminho.unshift(el)
-        if (el.closest('main') && el.matches(':focus-visible') && coberto(el)) el.scrollIntoView({ block: 'center' })
+        if (!el.closest('main') || !el.matches(':focus-visible')) return
+        if (cortadoDeLado(el)) el.scrollIntoView({ block: 'nearest', inline: 'center' })
+        if (coberto(el)) el.scrollIntoView({ block: 'center', inline: 'nearest' })
     }
     // Saiu por vontade do aluno (o elemento continua na página): nada a devolver
     const aoSair = (e: FocusEvent) => {

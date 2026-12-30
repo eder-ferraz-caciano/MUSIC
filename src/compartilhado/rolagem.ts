@@ -28,10 +28,13 @@ export function baseLivre(seletor = '.menu-topo__nav'): number {
 export const comportamentoDaRolagem = (): ScrollBehavior =>
     document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 
-/** Rola a página o mínimo para mostrar de `inicio` até `fim` sem nada atrás dos menus. */
-export function trazerParaVista(inicio: Element, fim: Element = inicio) {
+/** Altura do menu do topo como está na tela (cresce com a letra do aluno). */
+const alturaDoMenu = (): number => document.querySelector<HTMLElement>('.menu-topo')?.offsetHeight ?? MENU_TOPO_PX
+
+/** Rola a página o mínimo para mostrar de `inicio` até `fim` sem nada atrás dos menus (nem de `rodape`). */
+export function trazerParaVista(inicio: Element, fim: Element = inicio, rodape?: string) {
     const alvo = { topo: inicio.getBoundingClientRect().top, base: fim.getBoundingClientRect().bottom }
-    const delta = deslocamentoParaVer(alvo, { topo: MENU_TOPO_PX + FOLGA_PX, base: baseLivre() })
+    const delta = deslocamentoParaVer(alvo, { topo: alturaDoMenu() + FOLGA_PX, base: baseLivre(rodape) })
     if (delta !== 0) window.scrollBy({ top: delta, behavior: comportamentoDaRolagem() })
 }
 

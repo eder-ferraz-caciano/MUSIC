@@ -182,7 +182,7 @@ export const TRILHA: readonly DiaTrilha[] = [
                 xp: 10,
                 texto: [
                     '{A}, {D} e {E} são os três acordes do tom de Lá: juntos tocam centenas de músicas, do forró ao rock.',
-                    'Eles abrem a próxima música do repertório depois da semana: hoje é só para a mão conhecer as formas.',
+                    'Você vai usar os três em muitas músicas. Hoje é só para a mão conhecer as formas.',
                 ],
             },
             {
@@ -264,7 +264,7 @@ export const TRILHA: readonly DiaTrilha[] = [
                 titulo: 'Ritmo medido: meta 60%',
                 meta: 60,
                 xp: 25,
-                texto: ['Treine no tempo até 60% dos toques caírem na janela. Se o fone mudou, calibre de novo.'],
+                texto: ['Treine no tempo até 60% dos toques saírem no tempo. Se o fone mudou, calibre de novo.'],
             },
             {
                 tipo: 'batida',
@@ -286,7 +286,7 @@ export const TRILHA: readonly DiaTrilha[] = [
             {
                 tipo: 'batida',
                 titulo: 'Ensaio da música: {Em} e {G}',
-                batida: 'pop',
+                batida: 'quatro-baixo',
                 bpm: 60,
                 acordes: ['Em', 'G'],
                 xp: 30,

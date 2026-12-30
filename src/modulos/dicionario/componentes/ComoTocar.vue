@@ -52,9 +52,9 @@ usarPopover(aberto)
         </button>
 
         <div v-if="aberto" id="como-tocar-painel" class="como-tocar__painel" role="dialog" aria-label="Como tocar">
-            <!-- #region Estilo de ataque (área rolável) -->
+            <!-- #region Jeito de tocar (área rolável) -->
             <div class="como-tocar__opcoes">
-                <p id="como-tocar-ataque" class="como-tocar__rotulo">Estilo de ataque</p>
+                <p id="como-tocar-ataque" class="como-tocar__rotulo">Jeito de tocar</p>
                 <div class="ataques" role="radiogroup" aria-labelledby="como-tocar-ataque" @keydown="navegarGrupoRadio">
                     <button
                         v-for="a in ATAQUES"

@@ -69,5 +69,11 @@ const jornada = useJornada()
 .placar__icone {
     @apply size-5;
 }
+/* Letra muito ampliada no celular */
+@media (width < 19rem) {
+    .placar__numeros {
+        @apply grid-cols-1;
+    }
+}
 /* #endregion */
 </style>

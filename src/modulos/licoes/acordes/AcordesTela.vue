@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
@@ -13,8 +12,6 @@ import { chordDefinitions } from './acordes.dados'
 import AcordesAbertos from './componentes/AcordesAbertos.vue'
 import BibliotecaCaged from './componentes/BibliotecaCaged.vue'
 import PainelShape from './componentes/PainelShape.vue'
-
-const { notar } = usePreferencias()
 
 // #region Estado
 
@@ -61,9 +58,9 @@ const concluirLicao = () => {
         <CabecalhoPagina sobretitulo="Módulo 2 · Acordes" titulo="Formação de acordes e variações">
             <template #descricao>
                 Um acorde é a execução de três ou mais notas simultâneas (Tônica + Terça + Quinta). Cada acorde pode ser
-                tocado em <strong>cinco formas</strong> ao longo do braço: são os acordes abertos de
-                {{ notar('{C}, {A}, {G}, {E} e {D}') }} levados para outras casas, por isso o nome
-                <strong>CAGED</strong>. Escolha o acorde e navegue pelas formas.
+                tocado em <strong>cinco formas</strong> ao longo do braço: são os acordes abertos de C, A, G, E e D (Dó,
+                Lá, Sol, Mi e Ré) levados para outras casas, por isso o nome <strong>CAGED</strong>. Escolha o acorde e
+                navegue pelas formas.
             </template>
         </CabecalhoPagina>
         <NavegacaoLicoes />

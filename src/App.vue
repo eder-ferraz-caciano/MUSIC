@@ -4,6 +4,7 @@ import { RouterView, useRouter } from 'vue-router'
 import { usarAtalhos, type AcaoAtalho } from './compartilhado/atalhos'
 import AjudaAtalhos from './componentes/AjudaAtalhos.vue'
 import AvisoSom from './componentes/AvisoSom.vue'
+import BarraCarregando from './componentes/BarraCarregando.vue'
 import AvisoVersao from './componentes/AvisoVersao.vue'
 import { usarFocoFirme } from './compartilhado/foco'
 import AvisoArmazenamento from './componentes/AvisoArmazenamento.vue'
@@ -46,6 +47,7 @@ usarAtalhos((acao) => {
         <AvisoArmazenamento />
         <AvisoVersao />
         <AvisoSom global />
+        <BarraCarregando />
         <RouterView />
         <AjudaAtalhos v-model="ajudaAberta" />
     </div>

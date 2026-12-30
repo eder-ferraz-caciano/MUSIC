@@ -8,6 +8,7 @@ import {
     chaveTroca,
     conquistasRecentes,
     diaAtual,
+    TOTAL_DIAS_TRILHA,
     diasAntesDe,
     diasVencidos,
     fraseSabe,
@@ -140,12 +141,14 @@ export const useJornada = defineStore('jornada', () => {
 
     const nivel = computed(() => progressoNivel(dados.value.xp))
     const proximoDia = computed(() => diaAtual(vencidos.value))
-    const frase = computed(() =>
+    const frase = computed(() => {
         // Quem pulou dias e ainda não marcou acordes não lê "sabe 0 acordes"
-        dados.value.acordes.length === 0 && dados.value.diasPulados.length
-            ? `Você começou pelo Dia ${diaAtual(vencidos.value)}: os acordes que tocar aqui entram na conta.`
-            : fraseSabe(dados.value.acordes.length, dados.value.musicas.length),
-    )
+        if (dados.value.acordes.length || !dados.value.diasPulados.length)
+            return fraseSabe(dados.value.acordes.length, dados.value.musicas.length)
+        return vencidos.value.length < TOTAL_DIAS_TRILHA
+            ? `Você começou pelo Dia ${proximoDia.value}: os acordes que tocar aqui entram na conta.`
+            : 'Os dias que você pulou continuam abertos, se quiser revisar.'
+    })
     const recentes = computed(() => conquistasRecentes(dados.value.conquistas))
 
     return {

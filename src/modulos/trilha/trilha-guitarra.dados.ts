@@ -201,7 +201,7 @@ export const TRILHA_GUITARRA: readonly DiaTrilha[] = [
                 titulo: 'Ritmo medido: meta 60%',
                 meta: 60,
                 xp: 25,
-                texto: ['Treine no tempo até 60% dos toques caírem na janela.'],
+                texto: ['Treine no tempo até 60% dos toques saírem no tempo.'],
             },
             {
                 tipo: 'batida',

@@ -287,3 +287,11 @@ main:focus,
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
 }
 /* #endregion */
+
+/* #region Letra muito ampliada no celular: palavra comprida quebra com hífen, não no meio da sílaba */
+@media (width < 19rem) {
+    main :is(h1, h2, h3, a, button) {
+        hyphens: auto;
+    }
+}
+/* #endregion */

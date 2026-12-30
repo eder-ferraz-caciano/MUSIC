@@ -11,7 +11,11 @@ const pinia = createPinia()
 
 app.use(pinia)
 app.use(router)
-app.mount('#app')
+// O nome na tela de abertura fica até a primeira tela chegar (rede lenta)
+void router
+    .isReady()
+    .catch(() => undefined)
+    .then(() => app.mount('#app'))
 
 // #region Service worker: só em produção; se o navegador bloquear, o app segue online sem erro no console
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

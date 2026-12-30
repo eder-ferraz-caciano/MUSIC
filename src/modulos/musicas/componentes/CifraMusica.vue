@@ -102,5 +102,11 @@ watch(
 .compasso__letra {
     @apply text-corpo text-texto-2;
 }
+/* Letra muito ampliada no celular */
+@media (width < 19rem) {
+    .cifra__linha {
+        @apply grid-cols-1;
+    }
+}
 /* #endregion */
 </style>
