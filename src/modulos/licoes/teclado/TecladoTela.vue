@@ -9,6 +9,7 @@ import SeletorTimbre from '../../../componentes/SeletorTimbre.vue'
 import FechamentoAula from '../componentes/FechamentoAula.vue'
 import NavegacaoAulas from '../componentes/NavegacaoAulas.vue'
 import NavegacaoLicoes from '../componentes/NavegacaoLicoes.vue'
+import NotaCifras from '../componentes/NotaCifras.vue'
 import AulaAcordes from './componentes/AulaAcordes.vue'
 import AulaDuasMaos from './componentes/AulaDuasMaos.vue'
 import AulaEscalas from './componentes/AulaEscalas.vue'
@@ -39,6 +40,7 @@ onUnmounted(() => audio.silenciar())
         <NavegacaoLicoes />
         <NavegacaoAulas curso="teclado" :atual="atual.id" />
         <SeletorTimbre />
+        <NotaCifras />
         <component :is="AULAS[atual.id]" :key="atual.id" />
         <FechamentoAula curso="teclado" :aula="atual.id" />
     </Pagina>

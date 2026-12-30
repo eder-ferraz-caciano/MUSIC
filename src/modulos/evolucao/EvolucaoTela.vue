@@ -11,6 +11,7 @@ import { useEstatisticasTreino } from '../../compartilhado/treino/estatisticas.e
 import { dataLocal } from '../../compartilhado/treino/sequencia'
 import GraficoLinha from './componentes/GraficoLinha.vue'
 import CalendarioPratica from './componentes/CalendarioPratica.vue'
+import AulasDosCursos from './componentes/AulasDosCursos.vue'
 import DiaUmHoje from './componentes/DiaUmHoje.vue'
 import { diaUmXHoje, ganho, paresMedidos, seriePorDia } from './evolucao'
 import { useEvolucao } from './evolucao.estado'
@@ -62,6 +63,8 @@ const comparaRitmo = computed(() => diaUmXHoje(serieRitmo.value, 'pontos de prec
         <Cartao titulo="Dias de prática">
             <CalendarioPratica :dias="dias" :hoje="hoje" />
         </Cartao>
+
+        <AulasDosCursos />
 
         <!-- #region Trocas por minuto, um par por vez -->
         <Cartao titulo="Trocas por minuto">

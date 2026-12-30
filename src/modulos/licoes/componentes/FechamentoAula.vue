@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { CheckCircle } from 'lucide-vue-next'
-import { aulaSeguinte, rotaDaAula, type IdCurso } from '../../../compartilhado/aprendizados/aprendizados'
+import { aulaSeguinte, CURSOS, rotaDaAula, type IdCurso } from '../../../compartilhado/aprendizados/aprendizados'
 import { useAprendizados } from '../../../compartilhado/aprendizados/aprendizados.estado'
 import Botao from '../../../componentes/Botao.vue'
 import Cartao from '../../../componentes/Cartao.vue'
@@ -13,6 +13,23 @@ const aprendizados = useAprendizados()
 const roteador = useRouter()
 const seguinte = computed(() => aulaSeguinte(props.curso, props.aula))
 const feita = computed(() => aprendizados.concluida(props.curso, props.aula))
+/** Aulas por fazer além desta. */
+const faltam = computed(
+    () =>
+        CURSOS[props.curso].aulas.filter((a) => a.id !== props.aula && !aprendizados.concluida(props.curso, a.id))
+            .length,
+)
+const texto = computed(() => {
+    if (seguinte.value) return `A seguir: ${seguinte.value.titulo}.`
+    if (!faltam.value)
+        return feita.value ? 'Você fez as seis aulas do curso.' : 'Com esta, você fecha as seis aulas do curso.'
+    return `Última aula. Ainda ${faltam.value === 1 ? 'falta 1 anterior' : `faltam ${faltam.value} anteriores`}, se quiser fazer.`
+})
+const rotulo = computed(() => {
+    if (seguinte.value) return feita.value ? 'Próxima aula' : 'Concluir e seguir'
+    if (feita.value) return 'Voltar ao Início'
+    return faltam.value ? 'Concluir a aula' : 'Concluir o curso'
+})
 const concluir = () => {
     aprendizados.concluirAula(props.curso, props.aula)
     void roteador.push(seguinte.value ? rotaDaAula(props.curso, seguinte.value.id) : '/painel')
@@ -26,12 +43,12 @@ const concluir = () => {
             <div class="fechamento-aula__textos">
                 <p class="fechamento-aula__titulo">{{ feita ? 'Aula já concluída' : 'Fez o exercício?' }}</p>
                 <p class="fechamento-aula__texto">
-                    {{ seguinte ? `A seguir: ${seguinte.titulo}.` : 'Esta é a última aula do curso.' }}
+                    {{ texto }}
                 </p>
             </div>
             <Botao variante="primario" @click="concluir">
                 <CheckCircle aria-hidden="true" />
-                {{ seguinte ? (feita ? 'Próxima aula' : 'Concluir e seguir') : 'Concluir o curso' }}
+                {{ rotulo }}
             </Botao>
         </div>
     </Cartao>

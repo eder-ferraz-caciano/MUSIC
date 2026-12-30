@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { CURSOS } from '../compartilhado/aprendizados/aprendizados'
+import { CURSOS, rotaDaAula } from '../compartilhado/aprendizados/aprendizados'
+import { useAprendizados } from '../compartilhado/aprendizados/aprendizados.estado'
 import { usePreferencias } from '../compartilhado/preferencias.estado'
 import { useProgressStore } from '../compartilhado/progresso.estado'
 import { BookOpen, Drum, Dumbbell, GraduationCap, LayoutDashboard, Music } from 'lucide-vue-next'
@@ -12,8 +13,16 @@ const roteador = useRouter()
 const rota = useRoute()
 const progresso = useProgressStore()
 const preferencias = usePreferencias()
+const aprendizados = useAprendizados()
 
 // #region Itens de navegação
+/** Quem estuda teclado ou voz volta para a próxima aula do próprio curso. */
+const rotaDasLicoes = computed(() => {
+    const { curso } = preferencias
+    if (!curso) return '/licoes/introducao'
+    const proxima = aprendizados.proximaAula(curso)
+    return proxima ? rotaDaAula(curso, proxima.id) : CURSOS[curso].rota
+})
 // `secao`: prefixo de rota que mantém o item ativo (ex.: qualquer lição)
 const ITENS = computed(() => [
     { rotulo: 'Início', rota: '/painel', secao: '/painel', icone: LayoutDashboard },
@@ -21,8 +30,8 @@ const ITENS = computed(() => [
     { rotulo: 'Ritmos', rota: '/ritmos', secao: '/ritmos', icone: Drum },
     { rotulo: 'Dicionário', rota: '/dicionario', secao: '/dicionario', icone: BookOpen },
     {
-        rotulo: 'Lições', // Quem estuda teclado ou voz abre direto o próprio curso
-        rota: preferencias.curso ? CURSOS[preferencias.curso].rota : '/licoes/introducao',
+        rotulo: 'Lições',
+        rota: rotaDasLicoes.value,
         secao: '/licoes',
         icone: GraduationCap,
     },

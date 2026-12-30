@@ -4,7 +4,7 @@ import { Mic, MicOff } from 'lucide-vue-next'
 import { useAprendizados } from '../../../../compartilhado/aprendizados/aprendizados.estado'
 import { erroDoMicrofone } from '../../../../compartilhado/microfone'
 import { usePreferencias } from '../../../../compartilhado/preferencias.estado'
-import { DADOS_NAIPE, midiToNote, naipesProvaveis } from '../../../../compartilhado/teoria'
+import { DADOS_NAIPE, FAIXA_PARA_SUGERIR, midiToNote, naipesProvaveis } from '../../../../compartilhado/teoria'
 import { useAfinador } from '../../../../compartilhado/useAfinador'
 import Botao from '../../../../componentes/Botao.vue'
 import Cartao from '../../../../componentes/Cartao.vue'
@@ -38,6 +38,13 @@ const provaveis = computed(() =>
         ? []
         : naipesProvaveis({ grave: grave.value, aguda: aguda.value }).slice(0, 2),
 )
+const semSugestao = computed(() => {
+    if (grave.value === null || aguda.value === null || invertida.value)
+        return 'Meça as duas pontas para ver a sugestão.'
+    return semitons.value < FAIXA_PARA_SUGERIR.minimo
+        ? 'As pontas estão muito perto. Desça e suba um pouco mais para ver a sugestão.'
+        : 'Extensão bem larga! Ela cobre mais de um naipe. Confira as pontas ou pergunte ao regente.'
+})
 const semitons = computed(() => (grave.value === null || aguda.value === null ? 0 : aguda.value - grave.value))
 // #endregion
 
@@ -79,7 +86,10 @@ const marcas = computed<MarcasTeclado>(() => {
 </script>
 
 <template>
-    <Cartao titulo="Até onde sua voz vai" subtitulo="Só conta a nota que sai sem esforço. Aqueça antes.">
+    <Cartao titulo="Até onde sua voz vai" subtitulo="Só conta a nota que sai sem esforço.">
+        <RouterLink to="/licoes/vozes/aquecimento" class="extensao__link"
+            >Aqueça antes: abrir o aquecimento →</RouterLink
+        >
         <p class="extensao__texto">
             Escolha a ponta, ligue o microfone e cante em “ô”, nota por nota: descendo até a mais grave, depois subindo
             até a mais aguda. Sem microfone, ache a nota no teclado e toque nela.
@@ -116,13 +126,13 @@ const marcas = computed<MarcasTeclado>(() => {
                 {{ DADOS_NAIPE[provaveis[0]!].nome }}
                 <span class="extensao__segundo">ou {{ DADOS_NAIPE[provaveis[1]!].nome.toLowerCase() }}</span>
             </template>
-            <template v-else>Meça as duas pontas para ver a sugestão.</template>
+            <template v-else>{{ semSugestao }}</template>
         </p>
         <p v-if="provaveis.length" class="extensao__texto">
             Sua extensão tem {{ semitons }} semitons. É só um ponto de partida: quem define o naipe é onde a voz soa
             bonita e descansada. Peça a opinião do regente.
         </p>
-        <SeletorNaipe rotulo="Eu canto como" />
+        <SeletorNaipe rotulo="Eu canto como" dica="Escolha o naipe para as próximas aulas usarem a sua região." />
     </Cartao>
 </template>
 
@@ -153,6 +163,9 @@ const marcas = computed<MarcasTeclado>(() => {
 }
 .extensao__segundo {
     @apply text-corpo font-normal text-texto-2;
+}
+.extensao__link {
+    @apply alvo-toque self-start text-legenda font-semibold text-marca-clara hover:underline;
 }
 .extensao__texto {
     @apply max-w-prose text-corpo text-texto-2;

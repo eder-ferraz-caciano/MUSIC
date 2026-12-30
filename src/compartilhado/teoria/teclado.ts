@@ -10,6 +10,9 @@ const PRETAS: readonly PitchClass[] = [1, 3, 6, 8, 10]
 
 export const ehTeclaPreta = (midi: number): boolean => PRETAS.includes(mod12(midi))
 
+/** Primeira tecla branca a partir de `midi`: o desenho começa e termina em branca. */
+export const brancaAPartirDe = (midi: number, passo: 1 | -1): number => (ehTeclaPreta(midi) ? midi + passo : midi)
+
 export interface Tecla {
     midi: number
     preta: boolean

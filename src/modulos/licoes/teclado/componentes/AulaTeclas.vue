@@ -20,7 +20,10 @@ const acender = (midi: number) => {
 </script>
 
 <template>
-    <Cartao titulo="As pretas são o seu mapa" subtitulo="Toque nas teclas: as de mesmo nome acendem juntas.">
+    <Cartao
+        titulo="As pretas são o seu mapa"
+        subtitulo="Toque nas teclas: as de mesmo nome acendem juntas. No celular, arraste para o lado para ver todas."
+    >
         <p class="aula-teclas__texto">
             {{
                 preferencias.notar(

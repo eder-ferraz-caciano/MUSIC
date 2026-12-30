@@ -53,8 +53,8 @@ watch(melodia, (m) => (bpm.value = m.bpm))
             Onde uma sobe, a outra sobe também.
         </p>
         <p class="segunda-voz__texto">
-            Confie no ouvido no fim da frase: se a terça brigar com o acorde, troque por outra nota dele. Aqui, na voz
-            de baixo, a última nota já vem trocada.
+            Confie no ouvido no fim da frase: se a terça brigar com o acorde, troque por outra nota dele. Aqui, na terça
+            abaixo, a última nota já vem trocada.
         </p>
     </Cartao>
     <Cartao titulo="Ouça as duas, cante uma">

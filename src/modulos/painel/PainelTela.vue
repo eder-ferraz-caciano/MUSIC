@@ -111,7 +111,7 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
         </template>
 
         <section class="progresso" aria-label="Progresso das lições">
-            <h2 class="progresso__titulo">Lições</h2>
+            <h2 class="progresso__titulo">{{ preferencias.curso ? 'Lições de violão e guitarra' : 'Lições' }}</h2>
             <p class="progresso__texto" aria-live="polite">
                 {{ concluidos }} de {{ MODULOS.length }} módulos concluídos
             </p>

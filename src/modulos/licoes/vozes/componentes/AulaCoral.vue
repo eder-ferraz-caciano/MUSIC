@@ -66,6 +66,7 @@ const linhas = computed(() =>
             :opcoes="PECAS_CORAL.map((p) => ({ id: p.id, rotulo: p.titulo }))"
         />
         <SeletorOpcoes v-if="naipe" v-model="mistura" rotulo="O que ouvir" :opcoes="MISTURAS" />
+        <p v-else class="coral__texto">Escolha a sua voz acima para ouvir só ela, deixá-la mais forte ou tirá-la.</p>
         <PautaVozes :linhas="linhas" :indices="indices" />
         <div class="coral__acoes">
             <Botao variante="primario" @click="tocando ? parar() : tocar(vozes)">
@@ -76,7 +77,7 @@ const linhas = computed(() =>
             </Botao>
         </div>
         <ControleBpm v-model="bpm" />
-        <ol class="coral__passos">
+        <ol v-if="naipe" class="coral__passos">
             <li>“Só a minha”: cante junto em “lá” até decorar.</li>
             <li>“A minha mais forte”: continue na sua, agora ouvindo as outras.</li>
             <li>“Sem a minha”: o lugar está vazio, e quem completa o acorde é você.</li>

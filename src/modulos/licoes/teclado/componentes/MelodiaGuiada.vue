@@ -3,7 +3,7 @@ import { computed, ref, toRef, watch } from 'vue'
 import { Mic, MicOff, Play, RotateCcw, Square } from 'lucide-vue-next'
 import { erroDoMicrofone } from '../../../../compartilhado/microfone'
 import type { NotaMelodia } from '../../../../compartilhado/melodias/melodias.tipos'
-import { ehTeclaPreta, noteName } from '../../../../compartilhado/teoria'
+import { brancaAPartirDe, noteName } from '../../../../compartilhado/teoria'
 import { usePreferencias } from '../../../../compartilhado/preferencias.estado'
 import Botao from '../../../../componentes/Botao.vue'
 import ControleBpm from '../../../../componentes/ControleBpm.vue'
@@ -27,15 +27,16 @@ const { erros, total, terminou, indice, marcas, tocando, mic, tocarTecla, ouvir,
 )
 const alturas = computed(() => props.notas.flatMap((n) => (n.midi === null ? [] : [n.midi])))
 // Pontas em teclas brancas, com uma de folga
-const branca = (midi: number, passo: 1 | -1): number => (ehTeclaPreta(midi) ? branca(midi + passo, passo) : midi)
-const de = computed(() => branca(Math.min(...alturas.value) - 1, -1))
-const ate = computed(() => branca(Math.max(...alturas.value) + 1, 1))
+const de = computed(() => brancaAPartirDe(Math.min(...alturas.value) - 1, -1))
+const ate = computed(() => brancaAPartirDe(Math.max(...alturas.value) + 1, 1))
 const erroMic = computed(() => erroDoMicrofone(mic.estado.value))
 const alternarMic = () => (mic.estado.value === 'ouvindo' ? mic.parar() : void mic.iniciar())
 const situacao = computed(() => {
     if (tocando.value) return 'Ouça e acompanhe as teclas acesas.'
     if (terminou.value)
-        return erros.value ? `Chegou ao fim! Teclas trocadas: ${erros.value}.` : 'Chegou ao fim sem errar!'
+        return erros.value
+            ? `Chegou ao fim! Em ${erros.value} ${erros.value === 1 ? 'nota' : 'notas'} você tocou outra tecla antes da certa.`
+            : 'Chegou ao fim sem errar!'
     return `Nota ${indice.value + 1} de ${total.value}: a tecla laranja espera você.`
 })
 // #endregion

@@ -9,6 +9,7 @@ import SeletorTimbre from '../../../componentes/SeletorTimbre.vue'
 import FechamentoAula from '../componentes/FechamentoAula.vue'
 import NavegacaoAulas from '../componentes/NavegacaoAulas.vue'
 import NavegacaoLicoes from '../componentes/NavegacaoLicoes.vue'
+import NotaCifras from '../componentes/NotaCifras.vue'
 import AulaAfinacao from './componentes/AulaAfinacao.vue'
 import AulaAquecimento from './componentes/AulaAquecimento.vue'
 import AulaCoral from './componentes/AulaCoral.vue'
@@ -40,6 +41,7 @@ onUnmounted(() => audio.silenciar())
         <NavegacaoAulas curso="vozes" :atual="atual.id" />
         <!-- A respiração é em silêncio: sem som para escolher -->
         <SeletorTimbre v-if="atual.id !== 'respiracao'" />
+        <NotaCifras v-if="atual.id !== 'respiracao'" />
         <component :is="AULAS[atual.id]" :key="atual.id" />
         <p class="vozes__cuidado">
             Cantar não deve doer. Se arder ou a voz falhar, pare e beba água. Rouquidão por mais de duas semanas pede

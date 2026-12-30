@@ -67,5 +67,11 @@ const aprendizados = useAprendizados()
 .aulas__resumo {
     @apply text-legenda text-texto-3;
 }
+/* Letra muito ampliada no celular */
+@media (width < 19rem) {
+    .aulas {
+        @apply grid-cols-3;
+    }
+}
 /* #endregion */
 </style>

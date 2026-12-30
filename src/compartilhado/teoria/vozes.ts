@@ -26,12 +26,12 @@ export interface Extensao {
     aguda: number
 }
 
-/** Extensão menor que isto (uma quinta) ainda não diz o naipe. */
-const MINIMO_PARA_SUGERIR = 7
+/** Fora desta faixa (uma quinta a duas oitavas e meia) a extensão não diz o naipe. */
+export const FAIXA_PARA_SUGERIR = { minimo: 7, maximo: 30 }
 
-/** Naipes do mais ao menos provável, pelo meio da extensão; vazio se ela for curta demais. */
+/** Naipes do mais ao menos provável, pelo meio da extensão; vazio se ela for curta ou larga demais. */
 export function naipesProvaveis({ grave, aguda }: Extensao): Naipe[] {
-    if (aguda - grave < MINIMO_PARA_SUGERIR) return []
+    if (aguda - grave < FAIXA_PARA_SUGERIR.minimo || aguda - grave > FAIXA_PARA_SUGERIR.maximo) return []
     const distancia = (n: Naipe) => {
         const d = DADOS_NAIPE[n]
         return Math.abs(d.grave - grave) + Math.abs(d.aguda - aguda)

@@ -6,6 +6,7 @@ import { usePreferencias } from '../../../../compartilhado/preferencias.estado'
 import { useTocadorVozes } from '../../../../compartilhado/melodias/useTocadorVozes'
 import {
     acordeNoTeclado,
+    brancaAPartirDe,
     dedosDoAcorde,
     DO_CENTRAL,
     grauNoAcorde,
@@ -37,6 +38,8 @@ const nomePc = computed(() => nomearNoTom(tonica.value, tipo.value.intervalos))
 const nomear = (midi: number) => nomePc.value(midi % 12)
 const base = computed(() => DO_CENTRAL - (mao.value === 'direita' ? 0 : 12))
 const notas = computed(() => acordeNoTeclado(raiz.value, tipo.value.intervalos, inversao.value, base.value))
+// Inversões agudas passam das duas oitavas: o desenho cresce com elas
+const ate = computed(() => brancaAPartirDe(Math.max(base.value + 24, ...notas.value), 1))
 const dedos = computed(() => dedosDoAcorde(notas.value.length, inversao.value, mao.value))
 const cifra = computed(() => {
     const baixo = inversao.value ? `/${nomear(notas.value[0]!)}` : ''
@@ -46,7 +49,7 @@ const marcas = computed<MarcasTeclado>(() =>
     Object.fromEntries(notas.value.map((m, i) => [m, { tom: 'nota', dedo: dedos.value[i] } as const])),
 )
 const graus = computed(() =>
-    notas.value.map((m) => `${preferencias.rotulo(nomear(m))} (${grauNoAcorde(m, raiz.value, tipo.value.intervalos)})`),
+    notas.value.map((m) => `${preferencias.rotulo(nomear(m))} = ${grauNoAcorde(m, raiz.value, tipo.value.intervalos)}`),
 )
 // Tríade não tem 3ª inversão
 watch(tipo, (t) => (inversao.value = Math.min(inversao.value, t.intervalos.length - 1)))
@@ -70,7 +73,7 @@ const separado = () => void tocar([[...notas.value.map((midi) => ({ midi, tempos
 </script>
 
 <template>
-    <Cartao titulo="Monte o acorde" subtitulo="Escolha a nota, o tipo e a inversão. O número é o dedo.">
+    <Cartao titulo="Monte o acorde" subtitulo="Escolha a nota, o tipo e a inversão. O número na tecla é o dedo.">
         <SeletorOpcoes v-model="raiz" rotulo="Nota" :opcoes="TONICAS" />
         <SeletorOpcoes
             v-model="sufixo"
@@ -92,9 +95,9 @@ const separado = () => void tocar([[...notas.value.map((midi) => ({ midi, tempos
         />
         <div class="aula-acordes__resultado" role="status">
             <p class="aula-acordes__cifra">{{ cifra }}</p>
-            <p class="aula-acordes__notas">{{ graus.join(' · ') }}</p>
+            <p class="aula-acordes__notas">Notas e graus: {{ graus.join(' · ') }}</p>
         </div>
-        <TecladoPiano :de="base" :ate="base + 24" :marcas="marcas" :nomear="nomear" />
+        <TecladoPiano :de="base" :ate="ate" :marcas="marcas" :nomear="nomear" />
         <div class="aula-acordes__acoes">
             <Botao variante="primario" @click="junto"><Play aria-hidden="true" />Ouvir junto</Botao>
             <Botao @click="separado"><AudioLines aria-hidden="true" />Nota por nota</Botao>
@@ -102,6 +105,10 @@ const separado = () => void tocar([[...notas.value.map((midi) => ({ midi, tempos
     </Cartao>
     <Cartao titulo="Como funciona">
         <ul class="aula-acordes__lista">
+            <li>
+                <strong>Grau</strong> é a distância até a nota que dá nome ao acorde: ela é o 1; o 3 (ou ♭3) diz se é
+                maior ou menor.
+            </li>
             <li>
                 <strong>Maior e menor</strong> mudam uma tecla só: a do meio. No menor, ela desce para a tecla vizinha.
             </li>

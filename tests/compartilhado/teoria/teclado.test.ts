@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
     acordeNoTeclado,
+    brancaAPartirDe,
     DEDOS_ESCALA,
     dedosDoAcorde,
     distanciaEntre,
@@ -41,6 +42,12 @@ describe('acordes no teclado', () => {
     it('escolhe a inversão mais próxima: Dó → Fá guarda o Dó', () => {
         expect(inversaoMaisProxima(5, [0, 4, 7], [60, 64, 67])).toEqual([60, 65, 69])
         expect(distanciaEntre([60, 64, 67], [60, 65, 69])).toBe(3)
+    })
+
+    it('o desenho termina sempre em tecla branca', () => {
+        expect(brancaAPartirDe(87, 1)).toBe(88)
+        expect(brancaAPartirDe(84, 1)).toBe(84)
+        expect(brancaAPartirDe(61, -1)).toBe(60)
     })
 
     it('há um dedo por nota, sem repetir', () => {

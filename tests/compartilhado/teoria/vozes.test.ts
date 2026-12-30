@@ -5,8 +5,9 @@ describe('vozes', () => {
     it.each(NAIPES)('a extensão típica de %s sugere o próprio naipe', (n) => {
         expect(naipesProvaveis(DADOS_NAIPE[n])[0]).toBe(n)
     })
-    it('extensão curta demais não sugere nada', () => {
+    it('extensão curta ou larga demais não sugere nada', () => {
         expect(naipesProvaveis({ grave: 60, aguda: 64 })).toEqual([])
+        expect(naipesProvaveis({ grave: 36, aguda: 84 })).toEqual([])
     })
     it('mede a voz na oitava em que a pessoa canta', () => {
         expect(lerVoz(440, 69)).toEqual({ cents: 0, oitavas: 0 })
