@@ -48,10 +48,51 @@ const QUINTA_AUMENTADA = new RegExp(`^${TONICA}\\([#♯]5\\)`, 'i')
 const TENSAO_NA_TONICA = new RegExp(`^${TONICA}(?=\\([#b♯♭](?:9|13)\\))`, 'i')
 const ESPACO_NA_CIFRA = new RegExp(`^${TONICA}\\s+(?=(?:m?\\d+|m|maj7|7M)$)`, 'i')
 
+const TERCA_MENOR = new RegExp(`^${TONICA}min(?=$|\\d)`, 'i')
+const SO_DIMINUTO = new RegExp(`^${TONICA}°$`, 'i')
+const NONA_SOMADA = new RegExp(`^${TONICA}\\(add9\\)`, 'i')
+const POR_EXTENSO = new RegExp(
+    `^${TONICA}(?:\\s+(sustenido|bemol))?(?:\\s+(maior|menor))?(?:\\s+com)?\\s+(s[eé]tima|sexta|nona)(?:\\s+(maior))?$`,
+    'i',
+)
+
+/** "dó com sétima" → "dó7", "lá menor com sétima" → "lám7", "ré com sétima maior" → "rémaj7". */
+const cifraPorExtenso = (texto: string): string =>
+    texto.replace(
+        POR_EXTENSO,
+        (_, nota: string, ac: string, nome?: string, modo?: string, grau = '', maior?: string) => {
+            const acidente = ac || (/sus/i.test(nome ?? '') ? '#' : nome ? 'b' : '')
+            const menor = /menor/i.test(modo ?? '')
+            const extensao = /^s[eé]t/i.test(grau)
+                ? maior
+                    ? 'maj7'
+                    : '7'
+                : /^sex/i.test(grau)
+                  ? '6'
+                  : menor
+                    ? '9'
+                    : 'add9'
+            return nota + acidente + (menor ? 'm' : '') + extensao
+        },
+    )
+
 /** Cifra como se escreve no Brasil, na forma do dicionário: "E7(9)" → "E9", "Bm7(b5)" → "Bm7b5", "Cº" → "C°". */
 const cifraPadrao = (texto: string): string =>
-    setimaMaior(texto.replace(ESPACO_NA_CIFRA, '$1$2'))
+    setimaMaior(
+        cifraPorExtenso(texto)
+            .replace(ESPACO_NA_CIFRA, '$1$2')
+            // "CM" é Dó maior; só o M maiúsculo distingue
+            .replace(/^([A-G][#b♯♭]?)M$/, '$1')
+            .replace(TERCA_MENOR, '$1$2m')
+            .replace(NONA_SOMADA, '$1$2add9')
+            .replace(new RegExp(`^${TONICA}5\\+$`, 'i'), '$1$2+')
+            // "7-5", "7(-5)" e "7/9+": o sinal vira bemol ou sustenido
+            .replace(/7-(5|9|13)/g, '7(b$1)')
+            .replace(/\(([+-])(\d+)\)/g, '($2$1)')
+            .replace(/7\/(5|9|11|13)([+\-#b♯♭])/g, '7($1$2)'),
+    )
         .replace(/º/g, '°')
+        .replace(SO_DIMINUTO, '$1$2dim')
         .replace(/^([A-Ga-g][#b♯♭]?)-(?=7|$)/, '$1m')
         .replace(/^([A-Ga-g][#b♯♭]?)([24])$/, '$1sus$2')
         .replace(/ø7?/g, 'm7b5')

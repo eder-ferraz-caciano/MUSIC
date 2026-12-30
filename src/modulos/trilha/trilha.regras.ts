@@ -25,13 +25,13 @@ export const linkMusica = (rota: string, dia?: string) => ({
 // #region Treino de troca: limites plausíveis
 
 /**
- * Uma troca completa (tirar os dedos, montar o outro acorde e tocar) leva 1,5 s ou mais
- * para quem está na primeira semana; iniciante faz 10–30/min. Toque antes disso é clique, não troca.
+ * Iniciante faz 10–30 trocas por minuto; quem já tem prática passa de 60.
+ * Toque a menos de 0,75 s do anterior é clique repetido, não troca.
  */
-export const INTERVALO_MIN_TROCA_MS = 1500
+export const INTERVALO_MIN_TROCA_MS = 750
 
-/** Teto plausível por minuto na trilha de iniciante (60 000 / 1500 = 40). */
-export const MAX_TROCAS_POR_MINUTO = 40
+/** Teto plausível por minuto (60 000 / 750 = 80). */
+export const MAX_TROCAS_POR_MINUTO = 80
 
 /** Toques rápidos demais aceitos por rodada (um toque duplo sem querer); acima disso, é clique em série. */
 export const TOQUES_RAPIDOS_TOLERADOS = 2

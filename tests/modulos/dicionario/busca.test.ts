@@ -155,10 +155,26 @@ describe('escritas brasileiras e com espaço', () => {
         ['La m', 'Am'],
         ['mi m', 'Em'],
         ['lá m7', 'Am7'],
+        ['dó com sétima', 'C7'],
+        ['sol sétima', 'G7'],
+        ['lá menor com sétima', 'Am7'],
+        ['dó com sétima maior', 'Cmaj7'],
+        ['fá sustenido com sétima', 'F♯7'],
+        ['si bemol com sétima', 'B♭7'],
+        ['dó com nona', 'Cadd9'],
+        ['C(add9)', 'Cadd9'],
+        ['G7/13b', 'G7♭13'],
+        ['C5+', 'C+'],
+        ['E7/9+', 'E7♯9'],
+        ['Cmin', 'Cm'],
+        ['CM', 'C'],
+        ['B°', 'Bdim'],
     ])('%s acha %s primeiro', (busca, nome) => expect(primeiro(busca)).toBe(nome))
 
     it('alteração escrita depois do número', () => {
         expect(primeiro('Gm7(5b)')).toBe(primeiro('Gm7(b5)'))
+        expect(primeiro('Gm7-5')).toBe(primeiro('Gm7(b5)'))
+        expect(primeiro('Gm7(-5)')).toBe(primeiro('Gm7(b5)'))
         expect(primeiro('G7(13b)')).toBe(primeiro('G7(b13)'))
         expect(primeiro('G7(13b)')).toBeDefined()
         expect(primeiro('Gm7(5b)')).toBeDefined()

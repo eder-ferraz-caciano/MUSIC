@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { erroDoMicrofone } from '../../../compartilhado/microfone'
 import { Mic, MicOff } from 'lucide-vue-next'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { chordById } from '../../dicionario/dados/acordes'
 import type { UsoPlayerMusica } from '../usePlayerMusica'
+import { esperaDoCompasso } from '../musicas.sincronia'
 import { useReconhecimentoAcorde } from '../../praticar/reconhecer/useReconhecimentoAcorde'
 
 const { rotulo } = usePreferencias()
@@ -14,9 +15,14 @@ const props = defineProps<{ player: UsoPlayerMusica }>()
 const ligado = defineModel<boolean>('ligado', { default: false })
 const { estado, resultado, iniciar, parar, verificarAlvo } = useReconhecimentoAcorde()
 
-// Intervalo mínimo entre avanços: permite o mesmo acorde em compassos seguidos sem pular dois
-const INTERVALO_MIN_MS = 700
-let ultimoAvanco = 0
+/** O acorde do compasso da vez já foi ouvido: falta só o tempo dele passar. */
+const ouvido = ref(false)
+let acordeAnterior = ''
+let relogio: ReturnType<typeof setTimeout> | undefined
+const esquecer = () => {
+    clearTimeout(relogio)
+    ouvido.value = false
+}
 
 async function alternar() {
     if (ligado.value) {
@@ -33,30 +39,41 @@ async function alternar() {
 
 watch(resultado, (r) => {
     const atual = props.player.atual.value
-    if (!ligado.value || !r?.estavel || !atual || !props.player.tocando.value) return
+    if (ouvido.value || !ligado.value || !r?.estavel || !atual || !props.player.tocando.value) return
     // Na contagem de entrada ainda não vale
     if (props.player.contagem.value > 0) return
     const nome = chordById[atual.acorde]?.name
     if (!nome || !verificarAlvo(nome)?.acertou) return
-    if (performance.now() - ultimoAvanco < INTERVALO_MIN_MS) return
-    ultimoAvanco = performance.now()
-    // Último compasso acertado: conta só se todos foram acertados em ordem, desde o início
-    if (!props.player.avancarCompasso()) {
-        const inteira = props.player.tocadaInteira()
-        props.player.pausar()
-        props.player.encerrar(inteira)
-    }
+    ouvido.value = true
+    const { musica, bpm } = props.player
+    relogio = setTimeout(avancar, esperaDoCompasso(musica.compasso, bpm.value, atual.acorde === acordeAnterior))
 })
 
+function avancar() {
+    acordeAnterior = props.player.atual.value?.acorde ?? ''
+    esquecer()
+    // Último compasso acertado: conta só se todos foram acertados em ordem, desde o início
+    if (props.player.avancarCompasso()) return
+    const inteira = props.player.tocadaInteira()
+    props.player.pausar()
+    props.player.encerrar(inteira)
+}
+
+// Outro compasso, pausa ou microfone desligado: o que foi ouvido não vale mais
+watch([props.player.indice, props.player.tocando, ligado], esquecer, { flush: 'sync' })
+watch(props.player.tocando, () => (acordeAnterior = ''))
+onBeforeUnmount(esquecer)
 onBeforeUnmount(parar)
 
 const mensagem = computed(() => {
     const erro = erroDoMicrofone(estado.value)
     if (erro) return `${erro.titulo}. ${erro.texto}`
     if (estado.value === 'pedindo') return 'Aguardando permissão do microfone…'
-    if (!ligado.value) return ''
+    // No fim, o cartão da música diz o que aconteceu
+    if (!ligado.value || props.player.terminou.value) return ''
     // Pausada, a música não anda mesmo com o acorde certo
     if (!props.player.tocando.value && !props.player.preparando.value) return 'Aperte Tocar para a música avançar.'
+    if (ouvido.value) return `Certo! ${rotulo(chordById[props.player.atual.value?.acorde ?? '']?.name ?? '')}`
     return `Ouvindo… ${resultado.value?.melhor ? `parece ${rotulo(resultado.value.melhor)}` : 'toque o acorde'}`
 })
 // #endregion

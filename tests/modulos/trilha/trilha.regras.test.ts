@@ -75,7 +75,7 @@ describe('treino de troca', () => {
         }
         expect(rodadaValeRecorde(trocas, rapidos)).toBe(false)
         expect(rodadaValeRecorde(25, 1)).toBe(true)
-        // cliques a cada 1 s (59/min no QA r3) já não são plausíveis para a primeira semana
+        // uma troca por segundo é a meta clássica do treino de 1 minuto: vale
         let u: number | null = null
         let t1 = 0
         let r1 = 0
@@ -85,12 +85,13 @@ describe('treino de troca', () => {
                 t1++
             } else r1++
         }
-        expect(rodadaValeRecorde(t1, r1)).toBe(false)
+        expect(rodadaValeRecorde(t1, r1)).toBe(true)
         expect(rodadaValeRecorde(MAX_TROCAS_POR_MINUTO + 1, 0)).toBe(false)
     })
 
-    it('o intervalo mínimo limita a 40 trocas/min (iniciante)', () => {
+    it('o intervalo mínimo e o teto combinam: 45 por minuto vale, 143 não', () => {
         expect(Math.floor(60_000 / INTERVALO_MIN_TROCA_MS)).toBeLessThanOrEqual(MAX_TROCAS_POR_MINUTO + 2)
+        expect(resultadoPlausivel(45)).toBe(true)
         expect(resultadoPlausivel(143)).toBe(false)
         expect(resultadoPlausivel(MAX_TROCAS_POR_MINUTO)).toBe(true)
         expect(resultadoPlausivel(20)).toBe(true)

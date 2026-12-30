@@ -31,6 +31,20 @@ export interface OpcoesSincronia {
 
 // #endregion
 
+// #region Avanço pelo microfone: um compasso por vez, no tempo da música
+
+/** Tempo que o microfone leva para reconhecer um acorde novo (4 leituras de 80 ms). */
+const ATRASO_DO_OUVIDO_MS = 320
+
+/**
+ * Quanto o compasso ainda fica na tela depois de o acorde certo ser ouvido. No acorde que já vinha
+ * soando não há atraso de reconhecimento a descontar.
+ */
+export const esperaDoCompasso = (tempos: number, bpm: number, jaSoava: boolean): number =>
+    (tempos * 60_000) / bpm - (jaSoava ? 0 : ATRASO_DO_OUVIDO_MS)
+
+// #endregion
+
 // #region Regra do acompanhamento com microfone
 
 /**
@@ -73,7 +87,11 @@ export function ligarPlayerAoRelogio(
         if (!player.tocando.value) return
         const evento = player.aoTempo()
         const quadro = quadroDoPlayer(player, visual.value.golpe)
-        relogio.agendarVisual(() => (visual.value = quadro), hora)
+        // Com o microfone o compasso anda fora do relógio: o desenho agendado antes não o traz de volta
+        relogio.agendarVisual(
+            () => (visual.value = player.modoMicrofone.value ? { ...quadro, indice: player.indice.value } : quadro),
+            hora,
+        )
         if (evento === 'fim') opcoes.aoFim(player.tocadaInteira())
     })
     const semGolpe = relogio.aoGolpe((golpe, hora) => {
