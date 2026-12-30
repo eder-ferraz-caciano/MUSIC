@@ -168,7 +168,7 @@ onBeforeUnmount(() => {
                 {{
                     naoValeu
                         ? 'Esta rodada não conta.'
-                        : recorde
+                        : recorde && trocaConcluivel(trocas)
                           ? 'Novo recorde!'
                           : melhor > 0
                             ? `Recorde: ${melhor}/min.`

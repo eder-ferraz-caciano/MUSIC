@@ -48,6 +48,10 @@ describe('store da jornada', () => {
         expect(j.proximoDia).toBe(4)
         expect(j.frase).toBe('Você começou pelo Dia 4: os acordes que tocar aqui entram na conta.')
         expect(JSON.parse(memoria.get(CHAVE_JORNADA)!).diasPulados).toEqual([1, 2, 3])
+        // concluir dias não muda o dia de partida
+        j.concluirDia(4)
+        j.concluirDia(5)
+        expect(j.frase).toContain('Você começou pelo Dia 4')
     })
 
     it('guarda recorde de troca por par', () => {

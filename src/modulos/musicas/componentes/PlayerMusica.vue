@@ -6,7 +6,6 @@ import { proximoIndice, type Velocidade } from '../musicas.player'
 import type { Musica } from '../musicas.tipos'
 import { ehEspacoLivre } from '../../../compartilhado/atalhos'
 import SeletorTimbre from '../../../componentes/SeletorTimbre.vue'
-import AvisoSom from '../../../componentes/AvisoSom.vue'
 import FimDaMusica from './FimDaMusica.vue'
 import PainelAcordeAtual from './PainelAcordeAtual.vue'
 import ControlesPlayer from './ControlesPlayer.vue'
@@ -64,7 +63,6 @@ const { seguindo } = useSeguirCompasso(raiz, () => quadro.value.indice, player.t
             />
             <ControlesPlayer :player="player" />
         </div>
-        <AvisoSom />
         <slot name="microfone" :player="player" />
         <div class="player-musica__corpo">
             <CifraMusica

@@ -145,8 +145,10 @@ export const useJornada = defineStore('jornada', () => {
         // Quem pulou dias e ainda não marcou acordes não lê "sabe 0 acordes"
         if (dados.value.acordes.length || !dados.value.diasPulados.length)
             return fraseSabe(dados.value.acordes.length, dados.value.musicas.length)
-        return vencidos.value.length < TOTAL_DIAS_TRILHA
-            ? `Você começou pelo Dia ${proximoDia.value}: os acordes que tocar aqui entram na conta.`
+        // O dia de partida não muda conforme os seguintes são concluídos
+        const partida = Math.max(...dados.value.diasPulados) + 1
+        return vencidos.value.length < TOTAL_DIAS_TRILHA && partida <= TOTAL_DIAS_TRILHA
+            ? `Você começou pelo Dia ${partida}: os acordes que tocar aqui entram na conta.`
             : 'Os dias que você pulou continuam abertos, se quiser revisar.'
     })
     const recentes = computed(() => conquistasRecentes(dados.value.conquistas))

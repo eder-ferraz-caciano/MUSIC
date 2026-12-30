@@ -54,5 +54,12 @@ defineEmits<{ selecionar: [chave: string] }>()
 .biblioteca-caged__item--ativo:hover {
     @apply border-marca/60 bg-marca/15 text-marca-clara lg:border-marca/40 lg:bg-marca/15;
 }
+
+/* Letra muito ampliada no celular: o nome cabe inteiro na faixa */
+@media (width < 19rem) {
+    .biblioteca-caged__item {
+        @apply h-auto max-w-[calc(100vw-2rem)] rounded-controle py-1 whitespace-normal;
+    }
+}
 /* #endregion */
 </style>

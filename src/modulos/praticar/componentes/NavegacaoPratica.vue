@@ -48,5 +48,13 @@ onMounted(() => trilho.value?.querySelector('[aria-current]')?.scrollIntoView({ 
 .navegacao-pratica__icone {
     @apply h-3.5 w-3.5;
 }
+
+/* Letra muito ampliada no celular: o nome cabe inteiro na faixa */
+@media (width < 19rem) {
+    .navegacao-pratica__link {
+        @apply gap-1 px-1.5;
+        font-size: min(0.8125rem, 6.5vw);
+    }
+}
 /* #endregion */
 </style>

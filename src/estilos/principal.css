@@ -288,9 +288,14 @@ main:focus,
 }
 /* #endregion */
 
-/* #region Letra muito ampliada no celular: palavra comprida quebra com hífen, não no meio da sílaba */
+/* #region Letra muito ampliada no celular: títulos menores, para a palavra comprida caber na linha */
 @media (width < 19rem) {
-    main :is(h1, h2, h3, a, button) {
+    :root {
+        --text-titulo: min(1.375rem, 8.5vw);
+        --text-subtitulo: min(1.0625rem, 8vw);
+        --text-xl: min(1.25rem, 8vw);
+    }
+    main button {
         hyphens: auto;
     }
 }

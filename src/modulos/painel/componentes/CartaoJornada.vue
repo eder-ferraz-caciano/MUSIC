@@ -66,11 +66,7 @@ const percentualXp = computed(() => Math.round((jornada.nivel.atual / jornada.ni
                     :aria-label="`Dia ${d.dia}: ${d.titulo} (${ROTULO[situacao(d.dia)]})`"
                     :title="d.titulo"
                 >
-                    <Check
-                        v-if="situacao(d.dia) === 'concluido' || situacao(d.dia) === 'pulado'"
-                        class="jornada__icone"
-                        aria-hidden="true"
-                    />
+                    <Check v-if="situacao(d.dia) === 'concluido'" class="jornada__icone" aria-hidden="true" />
                     <span v-else>{{ d.dia }}</span>
                 </RouterLink>
             </li>
