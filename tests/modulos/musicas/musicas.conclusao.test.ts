@@ -94,18 +94,20 @@ describe('player: quando conta como tocada', () => {
     })
 
     it('em pausa: voltar um compasso conta; pular adiante não', () => {
-        const comPausa = (salto: number) => {
+        const comPausa = (...saltos: number[]) => {
             const p = criarPlayerMusica(musica)
             p.iniciar()
             for (let n = 0; n < musica.compasso * 4; n++) p.aoTempo()
             p.pausar()
-            p.irPara(p.indice.value + salto)
+            for (const s of saltos) p.irPara(p.indice.value + s)
             p.iniciar()
             tocarAteOFim(p)
             return p.tocadaInteira()
         }
         expect(comPausa(-1)).toBe(true)
         expect(comPausa(2)).toBe(false)
+        // olhar adiante e voltar, sem tocar, não pula nada
+        expect(comPausa(3, -3)).toBe(true)
     })
 
     it('voltar um compasso, ou tocar no atual, continua valendo', () => {

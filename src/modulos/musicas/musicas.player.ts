@@ -124,6 +124,8 @@ export function criarPlayerMusica(musica: Musica) {
     /** Beta: só avança quando o reconhecimento chamar avancarCompasso(). */
     const modoMicrofone = ref(false)
     let execucao: Execucao | null = null
+    /** Compasso em que a execução parou (para comparar com o de onde retoma). */
+    let pausouEm = 0
     /** Resultado da última execução que chegou ao fim. */
     let concluidaInteira = false
     /** Chegou ao último compasso: o próximo "tocar" recomeça. */
@@ -145,12 +147,15 @@ export function criarPlayerMusica(musica: Musica) {
         // Retomar após pausa continua a mesma execução; senão começa outra
         concluidaInteira = false
         if (!execucao) execucao = novaExecucao(indice.value)
+        // Em pausa o aluno pode olhar outros compassos: só vale de onde ele retoma
+        else if (indice.value !== pausouEm) execucao = percorrer(execucao, pausouEm, indice.value)
         contagem.value = tempos
         tempoNoCompasso.value = -1
         tocando.value = true
     }
 
     function pausar() {
+        if (tocando.value) pausouEm = indice.value
         tocando.value = false
         contagem.value = 0
         tempoNoCompasso.value = -1
@@ -180,7 +185,7 @@ export function criarPlayerMusica(musica: Musica) {
 
     /** Muda de compasso à mão, tocando ou em pausa: voltar mantém a execução; pular adiante a invalida. */
     function mudarPara(i: number) {
-        if (execucao) execucao = percorrer(execucao, indice.value, i)
+        if (execucao && tocando.value) execucao = percorrer(execucao, indice.value, i)
         indice.value = i
     }
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { erroDoMicrofone } from '../../../compartilhado/microfone'
 import { Mic, MicOff } from 'lucide-vue-next'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
@@ -23,6 +23,11 @@ const esquecer = () => {
     clearTimeout(relogio)
     ouvido.value = false
 }
+
+const botao = useTemplateRef('botao')
+
+// Ligar e desligar muda a barra de lugar: o foco acompanha
+watch(ligado, () => botao.value?.focus({ preventScroll: true }), { flush: 'post' })
 
 async function alternar() {
     if (ligado.value) {
@@ -80,16 +85,26 @@ const mensagem = computed(() => {
 </script>
 
 <template>
-    <div class="microfone-musica">
-        <button type="button" class="microfone-musica__botao" :aria-pressed="ligado" @click="alternar">
-            <MicOff v-if="ligado" />
-            <Mic v-else />
-            {{ ligado ? 'Desligar microfone' : 'Avançar quando eu tocar certo' }}
-        </button>
-        <span class="microfone-musica__selo">Beta</span>
-        <p class="microfone-musica__estado" role="status" aria-live="polite">
-            {{ mensagem }}
-        </p>
+    <div class="microfone-musica-lugar">
+        <Teleport to="#palco-microfone" :disabled="!ligado" defer>
+            <div class="microfone-musica" :class="{ 'microfone-musica--ligado': ligado }">
+                <button
+                    ref="botao"
+                    type="button"
+                    class="microfone-musica__botao"
+                    :aria-pressed="ligado"
+                    @click="alternar"
+                >
+                    <MicOff v-if="ligado" />
+                    <Mic v-else />
+                    {{ ligado ? 'Desligar microfone' : 'Avançar quando eu tocar certo' }}
+                </button>
+                <span v-if="!ligado" class="microfone-musica__selo">Beta</span>
+                <p class="microfone-musica__estado" role="status" aria-live="polite">
+                    {{ mensagem }}
+                </p>
+            </div>
+        </Teleport>
     </div>
 </template>
 
@@ -99,6 +114,12 @@ const mensagem = computed(() => {
 /* #region Barra do modo microfone */
 .microfone-musica {
     @apply flex flex-wrap items-center gap-2;
+}
+.microfone-musica-lugar {
+    @apply empty:hidden;
+}
+.microfone-musica--ligado {
+    @apply min-h-11 flex-nowrap gap-3;
 }
 .microfone-musica__botao {
     @apply transicao alvo-toque gap-2 rounded-full border border-borda px-3 text-legenda text-texto-2 hover:text-texto aria-pressed:border-destaque aria-pressed:text-destaque;
@@ -111,6 +132,9 @@ const mensagem = computed(() => {
 }
 .microfone-musica__estado {
     @apply w-full text-legenda text-texto-3;
+}
+.microfone-musica--ligado .microfone-musica__estado {
+    @apply w-auto min-w-0 flex-1 font-semibold text-texto;
 }
 /* #endregion */
 </style>

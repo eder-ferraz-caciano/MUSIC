@@ -61,6 +61,8 @@ const { seguindo } = useSeguirCompasso(raiz, () => quadro.value.indice, player.t
                 :tempo-no-compasso="quadro.tempoNoCompasso"
                 :tempos="musica.compasso"
             />
+            <!-- Com o microfone ligado, o que ele ouve fica aqui, junto do acorde da vez -->
+            <div id="palco-microfone" class="player-musica__ouvindo" />
             <ControlesPlayer :player="player" />
         </div>
         <slot name="microfone" :player="player" />
@@ -95,6 +97,9 @@ const { seguindo } = useSeguirCompasso(raiz, () => quadro.value.indice, player.t
 .player-musica__palco {
     @apply flex flex-col gap-3;
 }
+.player-musica__ouvindo {
+    @apply empty:hidden;
+}
 /* O acorde da vez fica preso no topo enquanto a cifra rola (com os controles, quando não estão no rodapé) */
 /* Letra muito ampliada (tela baixa em rem): nada preso, para a cifra não sumir */
 @media ((width < 40rem) and (height >= 28rem)) or (height >= 32rem) {
@@ -124,6 +129,10 @@ const { seguindo } = useSeguirCompasso(raiz, () => quadro.value.indice, player.t
     }
     .player-musica > .player-musica__palco {
         @apply sticky top-1 z-20 order-1 col-span-1 m-0 p-0;
+    }
+    /* Desenho menor para o que o microfone ouve caber acima dos controles */
+    .player-musica__palco:has(.microfone-musica--ligado) :deep(.painel-acorde__diagrama) {
+        @apply w-28;
     }
     .player-musica > .player-musica__corpo {
         @apply order-1 col-span-1 grid-cols-[minmax(0,1fr)];
