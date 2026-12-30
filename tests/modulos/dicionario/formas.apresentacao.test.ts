@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { ALCANCE, desenhosDaEscala, formasDoAcorde } from '../../../src/compartilhado/teoria/formas'
-import { chordById } from '../../../src/modulos/dicionario/dados/acordes'
+import { chordById, chordDictionary } from '../../../src/modulos/dicionario/dados/acordes'
 import { grafiaDoAcorde, nomeComCapo, pedidoDeFormas } from '../../../src/modulos/dicionario/dicionario.acordes'
 import {
+    comFormaDoDicionario,
     formaMaisProxima,
     itemDaForma,
     itemDoDesenho,
@@ -22,12 +23,16 @@ describe('aba Braço', () => {
     })
 
     it('abre na mesma forma que o acorde mostrava', () => {
-        for (const id of ['Gm', 'E7', 'F', 'Bm7'] as const) {
-            const p = pedidoDeFormas(chordById[id]!)!
-            const itens = formasDoAcorde(p, ALCANCE.violao).map((f) => itemDaForma(f, p))
+        for (const c of chordDictionary) {
+            const p = pedidoDeFormas(c)
+            if (!p) continue
+            const itens = comFormaDoDicionario(
+                formasDoAcorde(p, ALCANCE.violao).map((f) => itemDaForma(f, p)),
+                p,
+            )
             const casas = (ts: readonly { string: number; fret: number }[]) =>
                 ts.map((t) => `${t.string}:${t.fret}`).sort()
-            expect(casas(itens[formaMaisProxima(itens, p.tons)]!.tons), id).toEqual(casas(p.tons))
+            expect(casas(itens[formaMaisProxima(itens, p.tons)]!.tons), c.id).toEqual(casas(p.tons))
         }
     })
 

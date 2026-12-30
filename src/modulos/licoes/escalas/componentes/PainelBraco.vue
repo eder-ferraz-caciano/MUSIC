@@ -50,6 +50,7 @@ const emit = defineEmits<{ tocar: [] }>()
         <!-- #region Braço e teoria -->
         <BracoGuitarra
             :active-notes="shape.notes"
+            :nome-da-casa="escala.nomeDaCasa"
             :frets="casas"
             :playing-note="notaTocando"
             :interactive-notes="true"

@@ -1,4 +1,12 @@
-import { tonesInRange, type Intervals } from '../../../compartilhado/teoria'
+import {
+    mod12,
+    nomearNoTom,
+    nomeDoGrau,
+    noteName,
+    type Intervals,
+    type PitchClass,
+} from '../../../compartilhado/teoria'
+import { formasCaged, QUALIDADES, type LetraCaged } from '../../../compartilhado/teoria/formas'
 import { pintarTons, type EstiloNota, type NotaBraco } from '../../../componentes/BracoGuitarra.tipos'
 
 // #region Tipos do modelo de acordes das lições
@@ -13,27 +21,11 @@ export interface ChordDef {
     name: string
     desc: string
     shapes: ChordShape[]
+    /** Nome de cada nota do braço na grafia do acorde. */
+    nomeDaCasa: (pc: PitchClass) => string
 }
 
 // #endregion
-
-/** Tons do acorde dentro da faixa, estilizados por função (raiz, terça, demais). */
-function gen(
-    root: number,
-    intervals: Intervals,
-    range: [number, number],
-    rootClr: EstiloNota,
-    thirdClr: EstiloNota,
-    noteClr: EstiloNota,
-    specials?: { interval: number; estilo: EstiloNota }[],
-): ChordNote[] {
-    return pintarTons(tonesInRange(root, intervals, range), {
-        raiz: rootClr,
-        terca: thirdClr,
-        outras: noteClr,
-        especiais: specials,
-    })
-}
 
 // ── Chromatic roots ──────────────────────────────────────
 const C = 0,
@@ -58,40 +50,43 @@ const N5: EstiloNota = { matiz: 'zinc', enfase: 'normal' }
 const S7: EstiloNota = { matiz: 'amber', enfase: 'especial' }
 
 // #region CAGED: cada forma é o acorde aberto (C, A, G, E, D) deslocado até a tônica
-// O deslocamento é a "casa do capo" da forma: (tônica − tônica da forma aberta) mod 12.
 
-/** Formas abertas: tônica da forma e quantas casas ela ocupa a partir da pestana. */
-const FORMAS_CAGED = [
-    { letra: 'C', raiz: C, extensao: 3, desc: 'Formato de Dó: tônica na 5ª corda com o dedo anelar.' },
-    { letra: 'A', raiz: A, extensao: 2, desc: 'Formato de Lá: tônica na 5ª corda sob a pestana.' },
-    { letra: 'G', raiz: G, extensao: 3, desc: 'Formato de Sol: tônica na 6ª e na 1ª corda, posição ampla.' },
-    { letra: 'E', raiz: E, extensao: 2, desc: 'Formato de Mi: pestana com tônica na 6ª corda.' },
-    { letra: 'D', raiz: D, extensao: 3, desc: 'Formato de Ré: tônica na 4ª corda, notas agudas.' },
-] as const
+const DESC_CAGED: Record<LetraCaged, string> = {
+    C: 'Formato de Dó: tônica na 5ª corda, notas descendo em escada.',
+    A: 'Formato de Lá: tônica na 5ª corda sob o indicador.',
+    G: 'Formato de Sol: tônica na 6ª corda, posição ampla.',
+    E: 'Formato de Mi: tônica na 6ª corda sob o indicador.',
+    D: 'Formato de Ré: tônica na 4ª corda, notas agudas.',
+}
 
-/** Casa onde fica a "pestana" de uma forma CAGED para a tônica pedida (0–11). */
-export const casaDaFormaCaged = (raiz: number, raizDaForma: number): number => (((raiz - raizDaForma) % 12) + 12) % 12
+/** Tônicas alteradas como os títulos desta lição as escrevem. */
+const TONICA_ALTERADA: Record<number, string> = { 1: 'C#', 3: 'Eb', 6: 'F#', 8: 'Ab', 10: 'Bb' }
 
-function cagedShapes(
-    root: number,
-    intervals: Intervals,
-    rootClr: EstiloNota,
-    thirdClr: EstiloNota,
-    noteClr: EstiloNota,
-    specials?: { interval: number; estilo: EstiloNota }[],
-): ChordShape[] {
-    return FORMAS_CAGED.map((f) => {
-        const casa = casaDaFormaCaged(root, f.raiz)
+/** Formas e nomes de nota do acorde: uma nota por corda, como a mão toca. */
+function caged(raiz: number, intervals: Intervals): Pick<ChordDef, 'shapes' | 'nomeDaCasa'> {
+    const qualidade = QUALIDADES.find((q) => q.intervalos.join() === intervals.join())!.id
+    const tonica = TONICA_ALTERADA[raiz] ?? noteName(raiz)
+    const shapes = formasCaged({ raiz, qualidade }).map((f) => {
+        const tons = f.cordas.map((c) => ({
+            string: c.corda,
+            fret: c.casa,
+            interval: c.intervalo,
+            pitchClass: mod12(raiz + c.intervalo),
+            name: noteName(raiz + c.intervalo),
+        }))
         return {
-            casa,
-            name: `Shape ${f.letra} (${casa === 0 ? 'aberto' : `Casa ${casa}`})`,
-            desc: casa === 0 ? `${f.desc} Aqui é o próprio acorde aberto.` : `${f.desc} Pestana na casa ${casa}.`,
-            notes: gen(root, intervals, [casa, casa + f.extensao], rootClr, thirdClr, noteClr, specials),
+            name: `Shape ${f.letra} (${f.casa === 0 ? 'aberto' : `Casa ${f.casa}`})`,
+            desc: `${DESC_CAGED[f.letra]} ${f.casa === 0 ? 'Aqui é o próprio acorde aberto.' : `É o acorde aberto levado ${f.casa} ${f.casa === 1 ? 'casa' : 'casas'} acima.`}`,
+            notes: pintarTons(tons, {
+                raiz: R,
+                terca: T3,
+                outras: N5,
+                especiais: [10, 11].map((interval) => ({ interval, estilo: S7 })),
+                nome: (i) => nomeDoGrau(tonica, i, intervals),
+            }),
         }
     })
-        .filter((s) => s.notes.length >= 3)
-        .sort((x, y) => x.casa - y.casa)
-        .map(({ name, desc, notes }) => ({ name, desc, notes }))
+    return { shapes, nomeDaCasa: nomearNoTom(tonica, intervals) }
 }
 
 // #endregion
@@ -188,129 +183,129 @@ export const chordDefinitions: Record<string, ChordDef> = {
     C_maj: {
         name: 'Dó Maior (C)',
         desc: 'O acorde mais fundamental. Tríade: Dó + Mi + Sol (1 + 3 + 5).',
-        shapes: cagedShapes(C, MAJ, R, T3, N5),
+        ...caged(C, MAJ),
     },
     C_min: {
         name: 'Dó Menor (Cm)',
         desc: 'A terça menor transforma o som alegre em melancólico: Dó + Mi♭ + Sol.',
-        shapes: cagedShapes(C, MIN, R, T3, N5),
+        ...caged(C, MIN),
     },
     C_maj7: {
         name: 'Dó com 7ª Maior (Cmaj7)',
         desc: 'Acorde jazz elegante: Dó + Mi + Sol + Si (1 + 3 + 5 + 7M).',
-        shapes: cagedShapes(C, MAJ7, R, T3, N5, [{ interval: 11, estilo: S7 }]),
+        ...caged(C, MAJ7),
     },
     C_min7: {
         name: 'Dó Menor com 7ª (Cm7)',
         desc: 'Menor com sétima menor: Dó + Mi♭ + Sol + Si♭.',
-        shapes: cagedShapes(C, MIN7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
+        ...caged(C, MIN7),
     },
     C_dom7: {
         name: 'Dó com 7ª Dominante (C7)',
         desc: 'O dominante: Dó + Mi + Sol + Si♭ — resolve para Fá Maior.',
-        shapes: cagedShapes(C, DOM7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
+        ...caged(C, DOM7),
     },
 
     // ── Ré (D) ──
     D_maj: {
         name: 'Ré Maior (D)',
         desc: 'Tríade: Ré + Fá# + Lá (1 + 3 + 5).',
-        shapes: cagedShapes(D, MAJ, R, T3, N5),
+        ...caged(D, MAJ),
     },
     D_min: {
         name: 'Ré Menor (Dm)',
         desc: 'Tríade menor: Ré + Fá + Lá.',
-        shapes: cagedShapes(D, MIN, R, T3, N5),
+        ...caged(D, MIN),
     },
     D_dom7: {
         name: 'Ré com 7ª Dominante (D7)',
         desc: 'O dominante: Ré + Fá# + Lá + Dó.',
-        shapes: cagedShapes(D, DOM7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
+        ...caged(D, DOM7),
     },
 
     // ── Mi (E) ──
     E_maj: {
         name: 'Mi Maior (E)',
         desc: 'Tríade: Mi + Sol# + Si (1 + 3 + 5).',
-        shapes: cagedShapes(E, MAJ, R, T3, N5),
+        ...caged(E, MAJ),
     },
     E_min: {
         name: 'Mi Menor (Em)',
         desc: 'Tríade menor: Mi + Sol + Si.',
-        shapes: cagedShapes(E, MIN, R, T3, N5),
+        ...caged(E, MIN),
     },
     E_dom7: {
         name: 'Mi com 7ª Dominante (E7)',
         desc: 'O dominante: Mi + Sol# + Si + Ré.',
-        shapes: cagedShapes(E, DOM7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
+        ...caged(E, DOM7),
     },
 
     // ── Fá (F) ──
     F_maj: {
         name: 'Fá Maior (F)',
         desc: 'Tríade: Fá + Lá + Dó (1 + 3 + 5).',
-        shapes: cagedShapes(F, MAJ, R, T3, N5),
+        ...caged(F, MAJ),
     },
     F_min: {
         name: 'Fá Menor (Fm)',
         desc: 'Tríade menor: Fá + Lá♭ + Dó.',
-        shapes: cagedShapes(F, MIN, R, T3, N5),
+        ...caged(F, MIN),
     },
 
     // ── Sol (G) ──
     G_maj: {
         name: 'Sol Maior (G)',
         desc: 'Tríade: Sol + Si + Ré (1 + 3 + 5).',
-        shapes: cagedShapes(G, MAJ, R, T3, N5),
+        ...caged(G, MAJ),
     },
     G_min: {
         name: 'Sol Menor (Gm)',
         desc: 'Tríade menor: Sol + Si♭ + Ré.',
-        shapes: cagedShapes(G, MIN, R, T3, N5),
+        ...caged(G, MIN),
     },
     G_dom7: {
         name: 'Sol com 7ª Dominante (G7)',
         desc: 'O dominante: Sol + Si + Ré + Fá.',
-        shapes: cagedShapes(G, DOM7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
+        ...caged(G, DOM7),
     },
 
     // ── Lá (A) ──
     A_maj: {
         name: 'Lá Maior (A)',
         desc: 'Tríade: Lá + Dó# + Mi (1 + 3 + 5).',
-        shapes: cagedShapes(A, MAJ, R, T3, N5),
+        ...caged(A, MAJ),
     },
     A_min: {
         name: 'Lá Menor (Am)',
         desc: 'Tríade menor: Lá + Dó + Mi.',
-        shapes: cagedShapes(A, MIN, R, T3, N5),
+        ...caged(A, MIN),
     },
     A_maj7: {
         name: 'Lá com 7ª Maior (Amaj7)',
         desc: 'Acorde jazz: Lá + Dó# + Mi + Sol#.',
-        shapes: cagedShapes(A, MAJ7, R, T3, N5, [{ interval: 11, estilo: S7 }]),
+        ...caged(A, MAJ7),
     },
     A_min7: {
         name: 'Lá Menor com 7ª (Am7)',
         desc: 'Menor com sétima menor: Lá + Dó + Mi + Sol.',
-        shapes: cagedShapes(A, MIN7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
+        ...caged(A, MIN7),
     },
 
     // ── Si (B) ──
     B_maj: {
         name: 'Si Maior (B)',
         desc: 'Tríade: Si + Ré# + Fá# (1 + 3 + 5).',
-        shapes: cagedShapes(B, MAJ, R, T3, N5),
+        ...caged(B, MAJ),
     },
     B_min: {
         name: 'Si Menor (Bm)',
         desc: 'Tríade menor: Si + Ré + Fá#.',
-        shapes: cagedShapes(B, MIN, R, T3, N5),
+        ...caged(B, MIN),
     },
     B_dom7: {
         name: 'Si com 7ª Dominante (B7)',
         desc: 'O dominante: Si + Ré# + Fá# + Lá.',
-        shapes: cagedShapes(B, DOM7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
+        ...caged(B, DOM7),
     },
 
     // ══════════════════════════════════════════════
@@ -321,84 +316,84 @@ export const chordDefinitions: Record<string, ChordDef> = {
     Cs_maj: {
         name: 'Dó# Maior / Ré♭ (C#/D♭)',
         desc: 'Tríade: Dó# + Mi# + Sol# (enarmônico de Ré♭ Maior).',
-        shapes: cagedShapes(1, MAJ, R, T3, N5),
+        ...caged(1, MAJ),
     },
     Cs_min: {
         name: 'Dó# Menor / Ré♭m (C#m/D♭m)',
         desc: 'Tríade menor: Dó# + Mi + Sol#.',
-        shapes: cagedShapes(1, MIN, R, T3, N5),
+        ...caged(1, MIN),
     },
     Cs_dom7: {
         name: 'Dó# com 7ª Dom. (C#7/D♭7)',
         desc: 'Dominante: Dó# + Mi# + Sol# + Si.',
-        shapes: cagedShapes(1, DOM7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
+        ...caged(1, DOM7),
     },
 
     // ── Ré# / Mi♭ ──
     Eb_maj: {
         name: 'Mi♭ Maior / Ré# (E♭/D#)',
         desc: 'Tríade: Mi♭ + Sol + Si♭.',
-        shapes: cagedShapes(3, MAJ, R, T3, N5),
+        ...caged(3, MAJ),
     },
     Eb_min: {
         name: 'Mi♭ Menor (E♭m/D#m)',
         desc: 'Tríade menor: Mi♭ + Sol♭ + Si♭.',
-        shapes: cagedShapes(3, MIN, R, T3, N5),
+        ...caged(3, MIN),
     },
     Eb_dom7: {
         name: 'Mi♭ com 7ª Dom. (E♭7/D#7)',
         desc: 'Dominante: Mi♭ + Sol + Si♭ + Ré♭.',
-        shapes: cagedShapes(3, DOM7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
+        ...caged(3, DOM7),
     },
 
     // ── Fá# / Sol♭ ──
     Fs_maj: {
         name: 'Fá# Maior / Sol♭ (F#/G♭)',
         desc: 'Tríade: Fá# + Lá# + Dó#.',
-        shapes: cagedShapes(6, MAJ, R, T3, N5),
+        ...caged(6, MAJ),
     },
     Fs_min: {
         name: 'Fá# Menor (F#m/G♭m)',
         desc: 'Tríade menor: Fá# + Lá + Dó#. Muito usado em worship!',
-        shapes: cagedShapes(6, MIN, R, T3, N5),
+        ...caged(6, MIN),
     },
     Fs_dom7: {
         name: 'Fá# com 7ª Dom. (F#7/G♭7)',
         desc: 'Dominante: Fá# + Lá# + Dó# + Mi.',
-        shapes: cagedShapes(6, DOM7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
+        ...caged(6, DOM7),
     },
 
     // ── Sol# / Lá♭ ──
     Ab_maj: {
         name: 'Lá♭ Maior / Sol# (A♭/G#)',
         desc: 'Tríade: Lá♭ + Dó + Mi♭.',
-        shapes: cagedShapes(8, MAJ, R, T3, N5),
+        ...caged(8, MAJ),
     },
     Ab_min: {
         name: 'Lá♭ Menor (A♭m/G#m)',
         desc: 'Tríade menor: Lá♭ + Dó♭ + Mi♭.',
-        shapes: cagedShapes(8, MIN, R, T3, N5),
+        ...caged(8, MIN),
     },
     Ab_dom7: {
         name: 'Lá♭ com 7ª Dom. (A♭7/G#7)',
         desc: 'Dominante: Lá♭ + Dó + Mi♭ + Sol♭.',
-        shapes: cagedShapes(8, DOM7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
+        ...caged(8, DOM7),
     },
 
     // ── Lá# / Si♭ ──
     Bb_maj: {
         name: 'Si♭ Maior / Lá# (B♭/A#)',
         desc: 'Tríade: Si♭ + Ré + Fá. Tonalidade frequente em Jazz e Worship.',
-        shapes: cagedShapes(10, MAJ, R, T3, N5),
+        ...caged(10, MAJ),
     },
     Bb_min: {
         name: 'Si♭ Menor (B♭m/A#m)',
         desc: 'Tríade menor: Si♭ + Ré♭ + Fá.',
-        shapes: cagedShapes(10, MIN, R, T3, N5),
+        ...caged(10, MIN),
     },
     Bb_dom7: {
         name: 'Si♭ com 7ª Dom. (B♭7/A#7)',
         desc: 'Dominante: Si♭ + Ré + Fá + Lá♭.',
-        shapes: cagedShapes(10, DOM7, R, T3, N5, [{ interval: 10, estilo: S7 }]),
+        ...caged(10, DOM7),
     },
 }

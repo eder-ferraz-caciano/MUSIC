@@ -20,7 +20,7 @@ import { chordById, type DictChord } from '../../dicionario/dados/acordes'
 // #region Guitarra: som distorcido, power chords, abafado e bends
 const preferencias = usePreferencias()
 // Distorção só nesta tela; ao sair, volta o timbre do aluno
-useTimbreDaTela('dist')
+const { timbre } = useTimbreDaTela('dist')
 onUnmounted(() => audio.silenciar())
 const progresso = useProgressStore()
 const router = useRouter()
@@ -45,8 +45,12 @@ const tocar = (c: DictChord) =>
     <Pagina largura="ampla">
         <CabecalhoPagina sobretitulo="Módulo 4 · Guitarra" titulo="Guitarra: distorção, power chords e bends">
             <template #descricao>
-                Com distorção, menos é mais: dois ou três dedos, cordas abafadas e notas que cantam. O som do app mudou
-                para guitarra distorcida nesta lição.
+                Com distorção, menos é mais: dois ou três dedos, cordas abafadas e notas que cantam.
+                {{
+                    timbre === 'dist'
+                        ? 'O som do app mudou para guitarra distorcida nesta lição.'
+                        : 'Para ouvir como guitarra distorcida, escolha Elétrica Distorcida nos Ajustes.'
+                }}
             </template>
         </CabecalhoPagina>
         <NavegacaoLicoes />

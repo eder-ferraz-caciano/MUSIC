@@ -1,6 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import { usePreferencias } from '../../compartilhado/preferencias.estado'
-import { tonicaParaNotas } from '../../compartilhado/teoria'
+import { nomearNoTom, tonicaParaNotas } from '../../compartilhado/teoria'
 import {
     ALCANCE,
     desenhosDaEscala,
@@ -17,6 +17,7 @@ import {
 import type { PedidoDeAbertura } from './dicionario.acordes'
 import {
     cifraDoPedido,
+    comFormaDoDicionario,
     ehMenor,
     formaMaisProxima,
     itemDaForma,
@@ -56,9 +57,13 @@ export function useFormas(inicial: PedidoDeAbertura | null) {
         if (ver.value === 'escalas')
             return desenhosDaEscala(raiz.value, escala.value, sistema.value, alcance.value).map(itemDoDesenho)
         if (ver.value === 'arpejos') return desenhosDoArpejo(pedido.value, alcance.value).map(itemDoDesenho)
-        return formas.value
+        const lista = formas.value
             .filter((f) => familia.value === 'todas' || f.familia === familia.value)
             .map((f) => itemDaForma(f, pedido.value))
+        // O acorde de onde o aluno veio entra na lista enquanto for ele em foco
+        const doAcorde =
+            inicial && inicial.raiz === raiz.value && inicial.qualidade === qualidade.value && familia.value === 'todas'
+        return doAcorde ? comFormaDoDicionario(lista, inicial) : lista
     })
     const atual = computed(() => itens.value[indice.value])
     const anterior = computed(() => itens.value[indice.value - 1])
@@ -120,6 +125,8 @@ export function useFormas(inicial: PedidoDeAbertura | null) {
         intervalos,
         notas,
         titulo,
+        /** Nome das casas vazias, na grafia do tom. */
+        nomeDaCasa: computed(() => nomearNoTom(tonica.value, intervalos.value)),
         casas: computed(() => alcance.value.casaMaxima),
         /** No violão, acima da 12ª casa o corpo atrapalha a mão. */
         altaDemais: computed(() => (atual.value?.maiorCasa ?? 0) > alcance.value.confortavelAte),

@@ -18,8 +18,11 @@ const GRAUS = ['1', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '�
 /** Grau de um intervalo dentro de uma escala ou acorde: 6 semitons são ♯4 no lídio e ♭5 no diminuto. */
 export function grauDoIntervalo(intervalo: number, conjunto: readonly number[]): string {
     const tem = (i: number) => conjunto.includes(i)
-    if (intervalo === 3 && tem(4)) return '♯2'
-    if (intervalo === 6 && tem(7)) return '♯4'
+    if (intervalo === 3 && tem(3) && tem(4)) return '♯2'
+    // Com a 4ª justa na escala (blues), a nota entre 4 e 5 é a ♭5
+    if (intervalo === 6 && tem(7) && !tem(5)) return '♯4'
+    // Tons inteiros: Dó Ré Mi Fá♯ Sol♯
+    if (intervalo === 6 && tem(4) && tem(8) && !tem(5)) return '♯4'
     if (intervalo === 8 && tem(4) && !tem(7)) return '♯5'
     if (intervalo === 9 && tem(6) && !tem(7) && !tem(10)) return '♭♭7'
     return GRAUS[mod12(intervalo)]!
@@ -55,5 +58,11 @@ export function tonicaParaNotas(pc: PitchClass, menor: boolean, conjunto: readon
     const opcoes = [usual, nomeDaTonica(pc, !menor), noteName(pc)]
     return opcoes.find((t) => !conjunto.some((i) => pedeDobrado(t, i, conjunto))) ?? usual
 }
+
+/** Nome de qualquer casa do braço na grafia do tom (em Sol menor, Si♭ e não Lá♯). */
+export const nomearNoTom =
+    (tonica: string, conjunto: readonly number[]) =>
+    (pc: PitchClass): string =>
+        nomeDoGrau(tonica, mod12(pc - parseNota(tonica)!), conjunto)
 
 // #endregion

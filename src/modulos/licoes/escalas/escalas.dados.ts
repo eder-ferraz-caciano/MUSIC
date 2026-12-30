@@ -1,4 +1,12 @@
-import { tonesInRange, tonesThreePerString, type Intervals } from '../../../compartilhado/teoria'
+import {
+    nomearNoTom,
+    nomeDoGrau,
+    tonesInRange,
+    tonesThreePerString,
+    tonicaParaNotas,
+    type Intervals,
+    type PitchClass,
+} from '../../../compartilhado/teoria'
 import type { Matiz } from '../../../compartilhado/tema/matizes'
 import { pintarTons, type EstiloNota, type NotaBraco } from '../../../componentes/BracoGuitarra.tipos'
 
@@ -14,6 +22,8 @@ export interface ScaleDef {
     desc: string
     matiz: Matiz // cor de destaque da escala (raiz, botões, brilho)
     shapes: ScaleShape[]
+    /** Nome de cada nota do braço na grafia da escala. */
+    nomeDaCasa: (pc: PitchClass) => string
 }
 
 // #endregion
@@ -43,7 +53,20 @@ function gen(
     noteClr: EstiloNota,
     specials?: { interval: number; estilo: EstiloNota }[],
 ): ScaleNote[] {
-    return pintarTons(tonesInRange(root, intervals, range), { raiz: rootClr, outras: noteClr, especiais: specials })
+    return pintarTons(tonesInRange(root, intervals, range), {
+        raiz: rootClr,
+        outras: noteClr,
+        especiais: specials,
+        nome: nomeador(root, intervals),
+    })
+}
+
+/** Tônica escrita como a escala pede (Dó menor com bemóis, Mi maior com sustenidos). */
+const tonicaDaEscala = (root: number, intervals: Intervals) =>
+    tonicaParaNotas(root, intervals.includes(3) && !intervals.includes(4), intervals)
+const nomeador = (root: number, intervals: Intervals) => {
+    const tonica = tonicaDaEscala(root, intervals)
+    return (i: number) => nomeDoGrau(tonica, i, intervals)
 }
 
 const G: EstiloNota = { matiz: 'zinc', enfase: 'normal' }
@@ -217,6 +240,7 @@ function desenhosTresPorCorda(root: number, rootFret6: number, tpl: ScaleTemplat
             raiz: { matiz: tpl.matiz, enfase: 'raiz' },
             outras: G,
             especiais: tpl.specials,
+            nome: nomeador(root, tpl.intervals),
         })
         const casa = Math.min(...notes.map((n) => n.fret))
         return { name: `Shape ${i + 1} (${rotuloCasa(casa)})`, notes }
@@ -260,6 +284,7 @@ export function buildScalesForRoot(root: number): Record<string, ScaleDef> {
             desc: tpl.desc,
             matiz: tpl.matiz,
             shapes,
+            nomeDaCasa: nomearNoTom(tonicaDaEscala(root, tpl.intervals), tpl.intervals),
         }
     }
 

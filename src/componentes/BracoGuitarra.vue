@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { usePedidoSom } from '../compartilhado/pedido-som'
 import { audio } from '../compartilhado/audio'
-import { STRING_NUMBERS, type FretPosition, type StringNumber } from '../compartilhado/teoria'
+import { STRING_NUMBERS, type FretPosition, type PitchClass, type StringNumber } from '../compartilhado/teoria'
 import { usePreferencias } from '../compartilhado/preferencias.estado'
 import type { NotaBraco, SelecaoCasa } from './BracoGuitarra.tipos'
 import BracoCorda from './BracoCorda.vue'
@@ -17,6 +17,8 @@ const props = withDefaults(
         playingNote?: FretPosition | null
         /** Primeira e última casa em foco: faixa clara no braço, trazida para a vista. */
         regiao?: readonly [number, number]
+        /** Nome de cada nota no tom mostrado (casas vazias também). */
+        nomeDaCasa?: (pc: PitchClass) => string
         showAllNotes?: boolean
         /** Clique toca a nota (lições). */
         interactiveNotes?: boolean
@@ -31,6 +33,7 @@ const props = withDefaults(
         activeNotes: () => [],
         playingNote: null,
         regiao: undefined,
+        nomeDaCasa: undefined,
     },
 )
 const emit = defineEmits<{ selecionar: [casa: SelecaoCasa] }>()
@@ -68,9 +71,12 @@ watch(
     () => {
         const el = raiz.value
         if (!el || !props.regiao) return
-        const meio = (props.regiao[0] + props.regiao[1]) / 2 / props.frets
+        // Centro da faixa clara, medido na madeira (as bordas do braço não contam como casa)
+        const madeira = el.firstElementChild as HTMLElement
+        const meio = (Math.max(1, props.regiao[0]) - 1 + props.regiao[1]) / 2 / props.frets
+        const centro = madeira.offsetLeft + madeira.clientLeft + meio * madeira.clientWidth
         const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        el.scrollTo({ left: meio * el.scrollWidth - el.clientWidth / 2, behavior: suave ? 'smooth' : 'auto' })
+        el.scrollTo({ left: centro - el.clientWidth / 2, behavior: suave ? 'smooth' : 'auto' })
     },
     { flush: 'post' },
 )
@@ -148,6 +154,7 @@ const aoTeclar = (e: KeyboardEvent) => {
                 :casas="casas"
                 :active-notes="activeNotes"
                 :playing-note="playingNote"
+                :nome-da-casa="nomeDaCasa"
                 :show-all-notes="showAllNotes"
                 :interactive-notes="interactiveNotes"
                 :selecionavel="selecionavel"

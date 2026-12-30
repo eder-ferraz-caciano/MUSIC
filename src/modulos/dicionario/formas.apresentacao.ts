@@ -1,5 +1,12 @@
 import type { NotaBraco } from '../../componentes/BracoGuitarra.tipos'
-import { grauDoIntervalo, nomeDoGrau, tonicaParaNotas, type FretPosition } from '../../compartilhado/teoria'
+import {
+    grauDoIntervalo,
+    mod12,
+    nomeDoGrau,
+    pitchClassAt,
+    tonicaParaNotas,
+    type FretPosition,
+} from '../../compartilhado/teoria'
 import {
     ESCALA_POR_ID,
     QUALIDADE_POR_ID,
@@ -11,6 +18,7 @@ import {
     type PedidoForma,
 } from '../../compartilhado/teoria/formas'
 import type { DictChord, NoteRole } from './dados/acordes'
+import type { PedidoDeAbertura } from './dicionario.acordes'
 
 // #region Formas da teoria → o que a aba Braço mostra
 
@@ -141,7 +149,7 @@ export function pintarItem(
         string: t.string,
         fret: t.fret,
         label: label(t.intervalo),
-        descricao: descricao(t.intervalo),
+        descricao: descricao(t.intervalo, ', na forma'),
         ...(t.intervalo === 0
             ? { matiz: 'orange' as const, enfase: 'raiz' as const }
             : { matiz: 'sky' as const, enfase: 'normal' as const }),
@@ -172,6 +180,35 @@ export function formaMaisProxima(itens: readonly ItemBraco[], tons: readonly Fre
         return 2 * iguais - i.tons.length
     }
     return itens.reduce((m, x, i) => (nota(x) > nota(itens[m]!) ? i : m), 0)
+}
+
+/** O próprio desenho do dicionário (C7 aberto, G/B), quando nenhuma forma gerada é igual a ele. */
+export function itemDoDicionario(p: PedidoDeAbertura): ItemBraco {
+    const { intervalos } = QUALIDADE_POR_ID[p.qualidade]
+    const tons = p.tons
+        .map((t) => ({ ...t, intervalo: mod12(pitchClassAt(t.string, t.fret) - p.raiz) }))
+        .sort((a, b) => b.string - a.string)
+    const presas = tons.map((t) => t.fret).filter((f) => f > 0)
+    const menorCasa = tons.some((t) => t.fret === 0) ? 0 : Math.min(...presas)
+    return {
+        id: 'do-dicionario',
+        titulo: `Forma do dicionário · ${menorCasa === 0 ? 'com cordas soltas' : casaDe(menorCasa)}`,
+        curto: 'dicionário',
+        tons,
+        menorCasa,
+        maiorCasa: Math.max(0, ...presas),
+        diagrama: p.diagrama,
+        baixo: nomeDoGrau(tonicaDoPedido(p), tons[0]!.intervalo, intervalos),
+    }
+}
+
+/** Lista com o desenho do dicionário no lugar dele no braço, se ainda não estiver nela. */
+export function comFormaDoDicionario(itens: readonly ItemBraco[], p: PedidoDeAbertura): ItemBraco[] {
+    const alvo = new Set(p.tons.map(chave))
+    if (itens.some((i) => i.tons.length === alvo.size && i.tons.every((t) => alvo.has(chave(t))))) return [...itens]
+    const novo = itemDoDicionario(p)
+    const onde = itens.findIndex((i) => i.menorCasa >= novo.menorCasa)
+    return onde < 0 ? [...itens, novo] : [...itens.slice(0, onde), novo, ...itens.slice(onde)]
 }
 
 /** Notas que dois desenhos dividem: por elas se passa de um ao outro. */

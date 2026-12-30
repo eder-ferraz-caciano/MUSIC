@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import BracoGuitarra from '../../../componentes/BracoGuitarra.vue'
 import { pintarTons } from '../../../componentes/BracoGuitarra.tipos'
-import { mod12, tonesInRange } from '../../../compartilhado/teoria'
+import { mod12, nomearNoTom, tonesInRange } from '../../../compartilhado/teoria'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import type { DictChord } from '../dados/acordes'
 import { grafiaDoAcorde, tonicaDoAcorde } from '../dicionario.acordes'
@@ -15,6 +15,8 @@ const preferencias = usePreferencias()
 
 const grafia = computed(() => grafiaDoAcorde(props.acorde, props.semitons))
 const notas = computed(() => grafia.value.intervalos.map(grafia.value.nome))
+
+const nomeDaCasa = computed(() => nomearNoTom(grafia.value.tonica, grafia.value.intervalos))
 
 const notasBraco = computed(() =>
     pintarTons(
@@ -45,7 +47,7 @@ const notasBraco = computed(() =>
         </p>
         <!-- #endregion -->
         <div class="acorde-braco__rolagem">
-            <BracoGuitarra :active-notes="notasBraco" :frets="CASAS" />
+            <BracoGuitarra :active-notes="notasBraco" :nome-da-casa="nomeDaCasa" :frets="CASAS" />
         </div>
     </section>
 </template>

@@ -67,7 +67,7 @@ const alternar = () => (emUso.value ? player.parar() : void player.tocar(props.i
 
         <!-- #region Ajustes ao vivo -->
         <div v-if="aberta" class="player-progressao__ajustes">
-            <ControleBpm v-model="bpm" class="player-progressao__bpm" :unidade="player.unidadeDe(naGrade.id)" />
+            <ControleBpm v-model="bpm" class="player-progressao__bpm" :unidade="player.unidadeDe(ritmo)" />
             <SeletorRitmo v-model="ritmo" :sugerido="sugerido" />
             <p class="player-progressao__troca" role="status">
                 {{ trocando ? `${RITMO_POR_ID[ritmo].nome} entra no próximo compasso` : '' }}

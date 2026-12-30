@@ -82,6 +82,7 @@ export const intervalosDoAcorde = (c: DictChord): number[] => {
 /** Acorde pedido e onde ele está sendo tocado, para abrir na mesma forma. */
 export interface PedidoDeAbertura extends PedidoForma {
     tons: readonly FretPosition[]
+    diagrama: DictChord
 }
 
 /** Tônica e tipo do acorde para a aba Braço; undefined quando o tipo não tem formas (ex.: 7♯9). */
@@ -97,6 +98,7 @@ export function pedidoDeFormas(c: DictChord, semitons = 0): PedidoDeAbertura | u
         raiz: mod12(tonicaDoAcorde(c) + semitons),
         qualidade: tipo.id,
         tons: posicoesSoando(c).map((p) => ({ string: p.string, fret: p.fret + semitons })),
+        diagrama: aplicarCapo(c, semitons),
     }
 }
 

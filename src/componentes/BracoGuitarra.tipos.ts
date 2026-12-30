@@ -41,7 +41,13 @@ export const pintarTons = (tons: FretTone[], r: RegraEstilo): NotaBraco[] =>
         const especial = r.especiais?.find((e) => e.interval === t.interval)
         const terca = t.interval === 3 || t.interval === 4
         const estilo = especial ? especial.estilo : t.interval === 0 ? r.raiz : terca && r.terca ? r.terca : r.outras
-        return { string: t.string, fret: t.fret, label: r.nome?.(t.interval) ?? t.name, ...estilo }
+        return {
+            string: t.string,
+            fret: t.fret,
+            label: r.nome?.(t.interval) ?? t.name,
+            descricao: r.nome && r.nome(t.interval) + (t.interval === 0 ? ', tônica' : ', em destaque'),
+            ...estilo,
+        }
     })
 
 // #endregion

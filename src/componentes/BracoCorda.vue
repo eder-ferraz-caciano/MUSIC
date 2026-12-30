@@ -1,6 +1,12 @@
 <script setup lang="ts">
 // #region Uma corda do BracoGuitarra: casas, notas e corda solta
-import { noteNameAt, type FretPosition, type StringNumber } from '../compartilhado/teoria'
+import {
+    noteNameAt,
+    pitchClassAt,
+    type FretPosition,
+    type PitchClass,
+    type StringNumber,
+} from '../compartilhado/teoria'
 import { estiloMatiz } from '../compartilhado/tema/matizes'
 import { usePreferencias } from '../compartilhado/preferencias.estado'
 import type { NotaBraco } from './BracoGuitarra.tipos'
@@ -10,6 +16,8 @@ const props = defineProps<{
     casas: readonly number[]
     activeNotes: readonly NotaBraco[]
     playingNote: FretPosition | null
+    /** Nome de cada nota no tom mostrado; sem isso, com sustenido. */
+    nomeDaCasa?: (pc: PitchClass) => string
     showAllNotes?: boolean
     interactiveNotes?: boolean
     selecionavel?: boolean
@@ -21,12 +29,15 @@ const preferencias = usePreferencias()
 /** Cordas graves mais grossas e opacas. */
 const estiloLinha = { opacity: 0.7 + props.corda * 0.05, height: `${1 + props.corda * 0.2}px` }
 
+/** Nota de uma casa, na grafia do tom quando ele é conhecido. */
+const nomeEm = (f: number) => props.nomeDaCasa?.(pitchClassAt(props.corda, f)) ?? noteNameAt(props.corda, f)
+
 const notaEm = (f: number) => props.activeNotes.find((n) => n.string === props.corda && n.fret === f)
 const tocando = (f: number) => props.playingNote?.string === props.corda && props.playingNote?.fret === f
 
 /** Rótulo exibido (na notação preferida): o da nota ativa ou o calculado. */
 const rotulo = (f: number) => {
-    const bruto = notaEm(f)?.label ?? (props.showAllNotes ? noteNameAt(props.corda, f) : '')
+    const bruto = notaEm(f)?.label ?? (props.showAllNotes ? nomeEm(f) : '')
     return bruto ? preferencias.rotulo(bruto) : ''
 }
 
@@ -45,7 +56,7 @@ const clicavel = (f: number) =>
 const descricao = (f: number) =>
     props.selecionavel
         ? `Corda ${props.corda}, casa ${f}`
-        : `${preferencias.rotulo(notaEm(f)?.descricao ?? noteNameAt(props.corda, f) ?? '')} — corda ${props.corda}, ${f === 0 ? 'corda solta' : `casa ${f}`}`
+        : `${preferencias.rotulo(notaEm(f)?.descricao ?? nomeEm(f))} — corda ${props.corda}, ${f === 0 ? 'corda solta' : `casa ${f}`}`
 
 /** Sem nota ativa, a casa 0 mostra o nome da corda solta (referência para iniciantes). */
 const rotuloSolta = () => rotulo(0) || preferencias.rotulo(noteNameAt(props.corda, 0))

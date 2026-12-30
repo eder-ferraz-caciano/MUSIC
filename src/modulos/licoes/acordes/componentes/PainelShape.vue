@@ -82,6 +82,7 @@ const LEGENDA: { rotulo: string; matiz: Matiz }[] = [
             <p class="painel-shape__descricao-shape">{{ shapeAtivo.desc }}</p>
             <BracoGuitarra
                 :active-notes="shapeAtivo.notes"
+                :nome-da-casa="definicao.nomeDaCasa"
                 :frets="casasVisiveis"
                 :playing-note="notaTocando"
                 :interactive-notes="true"

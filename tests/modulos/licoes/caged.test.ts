@@ -1,13 +1,24 @@
 import { describe, expect, it } from 'vitest'
 import { pitchClassAt, type StringNumber } from '../../../src/compartilhado/teoria'
-import { casaDaFormaCaged, chordDefinitions } from '../../../src/modulos/licoes/acordes/acordes.dados'
+import { chordDefinitions } from '../../../src/modulos/licoes/acordes/acordes.dados'
 
 describe('CAGED', () => {
-    it('casa da forma: C aberto em Dó, A na casa 3, E na casa 8', () => {
-        expect(casaDaFormaCaged(0, 0)).toBe(0)
-        expect(casaDaFormaCaged(0, 9)).toBe(3)
-        expect(casaDaFormaCaged(0, 4)).toBe(8)
-        expect(casaDaFormaCaged(7, 7)).toBe(0)
+    it('cada acorde tem as 5 formas, com uma nota por corda e todas as notas essenciais', () => {
+        for (const acorde of Object.values(chordDefinitions)) {
+            expect(acorde.shapes.map((s) => s.name[6]).sort(), acorde.name).toEqual(['A', 'C', 'D', 'E', 'G'])
+            for (const s of acorde.shapes) {
+                const cordas = s.notes.map((n) => n.string)
+                expect(new Set(cordas).size, `${acorde.name} ${s.name}`).toBe(cordas.length)
+            }
+        }
+    })
+
+    it('escreve as notas como o texto do acorde', () => {
+        const notas = (id: string) => [...new Set(chordDefinitions[id]!.shapes[0]!.notes.map((n) => n.label))].sort()
+        expect(notas('C_min')).toEqual(['C', 'Eb', 'G'])
+        expect(notas('C_dom7')).toEqual(['Bb', 'C', 'E'])
+        expect(notas('Cs_maj')).toEqual(['C#', 'E#', 'G#'])
+        expect(notas('Ab_min')).toEqual(['Ab', 'Cb', 'Eb'])
     })
 
     it('todo shape tem a tônica, só notas da janela e nome coerente com a casa', () => {

@@ -18,7 +18,8 @@ const { formaPedida, tocarAcorde, parar } = useEstadoDicionario()
 const preferencias = usePreferencias()
 const veioDeAcorde = !!formaPedida.value
 const formas = useFormas(formaPedida.value)
-const { ver, atual, seguinte, notas, titulo, rotulo, comVizinhos, casas, altaDemais, emComum, itens } = formas
+const { ver, atual, seguinte, notas, titulo, rotulo, comVizinhos, casas, altaDemais, emComum, itens, nomeDaCasa } =
+    formas
 // Pedido atendido: voltar à aba depois abre no que o aluno escolher
 formaPedida.value = null
 
@@ -94,6 +95,7 @@ watch(atual, () => {
             <NavegacaoFormas :formas="formas" />
             <BracoGuitarra
                 :active-notes="notas"
+                :nome-da-casa="nomeDaCasa"
                 :frets="casas"
                 :playing-note="notaTocando"
                 :regiao="regiao"

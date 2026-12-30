@@ -34,8 +34,8 @@ export function usePlayerProgressao() {
     const ajustes = reactive(new Map<string, AjusteProgressao>())
     /** Levada que soa agora: a pedida só entra no próximo compasso. */
     const soando = ref<IdRitmo | null>(null)
-    /** Andamento da levada pedida, guardado até ela entrar. */
-    let bpmPedido: number | null = null
+    /** Andamento que soa agora; o dos ajustes é o da levada pedida. */
+    let bpmSoando = 80
 
     const ajusteDe = (id: string, sugerido: IdRitmo): AjusteProgressao =>
         ajustes.get(id) ?? { ritmo: sugerido, bpm: RITMO_POR_ID[sugerido].bpm }
@@ -46,16 +46,14 @@ export function usePlayerProgressao() {
         metronomo,
         {
             tocarCelula: (r, e, i, hora, volta) =>
-                condutor.tocar(r, e, vozDoDiagrama(acordes.value[i]!), hora, atual.value!.bpm, {
+                condutor.tocar(r, e, vozDoDiagrama(acordes.value[i]!), hora, bpmSoando, {
                     violao: true,
                     banda: banda.soa(volta),
                 }),
             aoTrocarRitmo: (r) => {
                 soando.value = r.id
-                if (bpmPedido === null || !aberta.value) return
-                ajustes.set(aberta.value, { ...atual.value, ritmo: r.id, bpm: bpmPedido })
-                metronomo.definirBpm(bpmPedido)
-                bpmPedido = null
+                bpmSoando = atual.value?.bpm ?? r.bpm
+                metronomo.definirBpm(bpmSoando)
             },
             // Fora do callback do loop; o último acorde soa até sumir
             aoFim: () => queueMicrotask(encerrar),
@@ -63,7 +61,7 @@ export function usePlayerProgressao() {
         {
             ativo: () => tocando.value,
             ritmo: () => RITMO_POR_ID[atual.value?.ritmo ?? 'pop'],
-            bpm: () => atual.value?.bpm ?? 80,
+            bpm: () => bpmSoando,
             quantidade: () => acordes.value.length,
             loop: () => loop.value,
         },
@@ -79,10 +77,6 @@ export function usePlayerProgressao() {
         preparando.value = tocando.value = false
         soando.value = null
         quadro.value = PROGRESSAO_PARADA
-        // Levada pedida que não chegou a entrar vale para a próxima vez
-        if (bpmPedido !== null && aberta.value && atual.value)
-            ajustes.set(aberta.value, { ...atual.value, bpm: bpmPedido })
-        bpmPedido = null
     }
 
     function parar() {
@@ -109,6 +103,7 @@ export function usePlayerProgressao() {
         preparando.value = false
         const { ritmo, bpm } = ajusteDe(id, sugerido)
         soando.value = ritmo
+        bpmSoando = bpm
         condutor.reiniciar()
         ligacao.reiniciar()
         banda.reiniciar()
@@ -127,24 +122,22 @@ export function usePlayerProgressao() {
     function definirBpm(id: string, sugerido: IdRitmo, valor: number) {
         const bpm = limitarBpm(valor)
         const antes = ajusteDe(id, sugerido)
-        const unidade = unidadeDe((emUso(id) && soando.value) || antes.ritmo)
+        const unidade = unidadeDe(antes.ritmo)
         ajustes.set(id, { ...antes, bpm, escolhidos: { ...antes.escolhidos, [unidade]: bpm } })
-        // O andamento guardado da levada que vai entrar só cai se for da mesma unidade
-        if (unidade === unidadeDe(antes.ritmo)) bpmPedido = null
-        if (emUso(id)) metronomo.definirBpm(bpm)
+        // Levada de outra unidade (6/8) ainda por entrar: o andamento dela espera o compasso virar
+        if (!emUso(id) || unidade !== unidadeDe(soando.value ?? antes.ritmo)) return
+        bpmSoando = bpm
+        metronomo.definirBpm(bpm)
     }
 
     /** Tocando, a levada entra no próximo compasso; o andamento só muda se a unidade mudar (6/8). */
     function definirRitmo(id: string, sugerido: IdRitmo, ritmo: IdRitmo) {
         const antes = ajusteDe(id, sugerido)
-        const guardado = antes.escolhidos?.[unidadeDe(ritmo)] ?? RITMO_POR_ID[ritmo].bpm
-        if (!emUso(id)) {
-            ajustes.set(id, { ...antes, ritmo, bpm: guardado })
-            return
-        }
-        bpmPedido = unidadeDe(soando.value ?? antes.ritmo) === unidadeDe(ritmo) ? null : guardado
-        ajustes.set(id, { ...antes, ritmo })
-        metronomo.definirCompassoSeguinte(RITMO_POR_ID[ritmo].compasso)
+        const unidade = unidadeDe(ritmo)
+        const guardado = antes.escolhidos?.[unidade] ?? RITMO_POR_ID[ritmo].bpm
+        const continua = emUso(id) && soando.value && unidadeDe(soando.value) === unidade
+        ajustes.set(id, { ...antes, ritmo, bpm: continua ? bpmSoando : guardado })
+        if (emUso(id)) metronomo.definirCompassoSeguinte(RITMO_POR_ID[ritmo].compasso)
     }
 
     function alternarClique() {

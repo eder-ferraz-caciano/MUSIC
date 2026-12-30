@@ -44,6 +44,12 @@ const jornada = useJornada()
 const afinadas = reactive(new Set<StringNumber>())
 const ouvidas = reactive(new Set<StringNumber>())
 const concluiu = ref(false)
+/** Só diz que afinou se o microfone conferiu; de ouvido, conta que as referências foram ouvidas. */
+const textoConquista = computed(() =>
+    afinadas.size >= 6
+        ? `${instrumento.textoInstrumento.Nome} afinad${instrumento.instrumento === 'guitarra' ? 'a' : 'o'} — conquista registrada!`
+        : 'Você ouviu as 6 cordas de referência — conquista registrada!',
+)
 watch(sentido, (s) => s === 'afinado' && corda.value && afinadas.add(corda.value))
 watch([afinadas, ouvidas], () => {
     if (concluiu.value || !afinacaoConcluida(afinadas, ouvidas)) return
@@ -68,8 +74,7 @@ watch([afinadas, ouvidas], () => {
             <AvisoSom />
             <CordasReferencia :destaque="null" @ouviu="ouvidas.add($event)" />
             <p v-if="concluiu" class="afinador__detalhe" role="status">
-                {{ instrumento.textoInstrumento.Nome }} afinad{{ instrumento.instrumento === 'guitarra' ? 'a' : 'o' }} —
-                conquista registrada!
+                {{ textoConquista }}
             </p>
         </Cartao>
         <!-- #endregion -->
@@ -98,10 +103,7 @@ watch([afinadas, ouvidas], () => {
                 <AvisoSom />
                 <CordasReferencia :destaque="corda" @ouviu="ouvidas.add($event)" />
                 <p v-if="concluiu" class="afinador__detalhe" role="status">
-                    {{ instrumento.textoInstrumento.Nome }} afinad{{
-                        instrumento.instrumento === 'guitarra' ? 'a' : 'o'
-                    }}
-                    — conquista registrada!
+                    {{ textoConquista }}
                 </p>
                 <Botao v-if="estado === 'ouvindo'" variante="secundario" @click="parar"><Square />Parar</Botao>
                 <Botao v-else variante="primario" :disabled="estado === 'pedindo'" @click="iniciar"

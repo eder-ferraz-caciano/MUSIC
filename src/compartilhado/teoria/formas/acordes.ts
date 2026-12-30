@@ -102,6 +102,40 @@ function deMoldes(p: PedidoForma, moldes: readonly Molde[], familia: FamiliaForm
 
 // #endregion
 
+// #region CAGED completo: as cinco formas de um acorde, uma nota por corda
+
+/** Sétimas nas formas de C, G e D (as de A e E são as pestanas). */
+const SETIMAS_CGD: Partial<Record<IdQualidade, readonly Molde[]>> = {
+    '7': [
+        { letra: 'C', casas: [X, 3, 2, 3, 1, X], aberta: [X, 3, 2, 3, 1, 0] },
+        { letra: 'G', casas: [3, 2, 0, 0, 0, 1] },
+        { letra: 'D', casas: [X, X, 0, 2, 1, 2] },
+    ],
+    '7M': [
+        { letra: 'C', casas: [X, 3, 2, 0, 0, 0] },
+        { letra: 'G', casas: [3, 2, 0, 0, 0, 2] },
+        { letra: 'D', casas: [X, X, 0, 2, 2, 2] },
+    ],
+    m7: [
+        { letra: 'C', casas: [X, 3, 1, 3, 1, X] },
+        { letra: 'G', casas: [3, 1, 0, 0, X, 1] },
+        { letra: 'D', casas: [X, X, 0, 2, 1, 1] },
+    ],
+}
+
+/** Cada letra na posição mais baixa, com a casa a que a forma aberta foi levada (0 = aberta). */
+export function formasCaged(p: PedidoForma): (FormaAcorde & { letra: LetraCaged; casa: number })[] {
+    const moldes = CAGED[p.qualidade] ?? [...(PESTANAS[p.qualidade] ?? []), ...(SETIMAS_CGD[p.qualidade] ?? [])]
+    return moldes
+        .flatMap((m) => {
+            const forma = deMoldes(p, [m], 'caged')[0]
+            return forma ? [{ ...forma, letra: m.letra, casa: mod12(p.raiz - RAIZ_DA_LETRA[m.letra]) }] : []
+        })
+        .sort((a, b) => a.casa - b.casa)
+}
+
+// #endregion
+
 // #region Voicings: a mesma pilha de notas em cada inversão e grupo de cordas
 
 /** Casas de uma pilha de notas (da grave à aguda, em semitons sobre a tônica) nas cordas pedidas. */
