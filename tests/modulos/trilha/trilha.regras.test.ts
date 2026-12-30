@@ -99,9 +99,11 @@ describe('treino de troca', () => {
     })
 
     it('clique em série não conclui o passo nem dá XP', () => {
-        expect(passoTrocaConcluivel(20, 0)).toBe(true)
-        expect(passoTrocaConcluivel(20, 30)).toBe(false)
-        expect(passoTrocaConcluivel(3, 0)).toBe(false)
+        expect(passoTrocaConcluivel(20, rodadaValeRecorde(20, 0))).toBe(true)
+        expect(passoTrocaConcluivel(20, rodadaValeRecorde(20, 30))).toBe(false)
+        expect(passoTrocaConcluivel(3, rodadaValeRecorde(3, 0))).toBe(false)
+        // clique a 90 por minuto, sem nenhum toque ignorado: não vale nem conclui
+        expect(passoTrocaConcluivel(90, rodadaValeRecorde(90, 0))).toBe(false)
     })
 
     it('exige pelo menos 5 trocas para concluir', () => {

@@ -8,7 +8,10 @@ const BAIXO = /^(.*?)\s+(?:com )?(?:o )?baixo (?:em|de|no|na) (.+)$|^(.*?)\s+com
 const TIPOS: [RegExp, string[]][] = [
     [/^(maior|maj)?$/, ['']],
     [/^(m|menor|min)$/, ['m']],
-    [/^(7|setima|setima dominante|dominante)$/, ['7']],
+    [/^(7|setima|setima menor|setima dominante|dominante)$/, ['7']],
+    [/^(7|setima) (#9|9#|9\+|\+9|nona aumentada)$/, ['7#9']],
+    [/^(7|setima) (b9|9b|nona menor|nona bemol)$/, ['7b9']],
+    [/^(7|setima) (#5|5#|\+5|5\+|quinta aumentada)$/, ['7#5']],
     [/^(m|menor|min) (7|setima)$/, ['m7']],
     [/^(maj7|ma7|setima maior|maior setima maior)$/, ['maj7']],
     [/^(m|menor|min) (setima maior|maj7)$/, ['m(maj7)']],
@@ -23,7 +26,7 @@ const TIPOS: [RegExp, string[]][] = [
     [/^(sus|sus4|sus 4|4|quarta|quarta suspensa|suspenso)$/, ['sus4']],
     [/^(sus2|sus 2|2|segunda|segunda suspensa)$/, ['sus2']],
     [/^(aug|aumentado|quinta aumentada)$/, ['+']],
-    [/^(meio diminuto|(m|menor) (7|setima) quinta diminuta)$/, ['m7b5']],
+    [/^(meio diminuto|(m|menor) (7|setima) (b5|quinta diminuta|quinta bemol))$/, ['m7b5']],
     [/^(dim|diminuto)$/, ['dim', '°7']],
     [/^(dim7|dim 7|diminuto (7|setima))$/, ['°7']],
 ]
@@ -34,12 +37,22 @@ export function cifrasDaFrase(texto: string): string[] {
         .trim()
         .replace(/[Δ△]7?/g, 'maj7')
         // "CM" e "CM7": só o M maiúsculo distingue
-        .replace(/(?<=^[A-Ga-g][#b♯♭]?)M(?=7?$)/, 'maj')
+        .replace(/(?<=^[A-Ga-g][#b♯♭]?)M$|M(?=7)/, 'maj')
         .toLowerCase()
+        .replace(/^acorde (de )?/, '')
+        .replace(/ª/g, '')
+        .replace(/major/g, 'maior')
+        .replace(/minor/g, 'menor')
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/♯/g, '#')
         .replace(/♭/g, 'b')
+    // "D / F#", "ré/fá sustenido": baixo depois da barra (em "7/9" a barra só separa)
+    const [antes = '', depois] = t.split(/\s*\/\s*/)
+    if (depois && !/^[#b+-]?\d/.test(depois)) {
+        const [baixo] = cifrasDaFrase(depois)
+        return baixo ? cifrasDaFrase(antes).map((c) => `${c}/${baixo}`) : []
+    }
     const comBaixo = BAIXO.exec(t)
     if (comBaixo) {
         const [baixo] = cifrasDaFrase((comBaixo[2] ?? comBaixo[4])!)
@@ -49,9 +62,14 @@ export function cifrasDaFrase(texto: string): string[] {
     if (!partes) return []
     const [, nota = '', acidente = '', resto = ''] = partes
     const tipo = resto
-        .replace(/-/g, ' ')
+        // "C-" e "C-7": o traço é menor; "C (Dó)": o nome entre parênteses só repete a nota
+        .replace(/^-(?=$|[679])/, 'm ')
+        .replace(/\((do|re|mi|fa|sol|la|si|[a-g])\)$/, '')
+        .replace(/[-/()]/g, ' ')
         .replace(/\b(com|e)\b/g, ' ')
-        .replace(/^m(?=\d)/, 'm ')
+        .replace(/^m(?=\d|maj|add)/, 'm ')
+        .replace(/maj (?=\d)/, 'maj')
+        .replace(/7(?=[#b+]\d)/, '7 ')
         .replace(/\s+/g, ' ')
         .trim()
     const sinal = /^(#|s)/.test(acidente) ? '#' : acidente ? 'b' : ''

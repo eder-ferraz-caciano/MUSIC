@@ -12,7 +12,8 @@ export function useTrocaPeloMicrofone(de: () => string, para: () => string, aoCo
     const soando = ref<LadoTroca | null>(null)
 
     const lado = (): LadoTroca | null => {
-        if (!resultado.value?.estavel) return null
+        // Só dois acordes possíveis: dois quadros iguais bastam (o contador ainda confirma no seguinte)
+        if (!resultado.value?.melhor || resultado.value.repeticoes < 2) return null
         if (verificarAlvo(chordById[de()]?.name ?? de())?.acertou) return 'de'
         if (verificarAlvo(chordById[para()]?.name ?? para())?.acertou) return 'para'
         return null

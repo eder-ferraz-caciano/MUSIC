@@ -84,7 +84,7 @@ export function ajustarTrecho(inicio: unknown, fim: unknown, total: number): [nu
 export interface Execucao {
     inicio: number
     visitados: ReadonlySet<number>
-    /** Vira false com pulo (irPara, volta de um trecho em loop). */
+    /** Vira false ao pular compassos para a frente; repetir um trecho já tocado não atrapalha. */
     valida: boolean
 }
 
@@ -94,12 +94,12 @@ export const novaExecucao = (indice: number): Execucao => ({
     valida: true,
 })
 
-/** Passa de `de` para `para`: só avançar exatamente 1 compasso mantém a execução válida. */
+/** Passa de `de` para `para`: avançar de 1 em 1 (ou repetir um trecho) mantém a execução válida. */
 export const percorrer = (e: Execucao, de: number, para: number): Execucao =>
     // De volta ao 1º compasso (toque nele ou volta do loop): começa outra execução, do zero
     para === 0
         ? novaExecucao(0)
-        : { inicio: e.inicio, visitados: new Set([...e.visitados, para]), valida: e.valida && para === de + 1 }
+        : { inicio: e.inicio, visitados: new Set([...e.visitados, para]), valida: e.valida && para <= de + 1 }
 
 /** Conta como música tocada: começou no 0, sem pulos, e passou por todos os compassos. */
 export const tocouInteira = (e: Execucao | null, total: number): boolean =>

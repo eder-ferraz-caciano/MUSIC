@@ -54,9 +54,8 @@ export const rodadaValeRecorde = (porMinuto: number, toquesRapidos: number): boo
 
 export const trocaConcluivel = (trocas: number): boolean => trocas >= MIN_TROCAS_PARA_CONCLUIR
 
-/** O passo conclui com trocas suficientes e sem clique em série (clique em série não dá XP). */
-export const passoTrocaConcluivel = (trocas: number, toquesRapidos: number): boolean =>
-    trocaConcluivel(trocas) && toquesRapidos <= TOQUES_RAPIDOS_TOLERADOS
+/** O passo conclui com trocas suficientes numa rodada que vale (a que não conta não dá XP). */
+export const passoTrocaConcluivel = (trocas: number, vale: boolean): boolean => trocaConcluivel(trocas) && vale
 
 // #endregion
 

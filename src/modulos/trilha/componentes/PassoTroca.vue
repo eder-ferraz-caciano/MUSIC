@@ -38,6 +38,8 @@ const contagem = ref(3)
 const restante = ref(DURACAO)
 const trocas = ref(0)
 const recorde = ref(false)
+/** A última rodada valeu (ritmo plausível, sem clique em série)? */
+const vale = ref(true)
 const toquesRapidos = ref(0)
 let relogio: ReturnType<typeof setInterval> | undefined
 
@@ -67,13 +69,10 @@ function terminar() {
     fase.value = 'fim'
     const porMinuto = trocasPorMinuto(trocas.value, DURACAO)
     // Ritmo implausível ou clique em série não vira recorde (nem conquista)
-    const regraBotao = rodadaValeRecorde(porMinuto, toquesRapidos.value)
+    vale.value = valeRecorde(porMinuto, microfone.ligado.value, rodadaValeRecorde(porMinuto, toquesRapidos.value))
     // Rodada válida entra no histórico de evolução (mesmo sem recorde)
-    if (porMinuto > 0 && valeRecorde(porMinuto, microfone.ligado.value, regraBotao))
-        evolucao.medir('troca', chaveTroca(props.de, props.para), porMinuto)
-    recorde.value =
-        valeRecorde(porMinuto, microfone.ligado.value, regraBotao) &&
-        jornada.registrarTroca(props.de, props.para, porMinuto)
+    if (porMinuto > 0 && vale.value) evolucao.medir('troca', chaveTroca(props.de, props.para), porMinuto)
+    recorde.value = vale.value && jornada.registrarTroca(props.de, props.para, porMinuto)
 }
 
 // Uma troca real leva tempo: ignora toques rápidos demais (ver trilha.regras)
@@ -102,8 +101,7 @@ const microfone = useTrocaPeloMicrofone(
 )
 
 // Clique em série não conclui o passo (nem dá XP); é preciso refazer com trocas reais
-const podeConcluir = computed(() => passoTrocaConcluivel(trocas.value, toquesRapidos.value))
-const naoValeu = computed(() => !rodadaValeRecorde(trocasPorMinuto(trocas.value, DURACAO), toquesRapidos.value))
+const podeConcluir = computed(() => passoTrocaConcluivel(trocas.value, vale.value))
 
 // O botão em foco some a cada fase: o foco segue para "Troquei!" ou para o placar
 const raiz = useTemplateRef('raiz')
@@ -166,7 +164,7 @@ onBeforeUnmount(() => {
             <template v-else>
                 {{ contar(trocas, 'troca', 'trocas') }} de {{ nomeDe }} para {{ nomePara }} em 1 minuto.
                 {{
-                    naoValeu
+                    !vale
                         ? 'Esta rodada não conta.'
                         : recorde && trocaConcluivel(trocas)
                           ? 'Novo recorde!'
@@ -201,7 +199,7 @@ onBeforeUnmount(() => {
                 Continuar
             </Botao>
         </div>
-        <p v-if="fase === 'fim' && naoValeu" class="passo-troca__dica">
+        <p v-if="fase === 'fim' && !vale" class="passo-troca__dica">
             Toques rápidos demais: este resultado não vale. Toque uma vez a cada troca completa, devagar e limpo.
         </p>
         <!-- Uma mensagem só: rodada anulada já explica por que não dá para concluir -->

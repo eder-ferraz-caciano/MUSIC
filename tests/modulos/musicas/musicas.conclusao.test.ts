@@ -74,7 +74,7 @@ describe('player: quando conta como tocada', () => {
         expect(trechoDaSecao(p.plano, 0)).not.toBeNull()
     })
 
-    it('loop só num trecho do meio não conta', () => {
+    it('repetir um trecho no meio e seguir até o fim conta; o loop começado no meio não', () => {
         const p = criarPlayerMusica(musica)
         p.iniciar()
         for (let n = 0; n < musica.compasso * 3; n++) p.aoTempo()
@@ -82,7 +82,25 @@ describe('player: quando conta como tocada', () => {
         for (let n = 0; n < 100; n++) p.aoTempo()
         p.definirLoop(null)
         tocarAteOFim(p)
-        expect(p.tocadaInteira()).toBe(false)
+        expect(p.tocadaInteira()).toBe(true)
+
+        const q = criarPlayerMusica(musica)
+        q.definirLoop({ inicio: 2, fim: 4 })
+        q.iniciar()
+        for (let n = 0; n < 100; n++) q.aoTempo()
+        q.definirLoop(null)
+        tocarAteOFim(q)
+        expect(q.tocadaInteira()).toBe(false)
+    })
+
+    it('voltar um compasso, ou tocar no atual, continua valendo', () => {
+        const p = criarPlayerMusica(musica)
+        p.iniciar()
+        for (let n = 0; n < musica.compasso * 4; n++) p.aoTempo()
+        p.irPara(p.indice.value)
+        p.irPara(p.indice.value - 1)
+        tocarAteOFim(p)
+        expect(p.tocadaInteira()).toBe(true)
     })
 
     it('tocar no 1º compasso durante a música recomeça e conta', () => {

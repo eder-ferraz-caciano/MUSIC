@@ -13,6 +13,8 @@ export interface ResultadoAcorde {
     croma: Croma
     /** Mesmo palpite por vários quadros seguidos: dá para julgar. */
     estavel: boolean
+    /** Quadros seguidos com o mesmo palpite. */
+    repeticoes: number
 }
 
 export type { Verificacao }
@@ -77,6 +79,7 @@ export function useReconhecimentoAcorde() {
             melhor,
             similaridade: topo?.similaridade ?? 0,
             croma,
+            repeticoes,
             estavel: melhor !== null && repeticoes >= QUADROS_ESTAVEL,
         }
     }
