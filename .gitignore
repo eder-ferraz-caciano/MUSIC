@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Relatórios de teste: ficam no repositório privado MUSIC-qa
+docs/qa/
+ANALISE.md
