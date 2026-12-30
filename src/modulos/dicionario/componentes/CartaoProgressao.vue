@@ -30,7 +30,7 @@ const indice = computed(() => (player.aberta.value === props.progressao.id ? pla
             <EtiquetaCategoria :rotulo="meta.label" :matiz="meta.matiz" />
             <span class="cartao-progressao__graus">{{ progressao.roman }}</span>
         </div>
-        <h3 class="cartao-progressao__nome">{{ notar(progressao.name) }}</h3>
+        <h2 class="cartao-progressao__nome">{{ notar(progressao.name) }}</h2>
         <p class="cartao-progressao__descricao">{{ notar(progressao.desc) }}</p>
         <p v-if="progressao.example" class="cartao-progressao__exemplo">Ex: {{ notar(progressao.example) }}</p>
         <!-- #endregion -->
@@ -62,7 +62,7 @@ const indice = computed(() => (player.aberta.value === props.progressao.id ? pla
     @apply font-mono text-legenda text-texto-3;
 }
 .cartao-progressao__nome {
-    @apply text-titulo text-texto;
+    @apply wrap-anywhere text-titulo text-texto;
 }
 .cartao-progressao__descricao {
     @apply -mt-2 text-corpo text-texto-2;

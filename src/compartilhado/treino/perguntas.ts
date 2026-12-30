@@ -193,3 +193,11 @@ export const rotuloResposta = (p: PerguntaOuvido, nivel: Nivel): string =>
     opcoesOuvido(p.modo, nivel).find((o) => o.id === p.resposta)?.rotulo ?? p.resposta
 
 // #endregion
+
+// #region Casas por extenso
+
+/** Onde a nota fica: "na corda solta e na casa 12". */
+export const ondeFica = (casas: readonly number[], juncao = 'e'): string =>
+    casas.map((c) => (c === 0 ? 'na corda solta' : `na casa ${c}`)).join(` ${juncao} `)
+
+// #endregion

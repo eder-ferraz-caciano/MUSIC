@@ -35,7 +35,7 @@ const filtradas = computed(() =>
     @apply flex flex-col gap-6;
 }
 .grade-progressoes {
-    @apply grid gap-5 md:grid-cols-2;
+    @apply grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2;
 }
 /* #endregion */
 </style>

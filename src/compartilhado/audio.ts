@@ -219,6 +219,8 @@ class GerenciadorAudio {
     async iniciar() {
         try {
             if (!this.tone) {
+                // Já avisa enquanto o motor de áudio baixa (rede lenta)
+                this.estadoSom.value = 'carregando'
                 const Tone = await carregarTone()
                 this.tone = Tone
                 this.cadeia = this.montarCadeia(Tone)

@@ -68,7 +68,7 @@ export function rotuloNota(nome: string, notacao: Notacao): string {
 }
 
 /** "Sol maior ({G})", "Mi power ({E5})": nome por extenso seguido da própria cifra. */
-const NOME_E_CIFRA = /((?:Dó|Ré|Mi|Fá|Sol|Lá|Si)(?: (?:maior|menor|power))?) \(\{[^}]+\}\)/g
+const NOME_E_CIFRA = /((?:Dó|Ré|Mi|Fá|Sol|Lá|Si)(?: (?:[Mm]aior|[Mm]enor|power))?) \(\{[^}]+\}\)/g
 
 /**
  * Escreve os acordes marcados num texto ("Troca {Em} → {G}") na notação do aluno.

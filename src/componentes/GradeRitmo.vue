@@ -67,6 +67,12 @@ const porGrupo = computed(() => grupos.value[0]?.celulas.length ?? 0)
 .grade-ritmo__tempos--inteiros {
     grid-template-columns: minmax(0, 1fr);
 }
+/* Letra muito ampliada no celular: um tempo por linha */
+@media (width < 19rem) {
+    .grade-ritmo__tempos--largos {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
 @container (min-width: 36rem) {
     .grade-ritmo__tempos--largos,
     .grade-ritmo__tempos--inteiros {

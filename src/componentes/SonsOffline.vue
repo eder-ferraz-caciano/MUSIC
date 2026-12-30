@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 import { CircleCheck, Download, LoaderCircle } from 'lucide-vue-next'
+import { audio } from '../compartilhado/audio'
 import { TAMANHO_SONS, useSonsOffline } from '../compartilhado/sons-offline'
 
 // #region Baixar os sons no aparelho, para tocar sem internet
 const { estado, feitos, total, conferir, baixar } = useSonsOffline()
 onMounted(conferir)
+// Chegou tudo depois de uma falha sem rede: tenta o som de novo, para o aviso antigo sumir
+watch(estado, (e) => e === 'prontos' && !audio.somDisponivel.value && void audio.iniciar())
 const rotulo = computed(() =>
     estado.value === 'baixando' ? `Baixando ${feitos.value} de ${total.value}…` : `Baixar os sons (${TAMANHO_SONS})`,
 )

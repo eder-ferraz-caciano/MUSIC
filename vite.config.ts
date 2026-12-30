@@ -6,7 +6,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // #region PWA: app instalável e offline (precache do app + cache dos samples)
 const pwa = VitePWA({
-    registerType: 'autoUpdate',
+    // Versão nova espera o aluno tocar em "Atualizar" (AvisoVersao): trocar sozinha quebraria telas abertas
+    registerType: 'prompt',
     // Registro feito em main.ts, com tratamento de falha (navegadores que bloqueiam SW)
     injectRegister: false,
     includeAssets: ['favicon.svg', 'icone.svg', 'apple-touch-icon.png'],
@@ -28,6 +29,8 @@ const pwa = VitePWA({
         ],
     },
     workbox: {
+        // Já na primeira visita os sons tocados passam pelo cache
+        clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: 'index.html',
         runtimeCaching: [

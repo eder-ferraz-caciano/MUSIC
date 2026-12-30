@@ -85,7 +85,7 @@ export const TRILHA: readonly DiaTrilha[] = [
                 texto: [
                     'Da mais grossa para a mais fina: Mi, Lá, Ré, Sol, Si, Mi (E A D G B E).',
                     'A corda mais fina é a 1ª; a mais grossa é a 6ª.',
-                    'Para decorar, use as sílabas das notas: "MIlton LÁ REzou SOLzinho SIM, MIlton".',
+                    'Para decorar, use as sílabas das notas: “MIlton LÁ REzou SOLzinho SIM, MIlton”.',
                 ],
             },
             {
@@ -106,7 +106,7 @@ export const TRILHA: readonly DiaTrilha[] = [
         passos: [
             {
                 tipo: 'acorde',
-                titulo: 'Mi menor ({Em})',
+                titulo: 'Mi Menor ({Em})',
                 acorde: 'Em',
                 xp: 20,
                 texto: ['O acorde mais fácil: só dois dedos e todas as cordas tocam.'],
@@ -114,7 +114,7 @@ export const TRILHA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'acorde',
-                titulo: 'Lá menor ({Am})',
+                titulo: 'Lá Menor ({Am})',
                 acorde: 'Am',
                 xp: 20,
                 texto: ['Mesma forma do {Em}, uma corda abaixo, mais o dedo 1.'],
@@ -146,7 +146,7 @@ export const TRILHA: readonly DiaTrilha[] = [
         passos: [
             {
                 tipo: 'acorde',
-                titulo: 'Sol maior ({G})',
+                titulo: 'Sol Maior ({G})',
                 acorde: 'G',
                 xp: 20,
                 texto: ['O acorde mais difícil da primeira música: aberto, cheio, presente em milhares de músicas.'],
@@ -187,7 +187,7 @@ export const TRILHA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'acorde',
-                titulo: 'Lá maior ({A})',
+                titulo: 'Lá Maior ({A})',
                 acorde: 'A',
                 xp: 20,
                 texto: ['Três dedos lado a lado na casa 2: cabe apertado, e é assim mesmo.'],
@@ -195,7 +195,7 @@ export const TRILHA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'acorde',
-                titulo: 'Ré maior ({D})',
+                titulo: 'Ré Maior ({D})',
                 acorde: 'D',
                 xp: 20,
                 texto: ['Um triângulo de dedos nas três cordas mais finas.'],
@@ -203,7 +203,7 @@ export const TRILHA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'acorde',
-                titulo: 'Mi maior ({E}) — opcional',
+                titulo: 'Mi Maior ({E}) — opcional',
                 acorde: 'E',
                 opcional: true,
                 xp: 20,

@@ -107,6 +107,14 @@ const acordeProximo = computed(() => (props.proximo ? chordById[props.proximo] :
 }
 /* #endregion */
 
+/* #region Letra muito ampliada: textos em cima, desenho embaixo */
+@media (width < 19rem) {
+    .painel-acorde {
+        @apply flex-col items-start;
+    }
+}
+/* #endregion */
+
 /* #region Pontos dos tempos do compasso */
 .painel-acorde__tempos {
     @apply my-1 flex gap-1.5;

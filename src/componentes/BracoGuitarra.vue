@@ -102,12 +102,35 @@ const aoClicarCasa = async (s: StringNumber, f: number) => {
     audio.tocarNota(audio.notaDaCasa(s, f))
 }
 
+/** Uma parada de Tab no braço inteiro: a última casa focada ou, antes disso, a primeira nota mostrada. */
+const focada = ref<FretPosition | null>(null)
+const temBotao = ({ string: s, fret: f }: FretPosition) =>
+    props.strings.includes(s) &&
+    f <= props.frets &&
+    (f > 0 ||
+        !!props.selecionavel ||
+        !!props.showAllNotes ||
+        props.activeNotes.some((n) => n.string === s && n.fret === 0))
+const casaDoTab = computed<FretPosition>(
+    () =>
+        [focada.value, ...props.activeNotes].find((p) => !!p && temBotao(p)) ?? { string: props.strings[0]!, fret: 1 },
+)
+const aoFocar = (e: FocusEvent) => {
+    const { corda, casa } = (e.target as HTMLElement).dataset
+    if (corda && casa) focada.value = { string: Number(corda) as StringNumber, fret: Number(casa) }
+}
+const nomeDoBraco = computed(
+    () =>
+        `Braço ${preferencias.instrumento === 'guitarra' ? 'da guitarra' : 'do violão'}` +
+        (props.selecionavel || props.interactiveNotes ? ': use as setas para andar pelas casas' : ''),
+)
+
 /** Setas movem o foco entre casas (invertendo o eixo no modo canhoto). */
 const aoTeclar = (e: KeyboardEvent) => {
     const alvo = e.target as HTMLElement
     const s = Number(alvo.dataset.corda)
     const f = Number(alvo.dataset.casa)
-    if (!props.selecionavel || Number.isNaN(s) || Number.isNaN(f)) return
+    if (!(props.selecionavel || props.interactiveNotes) || Number.isNaN(s) || Number.isNaN(f)) return
     const lado = preferencias.canhoto ? -1 : 1
     const passos: Record<string, [number, number]> = {
         ArrowRight: [0, lado],
@@ -134,7 +157,8 @@ const aoTeclar = (e: KeyboardEvent) => {
         class="braco"
         :class="{ 'braco--canhoto': preferencias.canhoto }"
         role="group"
-        aria-label="Braço da guitarra"
+        :aria-label="nomeDoBraco"
+        @focusin="aoFocar"
         @keydown="aoTeclar"
     >
         <div class="braco__madeira" :style="{ minWidth: larguraMinima }">
@@ -165,6 +189,7 @@ const aoTeclar = (e: KeyboardEvent) => {
                 :interactive-notes="interactiveNotes"
                 :selecionavel="selecionavel"
                 :desabilitado="desabilitado"
+                :casa-do-tab="casaDoTab.string === s ? casaDoTab.fret : undefined"
                 @casa="aoClicarCasa(s, $event)"
             />
             <!-- #endregion -->

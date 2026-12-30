@@ -134,9 +134,9 @@ usarPopover(aberto)
 }
 /* #endregion */
 
-/* #region Painel: fixo e com largura da tela no celular, ancorado no desktop */
+/* #region Painel: fixo sob o menu em qualquer largura, para caber inteiro na tela */
 .como-tocar__painel {
-    @apply fixed inset-x-3 top-16 z-50 flex max-h-[calc(100dvh-9rem)] flex-col overflow-hidden rounded-painel border border-borda-forte bg-superficie-2 p-4 shadow-elevada sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-[26rem];
+    @apply fixed inset-x-3 top-16 z-50 mx-auto flex max-w-[26rem] max-h-[calc(100dvh-9rem)] flex-col overflow-hidden rounded-painel border border-borda-forte bg-superficie-2 p-4 shadow-elevada;
 }
 .como-tocar__opcoes {
     @apply flex min-h-0 flex-col gap-2 overflow-y-auto;

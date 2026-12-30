@@ -123,7 +123,7 @@ export const TRILHA_GUITARRA: readonly DiaTrilha[] = [
     },
     {
         dia: 4,
-        titulo: 'Palm mute: o som "gordo" do rock',
+        titulo: 'Abafado com a palma: o som “gordo” do rock',
         minutos: 9,
         passos: [
             {
@@ -144,7 +144,7 @@ export const TRILHA_GUITARRA: readonly DiaTrilha[] = [
                 acordes: ['E5'],
                 xp: 25,
                 texto: [
-                    'Todas as palhetadas para baixo e abafadas: é o "chug" do rock. Baixo-cima abafado fica para depois.',
+                    'Todas as palhetadas para baixo e abafadas: é o “chug” do rock. Baixo-cima abafado fica para depois.',
                 ],
             },
             {
@@ -173,7 +173,7 @@ export const TRILHA_GUITARRA: readonly DiaTrilha[] = [
             },
             {
                 tipo: 'batida',
-                titulo: 'Palm mute em colcheias',
+                titulo: 'Abafado com a palma em colcheias',
                 batida: 'oito-baixo',
                 bpm: 70,
                 acordes: ['E5'],

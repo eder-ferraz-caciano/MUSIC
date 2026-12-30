@@ -76,7 +76,7 @@ describe('canhoto', () => {
         const passo = (n: 'letras' | 'solfejo') => diaDaTrilha(6, 'violao', n)!.passos[1]!
         expect(passo('letras').titulo).toBe('Em → G no metrônomo lento')
         expect(passo('solfejo').titulo).toBe('Mim → Sol no metrônomo lento')
-        expect(diaDaTrilha(3, 'violao', 'solfejo')!.passos[0]!.titulo).toBe('Sol maior')
+        expect(diaDaTrilha(3, 'violao', 'solfejo')!.passos[0]!.titulo).toBe('Sol Maior')
         for (const i of ['violao', 'guitarra'] as const)
             for (const n of ['letras', 'solfejo'] as const)
                 expect(JSON.stringify(trilhaDo(i, n))).not.toMatch(/\{[A-G]/)

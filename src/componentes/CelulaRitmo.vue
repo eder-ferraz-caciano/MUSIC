@@ -88,6 +88,15 @@ const noTempo = computed(() => /^\d$/.test(props.celula.contagem))
 .celula__polegar {
     @apply text-lg leading-none;
 }
+/* Letra muito ampliada: o símbolo cabe na célula */
+@media (width < 19rem) {
+    .celula__dedos {
+        font-size: min(0.8125rem, 4.5vw);
+    }
+    .celula__polegar {
+        font-size: min(1.125rem, 6vw);
+    }
+}
 .celula__contagem {
     @apply text-xs text-texto-3 tabular-nums;
 }

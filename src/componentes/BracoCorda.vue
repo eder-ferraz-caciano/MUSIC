@@ -22,6 +22,8 @@ const props = defineProps<{
     interactiveNotes?: boolean
     selecionavel?: boolean
     desabilitado?: boolean
+    /** Casa desta corda que recebe o Tab (as outras, pelas setas); undefined se é de outra corda. */
+    casaDoTab?: number
 }>()
 const emit = defineEmits<{ casa: [fret: number] }>()
 const preferencias = usePreferencias()
@@ -82,6 +84,7 @@ const classeSolta = () => [
                 v-for="f in casas"
                 :key="f"
                 :type="clicavel(f) ? 'button' : undefined"
+                :tabindex="clicavel(f) ? (casaDoTab === f ? 0 : -1) : undefined"
                 class="corda__casa"
                 :class="{ 'corda__casa--interativa': clicavel(f) }"
                 :data-corda="corda"
@@ -111,6 +114,7 @@ const classeSolta = () => [
             :is="clicavel(0) ? 'button' : 'div'"
             :key="chaveSolta()"
             :type="clicavel(0) ? 'button' : undefined"
+            :tabindex="clicavel(0) ? (casaDoTab === 0 ? 0 : -1) : undefined"
             class="corda-solta"
             :class="classeSolta()"
             :style="estiloNota(0)"

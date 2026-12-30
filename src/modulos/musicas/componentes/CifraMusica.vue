@@ -44,7 +44,7 @@ watch(
 <template>
     <div ref="caixa" class="cifra">
         <section v-for="(s, si) in musica.secoes" :key="s.nome" class="cifra__secao">
-            <h3 class="cifra__titulo">{{ s.nome }}</h3>
+            <h2 class="cifra__titulo">{{ s.nome }}</h2>
             <div v-for="(ln, li) in s.linhas" :key="li" class="cifra__linha">
                 <button
                     v-for="(cp, ci) in ln.compassos"

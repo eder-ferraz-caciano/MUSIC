@@ -62,7 +62,7 @@ const concluido = (id: IdLicao) => progresso.isLessonComplete(id)
     @apply grid grid-cols-2 gap-px sm:grid-cols-4 overflow-hidden rounded-cartao border border-borda bg-borda;
 }
 .capitulos__item {
-    @apply transicao relative flex flex-col items-start gap-1 bg-superficie-1 p-3 hover:bg-superficie-2 sm:flex-row sm:gap-3 sm:p-4;
+    @apply transicao relative flex flex-col items-start gap-1 bg-superficie-1 p-3 hover:bg-superficie-2 sm:p-4 lg:flex-row lg:gap-3;
 }
 .capitulos__item--ativo {
     @apply bg-superficie-2 shadow-[inset_0_3px_0_var(--color-marca)];
@@ -77,7 +77,7 @@ const concluido = (id: IdLicao) => progresso.isLessonComplete(id)
     @apply flex min-w-0 flex-col;
 }
 .capitulos__rotulo {
-    @apply truncate text-sm font-bold text-texto;
+    @apply text-sm font-bold wrap-anywhere text-texto;
 }
 .capitulos__resumo {
     @apply hidden text-legenda text-texto-3 sm:block;

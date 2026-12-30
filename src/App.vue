@@ -4,6 +4,8 @@ import { RouterView, useRouter } from 'vue-router'
 import { usarAtalhos, type AcaoAtalho } from './compartilhado/atalhos'
 import AjudaAtalhos from './componentes/AjudaAtalhos.vue'
 import AvisoSom from './componentes/AvisoSom.vue'
+import AvisoVersao from './componentes/AvisoVersao.vue'
+import { usarFocoFirme } from './compartilhado/foco'
 import AvisoArmazenamento from './componentes/AvisoArmazenamento.vue'
 
 // #region Pular para o conteúdo: foca o <main> da tela atual
@@ -14,6 +16,8 @@ const pularParaConteudo = () => {
     main.focus()
 }
 // #endregion
+
+usarFocoFirme()
 
 // #region Atalhos globais: "?" abre a ajuda, "g + letra" navega
 const roteador = useRouter()
@@ -40,6 +44,7 @@ usarAtalhos((acao) => {
         <!-- Primeiro Tab: pula o menu e leva o foco ao conteúdo (o href não muda a rota do hash router) -->
         <a href="#conteudo" class="pular-conteudo" @click.prevent="pularParaConteudo">Pular para o conteúdo</a>
         <AvisoArmazenamento />
+        <AvisoVersao />
         <AvisoSom global />
         <RouterView />
         <AjudaAtalhos v-model="ajudaAberta" />

@@ -78,7 +78,7 @@ watch(acordeSelecionado, () => (chaveDedos.value = 0))
         >
             <!-- #region Barra fixa: nome, tocar e fechar sempre à vista -->
             <div class="painel-acorde__barra">
-                <h3 class="painel-acorde__nome">{{ nome }}</h3>
+                <h2 class="painel-acorde__nome">{{ nome }}</h2>
                 <Botao variante="primario" tamanho="sm" @click="tocar">
                     <Play fill="currentColor" aria-hidden="true" />
                     Tocar
@@ -163,6 +163,18 @@ watch(acordeSelecionado, () => (chaveDedos.value = 0))
 /* Gruda no alto do painel enquanto o resto rola */
 .painel-acorde__barra {
     @apply sticky -top-4 z-50 -mx-4 -mt-4 flex items-center gap-2 border-b border-borda bg-superficie-2 px-4 py-2 sm:-top-5 sm:-mx-5 sm:-mt-5 sm:px-5;
+}
+/* Letra muito ampliada: o nome ganha a linha inteira */
+@media (width < 19rem) {
+    .painel-acorde__barra {
+        @apply flex-wrap;
+    }
+    .painel-acorde__nome {
+        @apply w-full;
+    }
+    .painel-acorde__diagrama {
+        @apply max-w-full shrink;
+    }
 }
 .painel-acorde__som {
     @apply lg:hidden;

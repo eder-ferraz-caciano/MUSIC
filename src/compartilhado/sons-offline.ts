@@ -72,6 +72,16 @@ async function baixar() {
     }
 }
 
+/** Primeira visita: os sons tocados antes de o modo offline ficar pronto também vão para o aparelho. */
+export async function guardarSonsUsados() {
+    await navigator.serviceWorker.ready
+    const usados = performance.getEntriesByType('resource').map((r) => r.name)
+    const sons = [...new Set(usados.filter((u) => /\/samples\/.+\.(webm|m4a)$/.test(u)))]
+    if (!sons.length) return
+    const cache = await caches.open(CACHE_SONS)
+    for (const u of sons) if (!(await cache.match(u))) await cache.add(u)
+}
+
 export const useSonsOffline = () => ({ estado, feitos, total, conferir, baixar })
 
 // #endregion

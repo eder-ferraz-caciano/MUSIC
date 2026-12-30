@@ -31,7 +31,7 @@ export const CATEGORY_META: Record<ProgressionCategory, { label: string; matiz: 
         blurb: 'Sons cromáticos, alterados — tensão e cor incomum.',
     },
     worship: {
-        label: 'Worship / Moderna',
+        label: 'Louvor e moderna',
         matiz: 'indigo',
         blurb: 'Arpejos abertos e add9 — o som do violão contemporâneo.',
     },
@@ -57,7 +57,7 @@ export const progressions: Progression[] = [
         category: 'pop',
         roman: 'I – V – vi – IV',
         desc: 'A progressão mais usada do pop. Alegria seguida de introspecção.',
-        example: '"Let It Be", "Someone Like You", milhares de hits',
+        example: '“Let It Be”, “Someone Like You”, milhares de hits',
         chordIds: ['C', 'G', 'Am', 'F'],
     },
     {
@@ -65,17 +65,17 @@ export const progressions: Progression[] = [
         name: 'vi – IV – I – V (em {C})',
         category: 'pop',
         roman: 'vi – IV – I – V',
-        desc: 'Mesma trinca invertida — começa melancólico e resolve triunfante.',
-        example: '"Numb" (Linkin Park), "Zombie" (The Cranberries)',
+        desc: 'Os mesmos quatro acordes em outra ordem — começa melancólico e resolve triunfante.',
+        example: '“Numb” (Linkin Park), “Zombie” (The Cranberries)',
         chordIds: ['Am', 'F', 'C', 'G'],
     },
     {
         id: 'pop_50s',
-        name: '50s Progression (I – vi – IV – V)',
+        name: 'Progressão dos anos 50 (I – vi – IV – V)',
         category: 'pop',
         roman: 'I – vi – IV – V',
         desc: 'O som do doo-wop dos anos 50 — nostalgia imediata.',
-        example: '"Stand By Me", "Earth Angel"',
+        example: '“Stand By Me”, “Earth Angel”',
         chordIds: ['C', 'Am', 'F', 'G'],
     },
     {
@@ -84,7 +84,7 @@ export const progressions: Progression[] = [
         category: 'pop',
         roman: 'i – ♭VII – ♭VI – V',
         desc: 'Descida diatônica ibérica (o baixo desce {A}–{G}–{F}–{E}, som frígio) — flamenco, rock progressivo, metal.',
-        example: '"Hit the Road Jack", intros de flamenco',
+        example: '“Hit the Road Jack”, intros de flamenco',
         chordIds: ['Am', 'G', 'F', 'E'],
     },
     {
@@ -113,7 +113,7 @@ export const progressions: Progression[] = [
         category: 'blues',
         roman: 'I7 – IV7 – I7 – V7 – IV7 – I7',
         desc: 'A progressão mínima para improvisar com a pentatônica menor.',
-        example: '"Sweet Home Chicago", incontáveis standards',
+        example: '“Sweet Home Chicago”, incontáveis standards',
         chordIds: ['A7', 'D7', 'A7', 'E7', 'D7', 'A7'],
     },
     {
@@ -122,7 +122,7 @@ export const progressions: Progression[] = [
         category: 'blues',
         roman: 'I7 – IV7 – I7 – ii7 – V7 – I7',
         desc: 'Blues enriquecido com ii-V — passagem obrigatória pro jazz.',
-        example: '"Straight No Chaser" (Monk), "Billie\'s Bounce" (Parker)',
+        example: "“Straight No Chaser” (Monk), “Billie's Bounce” (Parker)",
         chordIds: ['C7', 'F7', 'C7', 'Dm7', 'G7', 'C7'],
     },
 
@@ -142,7 +142,7 @@ export const progressions: Progression[] = [
         category: 'jazz',
         roman: 'iiø7 – V7 – i7',
         desc: 'A versão menor do ii-V-I — mais escura, mais intensa.',
-        example: '"Autumn Leaves", "Blue Bossa"',
+        example: '“Autumn Leaves”, “Blue Bossa”',
         chordIds: ['Bm7b5', 'E7', 'Am7'],
     },
     {
@@ -151,7 +151,7 @@ export const progressions: Progression[] = [
         category: 'jazz',
         roman: 'I – vi – ii – V',
         desc: 'Ciclo infinito usado em centenas de temas de jazz (contrafactos).',
-        example: '"I Got Rhythm" (Gershwin), "Anthropology"',
+        example: '“I Got Rhythm” (Gershwin), “Anthropology”',
         chordIds: ['Cmaj7', 'Am7', 'Dm7', 'G7'],
     },
     {
@@ -180,7 +180,7 @@ export const progressions: Progression[] = [
         category: 'brazilian',
         roman: 'vi – IV – I – V – vi',
         desc: 'Sequência melancólica que sustenta boa parte da MPB e do sertanejo.',
-        example: '"Cidadão" (Zé Geraldo), viola raiz',
+        example: '“Cidadão” (Zé Geraldo), viola raiz',
         chordIds: ['Am', 'F', 'C', 'G', 'Am'],
     },
     {
@@ -199,7 +199,7 @@ export const progressions: Progression[] = [
         name: 'Vamp Frígio (espanhol)',
         category: 'dissonant',
         roman: 'i – ♭II – ♭III – ♭II',
-        desc: 'O modo frígio — o som "espanhol", tensão modal.',
+        desc: 'O modo frígio — o som “espanhol”, tensão modal.',
         example: 'Flamenco, metal neoclássico',
         chordIds: ['Em', 'F', 'G', 'F'],
     },
@@ -209,7 +209,7 @@ export const progressions: Progression[] = [
         category: 'dissonant',
         roman: 'I7♯9 – IV7 – I7♯9 – V7♯5',
         desc: 'Funk ácido com dominantes alterados — textura rasgada típica de Hendrix.',
-        example: '"Purple Haze", "Foxy Lady"',
+        example: '“Purple Haze”, “Foxy Lady”',
         chordIds: ['C7sharp9', 'F7', 'C7sharp9', 'G7sharp5'],
     },
     {
@@ -243,11 +243,11 @@ export const progressions: Progression[] = [
     // ══════════════ WORSHIP / MODERNA ══════════════
     {
         id: 'worship_add9',
-        name: 'Worship — Formas abertas',
+        name: 'Louvor — Formas abertas',
         category: 'worship',
         roman: 'Iadd9 – V – vi7 – IVadd9',
         desc: 'Sequência clássica do worship com add9 e m7 para deixar arejado.',
-        example: '"How Great Is Our God", "10,000 Reasons"',
+        example: '“How Great Is Our God”, “10,000 Reasons”',
         chordIds: ['Gadd9', 'D', 'Em7', 'Cadd9'],
     },
     {
@@ -264,7 +264,7 @@ export const progressions: Progression[] = [
         category: 'worship',
         roman: 'I – V – vi – IV',
         desc: 'O mesmo I-V-vi-IV em Ré — sustentado em arpejos etéreos.',
-        example: '"Oceans" (Hillsong United)',
+        example: '“Oceans” (Hillsong United)',
         chordIds: ['D', 'A', 'Bm', 'G'],
     },
     {
@@ -273,7 +273,7 @@ export const progressions: Progression[] = [
         category: 'worship',
         roman: 'I – iii – IV – IVadd9',
         desc: 'Arpejo lento em Mi com add9 sustentado — textura atmosférica.',
-        example: '"Our God", pós-rock worship',
+        example: '“Our God”, pós-rock worship',
         chordIds: ['E', 'Gsm', 'A', 'Aadd9'],
     },
 
@@ -284,7 +284,7 @@ export const progressions: Progression[] = [
         category: 'blues',
         roman: 'I7 × 4 – IV7 × 2 – I7 × 2 – V7 – IV7 – I7 – V7',
         desc: 'Os 12 compassos inteiros — a forma canônica que gera o blues.',
-        example: '"Sweet Home Chicago", "Crossroads", base de milhares de blues',
+        example: '“Sweet Home Chicago”, “Crossroads”, base de milhares de blues',
         chordIds: ['E7', 'E7', 'E7', 'E7', 'A7', 'A7', 'E7', 'E7', 'B7', 'A7', 'E7', 'B7'],
     },
     {
@@ -292,7 +292,7 @@ export const progressions: Progression[] = [
         name: 'Quick-Change Blues em {A}',
         category: 'blues',
         roman: 'I7 – IV7 – I7×2 – IV7×2 – I7×2 – V7 – IV7 – I7 – V7',
-        desc: '"Quick change": IV7 no 2º compasso — variação mais moderna.',
+        desc: '“Quick change”: IV7 no 2º compasso — variação mais moderna.',
         example: 'Blues em {A} de Chicago, jazz-blues',
         chordIds: ['A7', 'D7', 'A7', 'A7', 'D7', 'D7', 'A7', 'A7', 'E7', 'D7', 'A7', 'E7'],
     },
@@ -302,7 +302,7 @@ export const progressions: Progression[] = [
         category: 'blues',
         roman: 'i7 – iv7 – i7×2 – iv7×2 – i7×2 – V7 – iv7 – i7 – V7',
         desc: 'Blues menor — tensão melancólica com dominante maior resolvendo.',
-        example: '"The Thrill Is Gone" (B.B. King)',
+        example: '“The Thrill Is Gone” (B.B. King)',
         chordIds: ['Am7', 'Dm7', 'Am7', 'Am7', 'Dm7', 'Dm7', 'Am7', 'Am7', 'E7', 'Dm7', 'Am7', 'E7'],
     },
     {
@@ -311,7 +311,7 @@ export const progressions: Progression[] = [
         category: 'blues',
         roman: 'I7 – V7 – IV7 – IV7 – I7 – V7 – I7 – V7',
         desc: '8 compassos enxutos — estrutura comum no gospel e ragtime.',
-        example: '"Key to the Highway", "Worried Life Blues"',
+        example: '“Key to the Highway”, “Worried Life Blues”',
         chordIds: ['C7', 'G7', 'F7', 'F7', 'C7', 'G7', 'C7', 'G7'],
     },
 
@@ -322,7 +322,7 @@ export const progressions: Progression[] = [
         category: 'jazz',
         roman: 'ii7 – V7 – Imaj7 – IVmaj7 – viiø – III7♭9 – vi7',
         desc: 'ii-V-I em Sol seguido do ii-V-i de Mi menor (relativa: viiø – III7 – vi de Sol).',
-        example: '"Autumn Leaves" (Kosma) — standard obrigatório',
+        example: '“Autumn Leaves” (Kosma) — standard obrigatório',
         chordIds: ['Am7', 'D7', 'Gmaj7', 'Cmaj7', 'Fsm7b5', 'B7b9', 'Em7'],
     },
     {
@@ -331,7 +331,7 @@ export const progressions: Progression[] = [
         category: 'jazz',
         roman: 'vi – ii – V – I – IV – viiø – III7 – vi',
         desc: 'Ciclo de quintas descendente — o motor harmônico do jazz clássico.',
-        example: '"Fly Me to the Moon" (Bart Howard, Sinatra)',
+        example: '“Fly Me to the Moon” (Bart Howard, Sinatra)',
         chordIds: ['Am7', 'Dm7', 'G7', 'Cmaj7', 'Fmaj7', 'Bm7b5', 'E7', 'Am7'],
     },
     {
@@ -340,7 +340,7 @@ export const progressions: Progression[] = [
         category: 'jazz',
         roman: 'Imaj7 – viiø – III7 – vi7 – ii7 – V7 – Imaj7',
         desc: 'Blues bebop de Charlie Parker — cheio de ii-V encadeados.',
-        example: '"Blues for Alice" (Parker)',
+        example: '“Blues for Alice” (Parker)',
         chordIds: ['Cmaj7', 'Bm7b5', 'E7', 'Am7', 'Dm7', 'G7', 'Cmaj7'],
     },
     {
@@ -348,8 +348,8 @@ export const progressions: Progression[] = [
         name: 'Mudança de Coltrane (esboço)',
         category: 'jazz',
         roman: 'Imaj7 – ♭III7 – ♭VImaj7 – VII7',
-        desc: 'Movimento por terças maiores — núcleo de "Giant Steps".',
-        example: '"Giant Steps" (Coltrane) — movimento simétrico',
+        desc: 'Movimento por terças maiores — núcleo de “Giant Steps”.',
+        example: '“Giant Steps” (Coltrane) — movimento simétrico',
         chordIds: ['Cmaj7', 'Eb7', 'Abmaj7', 'B7'],
     },
     {
@@ -358,7 +358,7 @@ export const progressions: Progression[] = [
         category: 'jazz',
         roman: 'Imaj7 – v7 – I7 – IVmaj7',
         desc: 'Balada clássica em Mi♭: o v7–I7 transforma o I em dominante e leva ao IV.',
-        example: '"Misty" (Erroll Garner)',
+        example: '“Misty” (Erroll Garner)',
         chordIds: ['Ebmaj7', 'Bbm7', 'Eb7', 'Abmaj7'],
     },
 
@@ -369,7 +369,7 @@ export const progressions: Progression[] = [
         category: 'pop',
         roman: 'i – ♭VI – ♭III – ♭VII',
         desc: 'Descida modal do pop-rock dos anos 90 — escuro e poderoso.',
-        example: '"Zombie" (Cranberries)',
+        example: '“Zombie” (Cranberries)',
         chordIds: ['Em', 'Cmaj7', 'G', 'D_Fs'],
     },
     {
@@ -378,7 +378,7 @@ export const progressions: Progression[] = [
         category: 'pop',
         roman: 'i – ♭VI',
         desc: 'Dois acordes que se alternam, em arpejo limpo.',
-        example: '"Californication" (RHCP)',
+        example: '“Californication” (RHCP)',
         chordIds: ['Am', 'F'],
     },
     {
@@ -387,7 +387,7 @@ export const progressions: Progression[] = [
         category: 'pop',
         roman: 'i7 – ♭III – ♭VIIsus4 – IVsus4',
         desc: 'Capo 2 no original — sequência que virou assinatura do britpop.',
-        example: '"Wonderwall" (Oasis)',
+        example: '“Wonderwall” (Oasis)',
         chordIds: ['Em7', 'G', 'Dsus4', 'Asus4'],
     },
     {
@@ -396,7 +396,7 @@ export const progressions: Progression[] = [
         category: 'pop',
         roman: 'I – III – IV – iv',
         desc: 'A iv (menor emprestada) no quarto compasso é o golpe que define a música.',
-        example: '"Creep" (Radiohead)',
+        example: '“Creep” (Radiohead)',
         chordIds: ['G', 'B', 'C', 'Cm'],
     },
     {
@@ -414,7 +414,7 @@ export const progressions: Progression[] = [
         category: 'pop',
         roman: 'I – ♭VII – IV – I',
         desc: 'Ciclo rock de 4 acordes que sustenta o riff mais famoso do GnR.',
-        example: '"Sweet Child O\' Mine" (Guns N\' Roses)',
+        example: "“Sweet Child O' Mine” (Guns N' Roses)",
         chordIds: ['D', 'C', 'G', 'D'],
     },
 
@@ -425,7 +425,7 @@ export const progressions: Progression[] = [
         category: 'brazilian',
         roman: 'Imaj7 – II7 – ii7 – ♭II7 – Imaj7',
         desc: 'A sub V (♭II7) substitui o V7 — assinatura harmônica do Jobim.',
-        example: '"Garota de Ipanema" (Jobim / Vinicius)',
+        example: '“Garota de Ipanema” (Jobim / Vinicius)',
         chordIds: ['Fmaj7', 'G7', 'Gm7', 'Gb7', 'Fmaj7'],
     },
     {
@@ -452,7 +452,7 @@ export const progressions: Progression[] = [
         category: 'brazilian',
         roman: 'i – V7 – i – iv – V7 – i',
         desc: 'Cadência clássica do choro com dominante V7 resolutivo.',
-        example: '"Tico-Tico no Fubá", choros tradicionais',
+        example: '“Tico-Tico no Fubá”, choros tradicionais',
         chordIds: ['Am', 'E7', 'Am', 'Dm', 'E7', 'Am'],
     },
     {
@@ -472,7 +472,7 @@ export const progressions: Progression[] = [
         category: 'funk',
         roman: 'i7 – IV7',
         desc: 'Dois acordes — o motor do funk clássico. Dórico sobre o vamp.',
-        example: '"Chameleon" (Herbie Hancock, em {B♭m7}–{E♭7})',
+        example: '“Chameleon” (Herbie Hancock, em {B♭m7}–{E♭7})',
         chordIds: ['Em7', 'A7'],
     },
     {
@@ -481,7 +481,7 @@ export const progressions: Progression[] = [
         category: 'funk',
         roman: 'i7 – IV7',
         desc: 'Vamp modal em Ré dórico — base de improviso eterno.',
-        example: '"Chameleon" (Herbie Hancock)',
+        example: '“Chameleon” (Herbie Hancock)',
         chordIds: ['Dm7', 'G7'],
     },
     {
@@ -490,7 +490,7 @@ export const progressions: Progression[] = [
         category: 'funk',
         roman: 'I9 – IV9 – I9',
         desc: 'Groove em Mi dominante 9ª — o coração do funk de James Brown.',
-        example: '"Get Up (I Feel Like Being a) Sex Machine" (James Brown)',
+        example: '“Get Up (I Feel Like Being a) Sex Machine” (James Brown)',
         chordIds: ['E9', 'A9', 'E9'],
     },
     {
@@ -499,7 +499,7 @@ export const progressions: Progression[] = [
         category: 'funk',
         roman: 'Imaj7 – iii7 – IVmaj7 – V7',
         desc: 'Progressão aveludada com maj7 — base de balada soul/neo-soul.',
-        example: '"So Amazing" (Luther Vandross)',
+        example: '“So Amazing” (Luther Vandross)',
         chordIds: ['Cmaj7', 'Em7', 'Fmaj7', 'G7'],
     },
 
@@ -510,7 +510,7 @@ export const progressions: Progression[] = [
         category: 'modal',
         roman: 'i7 – IV7',
         desc: 'O som do jazz modal e do latin rock — claro e menor ao mesmo tempo.',
-        example: '"Oye Como Va" (Santana)',
+        example: '“Oye Como Va” (Santana)',
         chordIds: ['Dm11_quartal', 'G7'],
     },
     {
@@ -519,7 +519,7 @@ export const progressions: Progression[] = [
         category: 'modal',
         roman: 'I7 – ♭VII – IV – I7',
         desc: 'Maior com ♭7 — cor country, rock clássico e celta.',
-        example: '"Sweet Child" intro, "Norwegian Wood" (Beatles)',
+        example: '“Sweet Child” intro, “Norwegian Wood” (Beatles)',
         chordIds: ['G7', 'F', 'C', 'G7'],
     },
     {
@@ -527,8 +527,8 @@ export const progressions: Progression[] = [
         name: 'Lídio — Vamp em {C}',
         category: 'modal',
         roman: 'Imaj7 – II – Imaj7 – II',
-        desc: 'Maior com ♯4 — brilho cinematográfico, som "flutuante".',
-        example: 'Temas de Disney, Joe Satriani "Flying in a Blue Dream"',
+        desc: 'Maior com ♯4 — brilho cinematográfico, som “flutuante”.',
+        example: 'Temas de Disney, Joe Satriani “Flying in a Blue Dream”',
         chordIds: ['Cmaj7', 'D', 'Cmaj7', 'D'],
     },
     {
@@ -537,7 +537,7 @@ export const progressions: Progression[] = [
         category: 'modal',
         roman: 'I – ♭II – ♭III – ♭II',
         desc: 'O modo do flamenco e do metal melódico — tensão máxima.',
-        example: 'Yngwie Malmsteen, "Symphony of Destruction" (Megadeth)',
+        example: 'Yngwie Malmsteen, “Symphony of Destruction” (Megadeth)',
         chordIds: ['E', 'F', 'G', 'F'],
     },
 
@@ -548,7 +548,7 @@ export const progressions: Progression[] = [
         category: 'reggae',
         roman: 'I – vi – IV – V',
         desc: 'Clássico de Bob Marley — mesma progressão do pop, tocada no contratempo.',
-        example: '"One Love" (Bob Marley)',
+        example: '“One Love” (Bob Marley)',
         chordIds: ['C', 'Am', 'F', 'G'],
     },
     {
@@ -557,7 +557,7 @@ export const progressions: Progression[] = [
         category: 'reggae',
         roman: 'I – IV – V – I',
         desc: 'Tríade I-IV-V tocada com batida em contratempo — skank clássico.',
-        example: '"Three Little Birds" (Bob Marley)',
+        example: '“Three Little Birds” (Bob Marley)',
         chordIds: ['D', 'G', 'A', 'D'],
     },
     {
@@ -576,8 +576,8 @@ export const progressions: Progression[] = [
         name: 'Turnaround Jazz — I vi ii V I (em {C})',
         category: 'diatonic',
         roman: 'I – vi – ii – V – I',
-        desc: 'A "mãe" das cadências jazz: cada acorde é um grau da escala de Dó maior.',
-        example: 'Milhares de standards: "Blue Moon", turnarounds em geral',
+        desc: 'A “mãe” das cadências jazz: cada acorde é um grau da escala de Dó maior.',
+        example: 'Milhares de standards: “Blue Moon”, turnarounds em geral',
         chordIds: ['C', 'Am', 'Dm7', 'G7', 'Cmaj7'],
     },
     {
@@ -595,7 +595,7 @@ export const progressions: Progression[] = [
         category: 'diatonic',
         roman: 'iiø – V7 – i',
         desc: 'A versão menor: meio-diminuto + dominante + tônica menor.',
-        example: 'Autumn Leaves (seção B), "Summertime", boleros',
+        example: 'Autumn Leaves (seção B), “Summertime”, boleros',
         chordIds: ['Bm7b5', 'E7', 'Am7'],
     },
     {
@@ -603,16 +603,16 @@ export const progressions: Progression[] = [
         name: 'Cadência Autêntica Perfeita (V7 → I)',
         category: 'diatonic',
         roman: 'V7 – I',
-        desc: 'O "ponto final" da harmonia tonal — dominante resolve na tônica.',
+        desc: 'O “ponto final” da harmonia tonal — dominante resolve na tônica.',
         example: 'Final de praticamente qualquer peça clássica',
         chordIds: ['G7', 'C'],
     },
     {
         id: 'diatonic_cad_plagal',
-        name: 'Cadência Plagal "Amém" (IV → I)',
+        name: 'Cadência Plagal “Amém” (IV → I)',
         category: 'diatonic',
         roman: 'IV – I',
-        desc: 'A cadência do "amém" — suave, conclusiva, sem a tensão do V7.',
+        desc: 'A cadência do “amém” — suave, conclusiva, sem a tensão do V7.',
         example: 'Hinos religiosos, baladas clássicas',
         chordIds: ['F', 'C'],
     },
@@ -649,7 +649,7 @@ export const progressions: Progression[] = [
         category: 'diatonic',
         roman: 'Imaj7 – IVmaj7 – viiø – iii7 – vi7 – ii7 – V7 – Imaj7',
         desc: 'Ciclo de 4ªs dentro da tonalidade — todos os 7 acordes diatônicos com 7ª.',
-        example: '"Fly Me to the Moon", "Autumn Leaves", boleros jazz',
+        example: '“Fly Me to the Moon”, “Autumn Leaves”, boleros jazz',
         chordIds: ['Cmaj7', 'Fmaj7', 'Bm7b5', 'Em7', 'Am7', 'Dm7', 'G7', 'Cmaj7'],
     },
     {
@@ -669,7 +669,7 @@ export const progressions: Progression[] = [
         category: 'dissonant',
         roman: 'i(maj7) – i7 – i(maj7) – i7',
         desc: 'Alterna 7ª maior e 7ª menor sobre o mesmo acorde menor ({G♯} ↔ {G}) — clima de suspense de filme de espionagem.',
-        example: '"James Bond Theme" (o acorde final é um menor com 7ª maior)',
+        example: '“James Bond Theme” (o acorde final é um menor com 7ª maior)',
         chordIds: ['AmMaj7', 'Am7', 'AmMaj7', 'Am7'],
     },
     {
@@ -677,8 +677,8 @@ export const progressions: Progression[] = [
         name: 'Descida Menor Clichê ({Am})',
         category: 'dissonant',
         roman: 'i – i(maj7) – i7 – i6',
-        desc: 'Linha cromática descendente de {A} → {G♯} → {G} → {F♯}. "My Funny Valentine".',
-        example: '"My Funny Valentine", "Stairway to Heaven" (intro)',
+        desc: 'Linha cromática descendente de {A} → {G♯} → {G} → {F♯}. “My Funny Valentine”.',
+        example: '“My Funny Valentine”, “Stairway to Heaven” (intro)',
         chordIds: ['Am', 'AmMaj7', 'Am7', 'Am6'],
     },
     {
@@ -687,7 +687,7 @@ export const progressions: Progression[] = [
         category: 'dissonant',
         roman: 'iiø – V7alt – i',
         desc: 'Cadência menor com dominante alterado — tensão máxima antes da resolução.',
-        example: 'Jazz bebop moderno, "Stella by Starlight"',
+        example: 'Jazz bebop moderno, “Stella by Starlight”',
         chordIds: ['Em7b5', 'A7b9', 'Dm'],
     },
     {

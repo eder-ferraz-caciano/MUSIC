@@ -8,6 +8,7 @@ import {
     CASA_MAXIMA,
     nomeCompleto,
     notaCientifica,
+    ondeFica,
     posicoesCorretas,
     verificarNota,
     type PerguntaNota,
@@ -25,11 +26,9 @@ const acertou = ref(false)
 /** Retorno em texto (não só pela cor), lido por leitores de tela. */
 const retorno = computed(() => {
     if (!respondida.value) return ''
-    const casas = posicoesCorretas(props.pergunta).join(' ou ')
+    const casas = ondeFica(posicoesCorretas(props.pergunta), 'ou')
     const nome = nomeCompleto(props.pergunta.nota)
-    return acertou.value
-        ? `Certo! ${nome} na casa ${casas}.`
-        : `Não foi dessa vez: o ${nome} fica na casa ${casas} (em verde).`
+    return acertou.value ? `Certo! ${nome} ${casas}.` : `Não foi dessa vez: o ${nome} fica ${casas} (em verde).`
 })
 
 const marca = (casa: number, certo: boolean, corda = props.pergunta.corda): NotaBraco => ({

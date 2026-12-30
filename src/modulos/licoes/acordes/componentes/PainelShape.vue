@@ -42,7 +42,7 @@ const LEGENDA: { rotulo: string; matiz: Matiz }[] = [
         <!-- #region Seletor de shapes -->
         <div class="seletor-shapes">
             <p id="rotulo-shapes-acorde" class="seletor-shapes__rotulo">
-                Shapes no braço · {{ definicao.shapes.length }} posições
+                Formas no braço · {{ definicao.shapes.length }} posições
             </p>
             <div class="seletor-shapes__lista" role="group" aria-labelledby="rotulo-shapes-acorde">
                 <Botao

@@ -227,6 +227,7 @@ body {
 
 /* Foco levado ao conteúdo na troca de tela: anuncia, sem desenhar contorno na página inteira */
 main:focus,
+[data-foco-firme]:focus,
 .painel-acorde:focus {
     outline: none;
 }

@@ -113,7 +113,7 @@ const alternar = () => (emUso.value ? player.parar() : void player.tocar(props.i
 }
 /* Largura fixa: o botão não muda de tamanho entre Tocar, Carregando e Parar */
 .player-progressao__tocar {
-    @apply w-44;
+    @apply w-44 max-w-full;
 }
 .player-progressao__girando {
     @apply animate-spin motion-reduce:animate-none;
@@ -142,6 +142,15 @@ const alternar = () => (emUso.value ? player.parar() : void player.tocar(props.i
 }
 .player-progressao__bpm :deep(.controle-bpm__valor) {
     @apply col-span-2 col-start-3 row-start-1 text-right;
+}
+@media (width < 19rem) {
+    .player-progressao__bpm :deep(.controle-bpm__rotulo),
+    .player-progressao__bpm :deep(.controle-bpm__valor) {
+        @apply col-span-full col-start-1 text-left;
+    }
+    .player-progressao__bpm :deep(.controle-bpm__valor) {
+        @apply row-start-2;
+    }
 }
 /* Altura reservada: o aviso aparece sem empurrar a grade */
 .player-progressao__troca {

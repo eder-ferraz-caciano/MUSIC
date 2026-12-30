@@ -46,5 +46,14 @@ const id = useId()
 .controle-bpm__valor {
     @apply font-mono text-sm whitespace-nowrap text-destaque tabular-nums max-sm:col-span-2 max-sm:col-start-3 max-sm:row-start-1 max-sm:text-right;
 }
+/* Letra muito ampliada: rótulo e valor em linhas próprias */
+@media (width < 19rem) {
+    .controle-bpm__rotulo {
+        @apply col-span-full;
+    }
+    .controle-bpm__valor {
+        @apply col-span-full col-start-1 row-start-2 text-left whitespace-normal;
+    }
+}
 /* #endregion */
 </style>

@@ -109,7 +109,7 @@ interface ScaleTemplate {
 const templates: Record<string, ScaleTemplate> = {
     major_pentatonic: {
         name: 'Pentatônica Maior',
-        desc: 'A companheira brilhante da pentatônica menor — 5 notas com som alegre e melódico. Muito usada em pop, country, rock melódico e solos de blues com sentimento "maior". Toque sobre acordes maiores e dominantes.',
+        desc: 'A companheira brilhante da pentatônica menor — 5 notas com som alegre e melódico. Muito usada em pop, country, rock melódico e solos de blues com sentimento “maior”. Toque sobre acordes maiores e dominantes.',
         intervals: PENTA_MAJ,
         matiz: 'fuchsia',
         shapeOffsets: [
@@ -135,7 +135,7 @@ const templates: Record<string, ScaleTemplate> = {
     },
     blues: {
         name: 'Pentatônica Blues',
-        desc: 'A Pentatônica Menor turbinada com a famosa "Blue Note" (♭5) — aquela nota tensa e chorosa que define o Blues, Jazz e o Soul.',
+        desc: 'A Pentatônica Menor turbinada com a famosa “Blue Note” (♭5) — aquela nota tensa e chorosa que define o Blues, Jazz e o Soul.',
         intervals: BLUES,
         matiz: 'sky',
         specials: [{ interval: 6, estilo: BLUE_NOTE }],
@@ -156,7 +156,7 @@ const templates: Record<string, ScaleTemplate> = {
     },
     dorian: {
         name: 'Dórico (2º Modo)',
-        desc: 'Menor com a 6ª elevada — aquela nota que dá o toque "jazzy" e suave. O modo favorito do rock e do jazz: Carlos Santana, Miles Davis e praticamente todo o funk moram aqui. Toque sobre acordes m7.',
+        desc: 'Menor com a 6ª elevada — aquela nota que dá o toque “jazzy” e suave. O modo favorito do rock e do jazz: Carlos Santana, Miles Davis e praticamente todo o funk moram aqui. Toque sobre acordes m7.',
         intervals: DORIAN,
         matiz: 'cyan',
         tresPorCorda: true,
@@ -170,14 +170,14 @@ const templates: Record<string, ScaleTemplate> = {
     },
     phrygian: {
         name: 'Frígio (3º Modo)',
-        desc: 'Menor com a 2ª abaixada — aquele semitom descendente que define o flamenco, o metal e a música oriental. O riff de "Wherever I May Roam" do Metallica? Frígio puro.',
+        desc: 'Menor com a 2ª abaixada — aquele semitom descendente que define o flamenco, o metal e a música oriental. O riff de “Wherever I May Roam” do Metallica? Frígio puro.',
         intervals: PHRYGIAN,
         matiz: 'rose',
         tresPorCorda: true,
     },
     lydian: {
         name: 'Lídio (4º Modo)',
-        desc: 'Maior com a 4ª elevada — aquele som "flutuante" e onírico. Favorito de Joe Satriani, Steve Vai e das trilhas cinematográficas de John Williams. Cria tensão suave e etérea sobre acordes maiores.',
+        desc: 'Maior com a 4ª elevada — aquele som “flutuante” e onírico. Favorito de Joe Satriani, Steve Vai e das trilhas cinematográficas de John Williams. Cria tensão suave e etérea sobre acordes maiores.',
         intervals: LYDIAN,
         matiz: 'violet',
         specials: [{ interval: 6, estilo: SPECIAL }],
@@ -192,7 +192,7 @@ const templates: Record<string, ScaleTemplate> = {
     },
     harmonic_minor: {
         name: 'Menor Harmônica',
-        desc: 'A Menor Natural com a 7ª elevada — cria a 2ª aumentada (salto "árabe") entre a 6ª e a 7ª. Base do Metal neoclássico e da música oriental.',
+        desc: 'A Menor Natural com a 7ª elevada — cria a 2ª aumentada (salto “árabe”) entre a 6ª e a 7ª. Base do Metal neoclássico e da música oriental.',
         intervals: HARM_MIN,
         matiz: 'purple',
         specials: [{ interval: 11, estilo: SPECIAL }],
@@ -218,7 +218,7 @@ const templates: Record<string, ScaleTemplate> = {
     },
     whole_tone: {
         name: 'Tons Inteiros (Hexafônica)',
-        desc: 'Cada nota separada por 1 tom inteiro — sem semitons! Cria aquele efeito "sonho" usado em trilhas de cinema e jazz impressionista.',
+        desc: 'Cada nota separada por 1 tom inteiro — sem semitons! Cria aquele efeito “sonho” usado em trilhas de cinema e jazz impressionista.',
         intervals: WHOLE_TONE,
         matiz: 'teal',
         tresPorCorda: true,

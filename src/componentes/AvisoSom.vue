@@ -25,23 +25,14 @@ const bandaFalhou = computed(() => props.global && audio.bandaIncompleta.value)
 // #region Dispensa automática do global, para não ficar sobre o conteúdo (o menu Ajustes segue avisando)
 const DURACAO_AVISO_MS = 5000
 const dispensado = usarDispensaAutomatica(
-    () =>
-        !props.global
-            ? ''
-            : carregando.value
-              ? 'carregando'
-              : visivel.value
-                ? 'indisponivel'
-                : bandaFalhou.value
-                  ? 'banda'
-                  : '',
+    () => (!props.global ? '' : visivel.value ? 'indisponivel' : bandaFalhou.value ? 'banda' : ''),
     DURACAO_AVISO_MS,
 )
 // #endregion
 </script>
 
 <template>
-    <p v-if="carregando && !dispensado" class="aviso-som aviso-som--global" role="status">
+    <p v-if="carregando" class="aviso-som aviso-som--global" role="status">
         <LoaderCircle class="aviso-som__girando" aria-hidden="true" />
         {{ MENSAGEM_SOM_CARREGANDO }}
     </p>

@@ -10,6 +10,7 @@ import {
     gerarPerguntaNota,
     nomeCompleto,
     notaCientifica,
+    ondeFica,
     posicoesCorretas,
     verificarNota,
     type Nivel,
@@ -62,7 +63,7 @@ async function escolher({ string: corda, fret: casa }: SelecaoCasa) {
     if (acerto) {
         audio.tocarNota(notaCientifica(corda, casa))
         marcas.value = [marca(corda, casa, 'certo')]
-        feedback.value = `Isso! ${nomeCompleto(p.nota)} na casa ${casa}.`
+        feedback.value = `Isso! ${nomeCompleto(p.nota)} ${ondeFica([casa])}.`
         espera = setTimeout(proxima, 900)
         return
     }
@@ -70,7 +71,7 @@ async function escolher({ string: corda, fret: casa }: SelecaoCasa) {
     audio.tocarNota(notaCientifica(p.corda, certas[0]!))
     marcas.value = [marca(corda, casa, 'errado'), ...certas.map((c) => marca(p.corda, c, 'revelado'))]
     const clicada = noteNameAt(corda, casa)
-    feedback.value = `Você clicou em ${clicada ? nomeCompleto(clicada) : '?'} (corda ${corda}). O ${nomeCompleto(p.nota)} fica na casa ${certas.join(' e ')}.`
+    feedback.value = `Você tocou em ${clicada ? nomeCompleto(clicada) : '?'} (corda ${corda}). O ${nomeCompleto(p.nota)} fica ${ondeFica(certas)}.`
 }
 
 watch(nivel, proxima)

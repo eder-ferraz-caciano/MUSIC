@@ -51,7 +51,7 @@ export const CREDITOS: readonly Credito[] = [
         linkObra: 'https://github.com/sfzinstruments/virtuosity_drums',
     },
     {
-        obra: 'Red Hat Display e Red Hat Text (subconjuntos "Music Display" e "Music Texto")',
+        obra: 'Red Hat Display e Red Hat Text (subconjuntos “Music Display” e “Music Texto”)',
         autor: 'Red Hat, Inc.',
         uso: 'Títulos e texto',
         licenca: 'SIL Open Font License 1.1',
@@ -67,7 +67,7 @@ export const CREDITOS: readonly Credito[] = [
         linkObra: 'https://notofonts.github.io',
     },
     {
-        obra: 'Source Code Pro (subconjunto "Music Mono")',
+        obra: 'Source Code Pro (subconjunto “Music Mono”)',
         autor: 'Adobe',
         uso: 'Números e cifras',
         licenca: 'SIL Open Font License 1.1',

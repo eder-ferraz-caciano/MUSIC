@@ -68,7 +68,7 @@ const musicas = computed(() => MUSICAS.filter((m) => m.ritmo === props.ritmo.id)
     @apply h-5 w-5 shrink-0 text-marca-clara;
 }
 .navegacao-ritmos__texto {
-    @apply flex min-w-0 flex-col;
+    @apply min-w-0 wrap-anywhere flex min-w-0 flex-col;
 }
 .navegacao-ritmos__texto small {
     @apply text-legenda font-normal text-texto-3;

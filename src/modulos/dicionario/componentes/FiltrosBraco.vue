@@ -96,10 +96,10 @@ const seteNotas = computed(() => ver.value === 'escalas' && ESCALA_POR_ID[escala
     @apply flex flex-wrap items-end gap-x-4 gap-y-3;
 }
 .filtros-braco__campo {
-    @apply flex w-24 flex-col gap-1;
+    @apply flex w-24 max-w-full flex-col gap-1;
 }
 .filtros-braco__campo--largo {
-    @apply w-auto min-w-0 flex-1 sm:max-w-64;
+    @apply w-auto max-w-full min-w-0 flex-[1_1_10rem] sm:max-w-64;
 }
 .filtros-braco__rotulo {
     @apply text-legenda text-texto-3;
