@@ -18,9 +18,11 @@ const proxima = () => (alvo.value = props.sortear(alvo.value))
 const acabou = computed(() => feitas.value >= props.total)
 const { soando, darNota, mic, lida, progresso, ouvindo, erro, alternarMic } = useAlvoCantado(alvo, () => {
     if (acabou.value) return
+    // `feitas` só muda depois que a tela de fora recebe: a conta da última é feita aqui
+    const ultima = feitas.value + 1 >= props.total
     feitas.value++
     estatisticas.registrarNota()
-    if (acabou.value) return mic.parar()
+    if (ultima) return mic.parar()
     proxima()
     void darNota(alvo.value)
 })
@@ -39,6 +41,9 @@ const instrucao = computed(() => {
 const recomecar = () => {
     feitas.value = 0
     proxima()
+    void darNota(alvo.value)
+    // A série só termina pelo microfone: a próxima já volta a ouvir
+    void mic.iniciar()
 }
 // #endregion
 </script>

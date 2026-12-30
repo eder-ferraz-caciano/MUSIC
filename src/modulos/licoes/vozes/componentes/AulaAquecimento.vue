@@ -47,6 +47,7 @@ const situacao = computed(() => {
 
 <template>
     <Cartao
+        id="exercicio"
         titulo="Aqueça com o piano"
         subtitulo="Cinco minutos antes do ensaio. Pare quando a nota deixar de ser fácil."
     >
