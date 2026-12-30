@@ -178,7 +178,7 @@ const aoTeclar = (e: KeyboardEvent) => {
 /* #region Moldura e madeira do braço */
 /* Área rolável que contém o braço */
 .braco {
-    @apply scrollbar-fina relative w-full overflow-x-auto overflow-y-hidden rounded-cartao px-10 pt-8 pb-10;
+    @apply scrollbar-fina relative isolate w-full overflow-x-auto overflow-y-hidden rounded-cartao px-10 pt-8 pb-10;
 }
 
 /* Madeira com pestana clara à esquerda */

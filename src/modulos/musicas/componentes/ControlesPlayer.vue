@@ -95,7 +95,6 @@ function alternar() {
             <span
                 v-if="player.comBanda.value && audio.bandaIncompleta.value"
                 class="controles__aviso controles__aviso--banda"
-                role="status"
             >
                 Parte da banda não carregou. Desligue e ligue a Banda para tentar de novo.
             </span>

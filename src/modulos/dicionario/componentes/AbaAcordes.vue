@@ -47,11 +47,15 @@ const filtrados = computed<DictChord[]>(() => {
 })
 
 /** Agrupamento por categoria, só quando "Todos" está ativo. */
+/** Na busca, o grupo do acorde pedido (primeiro resultado) sobe para o alto. */
+const temExato = (acordes: DictChord[]) =>
+    filtrados.value.length < chordDictionary.length && acordes[0] === filtrados.value[0]
 const grupos = computed(() => {
     if (categoria.value !== 'todas') return null
     return (Object.keys(CATEGORY_META) as ChordCategory[])
         .map((cat) => ({ cat, meta: CATEGORY_META[cat], acordes: filtrados.value.filter((c) => c.category === cat) }))
         .filter((g) => g.acordes.length > 0)
+        .sort((a, b) => Number(temExato(b.acordes)) - Number(temExato(a.acordes)))
 })
 
 // #endregion

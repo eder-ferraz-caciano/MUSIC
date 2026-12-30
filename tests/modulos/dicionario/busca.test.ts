@@ -21,10 +21,20 @@ describe('busca do Dicionário', () => {
         ['C(9)', 'Cadd9'],
         ['Cm(9)', 'Cm(add9)'],
         ['Lám7(9)', 'Am9'],
+        ['C7(9)', 'C9'],
+        ['F#m7(b5)', 'F♯m7♭5'],
+        ['C4', 'Csus4'],
+        ['C-7', 'Cm7'],
     ])('cifra brasileira: %s acha %s', (busca, nome) => {
         expect(buscarAcordesPorTexto(chordDictionary, busca).map((c) => c.name)).toContain(nome)
     })
 
+    it('o acorde pedido vem primeiro', () => {
+        for (const b of ['C7M', 'Dómaj7', 'C', 'Am'])
+            expect(buscarAcordesPorTexto(chordDictionary, b)[0]?.name, b).toBe(
+                { C7M: 'Cmaj7', Dómaj7: 'Cmaj7', C: 'C', Am: 'Am' }[b],
+            )
+    })
     it('entende a sétima maior como se escreve no Brasil', () => {
         const cifras = (b: string) => buscarAcordesPorTexto(chordDictionary, b).map((c) => c.name)
         for (const b of ['C7M', 'C7+', 'CM7', 'dó7M']) expect(cifras(b), b).toContain('Cmaj7')

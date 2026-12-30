@@ -162,7 +162,7 @@ watch(acordeSelecionado, () => (chaveDedos.value = 0))
 }
 /* Gruda no alto do painel enquanto o resto rola */
 .painel-acorde__barra {
-    @apply sticky -top-4 z-10 -mx-4 -mt-4 flex items-center gap-2 border-b border-borda bg-superficie-2 px-4 py-2 sm:-top-5 sm:-mx-5 sm:-mt-5 sm:px-5;
+    @apply sticky -top-4 z-50 -mx-4 -mt-4 flex items-center gap-2 border-b border-borda bg-superficie-2 px-4 py-2 sm:-top-5 sm:-mx-5 sm:-mt-5 sm:px-5;
 }
 .painel-acorde__som {
     @apply lg:hidden;

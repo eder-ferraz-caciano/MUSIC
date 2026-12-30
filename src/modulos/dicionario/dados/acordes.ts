@@ -155,7 +155,7 @@ export const chordDictionary: DictChord[] = [
         category: 'triad_barre',
         baseFret: 1,
         desc: 'O "rito de passagem" — primeira pestana do iniciante.',
-        tip: 'Indicador pressiona todas as cordas na casa 1; os demais dedos formam o forma de E.',
+        tip: 'Indicador pressiona todas as cordas na casa 1; os demais dedos formam a forma de E.',
         mutedStrings: [],
         barre: { fret: 1, fromString: 6, toString: 1, role: 'root' },
         positions: [
@@ -274,7 +274,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Fá Sustenido Menor (pestana)',
         category: 'triad_barre',
         baseFret: 2,
-        desc: 'Forma de Em menor na casa 2. Som escuro e profundo.',
+        desc: 'Forma de Em na casa 2. Som escuro e profundo.',
         mutedStrings: [],
         barre: { fret: 2, fromString: 6, toString: 1, role: 'root' },
         positions: [
@@ -1146,7 +1146,7 @@ export const chordDictionary: DictChord[] = [
         fullName: 'Ré com 6ª',
         category: 'six',
         baseFret: 1,
-        desc: 'Ré com Si no topo — brilho e levitação.',
+        desc: '{D} com Si no lugar da tônica aguda — brilho e levitação.',
         mutedStrings: [6, 5],
         positions: [p(4, 0, 'root'), p(3, 2, 'fifth', 1), p(2, 0, 'tension'), p(1, 2, 'third', 2)],
     },
@@ -2416,16 +2416,6 @@ export const chordDictionary: DictChord[] = [
         desc: 'Trítono na 11 cria o som "Lídio-dominante" — cor favorita do jazz moderno.',
         mutedStrings: [5, 1],
         positions: [p(6, 1, 'root', 1), p(4, 1, 'seventh', 2), p(3, 2, 'third', 3), p(2, 0, 'tension')],
-    },
-    {
-        id: 'G13_shell',
-        name: 'G13 (shell)',
-        fullName: 'Sol Dominante 13 (shell)',
-        category: 'extended',
-        baseFret: 3,
-        desc: 'Voicing shell com 3ª, 7♭ e 13 — a cor clássica do jazz dominante.',
-        mutedStrings: [5, 1],
-        positions: [p(6, 3, 'root', 1), p(4, 3, 'seventh', 2), p(3, 4, 'third', 3), p(2, 5, 'tension', 4)],
     },
 
     // ══════════════ SUS e ADD9 adicionais ══════════════

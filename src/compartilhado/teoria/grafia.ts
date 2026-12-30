@@ -46,6 +46,8 @@ const setimaMaior = (texto: string): string => texto.replace(/7M|7\+|(?<=[A-Ga-g
 const cifraPadrao = (texto: string): string =>
     setimaMaior(texto)
         .replace(/º/g, '°')
+        .replace(/^([A-Ga-g][#b♯♭]?)-(?=7|$)/, '$1m')
+        .replace(/^([A-Ga-g][#b♯♭]?)([24])$/, '$1sus$2')
         .replace(/ø7?/g, 'm7b5')
         .replace(/\((\d+)([+-])\)/g, (_, n: string, s: string) => `(${s === '+' ? '#' : 'b'}${n})`)
         .replace(/(7|maj7)\((9|11|13)\)/g, (_, setima: string, n: string) => setima.slice(0, -1) + n)

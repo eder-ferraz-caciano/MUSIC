@@ -376,10 +376,10 @@ export const progressions: Progression[] = [
         id: 'pop_californication',
         name: 'Californication — Verso',
         category: 'pop',
-        roman: 'i – ♭VI – ♭III – ♭VII',
-        desc: 'Vamp menor-eólio sustentado por arpejo limpo.',
+        roman: 'i – ♭VI',
+        desc: 'Dois acordes que se alternam, em arpejo limpo.',
         example: '"Californication" (RHCP)',
-        chordIds: ['Am', 'F', 'C', 'G'],
+        chordIds: ['Am', 'F'],
     },
     {
         id: 'pop_wonderwall',

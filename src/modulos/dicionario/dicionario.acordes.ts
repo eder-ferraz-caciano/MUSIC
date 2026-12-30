@@ -160,10 +160,15 @@ export function buscarAcordesPorTexto(lista: readonly DictChord[], busca: string
     if (!q) return [...lista]
     // Nome como aparece na tela em Dó Ré Mi: "Lám", "Dómaj7", "Sol/Si"
     const cifra = cifraDeSolfejo(busca)
-    if (cifra && cifra !== q) return lista.filter((c) => [c.name, c.id].some((t) => chaveBusca(t).startsWith(cifra)))
-    return lista.filter(
-        (c) => [c.name, c.id].some((t) => chaveBusca(t).includes(q)) || casaNomeExtenso(busca, c.fullName),
-    )
+    const emSolfejo = cifra !== undefined && cifra !== q
+    const achados = emSolfejo
+        ? lista.filter((c) => [c.name, c.id].some((t) => chaveBusca(t).startsWith(cifra)))
+        : lista.filter(
+              (c) => [c.name, c.id].some((t) => chaveBusca(t).includes(q)) || casaNomeExtenso(busca, c.fullName),
+          )
+    // O acorde pedido vem antes dos que só contêm o nome dele ("Cmaj7" antes de "Cmaj7/G")
+    const exato = (c: DictChord) => chaveBusca(c.name) === (emSolfejo ? cifra : q)
+    return [...achados.filter(exato), ...achados.filter((c) => !exato(c))]
 }
 
 // #endregion

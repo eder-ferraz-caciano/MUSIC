@@ -18,12 +18,23 @@ onBeforeUnmount(() => {
 const visivel = computed(() => !audio.somDisponivel.value && (!props.global || avisosSomNaTela.value === 0))
 // Rede lenta: o global avisa que os sons estão chegando (o primeiro toque espera por eles)
 const carregando = computed(() => props.global && audio.carregando.value)
+// O botão Banda pode estar fora da tela: a falha dela também sobe para o alto
+const bandaFalhou = computed(() => props.global && audio.bandaIncompleta.value)
 // #endregion
 
 // #region Dispensa automática do global, para não ficar sobre o conteúdo (o menu Ajustes segue avisando)
 const DURACAO_AVISO_MS = 5000
 const dispensado = usarDispensaAutomatica(
-    () => (!props.global ? '' : carregando.value ? 'carregando' : visivel.value ? 'indisponivel' : ''),
+    () =>
+        !props.global
+            ? ''
+            : carregando.value
+              ? 'carregando'
+              : visivel.value
+                ? 'indisponivel'
+                : bandaFalhou.value
+                  ? 'banda'
+                  : '',
     DURACAO_AVISO_MS,
 )
 // #endregion
@@ -37,6 +48,10 @@ const dispensado = usarDispensaAutomatica(
     <p v-else-if="visivel && !dispensado" :class="global ? 'aviso-som aviso-som--global' : 'aviso-som'" role="status">
         <WifiOff aria-hidden="true" />
         {{ MENSAGEM_SOM_INDISPONIVEL }}
+    </p>
+    <p v-else-if="bandaFalhou && !dispensado" class="aviso-som aviso-som--global" role="status">
+        <WifiOff aria-hidden="true" />
+        Parte da banda não carregou. Pare e toque de novo para tentar.
     </p>
 </template>
 
