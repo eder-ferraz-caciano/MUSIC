@@ -19,6 +19,8 @@ export interface PontoDePartida {
     explicacao: string
     /** Teclado e voz têm curso próprio, fora da trilha de 7 dias. */
     curso?: IdCurso
+    /** Aula em que o curso começa. */
+    aula?: string
 }
 
 const TIMBRE: Record<Instrumento, Timbre> = {
@@ -46,6 +48,7 @@ export function pontoDePartida(r: RespostasDiagnostico): PontoDePartida {
         return {
             timbre,
             curso,
+            aula: id,
             dia: 1,
             rota: rotaDaAula(curso, id),
             explicacao: `Começamos por “${aula.titulo}”.${antes}`,

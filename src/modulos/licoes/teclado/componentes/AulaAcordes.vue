@@ -59,6 +59,14 @@ const TONICAS = computed(() =>
         rotulo: preferencias.rotulo(tonicaParaNotas(pc, false, [0, 4, 7])),
     })),
 )
+/** Ré♭ vira Dó♯ no menor: avisa que a tecla é a mesma. */
+const outroNome = computed(() => {
+    const escolhida = TONICAS.value[raiz.value]!.rotulo
+    const escrita = preferencias.rotulo(tonica.value)
+    return escolhida === escrita
+        ? ''
+        : `${escolhida} e ${escrita} são a mesma tecla. Neste acorde, o usual é ${escrita}.`
+})
 // #endregion
 
 // #region Ouvir: junto ou uma nota por vez
@@ -96,6 +104,7 @@ const separado = () => void tocar([[...notas.value.map((midi) => ({ midi, tempos
         <div class="aula-acordes__resultado" role="status">
             <p class="aula-acordes__cifra">{{ cifra }}</p>
             <p class="aula-acordes__notas">Notas e graus: {{ graus.join(' · ') }}</p>
+            <p v-if="outroNome" class="aula-acordes__notas">{{ outroNome }}</p>
         </div>
         <TecladoPiano :de="base" :ate="ate" :marcas="marcas" :nomear="nomear" />
         <div class="aula-acordes__acoes">

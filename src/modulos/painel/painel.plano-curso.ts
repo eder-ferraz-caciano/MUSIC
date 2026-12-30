@@ -1,4 +1,4 @@
-import { CURSOS, rotaDaAula, type IdCurso } from '../../compartilhado/aprendizados/aprendizados'
+import { aulasPuladas, proximaPorFazer, rotaDaAula, type IdCurso } from '../../compartilhado/aprendizados/aprendizados'
 import type { BlocoPlano } from './painel.plano'
 
 // #region Plano do dia de Teclado e Vozes: aquecer, aprender e tocar (ou cantar)
@@ -58,13 +58,17 @@ const ouvido = (tipo: BlocoPlano['tipo'], revisoes: number): BlocoPlano => ({
 export interface EntradaPlanoCurso {
     curso: IdCurso
     concluidas: readonly string[]
+    /** Aula de partida de quem já sabia algo. */
+    inicio?: string
     revisoesHoje: number
 }
 
-export function planoDoCurso({ curso, concluidas, revisoesHoje }: EntradaPlanoCurso): BlocoPlano[] {
-    const proxima = CURSOS[curso].aulas.find((a) => !concluidas.includes(a.id))
+export function planoDoCurso({ curso, concluidas, inicio, revisoesHoje }: EntradaPlanoCurso): BlocoPlano[] {
+    const proxima = proximaPorFazer(curso, concluidas, inicio)
+    // O que veio antes do ponto de partida também serve para aquecer e tocar, menos a aula de hoje
+    const sabe = [...concluidas, ...aulasPuladas(curso, inicio)].filter((id) => id !== proxima?.id)
     const montar = (tipo: BlocoPlano['tipo'], lista: readonly Sugestao[]): BlocoPlano | undefined => {
-        const s = lista.find((x) => concluidas.includes(x.aula))
+        const s = lista.find((x) => sabe.includes(x.aula))
         return s && { tipo, titulo: s.titulo, detalhe: s.detalhe, minutos: s.minutos, rota: rotaDaAula(curso, s.aula) }
     }
     const aprender: BlocoPlano = proxima

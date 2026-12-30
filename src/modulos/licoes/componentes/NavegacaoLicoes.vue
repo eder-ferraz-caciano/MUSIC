@@ -69,7 +69,7 @@ const concluido = (id: IdLicao | IdCurso) =>
     @apply grid grid-cols-3 gap-px xl:grid-cols-6 overflow-hidden rounded-cartao border border-borda bg-borda;
 }
 .capitulos__item {
-    @apply transicao relative flex flex-col items-start gap-1 bg-superficie-1 p-3 hover:bg-superficie-2 sm:p-4;
+    @apply transicao relative flex flex-col items-start gap-1 bg-superficie-1 px-2 py-3 hover:bg-superficie-2 sm:p-4;
 }
 .capitulos__item--ativo {
     @apply bg-superficie-2 shadow-[inset_0_3px_0_var(--color-marca)];
@@ -84,7 +84,7 @@ const concluido = (id: IdLicao | IdCurso) =>
     @apply flex min-w-0 flex-col;
 }
 .capitulos__rotulo {
-    @apply text-sm font-bold wrap-anywhere text-texto;
+    @apply max-[21rem]:text-[0.8125rem] text-sm font-bold wrap-anywhere text-texto;
 }
 .capitulos__resumo {
     @apply hidden text-legenda text-texto-3 sm:block;

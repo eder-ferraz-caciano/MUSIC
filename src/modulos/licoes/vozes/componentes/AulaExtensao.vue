@@ -117,7 +117,10 @@ const marcas = computed<MarcasTeclado>(() => {
         <p v-if="erro" class="extensao__texto" role="alert">{{ erro.titulo }}: {{ erro.texto }}</p>
         <TecladoPiano :de="36" :ate="84" :marcas="marcas" rotulo="Teclado da extensão" @tocar="registrar" />
         <p v-if="invertida" class="extensao__texto" role="alert">
-            A nota mais grave ficou acima da mais aguda. Meça uma das duas de novo.
+            {{
+                grave === aguda ? 'As duas pontas estão na mesma nota.' : 'A nota mais grave ficou acima da mais aguda.'
+            }}
+            Meça uma das duas de novo.
         </p>
     </Cartao>
     <Cartao titulo="Seu naipe provável" variante="destaque">

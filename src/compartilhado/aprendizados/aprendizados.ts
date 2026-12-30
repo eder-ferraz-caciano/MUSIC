@@ -62,6 +62,19 @@ export const aulaSeguinte = (curso: IdCurso, id: string): Aula | undefined => {
     return aulas[aulas.findIndex((a) => a.id === id) + 1]
 }
 
+/** Aulas antes do ponto de partida: a pessoa já sabe, sem contar como feitas. */
+export const aulasPuladas = (curso: IdCurso, inicio?: string): string[] => {
+    const ids = CURSOS[curso].aulas.map((a) => a.id)
+    return ids.slice(0, Math.max(0, ids.indexOf(inicio ?? '')))
+}
+
+/** Próxima por fazer: do ponto de partida em diante e, no fim, as que ficaram para trás. */
+export function proximaPorFazer(curso: IdCurso, concluidas: readonly string[], inicio?: string): Aula | undefined {
+    const puladas = aulasPuladas(curso, inicio)
+    const faltam = CURSOS[curso].aulas.filter((a) => !concluidas.includes(a.id))
+    return faltam.find((a) => !puladas.includes(a.id)) ?? faltam[0]
+}
+
 // #endregion
 
 // #region Dados salvos: aulas concluídas e a voz da pessoa
@@ -73,6 +86,8 @@ export interface VozDoAluno {
 
 export interface DadosAprendizados {
     concluidas: Record<IdCurso, string[]>
+    /** Aula de partida de quem já sabia algo; ausente = a primeira. */
+    inicio: Partial<Record<IdCurso, string>>
     voz: VozDoAluno
 }
 
@@ -80,13 +95,16 @@ const altura = (v: unknown): v is number => typeof v === 'number' && Number.isIn
 
 /** Lê o que foi salvo, descartando o que não reconhece. */
 export function lerAprendizados(bruto: string | null): DadosAprendizados {
-    const dados: DadosAprendizados = { concluidas: { teclado: [], vozes: [] }, voz: {} }
+    const dados: DadosAprendizados = { concluidas: { teclado: [], vozes: [] }, inicio: {}, voz: {} }
     try {
         const o = JSON.parse(bruto ?? '{}') as {
             concluidas?: Partial<Record<IdCurso, unknown>>
+            inicio?: Partial<Record<IdCurso, unknown>>
             voz?: { naipe?: unknown; extensao?: { grave?: unknown; aguda?: unknown } }
         } | null
         for (const curso of CURSOS_IDS) {
+            const inicio = CURSOS[curso].aulas.find((a) => a.id === o?.inicio?.[curso])
+            if (inicio) dados.inicio[curso] = inicio.id
             const salvas = o?.concluidas?.[curso]
             if (Array.isArray(salvas))
                 dados.concluidas[curso] = CURSOS[curso].aulas.map((a) => a.id).filter((id) => salvas.includes(id))
@@ -105,6 +123,7 @@ export function mesclarAprendizados(salvo: DadosAprendizados, local: DadosAprend
     const unir = (c: IdCurso) => [...new Set([...salvo.concluidas[c], ...local.concluidas[c]])]
     return {
         concluidas: { teclado: unir('teclado'), vozes: unir('vozes') },
+        inicio: { ...salvo.inicio, ...local.inicio },
         voz: { naipe: local.voz.naipe ?? salvo.voz.naipe, extensao: local.voz.extensao ?? salvo.voz.extensao },
     }
 }

@@ -3,7 +3,15 @@ import { ref } from 'vue'
 import { gravarJson, lerTexto, ouvirChave } from '../armazenamento'
 import { useJornada } from '../jornada/jornada.estado'
 import type { Extensao, Naipe } from '../teoria'
-import { CURSOS, rotaDaAula, lerAprendizados, mesclarAprendizados, type Aula, type IdCurso } from './aprendizados'
+import {
+    CURSOS,
+    rotaDaAula,
+    lerAprendizados,
+    mesclarAprendizados,
+    proximaPorFazer,
+    type Aula,
+    type IdCurso,
+} from './aprendizados'
 
 export const CHAVE_APRENDIZADOS = 'music-site-aprendizados'
 /** XP de cada aula concluída, só na primeira vez. */
@@ -27,7 +35,8 @@ export const useAprendizados = defineStore('aprendizados', () => {
     const totalConcluidas = (curso: IdCurso) => dados.value.concluidas[curso].length
     const cursoConcluido = (curso: IdCurso) => totalConcluidas(curso) === CURSOS[curso].aulas.length
     /** Primeira aula por fazer; undefined com o curso completo. */
-    const proximaAula = (curso: IdCurso): Aula | undefined => CURSOS[curso].aulas.find((a) => !concluida(curso, a.id))
+    const proximaAula = (curso: IdCurso): Aula | undefined =>
+        proximaPorFazer(curso, dados.value.concluidas[curso], dados.value.inicio[curso])
 
     /** Onde continuar o curso: a próxima aula ou, com tudo feito, o começo. */
     const rotaContinuar = (curso: IdCurso): string => {
@@ -42,6 +51,10 @@ export const useAprendizados = defineStore('aprendizados', () => {
         useJornada().concluirPasso(`${curso}:${aula}`, XP_AULA)
     }
 
+    const comecarEm = (curso: IdCurso, aula: string) => {
+        dados.value.inicio[curso] = aula
+        salvar()
+    }
     const definirNaipe = (naipe: Naipe) => {
         dados.value.voz.naipe = naipe
         salvar()
@@ -59,6 +72,7 @@ export const useAprendizados = defineStore('aprendizados', () => {
         proximaAula,
         rotaContinuar,
         concluirAula,
+        comecarEm,
         definirNaipe,
         definirExtensao,
     }

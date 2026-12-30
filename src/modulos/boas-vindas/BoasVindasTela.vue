@@ -8,12 +8,14 @@ import PerguntasDiagnostico from './componentes/PerguntasDiagnostico.vue'
 import { pontoDePartida, type RespostasDiagnostico } from './diagnostico'
 import { apagarRascunho, gravarRascunho, lerRascunho } from './rascunho'
 import { armazenamentoDisponivel } from '../../compartilhado/armazenamento'
+import { useAprendizados } from '../../compartilhado/aprendizados/aprendizados.estado'
 import { useJornada } from '../../compartilhado/jornada/jornada.estado'
 import { usePreferencias } from '../../compartilhado/preferencias.estado'
 import { TAMANHO_MAX_NOME, normalizarNome, useProgressStore } from '../../compartilhado/progresso.estado'
 
 const roteador = useRouter()
 const progresso = useProgressStore()
+const preferencias = usePreferencias()
 
 // #region Formulário de nome
 const nome = ref(progresso.userName)
@@ -47,26 +49,28 @@ const entrar = () => {
     const ponto = pontoDePartida(respostas.value)
     // Dias antes do ponto de partida ficam "pulados": liberam a trilha sem fingir que foram feitos
     useJornada().pularAte(ponto.dia)
-    const preferencias = usePreferencias()
     preferencias.instrumento = respostas.value.instrumento === 'guitarra' ? 'guitarra' : 'violao'
     preferencias.timbre = ponto.timbre
     preferencias.curso = ponto.curso
+    if (ponto.curso && ponto.aula) useAprendizados().comecarEm(ponto.curso, ponto.aula)
     void irPara(ponto.rota)
 }
 // #endregion
 
 // #region Promessas do app (o que o aluno ganha, em frases curtas)
+// Quem volta para trocar o nome lê sobre o que já estuda
+const emCurso = computed(() => (novo ? pontoDePartida(respostas.value).curso : preferencias.curso))
 const PROMESSAS = computed(() => [
     { numero: '01', texto: 'Escuta você tocar e cantar pelo microfone — e nada sai do seu aparelho.' },
     {
         numero: '02',
-        texto: pontoDePartida(respostas.value).curso
+        texto: emCurso.value
             ? 'Aulas curtas: uma coisa nova por vez, sempre com um exercício.'
             : 'Plano curto por dia: aquecer, aprender uma coisa nova, tocar uma música.',
     },
     {
         numero: '03',
-        texto: pontoDePartida(respostas.value).curso
+        texto: emCurso.value
             ? 'Guarda por onde você passou e mostra o próximo passo.'
             : 'Mostra sua evolução de verdade: trocas por minuto, tempo e ritmo.',
     },

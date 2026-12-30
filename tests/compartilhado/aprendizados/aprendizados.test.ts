@@ -47,6 +47,16 @@ describe('progresso das aulas', () => {
         expect(a.proximaAula('teclado')).toBeUndefined()
         expect(a.totalConcluidas('vozes')).toBe(0)
     })
+    it('quem já sabe começa adiante; as anteriores ficam para o fim', () => {
+        const a = useAprendizados()
+        a.comecarEm('teclado', 'duas-maos')
+        expect(a.proximaAula('teclado')!.id).toBe('duas-maos')
+        a.concluirAula('teclado', 'duas-maos')
+        expect(a.proximaAula('teclado')!.id).toBe('escalas')
+        a.concluirAula('teclado', 'escalas')
+        expect(a.proximaAula('teclado')!.id).toBe('teclas')
+        expect(lerAprendizados('{"inicio":{"vozes":"coral","teclado":"x"}}').inicio).toEqual({ vozes: 'coral' })
+    })
     it('endereço desconhecido abre a primeira aula; a última não tem seguinte', () => {
         expect(aulaPorId('vozes', 'nada').id).toBe('respiracao')
         expect(aulaSeguinte('vozes', 'segunda-voz')).toBeUndefined()

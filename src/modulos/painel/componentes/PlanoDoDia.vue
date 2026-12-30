@@ -23,6 +23,7 @@ const doCurso = (curso: IdCurso) =>
     planoDoCurso({
         curso,
         concluidas: aprendizados.dados.concluidas[curso],
+        inicio: aprendizados.dados.inicio[curso],
         revisoesHoje: estatisticas.revisaoHoje.length,
     })
 const dasCordas = () =>

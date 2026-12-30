@@ -11,8 +11,13 @@ import Cartao from '../../../componentes/Cartao.vue'
 const props = defineProps<{ curso: IdCurso; aula: string }>()
 const aprendizados = useAprendizados()
 const roteador = useRouter()
-const seguinte = computed(() => aulaSeguinte(props.curso, props.aula))
 const feita = computed(() => aprendizados.concluida(props.curso, props.aula))
+/** Revendo, segue a ordem; aprendendo, pula as que já foram feitas. */
+const seguinte = computed(() => {
+    let a = aulaSeguinte(props.curso, props.aula)
+    while (a && !feita.value && aprendizados.concluida(props.curso, a.id)) a = aulaSeguinte(props.curso, a.id)
+    return a
+})
 /** Aulas por fazer além desta. */
 const faltam = computed(
     () =>
@@ -23,7 +28,9 @@ const texto = computed(() => {
     if (seguinte.value) return `A seguir: ${seguinte.value.titulo}.`
     if (!faltam.value)
         return feita.value ? 'Você fez as seis aulas do curso.' : 'Com esta, você fecha as seis aulas do curso.'
-    return `Última aula. Ainda ${faltam.value === 1 ? 'falta 1 anterior' : `faltam ${faltam.value} anteriores`}, se quiser fazer.`
+    return faltam.value === 1
+        ? 'Ainda falta 1 aula anterior, se quiser fazer.'
+        : `Ainda faltam ${faltam.value} aulas anteriores, se quiser fazer.`
 })
 const rotulo = computed(() => {
     if (seguinte.value) return feita.value ? 'Próxima aula' : 'Concluir e seguir'
