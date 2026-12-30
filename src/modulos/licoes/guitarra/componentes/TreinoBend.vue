@@ -5,7 +5,7 @@ import Botao from '../../../../componentes/Botao.vue'
 import { audio } from '../../../../compartilhado/audio'
 import { erroDoMicrofone } from '../../../../compartilhado/microfone'
 import { midiToNote } from '../../../../compartilhado/teoria'
-import { useAfinador } from '../../../praticar/afinador/useAfinador'
+import { useAfinador } from '../../../../compartilhado/useAfinador'
 import { EXERCICIOS_BEND, lerBend, midiAlvo } from '../guitarra.bend'
 
 // #region Treinador de bend: o microfone mostra quanto a nota subiu até o alvo

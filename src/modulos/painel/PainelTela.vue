@@ -9,7 +9,9 @@ import CartaoAtalho from './componentes/CartaoAtalho.vue'
 import ResumoTreinoTopo from './componentes/ResumoTreinoTopo.vue'
 import CartaoSeuTreino from './componentes/CartaoSeuTreino.vue'
 import CartaoJornada from './componentes/CartaoJornada.vue'
+import CartaoCurso from './componentes/CartaoCurso.vue'
 import CartaoGuitarra from './componentes/CartaoGuitarra.vue'
+import { CURSOS_IDS } from '../../compartilhado/aprendizados/aprendizados'
 import { usePreferencias } from '../../compartilhado/preferencias.estado'
 import { useJornada } from '../../compartilhado/jornada/jornada.estado'
 import PlanoDoDia from './componentes/PlanoDoDia.vue'
@@ -25,6 +27,7 @@ const store = useProgressStore()
 const preferencias = usePreferencias()
 const jornada = useJornada()
 const guitarraDepois = computed(() => jornada.vencidos.length < 3)
+const outrosCursos = computed(() => CURSOS_IDS.filter((c) => c !== preferencias.curso))
 const router = useRouter()
 
 // #endregion
@@ -97,11 +100,15 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
             <ResumoTreinoTopo />
             <RouterLink to="/evolucao" class="painel__evolucao">Ver sua evolução →</RouterLink>
         </div>
-        <PlanoDoDia />
-        <CartaoGuitarra v-if="preferencias.instrumento === 'guitarra' && !guitarraDepois" />
-        <CartaoJornada />
-        <!-- Nos Dias 1–3 a jornada vem primeiro: power chords e bends ficam para depois -->
-        <CartaoGuitarra v-if="preferencias.instrumento === 'guitarra' && guitarraDepois" />
+        <!-- Quem estuda teclado ou voz vê o curso no lugar do plano de cordas -->
+        <CartaoCurso v-if="preferencias.curso" :curso="preferencias.curso" principal />
+        <template v-else>
+            <PlanoDoDia />
+            <CartaoGuitarra v-if="preferencias.instrumento === 'guitarra' && !guitarraDepois" />
+            <CartaoJornada />
+            <!-- Nos Dias 1–3 a jornada vem primeiro: power chords e bends ficam para depois -->
+            <CartaoGuitarra v-if="preferencias.instrumento === 'guitarra' && guitarraDepois" />
+        </template>
 
         <section class="progresso" aria-label="Progresso das lições">
             <h2 class="progresso__titulo">Lições</h2>
@@ -133,6 +140,10 @@ const totalCategoriasProgressoes = Object.keys(CATEGORIAS_PROGRESSAO).length
                 @abrir="router.push(m.rota)"
             />
         </div>
+        <!-- #endregion -->
+
+        <!-- #region Teclado e Vozes: abertos a todos, fora da conta dos módulos de cordas -->
+        <CartaoCurso v-for="c in outrosCursos" :key="c" :curso="c" />
         <!-- #endregion -->
 
         <CartaoSeuTreino />

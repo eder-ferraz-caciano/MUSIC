@@ -62,6 +62,19 @@ const rotas: RouteRecordRaw[] = [
         component: () => import('../modulos/licoes/guitarra/GuitarraTela.vue'),
         meta: { titulo: 'Guitarra' },
     },
+    // A aula aberta faz parte do endereço: dá para voltar e compartilhar
+    {
+        path: '/licoes/teclado/:aula?',
+        component: () => import('../modulos/licoes/teclado/TecladoTela.vue'),
+        props: true,
+        meta: { titulo: 'Teclado' },
+    },
+    {
+        path: '/licoes/vozes/:aula?',
+        component: () => import('../modulos/licoes/vozes/VozesTela.vue'),
+        props: true,
+        meta: { titulo: 'Vozes' },
+    },
     {
         path: '/evolucao',
         component: () => import('../modulos/evolucao/EvolucaoTela.vue'),

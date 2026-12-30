@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { gravarJson, lerTexto } from './armazenamento'
+import type { IdCurso } from './aprendizados/aprendizados'
 import { audio, type Timbre } from './audio'
 import { formatarAcidentes } from './teoria/grafia'
 import {
@@ -26,13 +27,16 @@ export const usePreferencias = defineStore('preferencias', () => {
     const timbre = ref<Timbre | undefined>(inicial.timbre)
     const outroTimbre = ref<Timbre | undefined>(inicial.outroTimbre)
 
-    watch([canhoto, notacao, instrumento, timbre, outroTimbre], () =>
+    const curso = ref<IdCurso | undefined>(inicial.curso)
+
+    watch([canhoto, notacao, instrumento, timbre, outroTimbre, curso], () =>
         gravarJson(CHAVE_PREFERENCIAS, {
             canhoto: canhoto.value,
             notacao: notacao.value,
             instrumento: instrumento.value,
             timbre: timbre.value,
             outroTimbre: outroTimbre.value,
+            curso: curso.value,
         }),
     )
 
@@ -62,6 +66,15 @@ export const usePreferencias = defineStore('preferencias', () => {
         outroTimbre.value = p.outroTimbre
     }
 
+    /** O que a pessoa estuda: um curso (teclado, vozes) ou o instrumento de cordas. */
+    const definirEstudo = (novo: InstrumentoAluno | IdCurso) => {
+        if (novo === 'teclado' || novo === 'vozes') return void (curso.value = novo)
+        // O piano veio com o curso: de volta às cordas, vale o som do instrumento
+        if (curso.value && timbre.value === 'piano') timbre.value = undefined
+        curso.value = undefined
+        definirInstrumento(novo)
+    }
+
     /** Timbre das lições: o escolhido pelo aluno, se combina com o instrumento. */
     const timbreDasLicoes = computed<Timbre>(() =>
         timbreDoAluno({ instrumento: instrumento.value, timbre: timbre.value }),
@@ -82,7 +95,9 @@ export const usePreferencias = defineStore('preferencias', () => {
         timbre,
         textoInstrumento,
         timbreDasLicoes,
+        curso,
         definirInstrumento,
+        definirEstudo,
         escolherTimbre,
         rotulo,
         notar,

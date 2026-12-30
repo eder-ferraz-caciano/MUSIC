@@ -18,3 +18,16 @@ describe('pontoDePartida', () => {
     })
 })
 // #endregion
+
+describe('teclado e voz', () => {
+    it('abrem o próprio curso, com som de piano, na aula da experiência', () => {
+        for (const experiencia of ['nunca', 'alguns-acordes', 'toco-musicas'] as const) {
+            const t = pontoDePartida({ instrumento: 'teclado', experiencia })
+            const v = pontoDePartida({ instrumento: 'voz', experiencia })
+            expect([t.curso, v.curso, t.timbre, v.timbre]).toEqual(['teclado', 'vozes', 'piano', 'piano'])
+            expect(t.rota).toMatch(/^\/licoes\/teclado\/./)
+            expect(v.rota).toMatch(/^\/licoes\/vozes\/./)
+        }
+        expect(pontoDePartida({ instrumento: 'guitarra', experiencia: 'nunca' }).curso).toBeUndefined()
+    })
+})

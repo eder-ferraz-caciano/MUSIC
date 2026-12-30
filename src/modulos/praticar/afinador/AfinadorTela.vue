@@ -9,9 +9,9 @@ import SeletorTimbre from '../../../componentes/SeletorTimbre.vue'
 import EstadoVazio from '../../../componentes/EstadoVazio.vue'
 import NavegacaoPratica from '../componentes/NavegacaoPratica.vue'
 import AvisoSom from '../../../componentes/AvisoSom.vue'
-import MedidorCents from './componentes/MedidorCents.vue'
+import MedidorCents from '../../../componentes/MedidorCents.vue'
 import CordasReferencia from './componentes/CordasReferencia.vue'
-import { useAfinador } from './useAfinador'
+import { useAfinador } from '../../../compartilhado/useAfinador'
 import {
     afinacaoConcluida,
     instrucaoDaCorda,

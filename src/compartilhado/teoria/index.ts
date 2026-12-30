@@ -8,3 +8,5 @@ export * from './graus'
 // #endregion
 export * from './cifras'
 export * from './frase-acorde'
+export * from './teclado'
+export * from './vozes'

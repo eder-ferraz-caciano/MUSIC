@@ -1,3 +1,4 @@
+import type { IdCurso } from './aprendizados/aprendizados'
 import type { Timbre } from './audio'
 import { formatarAcidentes } from './teoria/grafia'
 
@@ -18,6 +19,8 @@ export interface Preferencias {
     timbre?: Timbre
     /** Som que o aluno usava no outro instrumento, para voltar igual ao alternar. */
     outroTimbre?: Timbre
+    /** Curso que a pessoa estuda no lugar do violão ou da guitarra; ausente = instrumento de cordas. */
+    curso?: IdCurso
 }
 
 const DO_INSTRUMENTO: Record<InstrumentoAluno, readonly Timbre[]> = {
@@ -95,6 +98,7 @@ export function lerPreferencias(bruto: string | null): Preferencias {
         if (typeof r.canhoto === 'boolean') p.canhoto = r.canhoto
         if (r.notacao === 'letras' || r.notacao === 'solfejo') p.notacao = r.notacao
         if (r.instrumento === 'violao' || r.instrumento === 'guitarra') p.instrumento = r.instrumento
+        if (r.curso === 'teclado' || r.curso === 'vozes') p.curso = r.curso
         if (ehTimbre(r.timbre)) p.timbre = r.timbre
         if (ehTimbre(r.outroTimbre)) p.outroTimbre = r.outroTimbre
     } catch {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { LoaderCircle } from 'lucide-vue-next'
 import Botao from '../../componentes/Botao.vue'
@@ -50,16 +50,27 @@ const entrar = () => {
     const preferencias = usePreferencias()
     preferencias.instrumento = respostas.value.instrumento === 'guitarra' ? 'guitarra' : 'violao'
     preferencias.timbre = ponto.timbre
+    preferencias.curso = ponto.curso
     void irPara(ponto.rota)
 }
 // #endregion
 
 // #region Promessas do app (o que o aluno ganha, em frases curtas)
-const PROMESSAS = [
-    { numero: '01', texto: 'Escuta você tocar pelo microfone — e nada sai do seu aparelho.' },
-    { numero: '02', texto: 'Plano curto por dia: aquecer, aprender uma coisa nova, tocar uma música.' },
-    { numero: '03', texto: 'Mostra sua evolução de verdade: trocas por minuto, tempo e ritmo.' },
-]
+const PROMESSAS = computed(() => [
+    { numero: '01', texto: 'Escuta você tocar e cantar pelo microfone — e nada sai do seu aparelho.' },
+    {
+        numero: '02',
+        texto: pontoDePartida(respostas.value).curso
+            ? 'Aulas curtas: uma coisa nova por vez, sempre com um exercício.'
+            : 'Plano curto por dia: aquecer, aprender uma coisa nova, tocar uma música.',
+    },
+    {
+        numero: '03',
+        texto: pontoDePartida(respostas.value).curso
+            ? 'Guarda por onde você passou e mostra o próximo passo.'
+            : 'Mostra sua evolução de verdade: trocas por minuto, tempo e ritmo.',
+    },
+])
 // #endregion
 </script>
 
@@ -75,11 +86,11 @@ const PROMESSAS = [
                 <span class="boas-vindas__nome">Music</span>
             </div>
             <h1 class="boas-vindas__titulo">
-                Aprenda violão e guitarra <em class="boas-vindas__enfase">tocando</em>, não decorando.
+                Aprenda música <em class="boas-vindas__enfase">tocando</em>, não decorando.
             </h1>
             <p class="boas-vindas__subtitulo">
-                Uma escola que cabe no seu celular e não pede cadastro. Baixe os sons uma vez nos Ajustes e toque até
-                sem internet.
+                Violão, guitarra, teclado e voz: uma escola que cabe no seu celular e não pede cadastro. Baixe os sons
+                uma vez nos Ajustes e toque até sem internet.
             </p>
             <ol class="boas-vindas__promessas">
                 <li v-for="p in PROMESSAS" :key="p.numero" class="boas-vindas__promessa">

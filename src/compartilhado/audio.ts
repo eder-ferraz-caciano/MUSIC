@@ -344,6 +344,19 @@ class GerenciadorAudio {
         this.cordas.set(corda, nota)
     }
 
+    /** Ataca já, uma nota por voz (coral, duas mãos): a voz cala a nota que sustentava. */
+    pulsarVozAgora(voz: number, nota: string, forca = 1) {
+        if (this.tone) this.pulsarCorda(voz, nota, this.tone.now(), forca)
+    }
+
+    /** Cala já a nota de uma voz (pausa ou fim da frase). */
+    calarVozAgora(voz: number) {
+        const soando = this.cordas.get(voz)
+        if (!soando || !this.tone) return
+        this.samplerDaMusica()?.triggerRelease(soando, this.tone.now())
+        this.cordas.delete(voz)
+    }
+
     /** Cala todas as cordas que soam (mão encosta, ou troca de acorde). */
     abafarCordas(hora: number) {
         const s = this.samplerDaMusica()

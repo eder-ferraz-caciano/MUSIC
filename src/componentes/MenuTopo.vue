@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { CURSOS } from '../compartilhado/aprendizados/aprendizados'
+import { usePreferencias } from '../compartilhado/preferencias.estado'
 import { useProgressStore } from '../compartilhado/progresso.estado'
 import { BookOpen, Drum, Dumbbell, GraduationCap, LayoutDashboard, Music } from 'lucide-vue-next'
 import MenuAjustes from './MenuAjustes.vue'
@@ -9,17 +11,23 @@ import LogoMusic from './LogoMusic.vue'
 const roteador = useRouter()
 const rota = useRoute()
 const progresso = useProgressStore()
+const preferencias = usePreferencias()
 
 // #region Itens de navegação
 // `secao`: prefixo de rota que mantém o item ativo (ex.: qualquer lição)
-const ITENS = [
+const ITENS = computed(() => [
     { rotulo: 'Início', rota: '/painel', secao: '/painel', icone: LayoutDashboard },
     { rotulo: 'Músicas', rota: '/musicas', secao: '/musicas', icone: Music },
     { rotulo: 'Ritmos', rota: '/ritmos', secao: '/ritmos', icone: Drum },
     { rotulo: 'Dicionário', rota: '/dicionario', secao: '/dicionario', icone: BookOpen },
-    { rotulo: 'Lições', rota: '/licoes/introducao', secao: '/licoes', icone: GraduationCap },
+    {
+        rotulo: 'Lições', // Quem estuda teclado ou voz abre direto o próprio curso
+        rota: preferencias.curso ? CURSOS[preferencias.curso].rota : '/licoes/introducao',
+        secao: '/licoes',
+        icone: GraduationCap,
+    },
     { rotulo: 'Praticar', rota: '/praticar/treino', secao: '/praticar', icone: Dumbbell },
-] as const
+])
 
 // Indica se a rota atual pertence à seção do item
 const estaAtivo = (secao: string) => rota.path === secao || rota.path.startsWith(`${secao}/`)
@@ -49,7 +57,7 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
             <nav class="menu-topo__nav" aria-label="Principal">
                 <button
                     v-for="item in ITENS"
-                    :key="item.rota"
+                    :key="item.secao"
                     type="button"
                     class="menu-topo__link"
                     :class="{ 'menu-topo__link--ativo': estaAtivo(item.secao) }"

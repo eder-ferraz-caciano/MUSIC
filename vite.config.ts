@@ -14,7 +14,7 @@ const pwa = VitePWA({
     manifest: {
         name: 'Music — escola de violão e guitarra',
         short_name: 'Music',
-        description: 'Violão, guitarra e teoria musical: acordes, músicas, ritmos, lições e treino.',
+        description: 'Violão, guitarra, teclado e voz: acordes, músicas, ritmos, lições e treino.',
         lang: 'pt-BR',
         start_url: './',
         scope: './',

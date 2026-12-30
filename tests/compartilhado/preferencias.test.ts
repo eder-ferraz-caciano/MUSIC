@@ -52,6 +52,8 @@ describe('preferências', () => {
 
     it('lê o instrumento guitarra', () => {
         expect(lerPreferencias('{"instrumento":"guitarra"}').instrumento).toBe('guitarra')
+        expect(lerPreferencias('{"curso":"vozes"}').curso).toBe('vozes')
+        expect(lerPreferencias('{"curso":"flauta"}').curso).toBeUndefined()
         expect(lerPreferencias('{"instrumento":"banjo"}').instrumento).toBe('violao')
     })
 

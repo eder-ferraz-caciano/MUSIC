@@ -1,6 +1,6 @@
 import { onBeforeUnmount, ref, shallowRef } from 'vue'
-import { abrirMicrofone, type ErroMicrofone } from '../../../compartilhado/microfone'
-import { detectarFrequencia, frequenciaParaNota, mediana, type LeituraNota } from '../../../compartilhado/afinacao-mic'
+import { abrirMicrofone, type ErroMicrofone } from './microfone'
+import { detectarFrequencia, frequenciaParaNota, mediana, rms, type LeituraNota } from './afinacao-mic'
 
 // #region Estados do afinador
 
@@ -18,6 +18,9 @@ export function useAfinador() {
     const estado = ref<EstadoAfinador>('ocioso')
     const leitura = shallowRef<LeituraNota | null>(null)
 
+    /** Volume do último quadro (RMS): um salto indica nota tocada de novo. */
+    const nivel = ref(0)
+
     let stream: MediaStream | null = null
     let contexto: AudioContext | null = null
     let analisador: AnalyserNode | null = null
@@ -29,6 +32,7 @@ export function useAfinador() {
     const ler = (buffer: Float32Array<ArrayBuffer>) => {
         if (!analisador || !contexto) return
         analisador.getFloatTimeDomainData(buffer)
+        nivel.value = rms(buffer)
         const f = detectarFrequencia(buffer, contexto.sampleRate)
         if (f === null) {
             if (++silencio > QUADROS_SILENCIO) {
@@ -81,7 +85,7 @@ export function useAfinador() {
         parar()
     })
 
-    return { estado, leitura, iniciar, parar }
+    return { estado, leitura, nivel, iniciar, parar }
 }
 
 // #endregion

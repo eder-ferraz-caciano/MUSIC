@@ -1,5 +1,7 @@
 <script setup lang="ts">
 // #region Preferências: instrumento, mão (canhoto) e notação dos nomes de nota
+import { computed } from 'vue'
+import type { IdCurso } from '../compartilhado/aprendizados/aprendizados'
 import { usePreferencias, type InstrumentoAluno, type Notacao } from '../compartilhado/preferencias.estado'
 import { navegarGrupoRadio } from '../compartilhado/navegacao-setas'
 
@@ -8,9 +10,12 @@ const NOTACOES: readonly { valor: Notacao; rotulo: string }[] = [
     { valor: 'letras', rotulo: 'C D E' },
     { valor: 'solfejo', rotulo: 'Dó Ré Mi' },
 ]
-const INSTRUMENTOS: readonly { valor: InstrumentoAluno; rotulo: string }[] = [
+const estudo = computed(() => preferencias.curso ?? preferencias.instrumento)
+const ESTUDOS: readonly { valor: InstrumentoAluno | IdCurso; rotulo: string }[] = [
     { valor: 'violao', rotulo: 'Violão' },
     { valor: 'guitarra', rotulo: 'Guitarra' },
+    { valor: 'teclado', rotulo: 'Teclado' },
+    { valor: 'vozes', rotulo: 'Voz' },
 ]
 // #endregion
 </script>
@@ -19,23 +24,23 @@ const INSTRUMENTOS: readonly { valor: InstrumentoAluno; rotulo: string }[] = [
     <div class="opcoes-preferencias">
         <p class="opcoes-preferencias__titulo">Preferências</p>
 
-        <!-- #region Instrumento: muda trilha, textos e o alcance do braço -->
+        <!-- #region O que a pessoa estuda: muda o Início; violão e guitarra mudam também trilha e braço -->
         <div
             class="opcoes-preferencias__grupo"
             role="radiogroup"
-            aria-label="Instrumento que você toca"
+            aria-label="O que você estuda"
             @keydown="navegarGrupoRadio"
         >
             <button
-                v-for="i in INSTRUMENTOS"
+                v-for="i in ESTUDOS"
                 :key="i.valor"
                 type="button"
                 role="radio"
                 class="opcoes-preferencias__notacao"
-                :class="{ 'opcoes-preferencias__notacao--ativa': preferencias.instrumento === i.valor }"
-                :aria-checked="preferencias.instrumento === i.valor"
-                :tabindex="preferencias.instrumento === i.valor ? 0 : -1"
-                @click="preferencias.definirInstrumento(i.valor)"
+                :class="{ 'opcoes-preferencias__notacao--ativa': estudo === i.valor }"
+                :aria-checked="estudo === i.valor"
+                :tabindex="estudo === i.valor ? 0 : -1"
+                @click="preferencias.definirEstudo(i.valor)"
             >
                 {{ i.rotulo }}
             </button>

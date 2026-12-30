@@ -2,10 +2,13 @@
 import { Check } from 'lucide-vue-next'
 import { useProgressStore } from '../../../compartilhado/progresso.estado'
 import type { IdLicao } from '../../../compartilhado/progresso.estado'
+import { CURSOS, type IdCurso } from '../../../compartilhado/aprendizados/aprendizados'
+import { useAprendizados } from '../../../compartilhado/aprendizados/aprendizados.estado'
 
 // #region Capítulos do curso: número, título, resumo e se já foi concluído
 const progresso = useProgressStore()
-const CAPITULOS: readonly { id: IdLicao; numero: string; rotulo: string; resumo: string; rota: string }[] = [
+const aprendizados = useAprendizados()
+const CAPITULOS: readonly { id: IdLicao | IdCurso; numero: string; rotulo: string; resumo: string; rota: string }[] = [
     {
         id: 'intro',
         numero: '01',
@@ -28,8 +31,12 @@ const CAPITULOS: readonly { id: IdLicao; numero: string; rotulo: string; resumo:
         resumo: 'Power chords, abafado e bends',
         rota: '/licoes/guitarra',
     },
+    { id: 'teclado', numero: '05', rotulo: 'Teclado', resumo: 'Teclas, acordes e duas mãos', rota: '/licoes/teclado' },
+    { id: 'vozes', numero: '06', rotulo: 'Vozes', resumo: 'Afinação, coral e segunda voz', rota: '/licoes/vozes' },
 ]
-const concluido = (id: IdLicao) => progresso.isLessonComplete(id)
+const ehCurso = (id: IdLicao | IdCurso): id is IdCurso => id in CURSOS
+const concluido = (id: IdLicao | IdCurso) =>
+    ehCurso(id) ? aprendizados.cursoConcluido(id) : progresso.isLessonComplete(id)
 // #endregion
 </script>
 
@@ -57,12 +64,12 @@ const concluido = (id: IdLicao) => progresso.isLessonComplete(id)
 <style scoped>
 @reference "../../../estilos/principal.css";
 
-/* #region Quatro capítulos lado a lado; o atual ganha filete laranja em cima */
+/* #region Seis capítulos em grade; o atual ganha filete laranja em cima */
 .capitulos {
-    @apply grid grid-cols-2 gap-px sm:grid-cols-4 overflow-hidden rounded-cartao border border-borda bg-borda;
+    @apply grid grid-cols-3 gap-px xl:grid-cols-6 overflow-hidden rounded-cartao border border-borda bg-borda;
 }
 .capitulos__item {
-    @apply transicao relative flex flex-col items-start gap-1 bg-superficie-1 p-3 hover:bg-superficie-2 sm:p-4 lg:flex-row lg:gap-3;
+    @apply transicao relative flex flex-col items-start gap-1 bg-superficie-1 p-3 hover:bg-superficie-2 sm:p-4;
 }
 .capitulos__item--ativo {
     @apply bg-superficie-2 shadow-[inset_0_3px_0_var(--color-marca)];

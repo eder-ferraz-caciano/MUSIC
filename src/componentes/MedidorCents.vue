@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { TOLERANCIA_CENTS } from '../../../../compartilhado/afinacao-mic'
+import { TOLERANCIA_CENTS } from '../compartilhado/afinacao-mic'
 
 // Ponteiro de -50 a +50 cents; null deixa o ponteiro no centro, apagado
-const props = defineProps<{ cents: number | null }>()
+// `tolerancia`: a voz aceita uma faixa maior que a corda
+const props = withDefaults(defineProps<{ cents: number | null; tolerancia?: number }>(), {
+    tolerancia: TOLERANCIA_CENTS,
+})
 
 const posicao = computed(() => `${50 + Math.max(-50, Math.min(50, props.cents ?? 0))}%`)
-const afinado = computed(() => props.cents !== null && Math.abs(props.cents) <= TOLERANCIA_CENTS)
-const zona = `${TOLERANCIA_CENTS * 2}%`
+const afinado = computed(() => props.cents !== null && Math.abs(props.cents) <= props.tolerancia)
+const zona = computed(() => `${props.tolerancia * 2}%`)
 </script>
 
 <template>
@@ -38,7 +41,7 @@ const zona = `${TOLERANCIA_CENTS * 2}%`
 </template>
 
 <style scoped>
-@reference "../../../../estilos/principal.css";
+@reference "../estilos/principal.css";
 
 /* #region Medidor de cents */
 .medidor {
@@ -48,7 +51,7 @@ const zona = `${TOLERANCIA_CENTS * 2}%`
 .medidor__trilho {
     @apply relative h-12 rounded-controle border border-borda bg-superficie-2;
 }
-/* Faixa verde de ±5 cents no centro */
+/* Faixa verde da tolerância no centro */
 .medidor__zona {
     @apply absolute inset-y-0 left-1/2 -translate-x-1/2 bg-sucesso/25;
 }

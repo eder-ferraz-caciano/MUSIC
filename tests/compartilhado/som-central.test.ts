@@ -69,6 +69,8 @@ describe('som centralizado', () => {
         'licoes/acordes/AcordesTela',
         'licoes/escalas/EscalasTela',
         'licoes/guitarra/GuitarraTela',
+        'licoes/teclado/TecladoTela',
+        'licoes/vozes/VozesTela',
         'musicas/componentes/PlayerMusica',
         'ritmos/componentes/ControlesRitmo',
         'praticar/treino/TreinoTela',
