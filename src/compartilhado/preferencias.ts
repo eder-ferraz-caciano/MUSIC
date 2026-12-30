@@ -79,6 +79,12 @@ export function notarAcordes(texto: string, notacao: Notacao): string {
     return base.replace(/\{([^}]+)\}/g, (_, acorde: string) => rotuloNota(formatarAcidentes(acorde), notacao))
 }
 
+/** Nota natural com os dois nomes, o do aluno primeiro: "C (Dó)" ou "Dó (C)". */
+export function nomeDuplo(nota: string, notacao: Notacao): string {
+    const outra = notacao === 'letras' ? 'solfejo' : 'letras'
+    return `${rotuloNota(nota, notacao)} (${rotuloNota(nota, outra)})`
+}
+
 /** Lê as preferências salvas, tolerando JSON inválido ou campos ruins. */
 export function lerPreferencias(bruto: string | null): Preferencias {
     const p = { ...PREFERENCIAS_PADRAO }

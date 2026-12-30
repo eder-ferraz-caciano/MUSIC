@@ -76,5 +76,14 @@ const lista = computed(() => (itens.value.length <= LISTA_MAXIMA ? itens.value :
 .navegacao-formas__lista {
     @apply flex flex-wrap justify-center gap-2;
 }
+/* Letra muito ampliada no celular */
+@media (width < 19rem) {
+    .navegacao-formas__linha {
+        @apply grid-cols-[auto_auto] justify-between;
+    }
+    .navegacao-formas__atual {
+        @apply order-first col-span-2;
+    }
+}
 /* #endregion */
 </style>

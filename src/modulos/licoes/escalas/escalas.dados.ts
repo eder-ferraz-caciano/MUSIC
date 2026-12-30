@@ -1,4 +1,7 @@
+import { nomeDuplo, rotuloNota, type Notacao } from '../../../compartilhado/preferencias'
 import {
+    formatarAcidentes,
+    mod12,
     nomearNoTom,
     nomeDoGrau,
     tonesInRange,
@@ -30,19 +33,26 @@ export interface ScaleDef {
 
 // All 12 chromatic roots for the selector
 export const ROOT_NOTES = [
-    { value: 0, label: 'C (Dó)' },
-    { value: 1, label: 'C# / D♭' },
-    { value: 2, label: 'D (Ré)' },
-    { value: 3, label: 'D# / E♭' },
-    { value: 4, label: 'E (Mi)' },
-    { value: 5, label: 'F (Fá)' },
-    { value: 6, label: 'F# / G♭' },
-    { value: 7, label: 'G (Sol)' },
-    { value: 8, label: 'G# / A♭' },
-    { value: 9, label: 'A (Lá)' },
-    { value: 10, label: 'A# / B♭' },
-    { value: 11, label: 'B (Si)' },
-]
+    { value: 0, nota: 'C' },
+    { value: 1, nota: 'C#', outra: 'D♭' },
+    { value: 2, nota: 'D' },
+    { value: 3, nota: 'D#', outra: 'E♭' },
+    { value: 4, nota: 'E' },
+    { value: 5, nota: 'F' },
+    { value: 6, nota: 'F#', outra: 'G♭' },
+    { value: 7, nota: 'G' },
+    { value: 8, nota: 'G#', outra: 'A♭' },
+    { value: 9, nota: 'A' },
+    { value: 10, nota: 'A#', outra: 'B♭' },
+    { value: 11, nota: 'B' },
+] as const
+
+/** Nome do tom na notação do aluno: "C (Dó)", "Dó (C)", "C♯ / D♭". */
+export function rotuloDoTom(tom: number, notacao: Notacao): string {
+    const r = ROOT_NOTES[mod12(tom)]!
+    if (!('outra' in r)) return nomeDuplo(r.nota, notacao)
+    return `${rotuloNota(formatarAcidentes(r.nota), notacao)} / ${rotuloNota(r.outra, notacao)}`
+}
 
 /** Tons da escala dentro da faixa: raiz destacada, demais neutras (sem cor de terça). */
 function gen(

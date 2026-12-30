@@ -29,7 +29,7 @@ const transpor = (passo: number) => (semitons.value = casaDoCapo(semitons.value 
 
 /* #region Rótulo, menos, casa e mais */
 .transpor {
-    @apply flex items-center gap-2;
+    @apply flex-wrap flex items-center gap-2;
 }
 .transpor__rotulo {
     @apply text-sobretitulo text-texto-3 uppercase;

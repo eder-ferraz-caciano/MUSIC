@@ -68,10 +68,19 @@ const musicas = computed(() => MUSICAS.filter((m) => m.ritmo === props.ritmo.id)
     @apply h-5 w-5 shrink-0 text-marca-clara;
 }
 .navegacao-ritmos__texto {
-    @apply min-w-0 wrap-anywhere flex min-w-0 flex-col;
+    @apply flex min-w-0 flex-col wrap-anywhere;
 }
 .navegacao-ritmos__texto small {
     @apply text-legenda font-normal text-texto-3;
+}
+/* Letra muito ampliada no celular */
+@media (width < 19rem) {
+    .navegacao-ritmos {
+        @apply grid-cols-1;
+    }
+    .navegacao-ritmos__link--proximo {
+        @apply col-start-1;
+    }
 }
 /* #endregion */
 </style>

@@ -39,7 +39,7 @@ const microfone = ref(!!props.modoMicrofone)
         >
             <!-- Reconhecimento (beta) recebe o player e chama avancarCompasso() -->
             <template #microfone="{ player }">
-                <MicrofoneMusica v-model:ligado="microfone" :player="player" :musica-id="musica.id" />
+                <MicrofoneMusica v-model:ligado="microfone" :player="player" />
             </template>
         </PlayerMusica>
         <EstadoVazio v-else cena="lupa" titulo="Música não encontrada" texto="Escolha outra na lista de músicas." />

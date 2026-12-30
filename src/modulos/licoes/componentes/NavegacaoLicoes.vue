@@ -88,5 +88,11 @@ const concluido = (id: IdLicao) => progresso.isLessonComplete(id)
 .capitulos__feito :deep(svg) {
     @apply h-3 w-3;
 }
+/* Letra muito ampliada no celular */
+@media (width < 19rem) {
+    .capitulos {
+        @apply grid-cols-1;
+    }
+}
 /* #endregion */
 </style>

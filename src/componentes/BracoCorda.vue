@@ -89,7 +89,7 @@ const classeSolta = () => [
                 :class="{ 'corda__casa--interativa': clicavel(f) }"
                 :data-corda="corda"
                 :data-casa="f"
-                :disabled="selecionavel && desabilitado ? true : undefined"
+                :aria-disabled="selecionavel && desabilitado ? true : undefined"
                 :aria-label="clicavel(f) ? descricao(f) : undefined"
                 @click="emit('casa', f)"
             >
@@ -120,7 +120,7 @@ const classeSolta = () => [
             :style="estiloNota(0)"
             :data-corda="corda"
             :data-casa="0"
-            :disabled="selecionavel && desabilitado ? true : undefined"
+            :aria-disabled="selecionavel && desabilitado ? true : undefined"
             :aria-label="descricao(0)"
             @click.stop="emit('casa', 0)"
         >
@@ -148,7 +148,7 @@ const classeSolta = () => [
     @apply relative flex flex-1 items-center justify-center rounded-sm transition-colors focus-visible:outline-2 focus-visible:outline-destaque;
 }
 .corda__casa--interativa {
-    @apply cursor-pointer hover:bg-white/10 disabled:cursor-default disabled:hover:bg-transparent;
+    @apply cursor-pointer hover:bg-white/10 aria-disabled:cursor-default aria-disabled:hover:bg-transparent;
 }
 /* #endregion */
 
@@ -207,7 +207,7 @@ const classeSolta = () => [
     @apply border border-dashed border-texto-3 opacity-100;
 }
 .corda-solta--interativa {
-    @apply pointer-events-auto cursor-pointer hover:brightness-125 disabled:cursor-default;
+    @apply pointer-events-auto cursor-pointer hover:brightness-125 aria-disabled:cursor-default;
 }
 .corda-solta:not(.corda-solta--interativa) {
     @apply pointer-events-none;

@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { usePreferencias } from '../../../../compartilhado/preferencias.estado'
 import Botao from '../../../../componentes/Botao.vue'
 import BracoGuitarra from '../../../../componentes/BracoGuitarra.vue'
 import Cartao from '../../../../componentes/Cartao.vue'
 import LegendaNotas from '../../componentes/LegendaNotas.vue'
 import type { Matiz } from '../../../../compartilhado/tema/matizes'
 import { openChordDefinitions } from '../acordes.dados'
+
+const { notar } = usePreferencias()
 
 // #region Estado
 
@@ -16,7 +19,7 @@ const acordeSelecionado = ref<string>(chavesAbertos[0]!)
 const definicao = computed(() => openChordDefinitions[acordeSelecionado.value])
 
 /** Nome curto do acorde (antes do travessão) para o botão. */
-const nomeCurto = (chave: string) => openChordDefinitions[chave]?.name.split(' — ')[0]
+const nomeCurto = (chave: string) => openChordDefinitions[chave]?.name.split(' — ')[0] ?? ''
 
 /** Legenda das funções das notas (mesmos matizes dos dados). */
 const LEGENDA: { rotulo: string; matiz: Matiz }[] = [
@@ -44,7 +47,7 @@ const LEGENDA: { rotulo: string; matiz: Matiz }[] = [
                 :aria-pressed="acordeSelecionado === chave"
                 @click="acordeSelecionado = chave"
             >
-                {{ nomeCurto(chave) }}
+                {{ notar(nomeCurto(chave)) }}
             </Botao>
         </div>
         <!-- #endregion -->
@@ -52,9 +55,9 @@ const LEGENDA: { rotulo: string; matiz: Matiz }[] = [
         <!-- #region Acorde selecionado -->
         <div v-if="definicao" class="acorde-aberto">
             <div class="acorde-aberto__textos">
-                <h3 class="acorde-aberto__nome">{{ definicao.name }}</h3>
+                <h3 class="acorde-aberto__nome">{{ notar(definicao.name) }}</h3>
                 <p class="acorde-aberto__descricao">{{ definicao.desc }}</p>
-                <p class="acorde-aberto__dica"><strong>Dica:</strong> {{ definicao.tip }}</p>
+                <p class="acorde-aberto__dica"><strong>Dica:</strong> {{ notar(definicao.tip) }}</p>
             </div>
             <BracoGuitarra :active-notes="definicao.notes" :frets="5" :interactive-notes="true" />
             <LegendaNotas :itens="LEGENDA" dica="Toque nas notas para ouvir cada uma." />

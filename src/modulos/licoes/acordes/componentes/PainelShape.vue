@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Play } from 'lucide-vue-next'
+import { usePreferencias } from '../../../../compartilhado/preferencias.estado'
 import Botao from '../../../../componentes/Botao.vue'
 import BracoGuitarra from '../../../../componentes/BracoGuitarra.vue'
 import Cartao from '../../../../componentes/Cartao.vue'
@@ -8,6 +9,8 @@ import type { Matiz } from '../../../../compartilhado/tema/matizes'
 import LegendaNotas from '../../componentes/LegendaNotas.vue'
 import type { FretPosition } from '../../../../compartilhado/teoria'
 import type { ChordDef } from '../acordes.dados'
+
+const { notar } = usePreferencias()
 
 // #region Propriedades, modelos e eventos
 
@@ -38,7 +41,7 @@ const LEGENDA: { rotulo: string; matiz: Matiz }[] = [
 </script>
 
 <template>
-    <Cartao :titulo="definicao.name" :subtitulo="definicao.desc" class="painel-shape">
+    <Cartao :titulo="notar(definicao.name)" :subtitulo="definicao.desc" class="painel-shape">
         <!-- #region Seletor de shapes -->
         <div class="seletor-shapes">
             <p id="rotulo-shapes-acorde" class="seletor-shapes__rotulo">
@@ -54,7 +57,7 @@ const LEGENDA: { rotulo: string; matiz: Matiz }[] = [
                     :aria-pressed="indiceShape === i"
                     @click="indiceShape = i"
                 >
-                    {{ shape.name }}
+                    {{ notar(shape.name) }}
                 </Botao>
             </div>
         </div>

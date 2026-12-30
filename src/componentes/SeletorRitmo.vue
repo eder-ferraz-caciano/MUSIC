@@ -59,5 +59,14 @@ const grupos = computed(() =>
 .seletor-ritmo__link {
     @apply transicao absolute top-0 right-0 inline-flex h-10 items-center text-legenda font-semibold text-marca-clara hover:text-texto;
 }
+/* Letra muito ampliada no celular */
+@media (width < 19rem) {
+    .seletor-ritmo__rotulo {
+        @apply h-auto;
+    }
+    .seletor-ritmo__link {
+        @apply static;
+    }
+}
 /* #endregion */
 </style>

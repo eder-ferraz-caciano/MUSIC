@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Check, Music } from 'lucide-vue-next'
 import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import Botao from '../../../componentes/Botao.vue'
 import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
 import { idMusicaDaRota, linkMusica } from '../trilha.regras'
@@ -9,6 +10,7 @@ import { idMusicaDaRota, linkMusica } from '../trilha.regras'
 const props = defineProps<{ texto: string[]; rota: string }>()
 const emit = defineEmits<{ concluir: [] }>()
 const jornada = useJornada()
+const dia = String(useRoute().params.dia ?? '')
 // O player marca a música quando ela toca inteira
 const tocada = computed(() => jornada.musicaConcluida(idMusicaDaRota(props.rota)))
 // #endregion
@@ -18,7 +20,7 @@ const tocada = computed(() => jornada.musicaConcluida(idMusicaDaRota(props.rota)
     <div class="passo-musica">
         <p v-for="(t, i) in texto" :key="i" class="passo-musica__texto">{{ t }}</p>
         <div class="passo-musica__acoes">
-            <RouterLink :to="linkMusica(rota)" class="passo-musica__link">
+            <RouterLink :to="linkMusica(rota, dia)" class="passo-musica__link">
                 <Music aria-hidden="true" class="passo-musica__icone" />
                 Abrir a música
             </RouterLink>

@@ -6,11 +6,15 @@ import { onBeforeUnmount, onMounted } from 'vue'
 const sobrevivente = (caminho: readonly HTMLElement[]) =>
     caminho.find((e) => e.isConnected && !!e.closest('main') && e.tagName !== 'MAIN')
 
-/** O centro do elemento está sob uma barra fixa (menu ou navegação do celular)? */
+/** Algum ponto do elemento (alto, meio ou base) está sob uma barra fixa? */
 function coberto(el: HTMLElement): boolean {
     const r = el.getBoundingClientRect()
-    const cima = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
-    return !!cima && !el.contains(cima) && !cima.contains(el) && !!cima.closest('.menu-topo, .controles')
+    return [r.top + 2, r.top + r.height / 2, r.bottom - 2].some((y) => {
+        const cima = document.elementFromPoint(r.left + r.width / 2, y)
+        if (!cima || el.contains(cima) || cima.contains(el)) return false
+        const barra = cima.closest('.menu-topo, .controles, .player-musica__palco')
+        return !!barra && !barra.contains(el)
+    })
 }
 
 /** Usar uma vez, na casca do app. */

@@ -134,7 +134,7 @@ function alternar() {
 /* Tela estreita ou baixa: rodapé fixo, para tocar/pausar e a cifra ficarem na tela */
 @media (width < 40rem) or (height < 40rem) {
     .controles {
-        @apply fixed inset-x-0 z-30 border-t border-borda bg-fundo/95 px-3 py-2 backdrop-blur-xl;
+        @apply fixed inset-x-0 z-30 max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain border-t border-borda bg-fundo/95 px-3 py-2 backdrop-blur-xl;
         bottom: 0;
     }
 }

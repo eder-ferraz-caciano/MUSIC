@@ -37,6 +37,8 @@ describe('passo da música', () => {
     })
 
     it('abre a música em 50%', () => {
+        // Do dia da trilha, o fim da música traz de volta
+        expect(linkMusica('/musicas/primeiros-passos', '7').query).toEqual({ velocidade: '50', dia: '7' })
         expect(linkMusica('/musicas/primeiros-passos')).toEqual({
             path: '/musicas/primeiros-passos',
             query: { velocidade: '50' },

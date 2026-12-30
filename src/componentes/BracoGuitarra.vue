@@ -158,6 +158,7 @@ const aoTeclar = (e: KeyboardEvent) => {
         :class="{ 'braco--canhoto': preferencias.canhoto }"
         role="group"
         :aria-label="nomeDoBraco"
+        :tabindex="selecionavel || interactiveNotes ? -1 : undefined"
         @focusin="aoFocar"
         @keydown="aoTeclar"
     >

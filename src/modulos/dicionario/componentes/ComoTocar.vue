@@ -186,5 +186,21 @@ usarPopover(aberto)
 .andamento--ativo:hover {
     @apply bg-marca-escura text-white shadow-marca;
 }
+/* Letra muito ampliada no celular */
+@media (width < 19rem) {
+    /* O painel inteiro rola: as opções não somem entre o título e o rodapé */
+    .como-tocar__painel {
+        @apply overflow-y-auto;
+    }
+    .como-tocar__opcoes {
+        @apply shrink-0 overflow-visible;
+    }
+    .ataques {
+        @apply grid-cols-1;
+    }
+    .andamentos {
+        @apply flex-wrap rounded-controle;
+    }
+}
 /* #endregion */
 </style>

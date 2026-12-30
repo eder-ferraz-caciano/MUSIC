@@ -1,20 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { rotuloNota, usePreferencias } from '../../../../compartilhado/preferencias.estado'
+import { nomeDuplo } from '../../../../compartilhado/preferencias'
+import { usePreferencias } from '../../../../compartilhado/preferencias.estado'
 import { NOTE_NAMES } from '../../../../compartilhado/teoria'
 
 // #region Dados
-const { rotulo } = usePreferencias()
+const preferencias = usePreferencias()
 
 /** As 12 notas na notação do aluno; naturais trazem também o outro nome, F marca o meio-tom E→F. */
 const notas = computed(() =>
     NOTE_NAMES.map((nome) => {
         const natural = nome.length === 1
-        const [letra, solfejo] = [rotuloNota(nome, 'letras'), rotuloNota(nome, 'solfejo')]
-        const escrito = rotulo(nome)
         return {
             nome,
-            rotulo: natural ? `${escrito} (${escrito === letra ? solfejo : letra})` : escrito,
+            rotulo: natural ? nomeDuplo(nome, preferencias.notacao) : preferencias.rotulo(nome),
             natural,
             destaque: nome === 'F',
         }

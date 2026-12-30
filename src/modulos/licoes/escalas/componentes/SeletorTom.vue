@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { ROOT_NOTES } from '../escalas.dados'
+import { usePreferencias } from '../../../../compartilhado/preferencias.estado'
+import { ROOT_NOTES, rotuloDoTom } from '../escalas.dados'
+
+const preferencias = usePreferencias()
 
 // #region Entrada: tom escolhido (v-model)
 const tom = defineModel<number>({ required: true })
@@ -13,7 +16,7 @@ const tom = defineModel<number>({ required: true })
             <label for="escalas-seletor-tom" class="seletor-tom__rotulo">Tom</label>
             <select id="escalas-seletor-tom" v-model="tom" class="seletor-tom__select">
                 <option v-for="nota in ROOT_NOTES" :key="nota.value" :value="nota.value">
-                    {{ nota.label }}
+                    {{ rotuloDoTom(nota.value, preferencias.notacao) }}
                 </option>
             </select>
         </div>

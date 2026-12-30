@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { usePreferencias } from '../../../../compartilhado/preferencias.estado'
 import { chordDefinitions } from '../acordes.dados'
+
+const { notar } = usePreferencias()
 
 // #region Propriedades e eventos
 
@@ -22,7 +25,7 @@ defineEmits<{ selecionar: [chave: string] }>()
                 :aria-pressed="selecionado === chave"
                 @click="$emit('selecionar', String(chave))"
             >
-                {{ dados.name }}
+                {{ notar(dados.name) }}
             </button>
         </div>
     </nav>

@@ -76,7 +76,7 @@ const tocar = (c: DictChord) =>
             <IlustracaoTecnica tipo="palm-mute" />
             <ol class="guitarra__passos">
                 <li>Apoie a lateral da mão da palheta sobre as cordas, bem em cima da ponte.</li>
-                <li>Toque o {{ preferencias.rotulo('E5') }} em colcheias: o som fica curto e "gordo", não some.</li>
+                <li>Toque o {{ preferencias.rotulo('E5') }} em colcheias: o som fica curto e “gordo”, não some.</li>
                 <li>Se a nota morrer, a mão está longe da ponte; se soar aberta, está em cima dela demais.</li>
                 <li>Alterne 4 golpes abafados e 4 abertos no metrônomo a 80 bpm.</li>
             </ol>

@@ -8,7 +8,8 @@ import NavegacaoLicoes from '../componentes/NavegacaoLicoes.vue'
 import Pagina from '../../../componentes/Pagina.vue'
 import { useProgressStore } from '../../../compartilhado/progresso.estado'
 import { useSequenciaNotas } from '../../../compartilhado/sequencia-notas'
-import { buildScalesForRoot, ROOT_NOTES, scaleTemplateKeys } from './escalas.dados'
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
+import { buildScalesForRoot, rotuloDoTom, scaleTemplateKeys } from './escalas.dados'
 import { TEORIA_ESCALAS } from './escalas.teoria'
 import SeletorTom from './componentes/SeletorTom.vue'
 import SeletorEscala from './componentes/SeletorEscala.vue'
@@ -18,6 +19,7 @@ import PainelBraco from './componentes/PainelBraco.vue'
 // #region Dependências
 const router = useRouter()
 const progresso = useProgressStore()
+const preferencias = usePreferencias()
 // #endregion
 
 // #region Estado da tela
@@ -36,7 +38,7 @@ const escalaAtiva = computed(() => escalas.value[chaveEscala.value]!)
 // Shape escolhido dentro da escala
 const shapeAtivo = computed(() => escalaAtiva.value?.shapes[indiceShape.value])
 // Rótulo legível do tom (ex.: "A (Lá)")
-const rotuloTom = computed(() => ROOT_NOTES.find((r) => r.value === tom.value)?.label ?? '')
+const rotuloTom = computed(() => rotuloDoTom(tom.value, preferencias.notacao))
 // Texto de teoria da escala escolhida
 const teoriaAtiva = computed(() => TEORIA_ESCALAS[chaveEscala.value] ?? null)
 

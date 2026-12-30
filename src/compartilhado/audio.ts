@@ -62,7 +62,7 @@ const ESPERA_SAMPLES_MS = 8000
 /** Situação do som: a UI avisa quando 'indisponivel'. */
 export type EstadoSom = 'ocioso' | 'carregando' | 'pronto' | 'indisponivel'
 
-export const MENSAGEM_SOM_INDISPONIVEL = 'Este som ainda não está no aparelho: conecte-se à internet e toque de novo.'
+export const MENSAGEM_SOM_INDISPONIVEL = 'Não deu para carregar o som. Confira a internet e toque de novo.'
 
 export const MENSAGEM_SOM_CARREGANDO = 'Carregando os sons do instrumento…'
 

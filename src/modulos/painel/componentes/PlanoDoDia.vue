@@ -114,5 +114,20 @@ const VERBO: Record<TipoBloco, string> = { aquecer: 'Aquecer', aprender: 'Aprend
 .plano__bloco:hover .plano__seta {
     @apply text-marca;
 }
+/* Letra muito ampliada no celular */
+@media (width < 19rem) {
+    .plano__bloco {
+        @apply flex-col;
+    }
+    .plano__textos {
+        @apply w-full;
+    }
+    .plano__nome {
+        font-size: min(1.375rem, 6.8vw);
+    }
+    .plano__seta {
+        @apply hidden;
+    }
+}
 /* #endregion */
 </style>

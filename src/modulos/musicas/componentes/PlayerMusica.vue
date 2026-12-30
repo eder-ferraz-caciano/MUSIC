@@ -7,6 +7,7 @@ import type { Musica } from '../musicas.tipos'
 import { ehEspacoLivre } from '../../../compartilhado/atalhos'
 import SeletorTimbre from '../../../componentes/SeletorTimbre.vue'
 import AvisoSom from '../../../componentes/AvisoSom.vue'
+import FimDaMusica from './FimDaMusica.vue'
 import PainelAcordeAtual from './PainelAcordeAtual.vue'
 import ControlesPlayer from './ControlesPlayer.vue'
 import CifraMusica from './CifraMusica.vue'
@@ -52,7 +53,9 @@ const { seguindo } = useSeguirCompasso(raiz, () => quadro.value.indice, player.t
         </header>
         <SeletorTimbre />
         <div class="player-musica__palco">
+            <FimDaMusica v-if="player.terminou.value" :inteira="player.terminou.value === 'inteira'" />
             <PainelAcordeAtual
+                v-else
                 :atual="player.plano[quadro.indice]!.acorde"
                 :proximo="proximo"
                 :contagem="quadro.contagem"

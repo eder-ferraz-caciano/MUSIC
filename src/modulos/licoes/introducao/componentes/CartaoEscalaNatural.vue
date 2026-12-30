@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import type { NotaBraco } from '../../../../componentes/BracoGuitarra.tipos'
 import BracoGuitarra from '../../../../componentes/BracoGuitarra.vue'
+import { usePreferencias } from '../../../../compartilhado/preferencias.estado'
 import Cartao from '../../../../componentes/Cartao.vue'
+
+const { rotulo } = usePreferencias()
 
 // #region Dados
 
@@ -24,9 +27,9 @@ const notasDoMaior: NotaBraco[] = [
     <Cartao titulo="A escala natural" subtitulo="Dó · Ré · Mi · Fá · Sol · Lá · Si">
         <p class="cartao-escala__texto">
             Vamos visualizar apenas as notas <strong>naturais</strong> (sem o sustenido) ocorrendo em sequência na
-            <strong>5ª corda (A)</strong>. Toque para ouvir: <strong>C</strong> (Dó, casa 3) → <strong>D</strong> (Ré,
-            casa 5) → <strong>E</strong> (Mi, casa 7)... até chegar no <strong>C</strong> novamente (uma oitava acima,
-            casa 15).
+            <strong>5ª corda ({{ rotulo('A') }})</strong>. Toque para ouvir: <strong>{{ rotulo('C') }}</strong> (casa 3)
+            → <strong>{{ rotulo('D') }}</strong> (casa 5) → <strong>{{ rotulo('E') }}</strong> (casa 7)... até chegar no
+            <strong>{{ rotulo('C') }}</strong> novamente (uma oitava acima, casa 15).
         </p>
 
         <BracoGuitarra :active-notes="notasDoMaior" :frets="17" :show-all-notes="false" :interactive-notes="true" />

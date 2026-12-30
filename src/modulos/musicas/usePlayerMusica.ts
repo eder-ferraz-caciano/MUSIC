@@ -28,6 +28,14 @@ export function usePlayerMusica(musica: Musica, velocidadeInicial: Velocidade = 
     const quadro = ref<QuadroVisual>(quadroDoPlayer(player))
     const sincronizar = () => (quadro.value = quadroDoPlayer(player))
 
+    /** Como a última execução terminou: inteira, só um trecho, ou null (tocando, parada ou outro compasso). */
+    const terminou = ref<'inteira' | 'trecho' | null>(null)
+    const encerrar = (inteira: boolean) => {
+        terminou.value = inteira ? 'inteira' : 'trecho'
+        if (inteira) registrarMusicaTocada(musica.id)
+    }
+    watch([player.indice, player.tocando], () => (terminou.value = null), { flush: 'sync' })
+
     const condutor = criarCondutor()
     const desligar = ligarPlayerAoRelogio(
         player,
@@ -44,8 +52,10 @@ export function usePlayerMusica(musica: Musica, velocidadeInicial: Velocidade = 
             }),
             aoFim: (inteira) => {
                 // Fora do callback do loop: parar descarta o próprio loop
-                queueMicrotask(() => metronomo.parar())
-                if (inteira) registrarMusicaTocada(musica.id)
+                queueMicrotask(() => {
+                    metronomo.parar()
+                    encerrar(inteira)
+                })
             },
         },
         quadro,
@@ -146,6 +156,8 @@ export function usePlayerMusica(musica: Musica, velocidadeInicial: Velocidade = 
         comBanda,
         comClique,
         preparando,
+        terminou,
+        encerrar,
         ritmoId,
         ritmo,
         definirRitmo,

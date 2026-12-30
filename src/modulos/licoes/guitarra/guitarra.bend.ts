@@ -1,6 +1,6 @@
 import { midiAt, type StringNumber } from '../../../compartilhado/teoria'
 
-// #region Bend: quanto a nota subiu em relação ao alvo (meio tom ou um tom)
+// #region Bend: quanto a nota subiu em relação ao alvo (meio-tom ou um tom)
 
 /** Margem para considerar o bend afinado no alvo. */
 export const TOLERANCIA_BEND_CENTS = 20
@@ -16,7 +16,7 @@ export interface ExercicioBend {
 /** Bends clássicos de solo: cordas 3 e 2 na região da pentatônica. */
 export const EXERCICIOS_BEND: readonly ExercicioBend[] = [
     { id: 'g7-tom', corda: 3, casa: 7, semitons: 2, rotulo: 'Corda 3, casa 7 · um tom' },
-    { id: 'b8-meio', corda: 2, casa: 8, semitons: 1, rotulo: 'Corda 2, casa 8 · meio tom' },
+    { id: 'b8-meio', corda: 2, casa: 8, semitons: 1, rotulo: 'Corda 2, casa 8 · meio-tom' },
     { id: 'b10-tom', corda: 2, casa: 10, semitons: 2, rotulo: 'Corda 2, casa 10 · um tom' },
 ]
 

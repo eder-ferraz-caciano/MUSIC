@@ -108,7 +108,7 @@ watch([modo, nivel], () => {
                 type="button"
                 class="opcao-ouvido"
                 :class="classeOpcao(o.id)"
-                :disabled="!!escolhida"
+                :aria-disabled="!!escolhida"
                 @click="responder(o.id)"
             >
                 {{ o.rotulo }}
@@ -160,7 +160,7 @@ watch([modo, nivel], () => {
 
 /* #region Opções grandes com feedback de cor */
 .opcao-ouvido {
-    @apply min-h-14 rounded-controle border border-borda-forte bg-superficie-2 px-3 text-subtitulo text-texto transition-colors hover:bg-superficie-3 disabled:cursor-default;
+    @apply min-h-14 rounded-controle border border-borda-forte bg-superficie-2 px-3 text-subtitulo text-texto transition-colors hover:bg-superficie-3 aria-disabled:cursor-default;
 }
 .opcao-ouvido--certa {
     @apply border-sucesso text-sucesso;

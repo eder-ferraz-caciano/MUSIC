@@ -110,7 +110,7 @@ watch(acordeSelecionado, () => (chaveDedos.value = 0))
                     />
                     <p v-if="outrosNomes" class="painel-acorde__descricao">Também se escreve {{ outrosNomes }}</p>
                     <p v-if="capo > 0" class="painel-acorde__descricao">
-                        Shape de {{ preferencias.rotulo(acordeSelecionado.name) }} com capotraste
+                        Forma de {{ preferencias.rotulo(acordeSelecionado.name) }} com capotraste
                     </p>
                     <p v-else class="painel-acorde__descricao">{{ preferencias.notar(acordeSelecionado.desc) }}</p>
                     <p v-if="acordeSelecionado.tip && capo === 0" class="painel-acorde__dica">
@@ -170,7 +170,11 @@ watch(acordeSelecionado, () => (chaveDedos.value = 0))
         @apply flex-wrap;
     }
     .painel-acorde__nome {
-        @apply w-full;
+        @apply w-full text-subtitulo;
+    }
+    .painel-acorde__barra :deep(.botao) {
+        @apply min-w-0 flex-1 gap-1 px-1;
+        font-size: min(0.8125rem, 5vw);
     }
     .painel-acorde__diagrama {
         @apply max-w-full shrink;

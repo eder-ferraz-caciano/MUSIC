@@ -130,7 +130,7 @@ function blocoAprender(e: EntradaPlano): BlocoPlano {
     return {
         tipo: 'aprender',
         titulo: 'Novos acordes',
-        detalhe: 'Trilha concluída: siga para as formas com pestana.',
+        detalhe: 'Trilha concluída: complete os acordes abertos, a começar pelo Dó.',
         minutos: 8,
         rota: '/licoes/acordes',
     }

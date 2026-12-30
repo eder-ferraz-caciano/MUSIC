@@ -14,8 +14,11 @@ export const musicaConcluivel = (rota: string, musicasTocadas: readonly string[]
 /** Velocidade sugerida para a primeira vez na música (%). */
 export const VELOCIDADE_INICIAL = 50
 
-/** Link da música já na velocidade de iniciante. */
-export const linkMusica = (rota: string) => ({ path: rota, query: { velocidade: String(VELOCIDADE_INICIAL) } })
+/** Link da música já na velocidade de iniciante; `dia` traz o aluno de volta à trilha no fim. */
+export const linkMusica = (rota: string, dia?: string) => ({
+    path: rota,
+    query: { velocidade: String(VELOCIDADE_INICIAL), ...(dia ? { dia } : {}) },
+})
 
 // #endregion
 

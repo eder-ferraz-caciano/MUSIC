@@ -5,13 +5,12 @@ import { Mic, MicOff } from 'lucide-vue-next'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { chordById } from '../../dicionario/dados/acordes'
 import type { UsoPlayerMusica } from '../usePlayerMusica'
-import { registrarMusicaTocada } from '../../../compartilhado/jornada/jornada.estado'
 import { useReconhecimentoAcorde } from '../../praticar/reconhecer/useReconhecimentoAcorde'
 
 const { rotulo } = usePreferencias()
 
 // #region Modo música (beta): o compasso só avança quando o microfone reconhece o acorde
-const props = defineProps<{ player: UsoPlayerMusica; musicaId: string }>()
+const props = defineProps<{ player: UsoPlayerMusica }>()
 const ligado = defineModel<boolean>('ligado', { default: false })
 const { estado, resultado, iniciar, parar, verificarAlvo } = useReconhecimentoAcorde()
 
@@ -45,7 +44,7 @@ watch(resultado, (r) => {
     if (!props.player.avancarCompasso()) {
         const inteira = props.player.tocadaInteira()
         props.player.pausar()
-        if (inteira) registrarMusicaTocada(props.musicaId)
+        props.player.encerrar(inteira)
     }
 })
 

@@ -5,7 +5,7 @@ import { chordDefinitions } from '../../../src/modulos/licoes/acordes/acordes.da
 describe('CAGED', () => {
     it('cada acorde tem as 5 formas, com uma nota por corda e todas as notas essenciais', () => {
         for (const acorde of Object.values(chordDefinitions)) {
-            expect(acorde.shapes.map((s) => /Forma de (.)/.exec(s.name)?.[1]).sort(), acorde.name).toEqual([
+            expect(acorde.shapes.map((s) => /Forma de \{(.)\}/.exec(s.name)?.[1]).sort(), acorde.name).toEqual([
                 'A',
                 'C',
                 'D',

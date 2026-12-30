@@ -125,5 +125,11 @@ onBeforeUnmount(() => {
 .metronomo__dica {
     @apply hidden text-legenda text-texto-3 sm:block;
 }
+/* Letra muito ampliada no celular */
+@media (width < 19rem) {
+    .metronomo__acoes {
+        @apply grid-cols-1;
+    }
+}
 /* #endregion */
 </style>

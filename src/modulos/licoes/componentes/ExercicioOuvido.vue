@@ -67,7 +67,7 @@ onMounted(() => void ouvir().catch(() => undefined))
                 type="button"
                 class="opcao-exercicio"
                 :class="classeOpcao(o.id)"
-                :disabled="!!escolhida"
+                :aria-disabled="!!escolhida"
                 @click="responder(o.id)"
             >
                 {{ o.rotulo }}
@@ -97,7 +97,7 @@ onMounted(() => void ouvir().catch(() => undefined))
 
 /* #region Opções com feedback de cor */
 .opcao-exercicio {
-    @apply min-h-12 rounded-controle border border-borda-forte bg-superficie-2 px-3 text-corpo text-texto transition-colors hover:bg-superficie-3 disabled:cursor-default;
+    @apply min-h-12 rounded-controle border border-borda-forte bg-superficie-2 px-3 text-corpo text-texto transition-colors hover:bg-superficie-3 aria-disabled:cursor-default;
 }
 .opcao-exercicio--certa {
     @apply border-sucesso text-sucesso;
