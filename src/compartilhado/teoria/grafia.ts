@@ -42,14 +42,24 @@ export function chaveBusca(texto: string): string {
 /** Sétima maior como se escreve no Brasil: "C7M", "C7+", "CM7" → "Cmaj7" (o M maiúsculo é que distingue). */
 const setimaMaior = (texto: string): string => texto.replace(/7M|7\+|(?<=[A-Ga-g][#b♯♭]?|[oóeéiíaál])M7/g, 'maj7')
 
+/** Tônica no começo da busca, em letra ou solfejo, com acidente opcional. */
+const TONICA = '([A-G]|d[oó]|r[eé]|mi|f[aá]|sol|l[aá]|si)([#b♯♭]?)'
+const QUINTA_AUMENTADA = new RegExp(`^${TONICA}\\([#♯]5\\)`, 'i')
+const TENSAO_NA_TONICA = new RegExp(`^${TONICA}(?=\\([#b♯♭](?:9|13)\\))`, 'i')
+const ESPACO_NA_CIFRA = new RegExp(`^${TONICA}\\s+(?=(?:m?\\d+|m|maj7|7M)$)`, 'i')
+
 /** Cifra como se escreve no Brasil, na forma do dicionário: "E7(9)" → "E9", "Bm7(b5)" → "Bm7b5", "Cº" → "C°". */
 const cifraPadrao = (texto: string): string =>
-    setimaMaior(texto)
+    setimaMaior(texto.replace(ESPACO_NA_CIFRA, '$1$2'))
         .replace(/º/g, '°')
         .replace(/^([A-Ga-g][#b♯♭]?)-(?=7|$)/, '$1m')
         .replace(/^([A-Ga-g][#b♯♭]?)([24])$/, '$1sus$2')
         .replace(/ø7?/g, 'm7b5')
-        .replace(/\((\d+)([+-])\)/g, (_, n: string, s: string) => `(${s === '+' ? '#' : 'b'}${n})`)
+        .replace(/\((\d+)([+\-#b♯♭])\)/g, (_, n: string, s: string) => `(${/[+#♯]/.test(s) ? '#' : 'b'}${n})`)
+        // Colada na tônica, a alteração viraria acidente dela: C(#5) é C+, C(b9) é C7(b9)
+        .replace(QUINTA_AUMENTADA, '$1$2+')
+        .replace(TENSAO_NA_TONICA, '$1$27')
+        .replace(/7\/(?=[#b♯♭]?(?:9|11|13)(?!\d))([#b♯♭]?\d+)/g, '7($1)')
         .replace(/(7|maj7)\((9|11|13)\)/g, (_, setima: string, n: string) => setima.slice(0, -1) + n)
         .replace(/m\(9\)/g, 'm(add9)')
         .replace(/\(9\)/g, 'add9')

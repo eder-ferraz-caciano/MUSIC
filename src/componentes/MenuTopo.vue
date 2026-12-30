@@ -90,7 +90,7 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
 /* Fundo translúcido num pseudo-elemento: backdrop-filter no próprio header
    prenderia a navegação fixa (barra inferior do celular) dentro dele */
 .menu-topo::before {
-    @apply pointer-events-none absolute inset-0 -z-10 bg-fundo/80 backdrop-blur-xl;
+    @apply pointer-events-none absolute inset-0 -z-10 bg-fundo/95 backdrop-blur-xl;
     content: '';
 }
 .menu-topo__conteudo {

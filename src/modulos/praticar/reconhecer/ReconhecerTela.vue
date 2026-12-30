@@ -17,16 +17,17 @@ import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { useReconhecimentoAcorde, type Verificacao } from './useReconhecimentoAcorde'
 
 // #region Acorde-alvo (sorteado ou escolhido)
-const OPCOES = ['Em', 'Am', 'G', 'C', 'D', 'E', 'A', 'Dm'] as const
+const COMUNS = ['Em', 'Am', 'G', 'C', 'D', 'E', 'A', 'Dm']
+// A trilha abre com ?acorde=G5 para conferir um acorde específico, mesmo fora da lista
+const pedido = useRoute().query.acorde
+const doPasso = typeof pedido === 'string' && chordById[pedido] && formulaDaCifra(pedido) ? pedido : undefined
+const OPCOES = [...new Set([...(doPasso ? [doPasso] : []), ...COMUNS])]
 const preferencias = usePreferencias()
-type Opcao = (typeof OPCOES)[number]
-const sortear = (atual?: Opcao): Opcao => {
+const sortear = (atual?: string): string => {
     const resto = OPCOES.filter((o) => o !== atual)
     return resto[Math.floor(Math.random() * resto.length)]!
 }
-// A trilha abre com ?acorde=Em para conferir um acorde específico
-const pedido = useRoute().query.acorde
-const alvo = ref<Opcao>(OPCOES.find((o) => o === pedido) ?? sortear())
+const alvo = ref(doPasso ?? sortear())
 const acorde = computed(() => chordById[alvo.value])
 const notasAlvo = computed(() => {
     const f = formulaDaCifra(alvo.value)
@@ -44,7 +45,7 @@ watch(resultado, (r) => {
     veredito.value = verificarAlvo(alvo.value)
 })
 
-const escolher = (o: Opcao) => {
+const escolher = (o: string) => {
     alvo.value = o
     veredito.value = null
 }

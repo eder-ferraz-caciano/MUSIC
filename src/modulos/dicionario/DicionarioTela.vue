@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { BookOpen, Grid3x3, ListMusic, ListPlus } from 'lucide-vue-next'
 import Abas from '../../componentes/Abas.vue'
 import CabecalhoPagina from '../../componentes/CabecalhoPagina.vue'
@@ -14,7 +15,6 @@ import { proverEstadoDicionario } from './dicionario.estado'
 import type { Aba } from './dicionario.tipos'
 
 // #region Estado da tela: aba ativa e estado compartilhado com os filhos
-const aba = ref<Aba>('acordes')
 const { parar, formaPedida } = proverEstadoDicionario()
 
 const ABAS = [
@@ -23,6 +23,19 @@ const ABAS = [
     { id: 'progressoes', rotulo: 'Progressões', icone: ListMusic },
     { id: 'minha', rotulo: 'Minha', icone: ListPlus },
 ] as const
+
+// A aba fica no endereço (?aba=braco): recarregar ou voltar abre a mesma
+const rota = useRoute()
+const roteador = useRouter()
+const daRota = () => ABAS.find((a) => a.id === rota.query.aba)?.id ?? 'acordes'
+const aba = ref<Aba>(daRota())
+watch(aba, (a) => {
+    if (a !== daRota()) void roteador.replace({ query: a === 'acordes' ? {} : { aba: a } })
+})
+watch(
+    () => rota.query.aba,
+    () => rota.path === '/dicionario' && (aba.value = daRota()),
+)
 
 /** Trocar de aba interrompe a reprodução em andamento. */
 watch(aba, parar)

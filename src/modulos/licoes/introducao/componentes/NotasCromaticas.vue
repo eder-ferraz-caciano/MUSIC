@@ -1,21 +1,25 @@
 <script setup lang="ts">
-// #region Dados
+import { computed } from 'vue'
+import { rotuloNota, usePreferencias } from '../../../../compartilhado/preferencias.estado'
+import { NOTE_NAMES } from '../../../../compartilhado/teoria'
 
-/** As 12 notas; naturais ganham nome em português, F marca o meio-tom E→F. */
-const NOTAS: { rotulo: string; natural: boolean; destaque?: boolean }[] = [
-    { rotulo: 'C (Dó)', natural: true },
-    { rotulo: 'C♯', natural: false },
-    { rotulo: 'D (Ré)', natural: true },
-    { rotulo: 'D♯', natural: false },
-    { rotulo: 'E (Mi)', natural: true },
-    { rotulo: 'F (Fá)', natural: true, destaque: true },
-    { rotulo: 'F♯', natural: false },
-    { rotulo: 'G (Sol)', natural: true },
-    { rotulo: 'G♯', natural: false },
-    { rotulo: 'A (Lá)', natural: true },
-    { rotulo: 'A♯', natural: false },
-    { rotulo: 'B (Si)', natural: true },
-]
+// #region Dados
+const { rotulo } = usePreferencias()
+
+/** As 12 notas na notação do aluno; naturais trazem também o outro nome, F marca o meio-tom E→F. */
+const notas = computed(() =>
+    NOTE_NAMES.map((nome) => {
+        const natural = nome.length === 1
+        const [letra, solfejo] = [rotuloNota(nome, 'letras'), rotuloNota(nome, 'solfejo')]
+        const escrito = rotulo(nome)
+        return {
+            nome,
+            rotulo: natural ? `${escrito} (${escrito === letra ? solfejo : letra})` : escrito,
+            natural,
+            destaque: nome === 'F',
+        }
+    }),
+)
 
 // #endregion
 </script>
@@ -23,8 +27,8 @@ const NOTAS: { rotulo: string; natural: boolean; destaque?: boolean }[] = [
 <template>
     <ul class="notas-cromaticas" aria-label="As 12 notas">
         <li
-            v-for="nota in NOTAS"
-            :key="nota.rotulo"
+            v-for="nota in notas"
+            :key="nota.nome"
             class="nota-cromatica"
             :class="{
                 'nota-cromatica--natural': nota.natural,

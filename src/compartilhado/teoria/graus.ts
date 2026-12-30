@@ -41,7 +41,10 @@ export function nomeDoGrau(tonica: string, intervalo: number, conjunto: readonly
 
 /** A nota do grau pediria acidente dobrado (Mi♭ lócrio: Si♭♭)? */
 function pedeDobrado(tonica: string, intervalo: number, conjunto: readonly number[]): boolean {
-    const numero = Number(grauDoIntervalo(intervalo, conjunto).replace(/\D/g, ''))
+    const grau = grauDoIntervalo(intervalo, conjunto)
+    // A sétima diminuta é dobrada em quase todo tom: não decide a tônica (Si♭°7, não Lá♯°7)
+    if (grau === '♭♭7') return false
+    const numero = Number(grau.replace(/\D/g, ''))
     const nome = nomeDoGrau(tonica, intervalo, conjunto)
     return (
         (LETRAS.indexOf(nome[0] as (typeof LETRAS)[number]) -

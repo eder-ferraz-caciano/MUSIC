@@ -14,8 +14,9 @@ const preferencias = usePreferencias()
         <BracoGuitarra :frets="22" :show-all-notes="true" :interactive-notes="true" />
 
         <p class="cartao-braco__nota">
-            Esta é a afinação padrão, a mais usada. No desenho, a corda 6 (embaixo, a mais grave) é afinada em E, e a
-            corda 1 (em cima) também em E, porém duas oitavas mais aguda.
+            Esta é a afinação padrão, a mais usada. No desenho, a corda 6 (embaixo, a mais grave) é afinada em
+            {{ preferencias.rotulo('E') }}, e a corda 1 (em cima) também em {{ preferencias.rotulo('E') }}, porém duas
+            oitavas mais aguda.
         </p>
     </Cartao>
 </template>

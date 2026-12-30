@@ -66,8 +66,12 @@ class Metronomo implements RelogioMetronomo {
         }).toDestination()
     }
 
+    /** Horário do callback em curso: mudança de andamento feita dentro dele vale nessa hora. */
+    private horaDoTick: number | undefined
+
     // Callback do Transport (colcheia a colcheia) com o horário exato do áudio
     private tick = (hora: number) => {
+        this.horaDoTick = hora
         if (this.seguinte && passoDoMetronomo(this.colcheia, this.compasso).golpe === 0) {
             this.compasso = this.seguinte
             this.seguinte = null
@@ -81,6 +85,7 @@ class Metronomo implements RelogioMetronomo {
             this.ouvintesTempo.forEach((cb) => cb(p.tempo, p.compasso, hora))
         } else if (this.subdividir) this.sub?.triggerAttackRelease('C6', '64n', hora, 0.5)
         this.ouvintesGolpe.forEach((cb) => cb(p.golpe, hora))
+        this.horaDoTick = undefined
     }
 
     aoTempo(cb: OuvinteTempo): () => void {
@@ -154,7 +159,7 @@ class Metronomo implements RelogioMetronomo {
 
     definirBpm(bpm: number) {
         this.bpm = limitarBpm(bpm)
-        this.tone?.getTransport().bpm.rampTo(this.bpm, 0.05)
+        this.tone?.getTransport().bpm.rampTo(this.bpm, 0.05, this.horaDoTick)
     }
 
     definirCompasso(c: Compasso) {

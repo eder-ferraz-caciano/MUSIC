@@ -3,7 +3,7 @@ import { META_SEMANAL } from '../../../compartilhado/treino/sequencia'
 import { Check, Flame, Play } from 'lucide-vue-next'
 import { computed } from 'vue'
 import Cartao from '../../../componentes/Cartao.vue'
-import { diaLiberado } from '../../../compartilhado/jornada/jornada'
+import { diaLiberado, TOTAL_DIAS_TRILHA } from '../../../compartilhado/jornada/jornada'
 import { useJornada } from '../../../compartilhado/jornada/jornada.estado'
 import { trilhaDo } from '../../trilha/trilha.dados'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
@@ -32,11 +32,13 @@ const ROTULO: Record<SituacaoDia, string> = {
 }
 
 // Quem pulou dias no começo já toca: não promete a "primeira música"
-const titulo = computed(() =>
-    jornada.dados.diasPulados.length
+const completa = computed(() => jornada.vencidos.length >= TOTAL_DIAS_TRILHA)
+const titulo = computed(() => {
+    if (completa.value) return 'Sua jornada: os 7 dias estão completos'
+    return jornada.dados.diasPulados.length
         ? 'Sua jornada: do seu ponto às músicas no tempo'
-        : 'Sua jornada: toque sua primeira música em 7 dias',
-)
+        : 'Sua jornada: toque sua primeira música em 7 dias'
+})
 
 const percentualXp = computed(() => Math.round((jornada.nivel.atual / jornada.nivel.necessario) * 100))
 // #endregion
@@ -45,9 +47,9 @@ const percentualXp = computed(() => Math.round((jornada.nivel.atual / jornada.ni
 <template>
     <Cartao variante="destaque" :titulo="titulo" :subtitulo="jornada.frase">
         <template #acoes>
-            <RouterLink :to="`/trilha/dia/${jornada.proximoDia}`" class="jornada__continuar">
+            <RouterLink :to="completa ? '/musicas' : `/trilha/dia/${jornada.proximoDia}`" class="jornada__continuar">
                 <Play class="jornada__icone" aria-hidden="true" />
-                Continuar: Dia {{ jornada.proximoDia }}
+                {{ completa ? 'Escolher uma música' : `Continuar: Dia ${jornada.proximoDia}` }}
             </RouterLink>
         </template>
 

@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, watch } from 'vue'
 import { erroDoMicrofone } from '../../../compartilhado/microfone'
 import { Mic, MicOff } from 'lucide-vue-next'
+import { usePreferencias } from '../../../compartilhado/preferencias.estado'
 import { chordById } from '../../dicionario/dados/acordes'
 import type { UsoPlayerMusica } from '../usePlayerMusica'
 import { registrarMusicaTocada } from '../../../compartilhado/jornada/jornada.estado'
 import { useReconhecimentoAcorde } from '../../praticar/reconhecer/useReconhecimentoAcorde'
+
+const { rotulo } = usePreferencias()
 
 // #region Modo música (beta): o compasso só avança quando o microfone reconhece o acorde
 const props = defineProps<{ player: UsoPlayerMusica; musicaId: string }>()
@@ -23,12 +26,17 @@ async function alternar() {
     } else {
         await iniciar()
         ligado.value = estado.value === 'ouvindo'
+        // Já começa a música: o aluno está com o instrumento na mão
+        await nextTick()
+        if (ligado.value && !props.player.tocando.value) void props.player.tocar()
     }
 }
 
 watch(resultado, (r) => {
     const atual = props.player.atual.value
     if (!ligado.value || !r?.estavel || !atual || !props.player.tocando.value) return
+    // Na contagem de entrada ainda não vale
+    if (props.player.contagem.value > 0) return
     const nome = chordById[atual.acorde]?.name
     if (!nome || !verificarAlvo(nome)?.acertou) return
     if (performance.now() - ultimoAvanco < INTERVALO_MIN_MS) return
@@ -46,7 +54,11 @@ onBeforeUnmount(parar)
 const mensagem = computed(() => {
     const erro = erroDoMicrofone(estado.value)
     if (erro) return `${erro.titulo}. ${erro.texto}`
-    return estado.value === 'pedindo' ? 'Aguardando permissão do microfone…' : undefined
+    if (estado.value === 'pedindo') return 'Aguardando permissão do microfone…'
+    if (!ligado.value) return ''
+    // Pausada, a música não anda mesmo com o acorde certo
+    if (!props.player.tocando.value && !props.player.preparando.value) return 'Aperte Tocar para a música avançar.'
+    return `Ouvindo… ${resultado.value?.melhor ? `parece ${rotulo(resultado.value.melhor)}` : 'toque o acorde'}`
 })
 // #endregion
 </script>
@@ -60,10 +72,7 @@ const mensagem = computed(() => {
         </button>
         <span class="microfone-musica__selo">Beta</span>
         <p class="microfone-musica__estado" role="status" aria-live="polite">
-            {{
-                mensagem ??
-                (ligado ? `Ouvindo… ${resultado?.melhor ? `parece ${resultado.melhor}` : 'toque o acorde'}` : '')
-            }}
+            {{ mensagem }}
         </p>
     </div>
 </template>

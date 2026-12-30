@@ -28,6 +28,8 @@ describe('grafia por grau', () => {
         expect(tonicaParaNotas(3, true, locrio)).toBe('D#')
         expect(nomes('D#', locrio)).toBe('D# E F# G# A B C#')
         expect(tonicaParaNotas(3, true, [0, 3, 7])).toBe('Eb')
+        // Diminuto com sétima: Si♭, não Lá♯
+        expect(tonicaParaNotas(10, true, [0, 3, 6, 9])).toBe('Bb')
     })
 
     it('tônica usual em tom maior e menor', () => {

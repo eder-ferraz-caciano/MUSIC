@@ -141,3 +141,33 @@ describe('sustenidos e bemóis em todas as grafias', () => {
 })
 
 // #endregion
+
+// #region Outras escritas da mesma cifra
+
+describe('escritas brasileiras e com espaço', () => {
+    const primeiro = (b: string) => buscarAcordesPorTexto(chordDictionary, b)[0]?.name
+    it.each([
+        ['C(#5)', 'C+'],
+        ['C(5+)', 'C+'],
+        ['Dó(#5)', 'C+'],
+        ['C7/9', 'C9'],
+        ['C 7', 'C7'],
+        ['La m', 'Am'],
+        ['mi m', 'Em'],
+        ['lá m7', 'Am7'],
+    ])('%s acha %s primeiro', (busca, nome) => expect(primeiro(busca)).toBe(nome))
+
+    it('alteração escrita depois do número', () => {
+        expect(primeiro('Gm7(5b)')).toBe(primeiro('Gm7(b5)'))
+        expect(primeiro('G7(13b)')).toBe(primeiro('G7(b13)'))
+        expect(primeiro('G7(13b)')).toBeDefined()
+        expect(primeiro('Gm7(5b)')).toBeDefined()
+    })
+
+    it('"mi menor" e "lá maior" seguem por extenso', () => {
+        expect(primeiro('mi menor')).toBe('Em')
+        expect(primeiro('lá maior')).toBe('A')
+    })
+})
+
+// #endregion
