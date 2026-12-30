@@ -7,3 +7,4 @@ export * from './grafia'
 export * from './graus'
 // #endregion
 export * from './cifras'
+export * from './frase-acorde'

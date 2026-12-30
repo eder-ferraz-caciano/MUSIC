@@ -159,7 +159,12 @@ class Metronomo implements RelogioMetronomo {
 
     definirBpm(bpm: number) {
         this.bpm = limitarBpm(bpm)
-        this.tone?.getTransport().bpm.rampTo(this.bpm, 0.05, this.horaDoTick)
+        if (!this.tone) return
+        // Mudança seca, no horário do tempo: a rampa refaz a conta de cada tique do relógio
+        const andamento = this.tone.getTransport().bpm
+        const hora = this.horaDoTick ?? this.tone.now()
+        andamento.cancelScheduledValues(hora)
+        andamento.setValueAtTime(this.bpm, hora)
     }
 
     definirCompasso(c: Compasso) {

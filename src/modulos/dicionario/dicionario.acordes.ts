@@ -8,7 +8,7 @@ import {
     type PitchClass,
 } from '../../compartilhado/teoria'
 import { nomeDoGrau, parseNota, tonicaParaNotas } from '../../compartilhado/teoria'
-import { casaNomeExtenso, chaveBusca, chaveFalada, cifraDeSolfejo } from '../../compartilhado/teoria'
+import { casaNomeExtenso, chaveBusca, chaveFalada, cifraDeSolfejo, cifrasDaFrase } from '../../compartilhado/teoria'
 import { QUALIDADES, type PedidoForma } from '../../compartilhado/teoria/formas'
 import type { DictChord, Position } from './dados/acordes'
 
@@ -167,8 +167,9 @@ export function buscarAcordesPorTexto(lista: readonly DictChord[], busca: string
               (c) => [c.name, c.id].some((t) => chaveBusca(t).includes(q)) || casaNomeExtenso(busca, c.fullName),
           )
     // O acorde pedido vem antes dos que só contêm o nome dele ("Cmaj7" antes de "Cmaj7/G")
-    const exato = (c: DictChord) => chaveBusca(c.name) === (emSolfejo ? cifra : q)
-    return [...achados.filter(exato), ...achados.filter((c) => !exato(c))]
+    const pedidos = cifrasDaFrase(busca).map(chaveBusca)
+    const exato = (c: DictChord) => [emSolfejo ? cifra : q, ...pedidos].includes(chaveBusca(c.name))
+    return [...lista.filter(exato), ...achados.filter((c) => !exato(c))]
 }
 
 // #endregion

@@ -3,8 +3,8 @@
 /** Com o microfone confirmando cada acorde, o teto de recorde sobe (não há como "clicar"). */
 export const MAX_TROCAS_MIC_POR_MINUTO = 90
 
-/** Um acorde precisa soar estável por este tempo para contar (evita o "meio do caminho"). */
-export const SEGURAR_MS = 200
+/** O reconhecimento já exige som estável; aqui basta confirmar na leitura seguinte (evita o "meio do caminho"). */
+export const SEGURAR_MS = 60
 
 export type LadoTroca = 'de' | 'para'
 

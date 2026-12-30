@@ -26,11 +26,12 @@ export const linkMusica = (rota: string, dia?: string) => ({
 
 /**
  * Iniciante faz 10–30 trocas por minuto; quem já tem prática passa de 60.
- * Toque a menos de 0,75 s do anterior é clique repetido, não troca.
+ * Toque a menos de meio segundo do anterior é clique repetido, não troca (a mão varia: a 75 por
+ * minuto, algumas trocas chegam em 0,6 s).
  */
-export const INTERVALO_MIN_TROCA_MS = 750
+export const INTERVALO_MIN_TROCA_MS = 500
 
-/** Teto plausível por minuto (60 000 / 750 = 80). */
+/** Teto plausível por minuto: acima disso, a rodada não vale. */
 export const MAX_TROCAS_POR_MINUTO = 80
 
 /** Toques rápidos demais aceitos por rodada (um toque duplo sem querer); acima disso, é clique em série. */

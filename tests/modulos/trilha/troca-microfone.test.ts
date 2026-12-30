@@ -28,7 +28,7 @@ describe('ContadorTrocasMic', () => {
     it('acorde "de passagem" mais curto que o tempo de segurar não conta', () => {
         const c = new ContadorTrocasMic()
         let t = soar(c, 'de', 0, 600)
-        t = soar(c, 'para', t, SEGURAR_MS - 100)
+        t = soar(c, 'para', t, SEGURAR_MS - 10)
         soar(c, 'de', t, 600)
         expect(c.trocas).toBe(0)
     })

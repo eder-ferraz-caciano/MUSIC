@@ -90,7 +90,8 @@ describe('treino de troca', () => {
     })
 
     it('o intervalo mínimo e o teto combinam: 45 por minuto vale, 143 não', () => {
-        expect(Math.floor(60_000 / INTERVALO_MIN_TROCA_MS)).toBeLessThanOrEqual(MAX_TROCAS_POR_MINUTO + 2)
+        // a 75 por minuto com a irregularidade da mão (0,6 s entre algumas trocas), nenhum toque é ignorado
+        expect(INTERVALO_MIN_TROCA_MS).toBeLessThan((60_000 / 75) * 0.75)
         expect(resultadoPlausivel(45)).toBe(true)
         expect(resultadoPlausivel(143)).toBe(false)
         expect(resultadoPlausivel(MAX_TROCAS_POR_MINUTO)).toBe(true)

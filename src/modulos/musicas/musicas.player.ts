@@ -78,32 +78,30 @@ export function ajustarTrecho(inicio: unknown, fim: unknown, total: number): [nu
 
 // #endregion
 
-// #region Regra "tocada inteira": do 1º ao último compasso, sem loop nem pulos
+// #region Regra "tocada inteira": do 1º ao último compasso, sem pulos
 
 /** Uma execução contínua da música (do play até o fim, atravessando pausas). */
 export interface Execucao {
     inicio: number
     visitados: ReadonlySet<number>
-    /** Vira false com loop ativo, pulo (irPara) ou volta atrás. */
+    /** Vira false com pulo (irPara, volta de um trecho em loop). */
     valida: boolean
 }
 
-export const novaExecucao = (indice: number, comLoop: boolean): Execucao => ({
+export const novaExecucao = (indice: number): Execucao => ({
     inicio: indice,
     visitados: new Set([indice]),
-    valida: !comLoop,
+    valida: true,
 })
 
 /** Passa de `de` para `para`: só avançar exatamente 1 compasso mantém a execução válida. */
-export const percorrer = (e: Execucao, de: number, para: number): Execucao => ({
-    inicio: e.inicio,
-    visitados: new Set([...e.visitados, para]),
-    valida: e.valida && para === de + 1,
-})
+export const percorrer = (e: Execucao, de: number, para: number): Execucao =>
+    // De volta ao 1º compasso (toque nele ou volta do loop): começa outra execução, do zero
+    para === 0
+        ? novaExecucao(0)
+        : { inicio: e.inicio, visitados: new Set([...e.visitados, para]), valida: e.valida && para === de + 1 }
 
-export const invalidar = (e: Execucao | null): Execucao | null => (e ? { ...e, valida: false } : null)
-
-/** Conta como música tocada: começou no 0, sem loop/pulos e passou por todos os compassos. */
+/** Conta como música tocada: começou no 0, sem pulos, e passou por todos os compassos. */
 export const tocouInteira = (e: Execucao | null, total: number): boolean =>
     !!e && e.valida && e.inicio === 0 && e.visitados.size === total
 
@@ -146,8 +144,7 @@ export function criarPlayerMusica(musica: Musica) {
             indice.value = loop.value.inicio
         // Retomar após pausa continua a mesma execução; senão começa outra
         concluidaInteira = false
-        if (!execucao) execucao = novaExecucao(indice.value, loop.value !== null)
-        else if (loop.value) execucao = invalidar(execucao)
+        if (!execucao) execucao = novaExecucao(indice.value)
         contagem.value = tempos
         tempoNoCompasso.value = -1
         tocando.value = true
@@ -181,11 +178,15 @@ export function criarPlayerMusica(musica: Musica) {
         return true
     }
 
-    // Pular para outro compasso invalida a execução (não conta como tocada)
+    /** Muda de compasso fora da ordem: tocando, a execução deixa de valer, a não ser que volte ao 1º. */
+    function mudarPara(i: number) {
+        execucao = tocando.value && execucao ? percorrer(execucao, indice.value, i) : null
+        indice.value = i
+    }
+
     function irPara(i: number) {
         terminou = false
-        indice.value = Math.min(Math.max(0, i), plano.length - 1)
-        execucao = tocando.value ? invalidar(execucao) : null
+        mudarPara(Math.min(Math.max(0, i), plano.length - 1))
     }
 
     /** A execução que acabou de chegar ao fim percorreu a música inteira. */
@@ -197,8 +198,7 @@ export function criarPlayerMusica(musica: Musica) {
 
     function definirLoop(trecho: TrechoLoop | null) {
         loop.value = trecho && trecho.inicio <= trecho.fim ? trecho : null
-        if (loop.value) indice.value = loop.value.inicio
-        execucao = tocando.value ? invalidar(execucao) : null
+        if (loop.value) mudarPara(loop.value.inicio)
     }
 
     /** Chamado a cada tempo do metrônomo. */

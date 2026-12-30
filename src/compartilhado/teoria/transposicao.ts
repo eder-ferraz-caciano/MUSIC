@@ -16,7 +16,7 @@ export function parseNota(texto: string): PitchClass | undefined {
 
 /** Interpreta "C E G" ou "c,e,g" como lista de notas (2+); undefined se o texto não for uma lista. */
 export function parseListaNotas(texto: string): NoteName[] | undefined {
-    const partes = texto.split(/[\s,;]+/).filter(Boolean)
+    const partes = texto.split(/[\s,;-]+/).filter(Boolean)
     if (partes.length < 2) return undefined
     const pcs = partes.map((p) => parseNota(p) ?? parseNota(cifraDeSolfejo(p) ?? ''))
     if (pcs.some((pc) => pc === undefined)) return undefined

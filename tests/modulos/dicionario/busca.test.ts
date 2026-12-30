@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { rotuloNota } from '../../../src/compartilhado/preferencias'
-import { casaNomeExtenso, chaveBusca, chaveFalada, parseListaNotas } from '../../../src/compartilhado/teoria'
+import {
+    casaNomeExtenso,
+    chaveBusca,
+    chaveFalada,
+    cifrasDaFrase,
+    parseListaNotas,
+} from '../../../src/compartilhado/teoria'
 import { chordDictionary } from '../../../src/modulos/dicionario/dados/acordes'
 import { buscarAcordesPorTexto } from '../../../src/modulos/dicionario/dicionario.acordes'
 
@@ -34,6 +40,38 @@ describe('busca do Dicionário', () => {
             expect(buscarAcordesPorTexto(chordDictionary, b)[0]?.name, b).toBe(
                 { C7M: 'Cmaj7', Dómaj7: 'Cmaj7', C: 'C', Am: 'Am' }[b],
             )
+    })
+    it.each([
+        ['sol sustenido menor', 'G♯m'],
+        ['lá bemol menor', 'A♭m'],
+        ['dó sustenido menor', 'C♯m'],
+        ['F#dim7', 'F♯°7'],
+        ['Bbdim7', 'B♭°7'],
+        ['dó com sétima e nona', 'C9'],
+        ['dó com nona', 'Cadd9'],
+        ['dó quinta', 'C5'],
+        ['ré sus4', 'Dsus4'],
+        ['lá com quarta suspensa', 'Asus4'],
+        ['dó com quinta aumentada', 'C+'],
+        ['si meio diminuto', 'Bm7♭5'],
+        ['dó com baixo em mi', 'C/E'],
+        ['la menor 7', 'Am7'],
+        ['C add9', 'Cadd9'],
+        ['CΔ', 'Cmaj7'],
+        ['Cma7', 'Cmaj7'],
+        ['Cmaj', 'C'],
+        ['si bemol', 'B♭'],
+        ['si diminuto', 'Bdim'],
+    ])('nome por extenso: %s abre com %s', (busca, nome) => {
+        expect(chaveBusca(buscarAcordesPorTexto(chordDictionary, busca)[0]?.name ?? '')).toBe(chaveBusca(nome))
+    })
+
+    it('palavra solta não vira acorde', () => {
+        for (const b of ['dominante', 'pestana', 'aberto']) expect(cifrasDaFrase(b), b).toEqual([])
+    })
+    it('notas com hífen são lista de notas; cifra com hífen não', () => {
+        expect(parseListaNotas('C-E-G')).toEqual(['C', 'E', 'G'])
+        expect(parseListaNotas('C-7')).toBeUndefined()
     })
     it('entende a sétima maior como se escreve no Brasil', () => {
         const cifras = (b: string) => buscarAcordesPorTexto(chordDictionary, b).map((c) => c.name)

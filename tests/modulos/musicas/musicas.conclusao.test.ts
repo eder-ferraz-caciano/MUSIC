@@ -18,13 +18,12 @@ const tocarAteOFim = (p: ReturnType<typeof criarPlayerMusica>) => {
 
 describe('regra "tocada inteira" (função pura)', () => {
     it('vale só do 0, avançando de 1 em 1, sem loop, por todos os compassos', () => {
-        let e = novaExecucao(0, false)
+        let e = novaExecucao(0)
         for (let i = 0; i < 3; i++) e = percorrer(e, i, i + 1)
         expect(tocouInteira(e, 4)).toBe(true)
         expect(tocouInteira(e, 5)).toBe(false)
-        expect(tocouInteira(novaExecucao(0, true), 1)).toBe(false)
-        expect(tocouInteira(percorrer(novaExecucao(1, false), 1, 2), 2)).toBe(false)
-        expect(tocouInteira(percorrer(novaExecucao(0, false), 0, 2), 2)).toBe(false)
+        expect(tocouInteira(percorrer(novaExecucao(1), 1, 2), 2)).toBe(false)
+        expect(tocouInteira(percorrer(novaExecucao(0), 0, 2), 2)).toBe(false)
         expect(tocouInteira(null, 1)).toBe(false)
     })
 })
@@ -64,15 +63,35 @@ describe('player: quando conta como tocada', () => {
         expect(p.tocadaInteira()).toBe(false)
     })
 
-    it('com loop ativo nunca conta', () => {
+    it('loop na música toda, desligado no meio: conta quando a última volta vai do 1º ao último compasso', () => {
         const p = criarPlayerMusica(musica)
         p.definirLoop({ inicio: 0, fim: p.plano.length - 1 })
         p.iniciar()
         for (let n = 0; n < 500; n++) p.aoTempo()
         p.definirLoop(null)
         tocarAteOFim(p)
-        expect(p.tocadaInteira()).toBe(false)
+        expect(p.tocadaInteira()).toBe(true)
         expect(trechoDaSecao(p.plano, 0)).not.toBeNull()
+    })
+
+    it('loop só num trecho do meio não conta', () => {
+        const p = criarPlayerMusica(musica)
+        p.iniciar()
+        for (let n = 0; n < musica.compasso * 3; n++) p.aoTempo()
+        p.definirLoop({ inicio: 2, fim: 4 })
+        for (let n = 0; n < 100; n++) p.aoTempo()
+        p.definirLoop(null)
+        tocarAteOFim(p)
+        expect(p.tocadaInteira()).toBe(false)
+    })
+
+    it('tocar no 1º compasso durante a música recomeça e conta', () => {
+        const p = criarPlayerMusica(musica)
+        p.iniciar()
+        for (let n = 0; n < musica.compasso * 4; n++) p.aoTempo()
+        p.irPara(0)
+        tocarAteOFim(p)
+        expect(p.tocadaInteira()).toBe(true)
     })
 
     it('voltar ao início zera a execução e permite uma nova válida', () => {

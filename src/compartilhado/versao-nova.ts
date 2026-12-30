@@ -22,6 +22,10 @@ export async function registrarAppOffline() {
             if (this.state === 'installed') conferir()
         }),
     )
+    // App aberto por dias: ao voltar à aba, procura versão nova (sem rede, tenta na próxima)
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') void registro.update().catch(() => undefined)
+    })
 }
 
 /** Troca para a versão nova e recarrega a página já nela. */
