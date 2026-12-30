@@ -11,6 +11,10 @@
             content="Violão, guitarra e teoria musical: acordes, músicas, ritmos, lições e treino."
         />
         <title>Music — escola de violão e guitarra</title>
+        <!-- Chegou pela troca da versão antiga (troca-antiga.js): endereço limpo antes de o app abrir -->
+        <script>
+            if (location.search === '?nova') history.replaceState(null, '', location.pathname + location.hash)
+        </script>
         <!-- Primeira pintura já no tema, antes de o app baixar -->
         <style>
             html {

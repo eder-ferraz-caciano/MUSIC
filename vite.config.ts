@@ -31,7 +31,10 @@ const pwa = VitePWA({
     workbox: {
         // Já na primeira visita os sons tocados passam pelo cache
         clientsClaim: true,
+        // Quem ainda tem a versão "Roda" guardada troca sozinho
+        importScripts: ['troca-antiga.js'],
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globIgnores: ['**/node_modules/**/*', 'sw.js', 'workbox-*.js', 'troca-antiga.js'],
         navigateFallback: 'index.html',
         runtimeCaching: [
             {
