@@ -43,6 +43,14 @@ export const CREDITOS: readonly Credito[] = [
         linkObra: 'https://github.com/sfzinstruments/karoryfer.black-and-green-guitars',
     },
     {
+        obra: 'Virtuosity Drums',
+        autor: 'Versilian Studios e Karoryfer Samples (bateria: Austin McMahon)',
+        uso: 'Bateria da banda',
+        licenca: 'CC0 1.0',
+        linkLicenca: 'https://creativecommons.org/publicdomain/zero/1.0/',
+        linkObra: 'https://github.com/sfzinstruments/virtuosity_drums',
+    },
+    {
         obra: 'Red Hat Display e Red Hat Text (subconjuntos "Music Display" e "Music Texto")',
         autor: 'Red Hat, Inc.',
         uso: 'Títulos e texto',

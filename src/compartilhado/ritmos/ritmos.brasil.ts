@@ -62,7 +62,7 @@ export const RITMOS_BRASIL: readonly Ritmo[] = [
         porTempo: 4,
         suingue: 0.6,
         golpes: lerGolpes("P! . b' . Q . b' C"),
-        banda: { bumbo: 'X---X---', caixa: '--x---x-', chimbal: 'x-Xxx-Xx', baixo: 'R---Q---' },
+        banda: { bumbo: 'X---X---', caixa: '--x---x-', chimbal: 'x-Oxx-Ox', baixo: 'R---Q---' },
         bpm: 76,
         timbre: 'nylon',
         progressao: { acordes: ['G', 'Em', 'Am', 'D7'], compassosPorAcorde: 2, descricao: 'I–vi–ii–V7' },
@@ -84,7 +84,7 @@ export const RITMOS_BRASIL: readonly Ritmo[] = [
         porTempo: 2,
         suingue: 0.5,
         golpes: lerGolpes('P! . I P . I I .'),
-        banda: { bumbo: 'X--Xx---', caixa: '--x---x-', chimbal: 'xxxxxxxx', baixo: 'R--RR---' },
+        banda: { bumbo: 'X--Xx---', caixa: '--a---a-', chimbal: 'xxxxxxxx', baixo: 'R--RR---' },
         bpm: 76,
         timbre: 'nylon',
         progressao: {
@@ -110,7 +110,7 @@ export const RITMOS_BRASIL: readonly Ritmo[] = [
         porTempo: 4,
         suingue: 0.5,
         golpes: lerGolpes('B! . B C! . C B .'),
-        banda: { bumbo: 'X--X----', caixa: '------X-', chimbal: 'xxXxxxXx', baixo: 'R--R----' },
+        banda: { bumbo: 'X--X----', caixa: '------X-', chimbal: 'xxOxxxOx', baixo: 'R--R----' },
         bpm: 96,
         timbre: 'steel',
         progressao: {
@@ -136,7 +136,7 @@ export const RITMOS_BRASIL: readonly Ritmo[] = [
         porTempo: 4,
         suingue: 0.5,
         golpes: lerGolpes("P! . I' P! . . I' ."),
-        banda: { bumbo: 'X--X----', caixa: '------x-', chimbal: 'xxXxxxXx', baixo: 'R--R----' },
+        banda: { bumbo: 'X--X----', caixa: '------x-', chimbal: 'xxOxxxOx', baixo: 'R--R----' },
         bpm: 92,
         timbre: 'nylon',
         progressao: {
@@ -191,7 +191,7 @@ export const RITMOS_BRASIL: readonly Ritmo[] = [
         golpes: lerGolpes('T . . I Q . I . | P . I . Q I . .'),
         banda: {
             bumbo: 'x--xx--xx--xx--x',
-            caixa: 'x--x--x---x--x--',
+            caixa: 'a--a--a---a--a--',
             chimbal: 'xxxxxxxxxxxxxxxx',
             baixo: 'R--QQ--RR--QQ--R',
         },
@@ -222,7 +222,7 @@ export const RITMOS_BRASIL: readonly Ritmo[] = [
         golpes: lerGolpes('x C . C B! . B . | B . B . B! C . C'),
         banda: {
             bumbo: 'x---X---x---X---',
-            caixa: '-x-xx-x-x-x-xx-x',
+            caixa: '-a-aa-a-a-a-aa-a',
             chimbal: 'xxxxxxxxxxxxxxxx',
             baixo: 'R---Q---R---Q---',
         },
@@ -253,7 +253,7 @@ export const RITMOS_BRASIL: readonly Ritmo[] = [
         golpes: lerGolpes("T . I' . V! I' . I' | P I' . I' V! . I' ."),
         banda: {
             bumbo: 'x---X---x---X---',
-            caixa: 'x-x-xx-x-x-xx-x-',
+            caixa: 'a-a-aa-a-a-aa-a-',
             chimbal: 'xxxxxxxxxxxxxxxx',
             baixo: 'R---Q---R---Q---',
         },

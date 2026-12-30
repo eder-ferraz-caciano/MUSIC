@@ -12,7 +12,9 @@ describe.each(RITMOS.map((r) => [r.id, r] as const))('ritmo %s', (_id, r) => {
         expect(Number.isInteger(compassosDoPadrao(r))).toBe(true)
         expect(temposDoPadrao(r) % temposDoCompasso(r.compasso)).toBe(0)
         for (const linha of Object.values(r.banda)) expect(linha).toHaveLength(r.golpes.length)
-        for (const linha of [r.banda.bumbo, r.banda.caixa, r.banda.chimbal]) expect(linha).toMatch(/^[Xx-]+$/)
+        expect(r.banda.bumbo).toMatch(/^[Xx-]+$/)
+        expect(r.banda.caixa).toMatch(/^[XxAa-]+$/)
+        expect(r.banda.chimbal).toMatch(/^[XxOoCc-]+$/)
         expect(r.banda.baixo).toMatch(/^[RQ-]+$/)
     })
 

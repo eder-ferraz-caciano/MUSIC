@@ -1,9 +1,9 @@
 # Timbres por tela
 
-Todo som do app sai de três arquivos em `src/compartilhado/`:
+Todo som do app sai de dois arquivos em `src/compartilhado/`:
 
 - `audio.ts`: instrumentos, sempre com as gravações de `public/samples` (nylon, aço, guitarra e piano; a distorcida é a guitarra gravada com distorção).
-- `banda.ts`: bateria. O baixo da banda também sai do `audio.ts`.
+  A bateria e o baixo da banda também saem daqui; `banda.ts` só diz o que tocar em cada tempo, e `bateria.ts`, qual peça e em que volume.
 - `metronomo.ts`: clique.
 
 O teste `tests/compartilhado/som-central.test.ts` falha se qualquer outro arquivo tocar som por conta própria.
@@ -35,10 +35,17 @@ O teste `tests/compartilhado/som-central.test.ts` falha se qualquer outro arquiv
 | Afinador: cordas de referência | Aluno | Aluno |
 | Reconhecedor e afinador pelo microfone | Só escutam | Só escutam |
 | Baixo da banda | **Oscilador** | Guitarra gravada, uma oitava abaixo |
-| Bateria da banda | Sintetizada | Sintetizada (falta banco gravado) |
+| Bateria da banda | **Sintetizada** | Gravada (Virtuosity Drums, CC0) |
 | Metrônomo | Clique sintetizado | Clique sintetizado (não é instrumento) |
 | Gravação que não carrega | **FluidR3 (som antigo) até recarregar a página** | Mesma gravação em AAC; se também falhar, aviso e nova tentativa no próximo toque |
 
-## O que falta
+## Peças da bateria
 
-A bateria continua sintetizada: nenhum banco baixado tem peças de bateria, e download novo depende do OK do Eder.
+| Peça | Onde entra |
+|---|---|
+| Bumbo, caixa e chimbal | Todas as levadas que não estão abaixo |
+| Aro | Bossa nova, samba, pagode, MPB, reggae e balada dedilhada |
+| Chimbal aberto | Xote, forró e baião, no lugar do triângulo |
+| Condução | Blues shuffle e valsa dedilhada |
+
+Cada peça tem duas gravações, leve e forte. Toms, pratos de ataque e rimshot foram baixados, mas nenhuma levada os usa, então não são servidos.

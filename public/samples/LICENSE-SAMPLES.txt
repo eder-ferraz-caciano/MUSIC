@@ -16,8 +16,11 @@ Cada arquivo original foi conferido com o hash de blob git do repositório ofici
 | `piano/` | Salamander Grand Piano V3 (camada v8 de 16, uma nota a cada 3 semitons de A1 a C7) | Alexander Holm | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://github.com/sfzinstruments/SalamanderGrandPiano |
 | `steel/` | Martin HD28 (MartinGM2), do Discord SFZ GM Bank | Jeff Learman | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://github.com/sfzinstruments/Discord-SFZ-GM-Bank |
 | `electric/` | Black and Green Guitars: guitarra "green", golpe ordinário, mf, rr1 | Karoryfer Samples | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://github.com/sfzinstruments/karoryfer.black-and-green-guitars |
+| `bateria/` | Virtuosity Drums, commit 9f04cf9a734527edfbb0a4eee1f674e45bbf71bc: bumbo, caixa, aro, chimbal fechado e aberto e condução, em toque leve e forte | Versilian Studios e Karoryfer Samples | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://github.com/sfzinstruments/virtuosity_drums |
 
-O piano é usado sob CC BY 3.0. Ao redistribuir, mantenha esta atribuição. Os demais bancos (violão nylon, violão de aço e guitarra) são CC0 e não exigem atribuição; o crédito fica registrado por cortesia.
+Na bateria a conversão é outra: mistura do microfone médio com o próximo (bumbo, caixa e aro) ou só o médio (pratos), alinhados no tempo; mono; início cortado 2 ms antes do ataque; duração de 0,25 a 1,8 s com fade-out; pico igualado em -3 dBFS; Opus a 80 kbps e AAC a 96 kbps.
+
+O piano é usado sob CC BY 3.0. Ao redistribuir, mantenha esta atribuição. Os demais bancos (violão nylon, violão de aço, guitarra e bateria) são CC0 e não exigem atribuição; o crédito fica registrado por cortesia.
 
 ## SHA-256 dos originais baixados
 
@@ -126,4 +129,22 @@ cdacb0918cbe4c2e8da3324f559d94b2be11c3614be6c5da0b7654373e842080  discord-steel/
 981d8956ffde9ec5b045a3ddf563d3802957e6845079540cf4958797060c415a  discord-steel/MartinGM2_077__F5_1.wav
 1dfca9cf6adb0f6e4a37ac7ab3818c62c5bab560e6db13373255db7cef23de2e  discord-steel/MartinGM2_080_Ab5_1.wav
 da4133e56cc7e73f7284f91fd098a0120190deac4c9dbdd59c47f4a08c4a70c5  discord-steel/MartinGM2_083__B5_1.wav
+fb2da719f0ae30f668ada98df7503e6def1ee26c53a5e183de50075e43fa597a  virtuosity/Samples/mid/kick/mid_kick_snon_vl2_rr1.flac
+5f816bb152f879e09399edb86b8862509360702103a1f9c08ef794a2296c2290  virtuosity/Samples/kickmic/kick/kickmic_kick_snon_vl2_rr1.flac
+14b76405040ba7e6b9fca95c4f73cf99a27f36e3ec6f071050c26a46cdd3350c  virtuosity/Samples/mid/kick/mid_kick_snon_vl4_rr1.flac
+3b9026557c757edeccd26467ff420fceb787902dd94f7f9b2b12b2581faa17e5  virtuosity/Samples/kickmic/kick/kickmic_kick_snon_vl4_rr1.flac
+ecb864c8354eadb761c9b77bdbdc1b35294dc73f95e83e4ee50eb4f2b8bda21d  virtuosity/Samples/mid/snare/mid_snare_center_vl24.flac
+dba6bb99b96907a681bdc85e86d2d3651c4294d8a22700cfdaa4832937428c2f  virtuosity/Samples/snaremic/snare/snaremic_snare_center_vl24.flac
+61bfa8b38925b5a39053b30ad5640297e5ed49da3bd275a94691fee8a6f752f5  virtuosity/Samples/mid/snare/mid_snare_center_vl36.flac
+81140a7b678b4141b5c4e3e857b6ee18fa7933f6f659db01d8deeb9d36eac729  virtuosity/Samples/snaremic/snare/snaremic_snare_center_vl36.flac
+e3d1d148ebd43b4a7bc19b8679ebca33a7ceebb0c587f25f4cf47d2943239995  virtuosity/Samples/mid/snare/mid_snare_crossstick_vl10.flac
+f0278ade075915864d793a5a9ce790ec4f0d5f39806d0d1a0d0fba1e7973032f  virtuosity/Samples/snaremic/snare/snaremic_snare_crossstick_vl10.flac
+b0829554fb7fef382515d78c8aa4cfe68a71f2a3aefea8623568f176b296f2fe  virtuosity/Samples/mid/snare/mid_snare_crossstick_vl16.flac
+2211228b897b87dd133e3bc88295b1ea7b31ba03b9a7db3a66a477d999775e2d  virtuosity/Samples/snaremic/snare/snaremic_snare_crossstick_vl16.flac
+ca9a6b1ce1d274c329a987e21f22d34a9001bb1869d53f5b00cc88c0128199a3  virtuosity/Samples/mid/hh/mid_hh_closed_vl2_rr1.flac
+f4b91973f55cbfc1e424e494cb4a2e15c779967cfa4b7d28c6440337984bd440  virtuosity/Samples/mid/hh/mid_hh_closed_vl4_rr1.flac
+b2ab26c09f890523c054a262993cb4f80f9de0b7272b8eb14e4770ccdb3d053a  virtuosity/Samples/mid/hh/mid_hh_open_vl2_rr1.flac
+006556df13c01419b77fc0c734f9b5db79ad2a007610225ff56c9e12b1b5fd70  virtuosity/Samples/mid/hh/mid_hh_open_vl4_rr1.flac
+b1b52f2f7143917cb9f38dbcab37da645d4109d0795d8cd8563a6a957ab30727  virtuosity/Samples/mid/ride/mid_ride_ride_vl2_rr1.flac
+3ba4ca0d97b7a4298d345af6855d4713db73ec4b748209e3857b77dc69fa641a  virtuosity/Samples/mid/ride/mid_ride_ride_vl3_rr1.flac
 ```

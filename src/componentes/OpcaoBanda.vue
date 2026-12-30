@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Drum } from 'lucide-vue-next'
+import { audio } from '../compartilhado/audio'
 import { VOLTAS_SEM_BANDA, type UsoBanda } from '../compartilhado/banda.preferida'
 import Botao from './Botao.vue'
 
@@ -29,6 +30,9 @@ const gradual = computed({
         </label>
         <span v-if="tocando && banda.esperando.value" class="opcao-banda__espera">
             {{ banda.faltam.value === 1 ? 'entra na próxima volta' : `faltam ${banda.faltam.value} voltas` }}
+        </span>
+        <span v-if="banda.ligada.value && audio.bandaIncompleta.value" class="opcao-banda__espera" role="status">
+            Parte da banda não carregou. Toque de novo para tentar.
         </span>
     </div>
 </template>

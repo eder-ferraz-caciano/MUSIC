@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-// #region Todo som passa por audio.ts (instrumentos), banda.ts (bateria) e metronomo.ts (clique)
+// #region Todo som passa por audio.ts (instrumentos e banda) e metronomo.ts (clique)
 
 interface Regra {
     nome: string
@@ -10,7 +10,7 @@ interface Regra {
     podem: readonly string[]
 }
 
-const MOTORES = ['src/compartilhado/audio.ts', 'src/compartilhado/banda.ts', 'src/compartilhado/metronomo.ts']
+const MOTORES = ['src/compartilhado/audio.ts', 'src/compartilhado/metronomo.ts']
 
 const REGRAS: readonly Regra[] = [
     {
@@ -32,6 +32,11 @@ const REGRAS: readonly Regra[] = [
         podem: ['src/compartilhado/microfone.ts'],
     },
     { nome: 'banco de sons externo', padrao: /soundfont|gleitz|FluidR3/i, podem: [] },
+    {
+        nome: 'bateria sintetizada',
+        padrao: /new\s+[\w.!]*(?:Metal|Membrane)Synth\b/,
+        podem: ['src/compartilhado/metronomo.ts'],
+    },
     {
         nome: 'mudar o timbre do aluno',
         padrao: /audio\.definirTimbre\s*\(/,

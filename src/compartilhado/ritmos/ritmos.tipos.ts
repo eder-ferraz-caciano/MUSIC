@@ -64,7 +64,11 @@ export type OrigemRitmo = 'brasil' | 'mundo'
 export type TecnicaRitmo = 'batida' | 'dedilhado' | 'baixo-e-batida'
 export type NivelRitmo = 1 | 2 | 3 | 4
 
-/** Levada da banda na mesma grade: `X` forte, `x` leve, `-` nada; no baixo, `R` tônica e `Q` quinta. */
+/**
+ * Levada da banda na mesma grade: `x` toca a peça da linha, `-` nada; maiúscula é forte.
+ * Na caixa, `a` é o aro; no chimbal, `o` é aberto e `c` é o prato de condução.
+ * No baixo, `R` é a tônica e `Q` a quinta.
+ */
 export interface BandaRitmo {
     bumbo: string
     caixa: string

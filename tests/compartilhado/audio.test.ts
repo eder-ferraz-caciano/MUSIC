@@ -203,16 +203,38 @@ describe('audio: timbre do aluno e troca da tela', () => {
     })
 })
 
-describe('audio: baixo da banda', () => {
+describe('audio: banda', () => {
     it('usa a guitarra gravada e para junto com o resto', async () => {
         const { audio } = await import('../../src/compartilhado/audio')
-        await audio.prepararBaixo()
-        expect(pedidos.length).toBeGreaterThan(0)
-        expect(pedidos.every((u) => u.includes('samples/electric/'))).toBe(true)
+        await audio.prepararBanda()
+        expect(pedidos.some((u) => u.includes('samples/electric/'))).toBe(true)
+        expect(pedidos.some((u) => u.includes('samples/bateria/'))).toBe(true)
+        expect(audio.bandaIncompleta.value).toBe(false)
         audio.tocarBaixo('E1', 2)
         expect(ataques).toEqual([['E1', '8n', 2]])
         audio.silenciar()
-        expect(solturas).toEqual([['tudo']])
+        expect(solturas).toEqual([['tudo'], ['tudo']])
+    })
+
+    it('fechar o chimbal cala o aberto; o toque leve soa mais baixo', async () => {
+        const { audio } = await import('../../src/compartilhado/audio')
+        await audio.prepararBanda()
+        audio.tocarBateria({ peca: 'chimbal', toque: 'forte' }, 1)
+        audio.tocarBateria({ peca: 'chimbal', toque: 'leve' }, 2)
+        expect(solturas).toHaveLength(2)
+        expect(solturas[0]![1]).toBe(1)
+        expect(ataques[1]![2] as number).toBeLessThan(ataques[0]![2] as number)
+        expect(ataques[0]![0]).not.toBe(ataques[1]![0])
+    })
+
+    it('gravação que falha avisa e é pedida de novo no próximo toque', async () => {
+        falhar = true
+        const { audio } = await import('../../src/compartilhado/audio')
+        await audio.prepararBanda()
+        expect(audio.bandaIncompleta.value).toBe(true)
+        falhar = false
+        await audio.prepararBanda()
+        expect(audio.bandaIncompleta.value).toBe(false)
     })
 })
 

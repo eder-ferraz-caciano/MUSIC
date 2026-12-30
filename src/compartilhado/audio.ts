@@ -1,6 +1,14 @@
 import type * as ToneTipos from 'tone'
 import { computed, ref } from 'vue'
-import { scientificNoteAt } from './teoria'
+import { midiToNote, scientificNoteAt } from './teoria'
+import {
+    ganhoDoGolpe,
+    PECAS_BATERIA,
+    TOQUES_BATERIA,
+    type GolpeBateria,
+    type PecaBateria,
+    type ToqueBateria,
+} from './bateria'
 import { carregarTone } from './tone-carregador'
 import { extensaoSuportada, levasDeCarregamento, type ExtensaoSample, type PastaSamples } from './samples'
 
@@ -39,6 +47,14 @@ const CFG: Record<Timbre, ConfigTimbre> = {
 /** Baixo da banda: a guitarra gravada, uma oitava abaixo e sem o brilho das palhetadas. */
 const NOTAS_BAIXO = ['E2', 'G2', 'A2', 'C3', 'E3'] as const
 const BAIXO = { corteHz: 700, volume: 4 }
+
+/** Pastas de gravação: as dos timbres e a da bateria, que não tem notas. */
+type PastaSom = PastaSamples | 'bateria'
+
+/** Cada peça e toque da bateria mora numa nota do Sampler, sempre na altura original. */
+const NOTA_BATERIA = Object.fromEntries(
+    PECAS_BATERIA.flatMap((p) => TOQUES_BATERIA.map((t) => `${p}-${t}`)).map((id, i) => [id, midiToNote(36 + i)]),
+) as Record<`${PecaBateria}-${ToqueBateria}`, string>
 
 /** Tempo máximo que iniciar() espera os samples antes de seguir sem som. */
 const ESPERA_SAMPLES_MS = 8000
@@ -96,10 +112,10 @@ class GerenciadorAudio {
     }
 
     /** Buffers já baixados por pasta: cada arquivo é pedido uma vez só (limpa e distorcida dividem a pasta). */
-    private buffers = new Map<PastaSamples, Map<string, Promise<ToneTipos.ToneAudioBuffer>>>()
+    private buffers = new Map<PastaSom, Map<string, Promise<ToneTipos.ToneAudioBuffer>>>()
 
     /** Baixa (ou reaproveita) os buffers das notas pedidas; rejeita se algum arquivo falhar. */
-    private async buffersDe(pasta: PastaSamples, urls: Record<string, string>) {
+    private async buffersDe(pasta: PastaSom, urls: Record<string, string>) {
         const Tone = this.tone!
         let daPasta = this.buffers.get(pasta)
         if (!daPasta) this.buffers.set(pasta, (daPasta = new Map()))
@@ -127,7 +143,7 @@ class GerenciadorAudio {
     }
 
     /** Baixa as notas no primeiro formato que funcionar; null se todos falharem. */
-    private async baixar(pasta: PastaSamples, urls: (ext: ExtensaoSample) => Record<string, string>) {
+    private async baixar(pasta: PastaSom, urls: (ext: ExtensaoSample) => Record<string, string>) {
         for (const ext of this.formatos()) {
             const buffers = await this.buffersDe(pasta, urls(ext)).catch(() => null)
             if (buffers) return buffers
@@ -337,16 +353,24 @@ class GerenciadorAudio {
         this.chiado.triggerAttackRelease(0.04, this.ultimoChiado, forca)
     }
 
-    // #region Baixo da banda: gravação da guitarra, uma oitava abaixo
+    // #region Banda: bateria gravada e baixo (a guitarra gravada, uma oitava abaixo)
 
     private baixo: ToneTipos.Sampler | null = null
+    private bateria: ToneTipos.Sampler | null = null
+    /** true quando a bateria ou o baixo não baixou: a tela avisa, e o próximo toque tenta de novo. */
+    readonly bandaIncompleta = ref(false)
 
-    /** Baixa as notas do baixo (chamar num gesto do aluno, antes de tocar). */
-    async prepararBaixo() {
-        if (this.baixo) return
+    /** Baixa as gravações da banda (chamar num gesto do aluno, antes de tocar). */
+    async prepararBanda() {
+        if (this.baixo && this.bateria) return
         const Tone = (this.tone ??= await carregarTone())
         this.cadeia ??= this.montarCadeia(Tone)
         this.aplicarTimbre()
+        await Promise.all([this.montarBaixo(Tone), this.montarBateria(Tone)])
+        this.bandaIncompleta.value = !this.baixo || !this.bateria
+    }
+
+    private async montarBaixo(Tone: typeof ToneTipos) {
         const buffers = await this.baixar('electric', (ext) =>
             Object.fromEntries(NOTAS_BAIXO.map((n) => [n, `${n}.${ext}`])),
         )
@@ -356,9 +380,27 @@ class GerenciadorAudio {
         this.baixo = new Tone.Sampler({ urls: buffers, release: 0.15, volume: BAIXO.volume }).connect(filtro)
     }
 
+    private async montarBateria(Tone: typeof ToneTipos) {
+        const buffers = await this.baixar('bateria', (ext) =>
+            Object.fromEntries(Object.entries(NOTA_BATERIA).map(([id, nota]) => [nota, `${id}.${ext}`])),
+        )
+        if (!buffers || this.bateria) return
+        this.bateria = new Tone.Sampler({ urls: buffers, release: 0.06 }).connect(Tone.getDestination())
+    }
+
     /** Toca o baixo por uma colcheia no horário do áudio; `nota` já na altura do baixo (E1…). */
     tocarBaixo(nota: string, hora: number) {
         this.baixo?.triggerAttackRelease(nota, '8n', hora)
+    }
+
+    /** Toca uma peça da bateria no horário do áudio. */
+    tocarBateria(golpe: GolpeBateria, hora: number) {
+        const b = this.bateria
+        if (!b) return
+        // Fechar o chimbal cala o aberto, como no pedal de verdade
+        if (golpe.peca === 'chimbal' || golpe.peca === 'aberto')
+            b.triggerRelease([NOTA_BATERIA['aberto-leve'], NOTA_BATERIA['aberto-forte']], hora)
+        b.triggerAttack(NOTA_BATERIA[`${golpe.peca}-${golpe.toque}`], hora, ganhoDoGolpe(golpe))
     }
 
     // #endregion
@@ -369,6 +411,7 @@ class GerenciadorAudio {
         this.samplers.forEach((s) => s.releaseAll())
         this.retirados.forEach((s) => s.releaseAll())
         this.baixo?.releaseAll()
+        this.bateria?.releaseAll()
         this.cordas.clear()
     }
 

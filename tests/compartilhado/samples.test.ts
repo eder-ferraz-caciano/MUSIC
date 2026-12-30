@@ -7,6 +7,7 @@ import {
     NOTAS_POR_PASTA,
     notaDoArquivo,
 } from '../../src/compartilhado/samples'
+import { PECAS_BATERIA, TOQUES_BATERIA } from '../../src/compartilhado/bateria'
 import { CREDITOS } from '../../src/modulos/creditos/creditos.dados'
 
 const PASTAS = Object.keys(NOTAS_POR_PASTA) as (keyof typeof NOTAS_POR_PASTA)[]
@@ -32,6 +33,12 @@ describe('samples locais', () => {
             for (const ext of ['webm', 'm4a'])
                 expect(existsSync(`public/samples/${pasta}/${n}.${ext}`), `${pasta}/${n}.${ext}`).toBe(true)
     })
+    it('bateria: cada peça existe leve e forte, nos dois formatos', () => {
+        for (const p of PECAS_BATERIA)
+            for (const t of TOQUES_BATERIA)
+                for (const ext of ['webm', 'm4a'])
+                    expect(existsSync(`public/samples/bateria/${p}-${t}.${ext}`), `${p}-${t}.${ext}`).toBe(true)
+    })
     it('licença e créditos citam cada banco, e o total fica abaixo de 10 MB', () => {
         const licenca = readFileSync('public/samples/LICENSE-SAMPLES.txt', 'utf8')
         for (const banco of [
@@ -39,6 +46,7 @@ describe('samples locais', () => {
             'Discord-SFZ-GM-Bank',
             'karoryfer.black-and-green-guitars',
             'Meta-open-sound',
+            'virtuosity_drums',
         ]) {
             expect(licenca).toContain(banco)
             expect(CREDITOS.some((c) => c.linkObra.includes(banco))).toBe(true)
