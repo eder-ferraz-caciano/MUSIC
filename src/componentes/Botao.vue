@@ -34,7 +34,7 @@ withDefaults(
     @apply h-4 w-4 shrink-0;
 }
 .botao--sm {
-    @apply min-h-10 px-3 text-legenda;
+    @apply min-h-10 min-w-10 px-3 text-legenda;
 }
 .botao--md {
     @apply min-h-11 px-4 text-sm;

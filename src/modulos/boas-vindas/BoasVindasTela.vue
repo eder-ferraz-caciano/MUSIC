@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { LoaderCircle } from 'lucide-vue-next'
 import Botao from '../../componentes/Botao.vue'
 import LogoMusic from '../../componentes/LogoMusic.vue'
 import PerguntasDiagnostico from './componentes/PerguntasDiagnostico.vue'
@@ -30,20 +31,26 @@ const erroNome = ref('')
 const salva = armazenamentoDisponivel()
 // Some assim que o nome é corrigido
 watch(nome, (v) => normalizarNome(v) && (erroNome.value = ''))
+/** Rede lenta: a próxima tela ainda baixa; o botão mostra que o toque valeu. */
+const entrando = ref(false)
+const irPara = async (rota: string) => {
+    entrando.value = true
+    await roteador.push(rota).finally(() => (entrando.value = false))
+}
 const entrar = () => {
     const nomeLimpo = normalizarNome(nome.value)
     erroNome.value = nomeLimpo ? '' : 'Escreva um nome ou apelido com pelo menos uma letra.'
     if (!nomeLimpo) return
     progresso.setUserName(nomeLimpo)
     apagarRascunho()
-    if (!novo) return void roteador.push('/painel')
+    if (!novo) return void irPara('/painel')
     const ponto = pontoDePartida(respostas.value)
     // Dias antes do ponto de partida ficam "pulados": liberam a trilha sem fingir que foram feitos
     useJornada().pularAte(ponto.dia)
     const preferencias = usePreferencias()
     preferencias.instrumento = respostas.value.instrumento === 'guitarra' ? 'guitarra' : 'violao'
     preferencias.timbre = ponto.timbre
-    roteador.push(ponto.rota)
+    void irPara(ponto.rota)
 }
 // #endregion
 
@@ -106,8 +113,9 @@ const PROMESSAS = [
             <p v-if="erroNome" id="boas-vindas-erro" class="boas-vindas__erro" role="alert">{{ erroNome }}</p>
             <PerguntasDiagnostico v-if="novo" v-model="respostas" />
             <p v-if="novo" class="boas-vindas__nota">{{ pontoDePartida(respostas).explicacao }}</p>
-            <Botao tipo="submit" variante="primario" class="boas-vindas__botao">
-                {{ progresso.userName ? 'Voltar para a música' : 'Começar' }}
+            <Botao tipo="submit" variante="primario" class="boas-vindas__botao" :disabled="entrando">
+                <LoaderCircle v-if="entrando" class="boas-vindas__girando" aria-hidden="true" />
+                <span role="status">{{ entrando ? 'Abrindo…' : novo ? 'Começar' : 'Voltar para a música' }}</span>
             </Botao>
             <p class="boas-vindas__nota">
                 {{
@@ -162,7 +170,7 @@ const PROMESSAS = [
     @apply font-display text-4xl font-black tracking-[-0.05em] text-texto italic;
 }
 .boas-vindas__titulo {
-    @apply font-display text-[2.6rem] leading-[0.95] font-black tracking-[-0.045em] text-texto sm:text-[3.75rem];
+    @apply font-display text-[min(2.6rem,13vw)] leading-[0.95] wrap-anywhere font-black tracking-[-0.045em] text-texto sm:text-[3.75rem];
 }
 .boas-vindas__enfase {
     @apply font-serifa font-normal text-marca;
@@ -199,6 +207,9 @@ const PROMESSAS = [
 }
 .boas-vindas__botao {
     @apply h-12 w-full text-base;
+}
+.boas-vindas__girando {
+    @apply animate-spin motion-reduce:animate-none;
 }
 .boas-vindas__nota {
     @apply text-center text-legenda text-tinta/80;

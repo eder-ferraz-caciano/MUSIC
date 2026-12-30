@@ -58,15 +58,15 @@ const tocar = (c: DictChord) =>
         <SeletorTimbre />
 
         <!-- #region 1. Power chords -->
-        <Cartao titulo="1. Power chords" subtitulo="Só fundamental e quinta: soam limpos mesmo com muita distorção.">
+        <Cartao titulo="1. Power chords" subtitulo="Só tônica e quinta: soam limpos mesmo com muita distorção.">
             <div class="guitarra__power">
                 <DiagramaAcorde v-for="c in POWER" :key="c.id" :chord="c" size="md" @click="tocar(c)" />
             </div>
             <LegendaDiagrama />
             <p class="guitarra__texto">
-                {{ preferencias.notar('{E5}, {A5} e {D5} usam a corda solta como fundamental. {G5} e {C5} são') }} a
-                forma móvel: o dedo 1 na corda 6 (ou 5) dá o nome do acorde, e a forma anda pelo braço. Abafe as outras
-                cordas encostando de leve os dedos da mão {{ preferencias.canhoto ? 'direita' : 'esquerda' }}.
+                {{ preferencias.notar('{E5}, {A5} e {D5} usam a corda solta como tônica. {G5} e {C5} são') }} a forma
+                móvel: o dedo 1 na corda 6 (ou 5) dá o nome do acorde, e a forma anda pelo braço. Abafe as outras cordas
+                encostando de leve os dedos da mão {{ preferencias.canhoto ? 'direita' : 'esquerda' }}.
             </p>
         </Cartao>
         <!-- #endregion -->

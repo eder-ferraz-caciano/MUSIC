@@ -118,7 +118,7 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
     @apply fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-borda bg-fundo/90 px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl md:static md:flex md:gap-1 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none;
 }
 .menu-topo__link {
-    @apply transicao flex flex-col items-center gap-1 rounded-controle py-1.5 text-xs font-medium text-texto-3 hover:text-texto md:h-9 md:flex-row md:gap-1.5 md:px-2 md:py-0 md:text-xs lg:gap-2 lg:px-3 lg:text-sm md:hover:bg-superficie-2;
+    @apply transicao flex flex-col items-center gap-1 rounded-controle py-1.5 text-xs font-medium text-texto-3 hover:text-texto md:h-10 md:flex-row md:gap-1.5 md:px-2 md:py-0 md:text-xs lg:gap-2 lg:px-3 lg:text-sm md:hover:bg-superficie-2;
 }
 .menu-topo__link--ativo,
 .menu-topo__link--ativo:hover {
@@ -138,9 +138,13 @@ const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.c
     }
 }
 /* Celular deitado: menu e barra inferior mais baixos, para sobrar tela */
-@media (height < 26rem) {
+/* px: com a letra ampliada, rem trataria a tela em pé como deitada */
+@media (height < 416px) {
     .menu-topo {
         @apply relative;
+    }
+    .menu-topo__link {
+        @apply max-md:min-h-10 max-md:justify-center;
     }
     .menu-topo__link-rotulo {
         @apply max-md:sr-only;

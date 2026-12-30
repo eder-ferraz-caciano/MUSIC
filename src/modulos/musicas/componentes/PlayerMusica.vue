@@ -113,7 +113,7 @@ const { seguindo } = useSeguirCompasso(raiz, () => quadro.value.indice, player.t
     }
 }
 /* Celular deitado: acorde preso de um lado, cifra rolando do outro */
-@media (height < 26rem) and (width >= 40rem) {
+@media (height < 416px) and (width >= 40rem) {
     .player-musica {
         @apply grid grid-cols-[minmax(0,17rem)_minmax(0,1fr)] items-start gap-3;
     }

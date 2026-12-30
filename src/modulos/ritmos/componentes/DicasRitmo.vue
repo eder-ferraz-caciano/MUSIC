@@ -39,7 +39,7 @@ const titulo = computed(() => lateralizar('Mão direita', preferencias.canhoto))
     @apply grid grid-cols-[1.5rem_1fr] text-corpo text-tinta;
 }
 .dicas-ritmo__numero {
-    @apply font-mono font-bold text-marca-escura;
+    @apply font-mono font-bold text-barro-600;
 }
 /* #endregion */
 </style>

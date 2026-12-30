@@ -1,4 +1,5 @@
 import { midiAt } from '../../compartilhado/teoria'
+import { frequenciaParaNota, lerCorda } from '../../compartilhado/afinacao-mic'
 import { idPasso, type DiaTrilha, type PassoTrilha } from './trilha.dados'
 
 // #region Passo da música: só conclui depois de tocar inteira
@@ -61,6 +62,21 @@ export const passoTrocaConcluivel = (trocas: number, toquesRapidos: number): boo
 export function acertouPrimeiroSom(midiOuvido: number): boolean {
     const alvo = midiAt(6, 0)!
     return [alvo, alvo + 12].some((m) => Math.abs(midiOuvido - m) <= 1)
+}
+
+/** Desvio (cents) a partir do qual vale avisar que a corda certa está fora do tom. */
+const FOLGA_AVISO = 30
+
+/** O que dizer sobre o som ouvido: outra corda, corda certa fora do tom ou nada a corrigir (''). */
+export function conselhoPrimeiroSom(frequencia: number): string {
+    // A oitava acima também vale como a 6ª corda: volta o som para a altura dela
+    const { midi } = frequenciaParaNota(frequencia)
+    const f = midi > midiAt(6, 0)! + 10 && acertouPrimeiroSom(midi) ? frequencia / 2 : frequencia
+    const { corda, cents } = lerCorda(f)
+    if (corda !== 6) return `Parece a ${corda}ª corda. Toque a 6ª, a mais grossa; não precisa mexer nas tarraxas.`
+    if (Math.abs(cents) <= FOLGA_AVISO) return ''
+    const lado = cents > 0 ? 'alta' : 'baixa'
+    return `É a corda certa, mas está ${Math.abs(cents) < 150 ? 'um pouco' : 'bem'} ${lado}: você acerta no afinador, no último passo de hoje.`
 }
 
 // #endregion

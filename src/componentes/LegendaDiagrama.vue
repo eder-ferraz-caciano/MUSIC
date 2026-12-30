@@ -40,7 +40,7 @@
     @apply grid size-5 place-items-center rounded-full bg-texto text-[10px] font-extrabold text-fundo;
 }
 .legenda-diagrama__ponto--tonica {
-    @apply bg-marca text-papel;
+    @apply bg-marca text-fundo;
 }
 .legenda-diagrama__marca {
     @apply font-bold text-texto-3;

@@ -18,7 +18,7 @@ const inst = (...acordes: ChordId[]): LinhaMusica => l(...acordes.map((a) => c(a
 export const MUSICAS: readonly Musica[] = [
     {
         id: 'primeiros-passos',
-        titulo: 'Primeiros Passos',
+        titulo: 'Primeiros passos',
         origem: 'Composição original do Music',
         nivel: 1,
         bpm: 70,

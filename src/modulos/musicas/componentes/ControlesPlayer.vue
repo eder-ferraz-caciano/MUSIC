@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, useTemplateRef } from 'vue'
 import {
     Drum,
     LoaderCircle,
@@ -22,6 +22,13 @@ const props = defineProps<{ player: UsoPlayerMusica }>()
 
 // No celular os controles viram rodapé fixo; velocidade e loop abrem sob demanda
 const ajustesAbertos = ref(false)
+const raiz = useTemplateRef<HTMLElement>('raiz')
+/** Esc fecha o "Mais" e devolve o foco ao botão que o abriu. */
+function fecharAjustes() {
+    if (!ajustesAbertos.value) return
+    ajustesAbertos.value = false
+    raiz.value?.querySelector<HTMLElement>('.controles__abrir-ajustes')?.focus()
+}
 function alternar() {
     if (props.player.tocando.value || props.player.preparando.value) return props.player.pausar()
     // Painel aberto cobriria a cifra no celular
@@ -32,7 +39,7 @@ function alternar() {
 </script>
 
 <template>
-    <div class="controles">
+    <div ref="raiz" class="controles" @keydown.esc="fecharAjustes">
         <div class="controles__transporte">
             <Botao variante="primario" @click="alternar">
                 <LoaderCircle v-if="player.preparando.value" class="controles__girando" />

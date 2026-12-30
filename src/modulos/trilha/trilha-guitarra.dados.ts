@@ -57,7 +57,7 @@ export const TRILHA_GUITARRA: readonly DiaTrilha[] = [
                 titulo: 'Mi power ({E5})',
                 acorde: 'E5',
                 xp: 20,
-                texto: ['Só fundamental e quinta: a 6ª corda solta e dois dedos. Soa limpo até com muita distorção.'],
+                texto: ['Só tônica e quinta: a 6ª corda solta e dois dedos. Soa limpo até com muita distorção.'],
                 dicas: ['Toque só as 3 cordas mais grossas.', 'Encoste a mão de leve nas outras para abafar.'],
             },
             {

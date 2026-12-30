@@ -9,6 +9,22 @@ import { buscarAcordesPorTexto } from '../../../src/modulos/dicionario/dicionari
 const nomes = (busca: string): string[] => buscarAcordesPorTexto(chordDictionary, busca).map((c) => c.fullName)
 
 describe('busca do Dicionário', () => {
+    it.each([
+        ['E7(9)', 'E9'],
+        ['Am7(9)', 'Am9'],
+        ['C7M(9)', 'Cmaj9'],
+        ['Bm7(b5)', 'Bm7♭5'],
+        ['Bm7(5-)', 'Bm7♭5'],
+        ['Bø', 'Bm7♭5'],
+        ['E7(#9)', 'E7♯9'],
+        ['Cº', 'C°7'],
+        ['C(9)', 'Cadd9'],
+        ['Cm(9)', 'Cm(add9)'],
+        ['Lám7(9)', 'Am9'],
+    ])('cifra brasileira: %s acha %s', (busca, nome) => {
+        expect(buscarAcordesPorTexto(chordDictionary, busca).map((c) => c.name)).toContain(nome)
+    })
+
     it('entende a sétima maior como se escreve no Brasil', () => {
         const cifras = (b: string) => buscarAcordesPorTexto(chordDictionary, b).map((c) => c.name)
         for (const b of ['C7M', 'C7+', 'CM7', 'dó7M']) expect(cifras(b), b).toContain('Cmaj7')

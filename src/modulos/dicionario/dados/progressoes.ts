@@ -26,7 +26,7 @@ export const CATEGORY_META: Record<ProgressionCategory, { label: string; matiz: 
     jazz: { label: 'Jazz', matiz: 'violet', blurb: 'ii-V-I, turnarounds e voice-leading cromático.' },
     brazilian: { label: 'Brasileira', matiz: 'emerald', blurb: 'Bossa, MPB e samba — harmonia rica com tensões.' },
     dissonant: {
-        label: 'Dissonantes / Cromáticas',
+        label: 'Dissonantes e cromáticas',
         matiz: 'pink',
         blurb: 'Sons cromáticos, alterados — tensão e cor incomum.',
     },
@@ -243,7 +243,7 @@ export const progressions: Progression[] = [
     // ══════════════ WORSHIP / MODERNA ══════════════
     {
         id: 'worship_add9',
-        name: 'Worship — Shapes abertos',
+        name: 'Worship — Formas abertas',
         category: 'worship',
         roman: 'Iadd9 – V – vi7 – IVadd9',
         desc: 'Sequência clássica do worship com add9 e m7 para deixar arejado.',
@@ -269,7 +269,7 @@ export const progressions: Progression[] = [
     },
     {
         id: 'worship_add9_pad',
-        name: 'Pad em Shapes Abertos (em {E})',
+        name: 'Pad em Formas Abertas (em {E})',
         category: 'worship',
         roman: 'I – iii – IV – IVadd9',
         desc: 'Arpejo lento em Mi com add9 sustentado — textura atmosférica.',

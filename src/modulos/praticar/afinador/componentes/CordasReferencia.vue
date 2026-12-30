@@ -43,14 +43,14 @@ const ouvir = async (s: StringNumber) => {
 
 /* #region Cordas de referência */
 .cordas {
-    @apply grid w-full max-w-md grid-cols-6 gap-2;
+    @apply grid w-full max-w-md grid-cols-6 gap-2 max-[24rem]:grid-cols-3;
 }
 .cordas__item {
     @apply contents;
 }
 /* Botão quadrado com a nota da corda */
 .cordas__botao {
-    @apply transicao flex aspect-square min-h-11 w-full cursor-pointer flex-col items-center justify-center rounded-controle border border-borda bg-superficie-2 text-subtitulo leading-tight text-texto-2 hover:border-borda-forte hover:text-texto;
+    @apply transicao flex aspect-square min-h-11 max-[24rem]:aspect-auto w-full cursor-pointer flex-col items-center justify-center rounded-controle border border-borda bg-superficie-2 text-subtitulo leading-tight text-texto-2 hover:border-borda-forte hover:text-texto;
 }
 /* Corda mais próxima do som captado */
 .cordas__botao--ativa {

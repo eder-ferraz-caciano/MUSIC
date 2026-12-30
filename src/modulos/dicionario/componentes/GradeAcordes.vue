@@ -26,7 +26,7 @@ const { acordeSelecionado, tocarAcorde } = useEstadoDicionario()
 
 /* #region Grade responsiva de cartões de ~136px */
 .grade-acordes {
-    @apply grid grid-cols-[repeat(auto-fill,minmax(136px,1fr))] gap-3;
+    @apply grid grid-cols-[repeat(auto-fill,minmax(min(8.5rem,100%),1fr))] gap-3;
 }
 /* #endregion */
 </style>

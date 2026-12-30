@@ -77,22 +77,22 @@ function consigo() {
 
 /* #region Diagrama ao lado das dicas (empilha no celular) */
 .passo-acorde {
-    @apply flex flex-col gap-5 sm:flex-row sm:items-start;
+    @apply flex flex-col gap-5 lg:flex-row lg:items-start;
 }
 .passo-acorde__figuras {
-    @apply flex w-full flex-wrap items-start justify-center gap-3 sm:w-auto sm:shrink-0;
+    @apply flex w-full flex-wrap items-start justify-center gap-3 lg:w-auto lg:shrink-0;
 }
 .passo-acorde__diagrama {
-    @apply w-52 shrink-0;
+    @apply w-52 max-w-full shrink-0;
 }
 .passo-acorde__mao {
-    @apply w-56 min-w-[180px] max-w-full;
+    @apply w-56 max-w-full min-w-[min(180px,100%)];
 }
 .passo-acorde__legenda {
     @apply text-center text-legenda text-texto-3;
 }
 .passo-acorde__lado {
-    @apply flex flex-col items-start gap-4;
+    @apply flex min-w-0 flex-col items-start gap-4;
 }
 .passo-acorde__dicas {
     @apply flex list-disc flex-col gap-2 pl-5 text-corpo text-texto-2;

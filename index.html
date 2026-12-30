@@ -6,11 +6,28 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="theme-color" content="#120e0b" />
         <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-        <meta name="description" content="Violão e teoria musical: acordes, escalas, lições e treino." />
+        <meta
+            name="description"
+            content="Violão, guitarra e teoria musical: acordes, músicas, ritmos, lições e treino."
+        />
         <title>Music — escola de violão e guitarra</title>
+        <!-- Primeira pintura já no tema, antes de o app baixar -->
+        <style>
+            html {
+                background: #120e0b;
+            }
+            .abertura {
+                display: grid;
+                place-items: center;
+                min-height: 100vh;
+                margin: 0;
+                color: #f6ecd9;
+                font: italic 900 2.25rem sans-serif;
+            }
+        </style>
     </head>
     <body>
-        <div id="app"></div>
+        <div id="app"><p class="abertura">Music</p></div>
         <script type="module" src="/src/main.ts"></script>
     </body>
 </html>

@@ -55,7 +55,7 @@ const ROTULO = { 'no-tempo': 'No tempo', adiantado: 'Adiantado', atrasado: 'Atra
     >
         <p class="ritmo__texto">
             Toque junto com o clique. Antes, calibre: o fone ou a caixa de som atrasa o áudio, e o Music desconta esse
-            atraso para julgar só você (tolerância de {{ TOLERANCIA_MS }} ms).
+            atraso para julgar só você (até {{ TOLERANCIA_MS }} milésimos de segundo de diferença contam como certo).
         </p>
         <!-- #region Área de toque: clique, toque na tela ou tecla -->
         <button
@@ -86,8 +86,8 @@ const ROTULO = { 'no-tempo': 'No tempo', adiantado: 'Adiantado', atrasado: 'Atra
             <p class="ritmo__latencia">
                 {{
                     r.latencia.value === null
-                        ? 'Latência ainda não calibrada'
-                        : `Latência do aparelho: ${r.latencia.value} ms`
+                        ? 'Atraso do som ainda não calibrado'
+                        : `Atraso do som neste aparelho: ${r.latencia.value} ms`
                 }}
             </p>
             <p v-if="r.falhouCalibragem.value" class="ritmo__aviso">

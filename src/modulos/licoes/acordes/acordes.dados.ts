@@ -88,7 +88,7 @@ function caged(raiz: number, intervals: Intervals): Pick<ChordDef, 'shapes' | 'n
         }))
         return {
             // A casa do nome é a primeira com nota no desenho
-            name: `Shape ${f.letra} (${f.cordas.some((c) => c.casa === 0) ? 'aberto' : `Casa ${f.menorCasa}`})`,
+            name: `Forma de ${f.letra} (${f.cordas.some((c) => c.casa === 0) ? 'aberto' : `Casa ${f.menorCasa}`})`,
             desc: descreverShape(f),
             notes: pintarTons(tons, {
                 raiz: R,

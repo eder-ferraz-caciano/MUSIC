@@ -42,6 +42,17 @@ export function chaveBusca(texto: string): string {
 /** Sétima maior como se escreve no Brasil: "C7M", "C7+", "CM7" → "Cmaj7" (o M maiúsculo é que distingue). */
 const setimaMaior = (texto: string): string => texto.replace(/7M|7\+|(?<=[A-Ga-g][#b♯♭]?|[oóeéiíaál])M7/g, 'maj7')
 
+/** Cifra como se escreve no Brasil, na forma do dicionário: "E7(9)" → "E9", "Bm7(b5)" → "Bm7b5", "Cº" → "C°". */
+const cifraPadrao = (texto: string): string =>
+    setimaMaior(texto)
+        .replace(/º/g, '°')
+        .replace(/ø7?/g, 'm7b5')
+        .replace(/\((\d+)([+-])\)/g, (_, n: string, s: string) => `(${s === '+' ? '#' : 'b'}${n})`)
+        .replace(/(7|maj7)\((9|11|13)\)/g, (_, setima: string, n: string) => setima.slice(0, -1) + n)
+        .replace(/m\(9\)/g, 'm(add9)')
+        .replace(/\(9\)/g, 'add9')
+        .replace(/\(([#b♯♭]\d+)\)/g, '$1')
+
 const SOLFEJO: Record<string, string> = { do: 'c', re: 'd', mi: 'e', fa: 'f', sol: 'g', la: 'a', si: 'b' }
 
 /**
@@ -50,7 +61,7 @@ const SOLFEJO: Record<string, string> = { do: 'c', re: 'd', mi: 'e', fa: 'f', so
  * "Dó Sustenido", "do#", "réb" e "C♯" → "c#"; "Lá Menor" → "a menor".
  */
 export function chaveFalada(texto: string): string {
-    return setimaMaior(texto.trim())
+    return cifraPadrao(texto.trim())
         .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
@@ -75,7 +86,7 @@ const CIFRA_SOLFEJO = /(^|\/)(do|re|mi|fa|sol|la|si)(?=$|[#b/°ø+(\d]|m(?:$|[\d
 
 /** Cifra escrita em solfejo, na forma única: "Lám" → "am", "Sol/Si" → "g/b". Outra coisa: undefined. */
 export function cifraDeSolfejo(texto: string): string | undefined {
-    const t = setimaMaior(texto.trim())
+    const t = cifraPadrao(texto.trim())
         .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')

@@ -92,7 +92,7 @@ const comparaRitmo = computed(() => diaUmXHoje(serieRitmo.value, 'pontos de prec
                 v-else
                 :icone="TrendingUp"
                 titulo="Nenhuma troca medida ainda"
-                texto="Faça o treino de 1 minuto na trilha (Dias 2 a 4) e o gráfico começa aqui."
+                texto="Faça o treino de 1 minuto na trilha (começa no Dia 2) e o gráfico começa aqui."
             />
         </Cartao>
         <!-- #endregion -->

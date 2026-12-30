@@ -33,7 +33,7 @@ describe('shapes das pentatônicas', () => {
         })
     }
 
-    it('Dó maior pentatônica: Shape 1 nas casas 7 a 10', () => {
+    it('Dó maior pentatônica: Forma 1 nas casas 7 a 10', () => {
         const s = buildScalesForRoot(0).major_pentatonic!.shapes[0]!
         expect(casaDoRotulo(s.name)).toBe(7)
         expect(Math.max(...s.notes.map((n) => n.fret))).toBe(10)
@@ -65,7 +65,7 @@ describe('escalas de 6+ notas: 3 notas por corda', () => {
         }
     })
 
-    it('Dó maior, Shape 1: começa no Dó da 6ª corda (casa 8) e só tem notas da escala', () => {
+    it('Dó maior, Forma 1: começa no Dó da 6ª corda (casa 8) e só tem notas da escala', () => {
         const s = buildScalesForRoot(0).major!.shapes[0]!
         const sexta = s.notes.filter((n) => n.string === 6).map((n) => n.fret)
         expect(sexta).toEqual([8, 10, 12])
@@ -87,10 +87,10 @@ describe('posição mais baixa tocável', () => {
         }
     })
 
-    it('Dó: Shape 4 da pentatônica menor desce para a casa 3; Mi: Shape 1 é "Posição aberta"', () => {
+    it('Dó: Forma 4 da pentatônica menor desce para a casa 3; Mi: Forma 1 é "Posição aberta"', () => {
         const s4 = buildScalesForRoot(0).minor_pentatonic!.shapes[3]!
         expect(casaDoRotulo(s4.name)).toBe(3)
-        expect(buildScalesForRoot(4).minor_pentatonic!.shapes[0]!.name).toBe('Shape 1 (Posição aberta)')
+        expect(buildScalesForRoot(4).minor_pentatonic!.shapes[0]!.name).toBe('Forma 1 (Posição aberta)')
     })
 })
 

@@ -90,7 +90,7 @@ const VERBO: Record<TipoBloco, string> = { aquecer: 'Aquecer', aprender: 'Aprend
 }
 .plano__numero {
     /* largura fixa: o "1" estreito não desalinha o texto dos itens */
-    @apply w-[min(2rem,9vw)] shrink-0 text-center font-display text-[min(3rem,14vw)] leading-[0.8] font-black text-marca;
+    @apply w-[min(2rem,9vw)] shrink-0 text-center font-display text-[min(3rem,14vw)] leading-[0.8] font-black text-marca-escura;
 }
 .plano__textos {
     @apply flex min-w-0 flex-1 flex-col gap-0.5;

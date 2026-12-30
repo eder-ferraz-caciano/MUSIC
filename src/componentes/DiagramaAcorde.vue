@@ -174,7 +174,7 @@ defineExpose({ reiniciarDedos: iniciar })
 
 /* #region Cartão (estados: tocando > selecionado > normal) */
 .diagrama-acorde {
-    @apply transicao flex w-36 flex-col items-center gap-1 rounded-cartao border border-borda bg-superficie-1 p-2 select-none;
+    @apply transicao flex w-36 max-w-full flex-col items-center gap-1 rounded-cartao border border-borda bg-superficie-1 p-2 select-none;
 }
 .diagrama-acorde--clicavel {
     @apply cursor-pointer hover:-translate-y-0.5 hover:border-borda-forte hover:bg-superficie-2 active:translate-y-0;

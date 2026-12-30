@@ -6,9 +6,8 @@ import Botao from '../../../componentes/Botao.vue'
 import { audio } from '../../../compartilhado/audio'
 import { useAfinador } from '../../praticar/afinador/useAfinador'
 import { usePreferencias } from '../../../compartilhado/preferencias.estado'
-import { instrucaoDaCorda, lerCorda } from '../../../compartilhado/afinacao-mic'
 import { erroDoMicrofone } from '../../../compartilhado/microfone'
-import { acertouPrimeiroSom } from '../trilha.regras'
+import { acertouPrimeiroSom, conselhoPrimeiroSom } from '../trilha.regras'
 
 // #region Primeiro som: ouvir a corda, tocar e ganhar o primeiro acerto
 const emit = defineEmits<{ concluir: [] }>()
@@ -16,18 +15,14 @@ const { estado, leitura, iniciar, parar } = useAfinador()
 const acertou = ref(false)
 const instrumento = usePreferencias()
 
+/** Último conselho sobre o som ouvido (fica na tela no silêncio entre toques e depois do acerto). */
+const conselho = ref('')
 watch(leitura, (l) => {
-    if (!acertou.value && l && acertouPrimeiroSom(l.midi)) {
-        acertou.value = true
-        parar()
-    }
-})
-
-/** Última instrução enquanto o som não é o Mi grave (fica na tela no silêncio entre toques). */
-const desafinada = ref('')
-watch(leitura, (l) => {
-    if (acertou.value) desafinada.value = ''
-    else if (l) desafinada.value = instrucaoDaCorda(lerCorda(l.frequencia, 6))
+    if (!l || acertou.value) return
+    conselho.value = conselhoPrimeiroSom(l.frequencia)
+    if (!acertouPrimeiroSom(l.midi)) return
+    acertou.value = true
+    parar()
 })
 
 const som = usePedidoSom()
@@ -36,9 +31,7 @@ async function ouvirModelo() {
     audio.tocarNota(audio.notaDaCasa(6, 0))
 }
 
-const AVISO = computed(() =>
-    erroDoMicrofone(estado.value) ? 'Sem microfone por aqui: toque a corda, ouça o som e siga quando soar limpo.' : '',
-)
+const erro = computed(() => erroDoMicrofone(estado.value))
 // #endregion
 </script>
 
@@ -75,13 +68,15 @@ const AVISO = computed(() =>
             <p v-else class="primeiro-som__grande">6ª corda, solta</p>
         </div>
         <!-- #endregion -->
-        <!-- Corda fora do tom: diz o que fazer, em vez de só repetir a nota ouvida -->
-        <p v-if="desafinada" class="primeiro-som__aviso" role="status">
-            {{ desafinada }}. A corda pode estar desafinada: gire a tarraxa dela aos poucos ou
-            <RouterLink class="primeiro-som__link" to="/praticar/afinador">abra o afinador</RouterLink>. Se preferir,
-            siga: afinar é o último passo de hoje.
+        <!-- Outra corda ou corda fora do tom: diz o que fazer, em vez de só repetir a nota ouvida -->
+        <p v-if="conselho" class="primeiro-som__aviso" role="status">
+            {{ conselho }}
+            <RouterLink class="primeiro-som__link" to="/praticar/afinador">Abrir o afinador</RouterLink>
         </p>
-        <p v-if="AVISO" class="primeiro-som__aviso">{{ AVISO }}</p>
+        <p v-if="erro" class="primeiro-som__aviso" role="alert">
+            <strong>{{ erro.titulo }}.</strong> {{ erro.texto }} Ou siga sem ele: toque a corda, ouça e continue quando
+            soar limpo.
+        </p>
         <div class="primeiro-som__acoes">
             <Botao variante="secundario" @click="ouvirModelo">
                 <Volume2 aria-hidden="true" />
@@ -91,7 +86,7 @@ const AVISO = computed(() =>
                 <Mic aria-hidden="true" />
                 Escutar {{ instrumento.instrumento === 'guitarra' ? 'minha guitarra' : 'meu violão' }}
             </Botao>
-            <Botao :variante="acertou || AVISO ? 'primario' : 'fantasma'" @click="(parar(), emit('concluir'))">
+            <Botao :variante="acertou || erro ? 'primario' : 'fantasma'" @click="(parar(), emit('concluir'))">
                 <Check aria-hidden="true" />
                 {{ acertou ? 'Continuar' : 'Toquei, seguir' }}
             </Botao>

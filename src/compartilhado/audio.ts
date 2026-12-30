@@ -19,10 +19,10 @@ export type Timbre = 'nylon' | 'steel' | 'electric' | 'dist' | 'piano'
 export const TIMBRES: Timbre[] = ['nylon', 'steel', 'electric', 'dist', 'piano']
 
 export const META_TIMBRE: Record<Timbre, { label: string; curto: string; icon: string }> = {
-    nylon: { label: 'Violão Nylon', curto: 'Nylon', icon: '🎸' },
-    steel: { label: 'Violão Aço', curto: 'Aço', icon: '🪕' },
-    electric: { label: 'Guitarra Limpa', curto: 'Guitarra', icon: '⚡' },
-    dist: { label: 'Guitarra Distorcida', curto: 'Distorcida', icon: '🎸' },
+    nylon: { label: 'Violão de nylon', curto: 'Nylon', icon: '🎸' },
+    steel: { label: 'Violão de aço', curto: 'Aço', icon: '🪕' },
+    electric: { label: 'Guitarra', curto: 'Guitarra', icon: '⚡' },
+    dist: { label: 'Guitarra distorcida', curto: 'Distorcida', icon: '🎸' },
     piano: { label: 'Piano', curto: 'Piano', icon: '🎹' },
 }
 

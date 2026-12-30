@@ -94,7 +94,7 @@ const acordeProximo = computed(() => (props.proximo ? chordById[props.proximo] :
 /* #endregion */
 
 /* #region Celular deitado: cabe na coluna ao lado da cifra */
-@media (height < 26rem) and (min-width: 40rem) {
+@media (height < 416px) and (min-width: 40rem) {
     .painel-acorde {
         @apply gap-2 p-2;
     }

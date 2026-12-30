@@ -10,7 +10,7 @@ const tom = defineModel<number>({ required: true })
     <!-- #region Seletor de tom (nota raiz) -->
     <div class="seletor-tom">
         <div class="seletor-tom__campo">
-            <label for="escalas-seletor-tom" class="seletor-tom__rotulo">Tom (raiz)</label>
+            <label for="escalas-seletor-tom" class="seletor-tom__rotulo">Tom</label>
             <select id="escalas-seletor-tom" v-model="tom" class="seletor-tom__select">
                 <option v-for="nota in ROOT_NOTES" :key="nota.value" :value="nota.value">
                     {{ nota.label }}
@@ -35,7 +35,7 @@ const tom = defineModel<number>({ required: true })
     @apply text-sobretitulo text-texto-3 uppercase;
 }
 .seletor-tom__select {
-    @apply transicao h-10 w-full min-w-32 cursor-pointer rounded-controle border border-borda bg-superficie-2 px-3 text-sm font-semibold text-texto hover:border-borda-forte focus:border-marca focus:outline-none;
+    @apply transicao h-10 w-full min-w-0 cursor-pointer rounded-controle border border-borda bg-superficie-2 px-3 text-sm font-semibold text-texto hover:border-borda-forte focus:border-marca focus:outline-none;
 }
 /* #endregion */
 </style>

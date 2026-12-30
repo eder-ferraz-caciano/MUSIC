@@ -155,11 +155,11 @@ const erro = computed(() => erroDoMicrofone(estado.value))
     @apply flex flex-wrap justify-center gap-1.5;
 }
 .reconhecer__alvo {
-    @apply flex flex-col items-center gap-3 sm:flex-row sm:gap-6;
+    @apply flex min-w-0 flex-col items-center gap-3 wrap-anywhere sm:flex-row sm:gap-6;
 }
 /* Mensagem do julgamento */
 .reconhecer__mensagem {
-    @apply min-w-[12rem] text-titulo text-texto-2;
+    @apply min-w-[min(12rem,100%)] text-titulo text-texto-2;
 }
 .reconhecer__mensagem--certo {
     @apply text-sucesso;

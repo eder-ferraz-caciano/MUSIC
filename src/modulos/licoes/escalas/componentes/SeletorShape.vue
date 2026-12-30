@@ -11,7 +11,7 @@ defineProps<{ escala: ScaleDef }>()
 <template>
     <!-- #region Botões de shape (posições no braço) -->
     <div class="seletor-shape">
-        <p id="rotulo-seletor-shape" class="seletor-shape__rotulo">Shape · {{ escala.shapes.length }} posições</p>
+        <p id="rotulo-seletor-shape" class="seletor-shape__rotulo">Forma · {{ escala.shapes.length }} posições</p>
         <div class="seletor-shape__lista" role="group" aria-labelledby="rotulo-seletor-shape">
             <BotaoMatiz
                 v-for="(shape, indice) in escala.shapes"

@@ -113,24 +113,24 @@ const templates: Record<string, ScaleTemplate> = {
         intervals: PENTA_MAJ,
         matiz: 'fuchsia',
         shapeOffsets: [
-            { label: 'Shape 1', offset: -1, span: 3 },
-            { label: 'Shape 2', offset: 1, span: 4 },
-            { label: 'Shape 3', offset: 4, span: 3 },
-            { label: 'Shape 4', offset: 6, span: 3 },
-            { label: 'Shape 5', offset: -3, span: 3 },
+            { label: 'Forma 1', offset: -1, span: 3 },
+            { label: 'Forma 2', offset: 1, span: 4 },
+            { label: 'Forma 3', offset: 4, span: 3 },
+            { label: 'Forma 4', offset: 6, span: 3 },
+            { label: 'Forma 5', offset: -3, span: 3 },
         ],
     },
     minor_pentatonic: {
         name: 'Pentatônica Menor',
-        desc: 'A rainha do Rock & Blues — apenas 5 notas que soam perfeitas sobre qualquer progressão menor. Decore os 5 shapes e o braço inteiro vira seu playground!',
+        desc: 'A rainha do Rock & Blues — apenas 5 notas que soam perfeitas sobre qualquer progressão menor. Decore as 5 formas e o braço inteiro vira seu playground!',
         intervals: PENTA_MIN,
         matiz: 'red',
         shapeOffsets: [
-            { label: 'Shape 1', offset: 0, span: 3 },
-            { label: 'Shape 2', offset: 2, span: 3 },
-            { label: 'Shape 3', offset: 4, span: 4 },
-            { label: 'Shape 4', offset: 7, span: 3 },
-            { label: 'Shape 5', offset: -3, span: 3 },
+            { label: 'Forma 1', offset: 0, span: 3 },
+            { label: 'Forma 2', offset: 2, span: 3 },
+            { label: 'Forma 3', offset: 4, span: 4 },
+            { label: 'Forma 4', offset: 7, span: 3 },
+            { label: 'Forma 5', offset: -3, span: 3 },
         ],
     },
     blues: {
@@ -140,11 +140,11 @@ const templates: Record<string, ScaleTemplate> = {
         matiz: 'sky',
         specials: [{ interval: 6, estilo: BLUE_NOTE }],
         shapeOffsets: [
-            { label: 'Shape 1', offset: 0, span: 3 },
-            { label: 'Shape 2', offset: 2, span: 4 },
-            { label: 'Shape 3', offset: 4, span: 4 },
-            { label: 'Shape 4', offset: 7, span: 4 },
-            { label: 'Shape 5', offset: -3, span: 4 },
+            { label: 'Forma 1', offset: 0, span: 3 },
+            { label: 'Forma 2', offset: 2, span: 4 },
+            { label: 'Forma 3', offset: 4, span: 4 },
+            { label: 'Forma 4', offset: 7, span: 4 },
+            { label: 'Forma 5', offset: -3, span: 4 },
         ],
     },
     major: {
@@ -243,7 +243,7 @@ function desenhosTresPorCorda(root: number, rootFret6: number, tpl: ScaleTemplat
             nome: nomeador(root, tpl.intervals),
         })
         const casa = Math.min(...notes.map((n) => n.fret))
-        return { name: `Shape ${i + 1} (${rotuloCasa(casa)})`, notes }
+        return { name: `Forma ${i + 1} (${rotuloCasa(casa)})`, notes }
     })
 }
 

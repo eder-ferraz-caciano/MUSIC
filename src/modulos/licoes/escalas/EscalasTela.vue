@@ -80,7 +80,7 @@ const concluirLicao = () => {
         <!-- #region Cabeçalho -->
         <CabecalhoPagina sobretitulo="Módulo 3 · Escalas" titulo="Escalas e solos">
             <template #descricao>
-                Escolha o <strong>tom</strong> e a escala: os <strong>shapes</strong> mostram cada região do braço.
+                Escolha o <strong>tom</strong> e a escala: as <strong>formas</strong> mostram cada região do braço.
             </template>
         </CabecalhoPagina>
         <NavegacaoLicoes />
@@ -128,7 +128,7 @@ const concluirLicao = () => {
     @apply -mb-4 flex flex-col gap-3 sm:-mb-6;
 }
 .seletores__campos {
-    @apply grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-3 sm:flex sm:w-auto;
+    @apply grid grid-cols-[minmax(0,min(8rem,45%))_minmax(0,1fr)] gap-3 sm:flex sm:w-auto;
 }
 /* #endregion */
 </style>

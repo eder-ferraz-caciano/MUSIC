@@ -33,7 +33,6 @@ const marcasVisiveis = computed(() => !animando.value || (props.passo ?? 0) >= p
 // Duas cores só, com contraste forte: tônica na cor da marca, demais dedos em tinta clara
 const ehTonica = (r: NoteRole) => r === 'root'
 const roleFill = (r: NoteRole) => (ehTonica(r) ? 'var(--color-marca)' : 'var(--color-texto)')
-const numeroFill = (r: NoteRole) => (ehTonica(r) ? 'var(--color-papel)' : 'var(--color-fundo)')
 // #endregion
 </script>
 
@@ -104,7 +103,7 @@ const numeroFill = (r: NoteRole) => (ehTonica(r) ? 'var(--color-papel)' : 'var(-
             text-anchor="middle"
             font-size="10"
             font-weight="800"
-            :fill="numeroFill(p.role)"
+            fill="var(--color-fundo)"
         >
             {{ p.finger }}
         </text>

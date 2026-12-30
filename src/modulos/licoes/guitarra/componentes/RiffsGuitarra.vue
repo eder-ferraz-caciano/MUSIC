@@ -97,7 +97,7 @@ async function alternar(r: RiffGuitarra) {
     @apply flex items-start gap-3;
 }
 .riff__tocar {
-    @apply grid size-11 shrink-0 place-items-center rounded-full bg-marca text-papel;
+    @apply grid size-11 shrink-0 place-items-center rounded-full bg-marca text-tinta;
 }
 .riff__icone {
     @apply size-5;
@@ -124,7 +124,7 @@ async function alternar(r: RiffGuitarra) {
     @apply underline decoration-2 underline-offset-4;
 }
 .riff__golpe--agora {
-    @apply border-marca bg-marca text-papel;
+    @apply border-marca bg-marca text-tinta;
 }
 .riffs__legenda {
     @apply mt-3 text-legenda text-texto-2;

@@ -28,7 +28,7 @@ const casasVisiveis = computed(() => {
 
 /** Legenda das funções das notas (mesmos matizes dos dados). */
 const LEGENDA: { rotulo: string; matiz: Matiz }[] = [
-    { rotulo: 'Tônica (raiz)', matiz: 'indigo' },
+    { rotulo: 'Tônica', matiz: 'indigo' },
     { rotulo: 'Terça', matiz: 'sky' },
     { rotulo: 'Quinta', matiz: 'zinc' },
     { rotulo: 'Sétima', matiz: 'amber' },

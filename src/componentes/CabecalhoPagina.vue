@@ -24,18 +24,24 @@ defineProps<{ titulo: string; sobretitulo?: string; descricao?: string }>()
 
 /* #region Cabeçalho */
 .cabecalho-pagina {
-    @apply flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between;
+    @apply flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between;
 }
 .cabecalho-pagina__textos {
     @apply flex max-w-3xl min-w-0 flex-col gap-2;
 }
+/* Texto com largura mínima de leitura: se os botões não couberem ao lado, descem */
+@media (width >= 40rem) {
+    .cabecalho-pagina__textos {
+        flex: 1 1 22rem;
+    }
+}
 /* Sobretítulo: voz do professor, itálico serifado (ex.: "Olá, <nome longo>") */
 .cabecalho-pagina__sobretitulo {
-    @apply truncate font-serifa text-lg text-marca-clara italic;
+    @apply font-serifa wrap-anywhere text-lg text-marca-clara italic;
 }
 /* Título display pesado; as seis cordas sublinham o título */
 .cabecalho-pagina__titulo {
-    @apply relative pb-4 font-display text-[2.1rem] leading-[0.95] font-black tracking-[-0.04em] text-texto sm:text-display;
+    @apply relative pb-4 font-display text-[min(2.1rem,11.5vw)] leading-[0.95] wrap-anywhere font-black tracking-[-0.04em] text-texto sm:text-display;
 }
 .cabecalho-pagina__titulo::after {
     @apply absolute bottom-0 left-0 h-[11px] w-24;

@@ -37,7 +37,7 @@ withDefaults(
     @apply p-4;
 }
 .cartao--lg {
-    @apply p-5 sm:p-6;
+    @apply p-[min(1.25rem,6.25vw)] sm:p-6;
 }
 /* Destaque: filete laranja à esquerda (marcador de página), sem brilho */
 .cartao--destaque {
@@ -69,7 +69,7 @@ withDefaults(
     @apply flex min-w-0 flex-col gap-1;
 }
 .cartao__titulo {
-    @apply font-display text-titulo text-texto;
+    @apply font-display text-titulo wrap-anywhere text-texto;
 }
 .cartao__subtitulo {
     @apply text-legenda text-texto-3;

@@ -52,6 +52,11 @@ const aoTeclar = (e: KeyboardEvent) => {
     }
 }
 
+// Tab para fora: fecha, para não cobrir o controle que recebeu o foco
+const aoSairFoco = (e: FocusEvent) => {
+    if (e.relatedTarget && !raiz.value?.contains(e.relatedTarget as Node)) aberto.value = false
+}
+
 onMounted(() => {
     document.addEventListener('pointerdown', aoClicarFora)
     document.addEventListener('keydown', aoTeclar)
@@ -65,7 +70,7 @@ onBeforeUnmount(() => {
 
 <template>
     <!-- #region Botão ⚙ + popover de ajustes (timbre e preferências) -->
-    <div ref="raiz" class="menu-ajustes">
+    <div ref="raiz" class="menu-ajustes" @focusout="aoSairFoco">
         <button
             ref="botao"
             type="button"
