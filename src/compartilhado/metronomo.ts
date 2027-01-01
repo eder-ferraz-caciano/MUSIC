@@ -83,7 +83,7 @@ class Metronomo implements RelogioMetronomo {
             if (this.cliqueLigado) this.clique?.triggerAttackRelease(forte ? 'G5' : 'C5', '32n', hora, forte ? 1 : 0.7)
             this.agendarVisual(() => (this.tempoAtual.value = p.tempo), hora)
             this.ouvintesTempo.forEach((cb) => cb(p.tempo, p.compasso, hora))
-        } else if (this.subdividir) this.sub?.triggerAttackRelease('C6', '64n', hora, 0.5)
+        } else if (this.subdividir && this.cliqueLigado) this.sub?.triggerAttackRelease('C6', '64n', hora, 0.5)
         this.ouvintesGolpe.forEach((cb) => cb(p.golpe, hora))
         this.horaDoTick = undefined
     }
@@ -96,6 +96,11 @@ class Metronomo implements RelogioMetronomo {
     aoGolpe(cb: OuvinteGolpe): () => void {
         this.ouvintesGolpe.add(cb)
         return () => this.ouvintesGolpe.delete(cb)
+    }
+
+    /** Duração de um tempo no andamento atual, em segundos. */
+    duracaoTempo(): number {
+        return 60 / this.bpm
     }
 
     /** Hora atual no relógio do áudio (mesma base de `hora` dos ouvintes); null antes do áudio iniciar. */
@@ -131,9 +136,15 @@ class Metronomo implements RelogioMetronomo {
         this.descarregar()
     }
 
+    /** Pedido de início em curso: parar (ou pedir de novo) durante o carregamento o invalida. */
+    private pedido = 0
+
+    /** Liga o relógio; se alguém parar enquanto o áudio carrega, não começa. */
     async iniciar() {
+        const este = ++this.pedido
         const Tone = (this.tone ??= await carregarTone())
         await Tone.start()
+        if (este !== this.pedido) return
         protegerSaida(Tone)
         this.garantirSons(Tone)
         this.parar()
@@ -157,6 +168,7 @@ class Metronomo implements RelogioMetronomo {
 
     /** Para e remove só o próprio loop (não cancela outros eventos do Transport). */
     parar() {
+        this.pedido++
         this.tone?.getTransport().stop()
         this.sessao++
         this.fila.limpar()

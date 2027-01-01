@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { comportamentoDaRolagem } from '../../../../compartilhado/rolagem'
 import { computed, ref, watch } from 'vue'
 import type { NotaMelodia } from '../../../../compartilhado/melodias/melodias.tipos'
 import { duracaoEmTempos } from '../../../../compartilhado/melodias/linha-do-tempo'
@@ -32,7 +33,7 @@ watch(
         if (!el) return
         const atual = el.querySelector<HTMLElement>('.pauta__nota--soando')
         const esquerda = atual ? atual.offsetLeft - el.clientWidth / 3 : 0
-        el.scrollTo({ left: esquerda, behavior: 'smooth' })
+        el.scrollTo({ left: esquerda, behavior: comportamentoDaRolagem() })
     },
     { flush: 'post' },
 )

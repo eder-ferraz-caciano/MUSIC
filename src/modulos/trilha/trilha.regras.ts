@@ -111,16 +111,27 @@ export interface JornadaConclusao {
 export const passoConcluivel = (p: PassoTrilha, musicasTocadas: readonly string[]): boolean =>
     p.tipo !== 'musica' || musicaConcluivel(p.rota, musicasTocadas)
 
+/** Passo que vem depois de concluir o atual: o pendente seguinte, um que ficou para trás ou, na revisão, o próximo. */
+export function passoSeguinte(feitos: readonly boolean[], atual: number): number {
+    const adiante = feitos.findIndex((f, i) => !f && i > atual)
+    if (adiante >= 0) return adiante
+    const atras = feitos.indexOf(false)
+    return atras >= 0 ? atras : Math.min(atual + 1, feitos.length - 1)
+}
+
 export type ResultadoConclusao = 'bloqueado' | 'passo' | 'dia'
 
 /** Conclui o passo `indice` do dia e, se todos estiverem feitos, o dia. */
 export function concluirPassoDaTrilha(j: JornadaConclusao, d: DiaTrilha, indice: number): ResultadoConclusao {
     const p = d.passos[indice]
     if (!p || !passoConcluivel(p, j.dados.musicas)) return 'bloqueado'
-    j.concluirPasso(idPasso(d.dia, indice), p.xp)
     // Passos opcionais não seguram o fim do dia
-    const todos = d.passos.every((q, i) => q.opcional || j.dados.passosConcluidos.includes(idPasso(d.dia, i)))
-    if (!todos) return 'passo'
+    const fechado = () => d.passos.every((q, i) => q.opcional || j.dados.passosConcluidos.includes(idPasso(d.dia, i)))
+    const revendo = fechado()
+    j.concluirPasso(idPasso(d.dia, indice), p.xp)
+    if (!fechado()) return 'passo'
+    // Dia já feito: a revisão vai até o último passo antes de celebrar
+    if (revendo && indice < d.passos.length - 1) return 'passo'
     j.concluirDia(d.dia)
     return 'dia'
 }

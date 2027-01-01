@@ -103,8 +103,11 @@ const ToneFalso = {
     },
 }
 let toneFalha = false
+/** Chamadas ao limitador da saída geral. */
+const protecoes: unknown[] = []
 vi.mock('../../src/compartilhado/tone-carregador', () => ({
     carregarTone: () => (toneFalha ? Promise.reject(new Error('offline')) : Promise.resolve(ToneFalso)),
+    protegerSaida: (...args: unknown[]) => protecoes.push(args),
 }))
 
 // #endregion
@@ -131,6 +134,23 @@ describe('audio: som disponível e acorde agendado', () => {
         expect(audio.somDisponivel.value).toBe(true)
         audio.tocarAcorde(['E2', 'B2'], 3.5)
         expect(ataques).toEqual([[['E2', 'B2'], 3.5]])
+    })
+
+    it('o limitador da saída entra já no primeiro som (o volume não cai quando o metrônomo liga)', async () => {
+        protecoes.length = 0
+        const { audio } = await import('../../src/compartilhado/audio')
+        await audio.iniciar()
+        expect(protecoes).toHaveLength(1)
+    })
+
+    it('golpe abafado cala o que soava e corta as notas logo', async () => {
+        const { audio } = await import('../../src/compartilhado/audio')
+        await audio.iniciar()
+        audio.tocarAbafado(['E2', 'B2'])
+        expect(solturas).toEqual([['tudo']])
+        expect(ataques).toHaveLength(1)
+        expect(ataques[0]![0]).toEqual(['E2', 'B2'])
+        expect(ataques[0]![1]).toBeLessThan(0.2)
     })
 
     it('gravação desafinada é corrigida ao baixar; a do piano fica como veio', async () => {

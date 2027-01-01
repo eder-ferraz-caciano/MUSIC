@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
     avaliarToque,
     calibrarLatencia,
+    comProximoClique,
     desvioMs,
     lerLatencia,
     precisao,
@@ -33,6 +34,13 @@ describe('ritmo', () => {
         expect(precisao([])).toBe(0)
     })
 
+    it('quem bate bem antes do clique ainda não agendado sai adiantado, não atrasado', () => {
+        // 80 bpm: cliques a cada 0,75 s; o de 1,5 s ainda não foi agendado quando a batida vem em 1,38 s
+        const d = desvioMs(1.38, comProximoClique([0, 0.75], 0.75))!
+        expect(d).toBeCloseTo(-120)
+        expect(avaliarToque(d, 0)).toBe('adiantado')
+        expect(comProximoClique([], 0.75)).toEqual([])
+    })
     it('guarda a latência no aparelho', () => {
         const m = new Map<string, string>()
         const armazem = {

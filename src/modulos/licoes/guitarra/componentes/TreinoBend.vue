@@ -40,7 +40,7 @@ const alternar = () => (estado.value === 'ouvindo' ? parar() : void iniciar())
         <div
             class="bend__medidor"
             role="meter"
-            :aria-valuenow="Math.round((bend?.progresso ?? 0) * 100)"
+            :aria-valuenow="Math.round(Math.min(1, Math.max(0, bend?.progresso ?? 0)) * 100)"
             aria-valuemin="0"
             aria-valuemax="100"
             aria-label="Altura do bend"

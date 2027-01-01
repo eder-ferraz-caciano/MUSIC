@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { comportamentoDaRolagem } from '../../../../compartilhado/rolagem'
 import { computed, ref, toRef, watch } from 'vue'
 import { Mic, MicOff, Play, RotateCcw, Square } from 'lucide-vue-next'
 import { erroDoMicrofone } from '../../../../compartilhado/microfone'
@@ -37,7 +38,9 @@ const situacao = computed(() => {
         return erros.value
             ? `Chegou ao fim! Em ${erros.value} ${erros.value === 1 ? 'nota' : 'notas'} você tocou outra tecla antes da certa.`
             : 'Chegou ao fim sem errar!'
-    return `Nota ${indice.value + 1} de ${total.value}: a tecla laranja espera você.`
+    const midi = props.notas[indice.value]?.midi
+    const nome = midi == null ? '' : ` (${preferencias.rotulo(props.nomear(midi))})`
+    return `Nota ${indice.value + 1} de ${total.value}: a tecla laranja${nome} espera você.`
 })
 // #endregion
 
@@ -47,7 +50,10 @@ watch(indice, (i) => {
     const caixa = fila.value
     const item = caixa?.children[i] as HTMLElement | undefined
     if (caixa && item)
-        caixa.scrollTo({ left: item.offsetLeft - caixa.clientWidth / 2 + item.offsetWidth / 2, behavior: 'smooth' })
+        caixa.scrollTo({
+            left: item.offsetLeft - caixa.clientWidth / 2 + item.offsetWidth / 2,
+            behavior: comportamentoDaRolagem(),
+        })
 })
 // #endregion
 </script>

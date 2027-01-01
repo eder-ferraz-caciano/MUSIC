@@ -66,6 +66,14 @@ describe('abrirMicrofone (iOS: contexto dentro do gesto)', () => {
         expect(await abrirMicrofone()).toBe('sem-suporte')
     })
 
+    it('saiu da tela enquanto o áudio retomava: para as trilhas', async () => {
+        simular(() => Promise.resolve(streamFalso))
+        let perguntas = 0
+        // Ainda na tela logo depois da permissão; fora dela na checagem seguinte
+        expect(await abrirMicrofone(() => ++perguntas > 1)).toBeNull()
+        expect(trilha.stop).toHaveBeenCalled()
+    })
+
     it('saiu da tela durante a permissão: para as trilhas e devolve null', async () => {
         simular(() => Promise.resolve(streamFalso))
         expect(await abrirMicrofone(() => true)).toBeNull()

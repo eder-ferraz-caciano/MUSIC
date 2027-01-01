@@ -20,7 +20,7 @@ import PassoPrimeiroSom from './componentes/PassoPrimeiroSom.vue'
 import { diaDaTrilha, diaLateralizado, idPasso } from './trilha.dados'
 import { MENU_TOPO_PX } from '../../compartilhado/rolagem'
 import { usePreferencias } from '../../compartilhado/preferencias.estado'
-import { concluirPassoDaTrilha, xpGanhoNoDia } from './trilha.regras'
+import { concluirPassoDaTrilha, passoSeguinte, xpGanhoNoDia } from './trilha.regras'
 
 // #region Dia da rota e estado
 const props = defineProps<{ dia: string }>()
@@ -82,8 +82,7 @@ function concluirPasso() {
             .filter((c): c is Conquista => !!c)
         celebrando.value = true
     } else {
-        const prox = feitos.value.findIndex((f, i) => !f && i > atual.value)
-        atual.value = prox < 0 ? feitos.value.indexOf(false) : prox
+        atual.value = passoSeguinte(feitos.value, atual.value)
     }
     void focarEtapa()
 }

@@ -27,6 +27,13 @@ export function desvioMs(toqueS: number, cliquesS: readonly number[]): number | 
     return melhor
 }
 
+/**
+ * Cliques já agendados mais o próximo previsto. O áudio só agenda uma fração de segundo à frente:
+ * sem a previsão, quem bate bem antes do clique seria comparado com o anterior e sairia "atrasado".
+ */
+export const comProximoClique = (cliquesS: readonly number[], tempoS: number): number[] =>
+    cliquesS.length ? [...cliquesS, cliquesS[cliquesS.length - 1]! + tempoS] : []
+
 const mediana = (v: readonly number[]): number => {
     const o = [...v].sort((a, b) => a - b)
     const m = Math.floor(o.length / 2)

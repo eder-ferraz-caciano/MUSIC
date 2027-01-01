@@ -19,7 +19,8 @@ const tocando = ref(false)
 const golpeMetronomo = useGolpeDoMetronomo()
 const golpe = computed(() => (tocando.value ? golpeMetronomo.value : -1))
 const compassos = ref(0)
-const acordeAtual = computed(() => props.acordes[compassos.value % props.acordes.length] ?? '')
+const vez = computed(() => compassos.value % props.acordes.length)
+const acordeAtual = computed(() => props.acordes[vez.value] ?? '')
 const cumpriu = ref(false)
 
 let primeiro = -1
@@ -40,7 +41,7 @@ async function alternar() {
     primeiro = -1
     compassos.value = 0
     tocando.value = true
-    await metronomo.iniciar()
+    await metronomo.iniciar().catch(parar)
 }
 
 function parar() {
@@ -60,13 +61,11 @@ onBeforeUnmount(() => {
     <div class="passo-batida">
         <p class="passo-batida__info">
             {{ padrao.nome }} · {{ bpm }} BPM · {{ acordes.length > 1 ? 'Acordes' : 'Acorde' }}:
-            <template v-for="(a, i) in acordes" :key="a">
+            <template v-for="(a, i) in acordes" :key="i">
                 <span v-if="i" aria-hidden="true"> → </span>
-                <strong
-                    class="passo-batida__acorde"
-                    :class="{ 'passo-batida__acorde--agora': tocando && a === acordeAtual }"
-                    >{{ rotulo(a) }}</strong
-                >
+                <strong class="passo-batida__acorde" :class="{ 'passo-batida__acorde--agora': tocando && i === vez }">{{
+                    rotulo(a)
+                }}</strong>
             </template>
             <span class="sr-only" aria-live="polite">{{ tocando ? `Agora: ${rotulo(acordeAtual)}` : '' }}</span>
         </p>

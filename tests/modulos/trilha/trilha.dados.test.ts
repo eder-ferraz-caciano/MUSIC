@@ -40,6 +40,12 @@ describe('dados da trilha', () => {
         // O ensaio do Dia 6 só usa os acordes da música
         const ensaio = diaDaTrilha(6)!.passos.flatMap((p) => (p.tipo === 'batida' ? p.acordes : []))
         expect(ensaio.every((a) => a === 'Em' || a === 'G')).toBe(true)
+        // "Dois compassos de cada, como na música"
+        expect(
+            diaDaTrilha(6)!
+                .passos.flatMap((p) => (p.tipo === 'batida' ? [p.acordes] : []))
+                .at(-1),
+        ).toEqual(['Em', 'Em', 'G', 'G'])
         // Dias 5 e 6 têm ritmo medido, não só autoavaliação
         expect(diaDaTrilha(5)?.passos.some((p) => p.tipo === 'ritmo')).toBe(true)
         expect(diaDaTrilha(6)?.passos.some((p) => p.tipo === 'ritmo')).toBe(true)

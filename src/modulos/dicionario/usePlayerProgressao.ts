@@ -112,7 +112,6 @@ export function usePlayerProgressao() {
         metronomo.definirClique(comClique.value)
         tocando.value = true
         await metronomo.iniciar().catch(() => este === pedido && encerrar())
-        if (este !== pedido) metronomo.parar()
     }
 
     /** Esta progressão está tocando (ou carregando o som para tocar)? */

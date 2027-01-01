@@ -9,7 +9,7 @@ import {
     type PecaBateria,
     type ToqueBateria,
 } from './bateria'
-import { carregarTone } from './tone-carregador'
+import { carregarTone, protegerSaida } from './tone-carregador'
 import { extensaoSuportada, levasDeCarregamento, type ExtensaoSample, type PastaSamples } from './samples'
 import { desafinoDoArquivo, taxaAfinada } from './samples.afinacao'
 
@@ -59,6 +59,9 @@ const NOTA_BATERIA = Object.fromEntries(
 
 /** Tempo máximo que iniciar() espera os samples antes de seguir sem som. */
 const ESPERA_SAMPLES_MS = 8000
+
+/** Quanto soa um golpe abafado com a palma. */
+const DURACAO_ABAFADO_S = 0.09
 
 /** Situação do som: a UI avisa quando 'indisponivel'. */
 export type EstadoSom = 'ocioso' | 'carregando' | 'pronto' | 'indisponivel'
@@ -244,6 +247,8 @@ class GerenciadorAudio {
                 this.aplicarTimbre()
             }
             await this.tone.start()
+            // Já no primeiro som: ligada só pelo metrônomo, o volume caía no meio da visita
+            protegerSaida(this.tone)
         } catch {
             // motor de áudio não carregou (offline sem cache): avisa em vez de ficar mudo
             this.estadoSom.value = 'indisponivel'
@@ -342,6 +347,14 @@ class GerenciadorAudio {
         if (!notas.length) return
         if (s) s.triggerAttack(notas, hora)
         else if (hora === undefined) this.tocarQuandoPronto(() => this.tocarAcorde(notas))
+    }
+
+    /** Golpe abafado com a palma: cala o que soava e corta as notas logo depois do ataque. */
+    tocarAbafado(notas: string[]) {
+        const s = this.samplerPronto()
+        if (!s || !notas.length) return
+        s.releaseAll()
+        s.triggerAttackRelease(notas, DURACAO_ABAFADO_S)
     }
 
     // #region Cordas da mão direita (ritmos): cada corda só tem uma nota soando por vez

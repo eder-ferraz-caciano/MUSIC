@@ -17,7 +17,7 @@ const curta = (d: string) => d.slice(8, 10) + '/' + d.slice(5, 7)
             </p>
             <span class="dia-um__seta" aria-hidden="true">→</span>
             <p class="dia-um__marca">
-                <span class="dia-um__rotulo">Hoje · {{ curta(comparacao.hoje.data) }}</span>
+                <span class="dia-um__rotulo">Última · {{ curta(comparacao.hoje.data) }}</span>
                 <span class="dia-um__valor">{{ comparacao.hoje.valor }}</span>
             </p>
             <span class="dia-um__unidade">{{ unidade }}</span>

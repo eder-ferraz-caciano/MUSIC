@@ -6,7 +6,11 @@ let promessa: Promise<typeof ToneTipos> | null = null
 
 /** Importa o Tone.js uma única vez; usado só por audio.ts e metronomo.ts (ver som-central.test.ts). */
 export function carregarTone(): Promise<typeof ToneTipos> {
-    promessa ??= import('tone')
+    // Falha de rede não fica guardada: o próximo toque tenta de novo
+    promessa ??= import('tone').catch((erro: unknown) => {
+        promessa = null
+        throw erro
+    })
     return promessa
 }
 
@@ -20,6 +24,6 @@ export function protegerSaida(Tone: typeof ToneTipos) {
 }
 
 // Pré-busca em segundo plano: o clique não espera a rede (gesto do iOS preservado)
-if (typeof window !== 'undefined') setTimeout(() => void carregarTone(), 1500)
+if (typeof window !== 'undefined') setTimeout(() => void carregarTone().catch(() => undefined), 1500)
 
 // #endregion

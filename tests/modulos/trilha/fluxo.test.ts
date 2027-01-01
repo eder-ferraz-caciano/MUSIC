@@ -14,7 +14,7 @@ vi.stubGlobal('localStorage', {
 const { useProgressStore } = await import('../../../src/compartilhado/progresso.estado')
 const { useJornada } = await import('../../../src/compartilhado/jornada/jornada.estado')
 const { TRILHA } = await import('../../../src/modulos/trilha/trilha.dados')
-const { concluirPassoDaTrilha } = await import('../../../src/modulos/trilha/trilha.regras')
+const { concluirPassoDaTrilha, passoSeguinte } = await import('../../../src/modulos/trilha/trilha.regras')
 
 // #region Fluxo completo: nome → 7 dias → primeira música
 describe('fluxo da trilha', () => {
@@ -29,6 +29,21 @@ describe('fluxo da trilha', () => {
         const r = d4.passos.map((p, i) => (p.opcional ? 'pulado' : concluirPassoDaTrilha(j, d4, i)))
         expect(r).toContain('pulado')
         expect(j.dados.diasConcluidos).toContain(4)
+    })
+
+    it('rever um dia já feito passa por todos os passos antes de celebrar', () => {
+        const j = useJornada()
+        const d = TRILHA[1]!
+        d.passos.forEach((_, i) => concluirPassoDaTrilha(j, d, i))
+        const r = d.passos.map((_, i) => concluirPassoDaTrilha(j, d, i))
+        expect(r).toEqual([...d.passos.slice(1).map(() => 'passo'), 'dia'])
+    })
+
+    it('depois de concluir: pendente adiante, depois o que ficou para trás e, na revisão, o próximo', () => {
+        expect(passoSeguinte([true, true, false], 0)).toBe(2)
+        expect(passoSeguinte([false, true, true], 2)).toBe(0)
+        expect(passoSeguinte([true, true, true], 0)).toBe(1)
+        expect(passoSeguinte([true, true, true], 2)).toBe(2)
     })
 
     it('Dia 7 só conclui depois de tocar a música', () => {

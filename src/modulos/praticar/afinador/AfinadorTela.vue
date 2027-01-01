@@ -57,7 +57,8 @@ const textoConquista = computed(() =>
         ? `${instrumento.textoInstrumento.Nome} afinad${instrumento.instrumento === 'guitarra' ? 'a' : 'o'} — conquista registrada!`
         : 'Você ouviu as 6 cordas de referência — conquista registrada!',
 )
-watch(sentido, (s) => s === 'afinado' && corda.value && afinadas.add(corda.value))
+// Junto com a corda: de uma afinada direto a outra, o sentido não muda
+watch([sentido, corda], ([s, c]) => s === 'afinado' && c && afinadas.add(c))
 watch([afinadas, ouvidas], () => {
     if (concluiu.value || !afinacaoConcluida(afinadas, ouvidas)) return
     concluiu.value = true

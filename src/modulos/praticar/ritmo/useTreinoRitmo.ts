@@ -3,6 +3,7 @@ import { metronomo } from '../../../compartilhado/metronomo'
 import {
     avaliarToque,
     calibrarLatencia,
+    comProximoClique,
     desvioMs,
     lerLatencia,
     precisao,
@@ -25,7 +26,6 @@ export function useTreinoRitmo() {
     let cliques: number[] = []
     /** O treino ligou o metrônomo: ao acabar, desliga (se já tocava, continua como o aluno deixou). */
     let ligouClique = false
-    const encerrado = () => fase.value === 'parado'
     const desligarClique = () => {
         if (ligouClique) metronomo.parar()
         ligouClique = false
@@ -49,14 +49,13 @@ export function useTreinoRitmo() {
         fase.value = qual
         if (metronomo.tocando.value) return
         ligouClique = true
-        await metronomo.iniciar()
-        // Saiu ou cancelou enquanto o áudio ligava
-        if (encerrado()) desligarClique()
+        // Som não baixou: volta a "parado" em vez de esperar toques mudos
+        await metronomo.iniciar().catch(parar)
     }
 
     function tocar() {
         const agora = metronomo.horaAudio()
-        const d = agora === null ? null : desvioMs(agora, cliques)
+        const d = agora === null ? null : desvioMs(agora, comProximoClique(cliques, metronomo.duracaoTempo()))
         if (d === null || fase.value === 'parado') return
         if (fase.value === 'calibrando') {
             desviosCalibragem.value = [...desviosCalibragem.value, d]

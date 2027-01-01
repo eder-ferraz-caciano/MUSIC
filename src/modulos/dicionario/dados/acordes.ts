@@ -480,7 +480,7 @@ export const chordDictionary: DictChord[] = [
         category: 'slash',
         baseFret: 1,
         desc: '1ª inversão do Ré — baixo que desce por graus de {G} para {Em}.',
-        tip: 'Use o polegar na 6ª corda para pegar o {F♯} grave.',
+        tip: 'O dedo 1 pega o {F♯} grave na 6ª corda. Se a mão alcançar, o polegar por cima do braço é a outra opção.',
         mutedStrings: [],
         positions: [
             p(6, 2, 'third', 1),

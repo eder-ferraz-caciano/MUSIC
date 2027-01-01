@@ -11,6 +11,7 @@ import NavegacaoPratica from '../componentes/NavegacaoPratica.vue'
 import ControleBpm from './componentes/ControleBpm.vue'
 import IndicadorTempos from './componentes/IndicadorTempos.vue'
 import TreinoRitmo from '../ritmo/TreinoRitmo.vue'
+import { MENSAGEM_SOM_INDISPONIVEL } from '../../../compartilhado/audio'
 import { metronomo } from '../../../compartilhado/metronomo'
 import { COMPASSOS, criarTapTempo, limitarBpm, type Compasso } from '../../../compartilhado/metronomo-calculo'
 
@@ -21,10 +22,19 @@ const subdividir = ref(false)
 const { tocando, tempoAtual } = metronomo
 
 watch(bpm, (v) => metronomo.definirBpm(limitarBpm(v)), { immediate: true })
-watch(compasso, (c) => metronomo.definirCompasso(c), { immediate: true })
+// Tocando, o compasso novo entra no próximo tempo 1, sem quebrar o pulso
+watch(compasso, (c) => (tocando.value ? metronomo.definirCompassoSeguinte(c) : metronomo.definirCompasso(c)), {
+    immediate: true,
+})
 watch(subdividir, (s) => metronomo.definirSubdivisao(s), { immediate: true })
 
-const alternar = () => (tocando.value ? metronomo.parar() : void metronomo.iniciar())
+/** O motor de áudio não baixou: avisa em vez de ficar mudo. */
+const semSom = ref(false)
+async function alternar() {
+    semSom.value = false
+    if (tocando.value) return metronomo.parar()
+    await metronomo.iniciar().catch(() => (semSom.value = true))
+}
 
 const tap = criarTapTempo()
 const tocarTap = () => {
@@ -37,12 +47,14 @@ const tocarTap = () => {
 const aoTeclar = (e: KeyboardEvent) => {
     if (!ehEspacoLivre(e)) return
     e.preventDefault()
-    alternar()
+    void alternar()
 }
 onMounted(() => window.addEventListener('keydown', aoTeclar))
 onBeforeUnmount(() => {
     window.removeEventListener('keydown', aoTeclar)
     metronomo.parar()
+    // As colcheias são desta tela: não seguem para músicas e ritmos
+    metronomo.definirSubdivisao(false)
 })
 // #endregion
 </script>
@@ -97,6 +109,7 @@ onBeforeUnmount(() => {
                 </div>
                 <p class="metronomo__dica">Espaço inicia ou para</p>
             </div>
+            <p v-if="semSom" role="alert" class="metronomo__aviso">{{ MENSAGEM_SOM_INDISPONIVEL }}</p>
         </Cartao>
         <!-- #endregion -->
 
@@ -130,6 +143,10 @@ onBeforeUnmount(() => {
     .metronomo__acoes {
         @apply grid-cols-1;
     }
+}
+/* Motor de áudio que não baixou */
+.metronomo__aviso {
+    @apply mt-4 text-center text-corpo text-texto-2;
 }
 /* #endregion */
 </style>

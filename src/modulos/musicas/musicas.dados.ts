@@ -221,19 +221,11 @@ export const MUSICAS: readonly Musica[] = [
             {
                 nome: 'Estrofe',
                 linhas: [
-                    l(
-                        c('G', 'Oh, when the saints'),
-                        c('G', 'go marching in,'),
-                        c('G', 'oh, when the saints go'),
-                        c('D', 'marching in,'),
-                    ),
-                    l(
-                        c('G', 'Oh, Lord, I'),
-                        c('C', 'want to be in that'),
-                        c('G', 'number, when the'),
-                        c('D', 'saints go marching'),
-                        c('G', 'in'),
-                    ),
+                    // 16 compassos; "Oh, when the" é anacruse e entra antes do tempo 1
+                    l(c('G', '(Oh, when the) saints'), c('G', 'go marching'), c('G', 'in, oh,'), c('G', 'when the')),
+                    l(c('G', 'saints go'), c('G', 'marching'), c('D', 'in, oh,'), c('D', 'Lord, I')),
+                    l(c('G', 'want to be'), c('G', 'in that'), c('C', 'number,'), c('C', 'when the')),
+                    l(c('G', 'saints go'), c('D', 'marching'), c('G', 'in'), c('G')),
                 ],
             },
         ],

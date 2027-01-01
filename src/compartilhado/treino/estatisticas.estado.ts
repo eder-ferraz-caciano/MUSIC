@@ -152,6 +152,10 @@ export const useEstatisticasTreino = defineStore('estatisticas-treino', () => {
         base = salvo
     })
 
+    // App aberto de um dia para o outro: ao voltar, a meta e a revisão já são as de hoje
+    if (typeof document !== 'undefined')
+        document.addEventListener('visibilitychange', () => (hoje.value = dataLocal(new Date())))
+
     /** Soma um à meta de hoje e marca o dia. */
     function contarHoje() {
         const d = dados.value

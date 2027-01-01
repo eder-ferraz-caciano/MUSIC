@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, toRef } from 'vue'
+import { computed, toRef, useId } from 'vue'
 import type { DictChord } from '../modulos/dicionario/dados/acordes'
 import { usePreferencias } from '../compartilhado/preferencias.estado'
 import { useAnimacaoDedos } from './animacaoDedos'
+import { descreverDigitacao } from './digitacao'
 import DiagramaAcordeDedos from './DiagramaAcordeDedos.vue'
 
 const props = defineProps<{
@@ -52,6 +53,9 @@ const relFret = (abs: number) => abs - props.chord.baseFret + 1
 // #region Nome e animação dos dedos
 // Nome na notação preferida (C ou Dó)
 const nome = computed(() => preferencias.rotulo(props.chord.name))
+// Corda a corda, para quem usa leitor de tela
+const digitacao = computed(() => descreverDigitacao(props.chord))
+const idDigitacao = useId()
 
 // Dedos entrando um a um (reinicia ao mudar `chave`)
 const { passos, passo, iniciar } = useAnimacaoDedos(
@@ -76,11 +80,13 @@ defineExpose({ reiniciarDedos: iniciar })
             'diagrama-acorde--tocando': playing,
             'diagrama-acorde--selecionado': selected && !playing,
         }"
-        :aria-label="`Acorde ${nome}`"
+        :aria-label="onClick ? `Acorde ${nome}` : `Acorde ${nome}: ${digitacao}`"
+        :aria-describedby="onClick ? idDigitacao : undefined"
         :aria-pressed="onClick ? selected : undefined"
         @click="onClick?.($event)"
     >
         <div class="diagrama-acorde__nome">{{ nome }}</div>
+        <span v-if="onClick" :id="idDigitacao" class="sr-only">{{ digitacao }}</span>
 
         <svg
             :viewBox="`${-MARGEM} 0 ${W + 2 * MARGEM} ${H}`"

@@ -41,8 +41,9 @@ async function alternar(r: RiffGuitarra) {
         agendador.agendar(() => {
             golpeAtual.value = i % golpes.length
             const c = g.acorde ? porNome(g.acorde) : undefined
-            // Abafado: só as duas cordas graves, como a palma deixa soar
-            if (c) audio.tocarAcorde(g.abafado ? notas(c).slice(0, 2) : notas(c))
+            // Abafado: só as duas cordas graves, curtas, como a palma deixa soar
+            if (c && g.abafado) audio.tocarAbafado(notas(c).slice(0, 2))
+            else if (c) audio.tocarAcorde(notas(c))
         }, i * passo)
     }
     agendador.agendar(() => ((tocando.value = null), (golpeAtual.value = -1)), golpes.length * 2 * passo)

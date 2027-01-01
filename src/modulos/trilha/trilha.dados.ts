@@ -288,7 +288,7 @@ export const TRILHA: readonly DiaTrilha[] = [
                 titulo: 'Ensaio da música: {Em} e {G}',
                 batida: 'quatro-baixo',
                 bpm: 60,
-                acordes: ['Em', 'G'],
+                acordes: ['Em', 'Em', 'G', 'G'],
                 xp: 30,
                 texto: ['Dois compassos de cada, como na música. A mão nunca para.'],
             },

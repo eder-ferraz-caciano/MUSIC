@@ -33,10 +33,12 @@ const marcas = ref<NotaBraco[]>([])
 const feedback = ref('')
 const resolvida = ref(false)
 let espera: ReturnType<typeof setTimeout> | undefined
+const som = usePedidoSom()
 
 /** Passa para a próxima pergunta, sem repetir a atual. */
 function proxima() {
     clearTimeout(espera)
+    som.cancelar()
     pergunta.value = gerarPerguntaNota(nivel.value, Math.random, pergunta.value, placar.estatisticas.revisaoHoje)
     marcas.value = []
     feedback.value = ''
@@ -52,26 +54,24 @@ const marca = (corda: StringNumber, casa: number, tipo: 'certo' | 'errado' | 're
     enfase: tipo === 'revelado' ? 'especial' : 'raiz',
 })
 
-const som = usePedidoSom()
 async function escolher({ string: corda, fret: casa }: SelecaoCasa) {
     if (resolvida.value) return
     const p = pergunta.value
     const acerto = corda === p.corda && verificarNota(p, casa)
     resolvida.value = true
     placar.responder(acerto, chaveNota(p))
-    if (!(await som.ligar())) return
+    const certas = posicoesCorretas(p)
+    // A resposta aparece já; o som pode demorar na primeira vez
     if (acerto) {
-        audio.tocarNota(notaCientifica(corda, casa))
         marcas.value = [marca(corda, casa, 'certo')]
         feedback.value = `Isso! ${nomeCompleto(p.nota)} ${ondeFica([casa])}.`
         espera = setTimeout(proxima, 900)
-        return
+    } else {
+        marcas.value = [marca(corda, casa, 'errado'), ...certas.map((c) => marca(p.corda, c, 'revelado'))]
+        const clicada = noteNameAt(corda, casa)
+        feedback.value = `Você tocou em ${clicada ? nomeCompleto(clicada) : '?'} (corda ${corda}). O ${nomeCompleto(p.nota)} fica ${ondeFica(certas)}.`
     }
-    const certas = posicoesCorretas(p)
-    audio.tocarNota(notaCientifica(p.corda, certas[0]!))
-    marcas.value = [marca(corda, casa, 'errado'), ...certas.map((c) => marca(p.corda, c, 'revelado'))]
-    const clicada = noteNameAt(corda, casa)
-    feedback.value = `Você tocou em ${clicada ? nomeCompleto(clicada) : '?'} (corda ${corda}). O ${nomeCompleto(p.nota)} fica ${ondeFica(certas)}.`
+    if (await som.ligar()) audio.tocarNota(notaCientifica(p.corda, acerto ? casa : certas[0]!))
 }
 
 watch(nivel, proxima)

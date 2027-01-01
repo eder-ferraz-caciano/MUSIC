@@ -71,7 +71,6 @@ export function usePlayerRitmo(ritmo: Ritmo) {
         metronomo.definirCompasso(ritmo.compasso)
         tocando.value = true
         await metronomo.iniciar().catch(() => este === pedido && parar())
-        if (este !== pedido) metronomo.parar()
     }
 
     function parar() {

@@ -98,8 +98,6 @@ export function usePlayerMusica(musica: Musica, velocidadeInicial: Velocidade = 
         acertarClique()
         sincronizar()
         await metronomo.iniciar().catch(() => este === pedido && pausar())
-        // Saiu ou pausou enquanto o áudio ligava
-        if (este !== pedido) metronomo.parar()
     }
 
     /** Para o relógio e cala as cordas (inclusive o que já estava agendado). */

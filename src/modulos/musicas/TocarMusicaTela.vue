@@ -30,9 +30,10 @@ const microfone = ref(!!props.modoMicrofone)
             <ArrowLeft />
             Músicas
         </RouterLink>
+        <!-- Trocar o instrumento recomeça o player: cifra, som e microfone mudam juntos -->
         <PlayerMusica
             v-if="musica"
-            :key="musica.id"
+            :key="`${musica.id}-${preferencias.instrumento}`"
             :musica="musica"
             :modo-microfone="microfone"
             :velocidade="velocidade"

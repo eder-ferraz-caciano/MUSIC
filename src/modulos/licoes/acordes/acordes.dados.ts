@@ -130,7 +130,7 @@ export const openChordDefinitions: Record<string, OpenChordDef> = {
     Em_open: {
         name: 'Mi Menor ({Em}) — Aberto',
         desc: 'O mais fácil de todos — apenas 2 dedos. Som melancólico e rico.',
-        tip: 'Dedo 1 na 2ª casa da 5ª corda ({B}), dedo 2 na 2ª casa da 4ª corda ({E}). Simples assim!',
+        tip: 'Dedo 2 na 2ª casa da 5ª corda ({B}), dedo 3 na 2ª casa da 4ª corda ({E}). Simples assim!',
         notes: [
             { string: 6, fret: 0, label: 'E', ...R },
             { string: 5, fret: 2, label: 'B', ...N5 },

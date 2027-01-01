@@ -253,7 +253,7 @@ onBeforeUnmount(() => {
     @apply min-h-7 text-titulo text-texto;
 }
 .passo-troca__botao {
-    @apply transicao h-24 w-full max-w-xs cursor-pointer rounded-cartao bg-marca-escura text-display text-white shadow-marca select-none hover:bg-marca active:scale-[0.98] disabled:opacity-50 motion-reduce:active:scale-100;
+    @apply transicao h-24 w-full max-w-xs cursor-pointer rounded-cartao bg-marca-escura text-display text-white shadow-marca select-none hover:bg-marca-escura/90 active:scale-[0.98] disabled:opacity-50 motion-reduce:active:scale-100;
 }
 .passo-troca__acoes {
     @apply flex flex-wrap justify-center gap-3;

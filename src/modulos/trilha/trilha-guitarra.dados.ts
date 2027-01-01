@@ -68,7 +68,7 @@ export const TRILHA_GUITARRA: readonly DiaTrilha[] = [
                 texto: ['A mesma forma do {E5}, uma corda abaixo.'],
                 dicas: [
                     'Dedos 2 e 3 na casa 2 das cordas 4 e 3; a 5ª corda soa solta.',
-                    'A 6ª corda não toca: encoste nela a ponta do dedo 2.',
+                    'A 6ª corda não toca: encoste nela o polegar, por cima do braço, ou a lateral da mão da palheta.',
                 ],
             },
             {

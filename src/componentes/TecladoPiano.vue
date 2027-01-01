@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { comportamentoDaRolagem } from '../compartilhado/rolagem'
 import { computed, nextTick, ref, watch } from 'vue'
 import { audio } from '../compartilhado/audio'
 import { proximoIndice } from '../compartilhado/navegacao-setas'
@@ -96,7 +97,7 @@ watch(
         const esq = Math.min(...lados.map((r) => r.left)) - caixaTela.left
         const dir = Math.max(...lados.map((r) => r.right)) - caixaTela.left
         if (esq >= 0 && dir <= el.clientWidth) return
-        el.scrollTo({ left: el.scrollLeft + (esq + dir - el.clientWidth) / 2, behavior: 'smooth' })
+        el.scrollTo({ left: el.scrollLeft + (esq + dir - el.clientWidth) / 2, behavior: comportamentoDaRolagem() })
     },
     { immediate: true },
 )

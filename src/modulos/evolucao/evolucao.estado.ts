@@ -1,14 +1,14 @@
 import { ref } from 'vue'
-import { gravarJson, lerTexto } from '../../compartilhado/armazenamento'
+import { gravarJson, lerTexto, ouvirChave } from '../../compartilhado/armazenamento'
 import { dataLocal } from '../../compartilhado/treino/sequencia'
 import { registrar, type Medicao, type TipoMedicao } from './evolucao'
 
 // #region Histórico salvo no aparelho (uma lista; telas leem e acrescentam)
 const CHAVE = 'music-site-evolucao'
 
-function ler(): Medicao[] {
+function ler(texto = lerTexto(CHAVE)): Medicao[] {
     try {
-        const v: unknown = JSON.parse(lerTexto(CHAVE) ?? '[]')
+        const v: unknown = JSON.parse(texto ?? '[]')
         return Array.isArray(v)
             ? v.filter(
                   (m): m is Medicao =>
@@ -21,10 +21,14 @@ function ler(): Medicao[] {
 }
 
 const historico = ref<Medicao[]>(ler())
+// Outra aba mediu algo: mostra aqui também
+ouvirChave(CHAVE, (novo) => (historico.value = ler(novo)))
 
 export function useEvolucao() {
     const medir = (tipo: TipoMedicao, chave: string, valor: number) => {
-        historico.value = registrar(historico.value, { data: dataLocal(new Date()), tipo, chave, valor })
+        // Parte do que está salvo: outra aba pode ter medido depois
+        const salvo = lerTexto(CHAVE) === null ? historico.value : ler()
+        historico.value = registrar(salvo, { data: dataLocal(new Date()), tipo, chave, valor })
         gravarJson(CHAVE, historico.value)
     }
     return { historico, medir }

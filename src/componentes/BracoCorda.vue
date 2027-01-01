@@ -99,6 +99,7 @@ const classeSolta = () => [
                     class="nota"
                     :class="classesNota(f)"
                     :style="estiloNota(f)"
+                    :role="clicavel(f) ? undefined : 'img'"
                     :aria-label="clicavel(f) ? undefined : descricao(f)"
                 >
                     <span v-if="!notaEm(f)?.apagada" class="nota__casa">{{ f }}ª</span>
@@ -114,6 +115,7 @@ const classeSolta = () => [
             :is="clicavel(0) ? 'button' : 'div'"
             :key="chaveSolta()"
             :type="clicavel(0) ? 'button' : undefined"
+            :role="clicavel(0) ? undefined : 'img'"
             :tabindex="clicavel(0) ? (casaDoTab === 0 ? 0 : -1) : undefined"
             class="corda-solta"
             :class="classeSolta()"

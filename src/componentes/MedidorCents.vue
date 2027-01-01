@@ -8,7 +8,8 @@ const props = withDefaults(defineProps<{ cents: number | null; tolerancia?: numb
     tolerancia: TOLERANCIA_CENTS,
 })
 
-const posicao = computed(() => `${50 + Math.max(-50, Math.min(50, props.cents ?? 0))}%`)
+const limitados = computed(() => Math.max(-50, Math.min(50, props.cents ?? 0)))
+const posicao = computed(() => `${50 + limitados.value}%`)
 const afinado = computed(() => props.cents !== null && Math.abs(props.cents) <= props.tolerancia)
 const zona = computed(() => `${props.tolerancia * 2}%`)
 </script>
@@ -20,7 +21,8 @@ const zona = computed(() => `${props.tolerancia * 2}%`)
         aria-label="Desvio em cents"
         aria-valuemin="-50"
         aria-valuemax="50"
-        :aria-valuenow="cents ?? 0"
+        :aria-valuenow="Math.round(limitados)"
+        :aria-valuetext="cents === null ? 'Sem som' : `${Math.round(cents)} cents`"
     >
         <!-- #region Trilho com zona afinada e ponteiro -->
         <div class="medidor__trilho">

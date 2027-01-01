@@ -34,6 +34,11 @@ const RESTRICOES: MediaStreamConstraints = {
     audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
 }
 
+/** Alguns navegadores deixam o `resume()` sem resposta: segue depois deste tempo. */
+const ESPERA_RETOMADA_MS = 2000
+const limitar = (retomada: Promise<void>) =>
+    Promise.race([retomada, new Promise<void>((r) => setTimeout(r, ESPERA_RETOMADA_MS))])
+
 /**
  * Chamar direto do clique: o AudioContext nasce e recebe resume() ainda dentro do
  * gesto (antes do await getUserMedia); senão o Safari o deixa suspenso e mudo.
@@ -55,14 +60,17 @@ export async function abrirMicrofone(
         if (nome === 'NotFoundError' || nome === 'OverconstrainedError') return 'sem-microfone'
         return nome === 'NotReadableError' || nome === 'AbortError' ? 'ocupado' : 'negado'
     }
-    if (cancelado()) {
+    const liberar = () => {
         stream.getTracks().forEach((t) => t.stop())
         void contexto.close()
         return null
     }
-    await retomada
+    if (cancelado()) return liberar()
+    await limitar(retomada)
     // Alguns Safari só retomam depois da permissão: tenta de novo
-    if (contexto.state === 'suspended') await contexto.resume().catch(() => undefined)
+    if (contexto.state === 'suspended') await limitar(contexto.resume().catch(() => undefined))
+    // Saiu da tela enquanto o áudio retomava
+    if (cancelado()) return liberar()
     return { contexto, stream, fonte: contexto.createMediaStreamSource(stream) }
 }
 
