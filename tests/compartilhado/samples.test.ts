@@ -7,6 +7,7 @@ import {
     NOTAS_POR_PASTA,
     notaDoArquivo,
 } from '../../src/compartilhado/samples'
+import { DESAFINO_CENTS, desafinoDoArquivo, taxaAfinada } from '../../src/compartilhado/samples.afinacao'
 import { PECAS_BATERIA, TOQUES_BATERIA } from '../../src/compartilhado/bateria'
 import { CREDITOS } from '../../src/modulos/creditos/creditos.dados'
 
@@ -32,6 +33,16 @@ describe('samples locais', () => {
         for (const n of NOTAS_POR_PASTA[pasta])
             for (const ext of ['webm', 'm4a'])
                 expect(existsSync(`public/samples/${pasta}/${n}.${ext}`), `${pasta}/${n}.${ext}`).toBe(true)
+    })
+    it.each(['nylon', 'steel', 'electric'] as const)('%s: toda gravação tem o desafino medido', (pasta) => {
+        expect(Object.keys(DESAFINO_CENTS[pasta]).sort()).toEqual([...NOTAS_POR_PASTA[pasta]].sort())
+    })
+    it('a correção desfaz o desafino nos dois sentidos, e o piano não muda', () => {
+        expect(desafinoDoArquivo('nylon', 'G2.webm')).toBe(21)
+        expect(desafinoDoArquivo('piano', 'A4.m4a')).toBe(0)
+        expect(desafinoDoArquivo('bateria', 'bumbo-leve.webm')).toBe(0)
+        for (const cents of [-26, 21, 0])
+            expect(1200 * Math.log2(taxaAfinada(48000, cents) / 48000) + cents).toBeCloseTo(0, 1)
     })
     it('bateria: cada peça existe leve e forte, nos dois formatos', () => {
         for (const p of PECAS_BATERIA)

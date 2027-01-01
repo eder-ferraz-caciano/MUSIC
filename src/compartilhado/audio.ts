@@ -11,6 +11,7 @@ import {
 } from './bateria'
 import { carregarTone } from './tone-carregador'
 import { extensaoSuportada, levasDeCarregamento, type ExtensaoSample, type PastaSamples } from './samples'
+import { desafinoDoArquivo, taxaAfinada } from './samples.afinacao'
 
 // #region Timbres disponíveis
 
@@ -114,6 +115,20 @@ class GerenciadorAudio {
     /** Buffers já baixados por pasta: cada arquivo é pedido uma vez só (limpa e distorcida dividem a pasta). */
     private buffers = new Map<PastaSom, Map<string, Promise<ToneTipos.ToneAudioBuffer>>>()
 
+    /** Corrige o desafino da gravação; se não der, ela toca como veio. */
+    private afinar(buffer: ToneTipos.ToneAudioBuffer, desafino: number) {
+        const bruto = desafino ? buffer.get() : undefined
+        if (!bruto) return buffer
+        try {
+            const taxa = taxaAfinada(bruto.sampleRate, desafino)
+            const novo = this.tone!.getContext().createBuffer(bruto.numberOfChannels, bruto.length, taxa)
+            for (let c = 0; c < bruto.numberOfChannels; c++) novo.copyToChannel(bruto.getChannelData(c), c)
+            return buffer.set(novo)
+        } catch {
+            return buffer
+        }
+    }
+
     /** Baixa (ou reaproveita) os buffers das notas pedidas; rejeita se algum arquivo falhar. */
     private async buffersDe(pasta: PastaSom, urls: Record<string, string>) {
         const Tone = this.tone!
@@ -123,7 +138,9 @@ class GerenciadorAudio {
         const pares = Object.entries(urls).map(async ([nota, arquivo]) => {
             let p = daPasta.get(arquivo)
             if (!p) {
-                p = Tone.ToneAudioBuffer.fromUrl(base + arquivo)
+                p = Tone.ToneAudioBuffer.fromUrl(base + arquivo).then((b) =>
+                    this.afinar(b, desafinoDoArquivo(pasta, arquivo)),
+                )
                 // Falha não fica guardada: a próxima tentativa baixa de novo
                 p.catch(() => daPasta.delete(arquivo))
                 daPasta.set(arquivo, p)

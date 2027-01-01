@@ -52,7 +52,38 @@ class SamplerFalso extends No {
         solturas.push(['tudo'])
     }
 }
+/** Buffer falso: 48 kHz, um canal; guarda a taxa com que ficou depois da correção de afinação. */
+interface AudioFalso {
+    numberOfChannels: number
+    length: number
+    sampleRate: number
+    getChannelData: () => Float32Array
+    copyToChannel: () => void
+}
+const audioFalso = (sampleRate: number): AudioFalso => ({
+    numberOfChannels: 1,
+    length: 4,
+    sampleRate,
+    getChannelData: () => new Float32Array(4),
+    copyToChannel: () => undefined,
+})
+/** Taxa final de cada arquivo baixado. */
+const taxas = new Map<string, number>()
+const bufferFalso = (url: string) => {
+    let atual = audioFalso(48000)
+    taxas.set(url, atual.sampleRate)
+    const b = {
+        get: () => atual,
+        set: (novo: AudioFalso) => {
+            atual = novo
+            taxas.set(url, novo.sampleRate)
+            return b
+        },
+    }
+    return b
+}
 const ToneFalso = {
+    getContext: () => ({ createBuffer: (_canais: number, _tamanho: number, taxa: number) => audioFalso(taxa) }),
     start: () => Promise.resolve(),
     getDestination: () => ({}),
     Distortion: No,
@@ -64,10 +95,10 @@ const ToneFalso = {
     ToneAudioBuffer: {
         fromUrl: (url: string) => {
             pedidos.push(url)
-            if (lento) return new Promise((r) => pendentes.push(() => r({})))
+            if (lento) return new Promise((r) => pendentes.push(() => r(bufferFalso(url))))
             return falhar || (falharWebm && url.endsWith('.webm'))
                 ? Promise.reject(new Error('offline'))
-                : Promise.resolve({})
+                : Promise.resolve(bufferFalso(url))
         },
     },
 }
@@ -100,6 +131,17 @@ describe('audio: som disponível e acorde agendado', () => {
         expect(audio.somDisponivel.value).toBe(true)
         audio.tocarAcorde(['E2', 'B2'], 3.5)
         expect(ataques).toEqual([[['E2', 'B2'], 3.5]])
+    })
+
+    it('gravação desafinada é corrigida ao baixar; a do piano fica como veio', async () => {
+        const { audio } = await import('../../src/compartilhado/audio')
+        await audio.iniciar()
+        // Mi do violão de aço gravado 15 cents abaixo: lido mais depressa
+        const e4 = [...taxas].find(([url]) => url.includes('steel/E4'))![1]
+        expect(1200 * Math.log2(e4 / 48000)).toBeCloseTo(15, 1)
+        audio.definirTimbre('piano')
+        await audio.iniciar()
+        expect([...taxas].filter(([url]) => url.includes('piano/')).every(([, t]) => t === 48000)).toBe(true)
     })
 
     it('falha ao baixar (offline): indisponível e sem tocar', async () => {
