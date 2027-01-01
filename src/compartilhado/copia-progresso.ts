@@ -1,4 +1,4 @@
-import { apagarChave, gravarTexto, lerTexto } from './armazenamento'
+import { apagarChave, gravarTexto, lerTexto, ouvirChave } from './armazenamento'
 
 // #region Cópia do progresso em arquivo: troca de aparelho ou limpeza do navegador, sem conta
 
@@ -17,6 +17,8 @@ export const CHAVES_DA_COPIA = [
 type ChaveDaCopia = (typeof CHAVES_DA_COPIA)[number]
 
 const CHAVE_NOME: ChaveDaCopia = 'music-site-username'
+/** Aviso passageiro para as outras abas abertas. */
+const CHAVE_AVISO = 'music-site-restaurada'
 const VERSAO = 1
 /** Folga larga: o progresso de anos cabe em poucas centenas de KB. */
 export const TAMANHO_MAX_COPIA = 2_000_000
@@ -46,7 +48,8 @@ function valorValido(chave: ChaveDaCopia, v: unknown): v is string {
     if (typeof v !== 'string') return false
     if (chave === CHAVE_NOME) return true
     try {
-        return typeof JSON.parse(v) === 'object'
+        const valor: unknown = JSON.parse(v)
+        return !!valor && typeof valor === 'object'
     } catch {
         return false
     }
@@ -80,10 +83,19 @@ export function restaurarCopia(c: CopiaProgresso): boolean {
     const antes = CHAVES_DA_COPIA.map((chave) => [chave, lerTexto(chave)] as const)
     const por = (chave: ChaveDaCopia, v: string | null | undefined) =>
         v == null ? apagarChave(chave) : gravarTexto(chave, v)
-    if (CHAVES_DA_COPIA.every((chave) => por(chave, c.dados[chave]))) return true
+    if (CHAVES_DA_COPIA.every((chave) => por(chave, c.dados[chave]))) {
+        // Grava e apaga: o evento basta para as outras abas
+        gravarTexto(CHAVE_AVISO, c.data)
+        apagarChave(CHAVE_AVISO)
+        return true
+    }
     for (const [chave] of antes) apagarChave(chave)
     for (const [chave, v] of antes) por(chave, v)
     return false
 }
+
+/** Outra aba restaurou uma cópia: esta ainda tem o progresso antigo na memória e o misturaria ao novo. */
+export const aoRestaurarEmOutraAba = (recarregar: () => void) =>
+    ouvirChave(CHAVE_AVISO, (novo) => novo !== null && recarregar())
 
 // #endregion

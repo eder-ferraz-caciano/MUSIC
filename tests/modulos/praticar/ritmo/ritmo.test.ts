@@ -3,6 +3,7 @@ import {
     avaliarToque,
     calibrarLatencia,
     comProximoClique,
+    desvioDescontado,
     desvioMs,
     lerLatencia,
     precisao,
@@ -40,6 +41,15 @@ describe('ritmo', () => {
         expect(d).toBeCloseTo(-120)
         expect(avaliarToque(d, 0)).toBe('adiantado')
         expect(comProximoClique([], 0.75)).toEqual([])
+    })
+    it('fone com 250 ms de atraso a 120 bpm: toque certo continua certo', () => {
+        // Clique de 1,0 s ouvido em 1,25 s; o de 1,5 s já pode estar agendado
+        for (const cliques of [
+            [0.5, 1],
+            [0.5, 1, 1.5],
+        ])
+            for (const erro of [-25, 0, 25])
+                expect(avaliarToque(desvioDescontado(1.25 + erro / 1000, cliques, 0.5, 250)!, 0)).toBe('no-tempo')
     })
     it('guarda a latência no aparelho', () => {
         const m = new Map<string, string>()

@@ -34,6 +34,14 @@ export function desvioMs(toqueS: number, cliquesS: readonly number[]): number | 
 export const comProximoClique = (cliquesS: readonly number[], tempoS: number): number[] =>
     cliquesS.length ? [...cliquesS, cliquesS[cliquesS.length - 1]! + tempoS] : []
 
+/** Desvio (ms) do toque já sem a latência do aparelho, contando o próximo clique previsto. */
+export const desvioDescontado = (
+    toqueS: number,
+    cliquesS: readonly number[],
+    tempoS: number,
+    latenciaMs: number,
+): number | null => desvioMs(toqueS - latenciaMs / 1000, comProximoClique(cliquesS, tempoS))
+
 const mediana = (v: readonly number[]): number => {
     const o = [...v].sort((a, b) => a - b)
     const m = Math.floor(o.length / 2)

@@ -1,4 +1,13 @@
-import { NOTE_NAMES, fretOf, midiAt, midiToNote, noteNameAt, type NoteName, type StringNumber } from '../teoria'
+import {
+    formatarAcidentes,
+    NOTE_NAMES,
+    fretOf,
+    midiAt,
+    midiToNote,
+    noteNameAt,
+    type NoteName,
+    type StringNumber,
+} from '../teoria'
 
 // #region Tipos comuns do treino
 
@@ -31,6 +40,9 @@ export const nomePt = (n: NoteName): string => `${NOMES_PT[n[0]!]}${n.slice(1)}`
 
 /** "C#" → "Dó# (C#)", formato usado nas perguntas. */
 export const nomeCompleto = (n: NoteName): string => `${nomePt(n)} (${n})`
+
+/** O mesmo nome com o acidente escrito como no resto do app: "Dó♯ (C♯)". */
+export const nomeNaTela = (n: NoteName): string => formatarAcidentes(nomeCompleto(n))
 
 // #endregion
 

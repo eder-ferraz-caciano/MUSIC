@@ -54,6 +54,9 @@ export function migrarJornada(o: Record<string, unknown>): Record<string, unknow
     return o
 }
 
+/** Teto de XP lido: muito além do alcançável; um número absurdo no arquivo travaria a conta do nível. */
+const XP_MAX = 10_000_000
+
 /** Lê a jornada salva, tolerando JSON inválido ou campos ruins. */
 export function lerJornada(bruto: string | null): DadosJornada {
     const d = jornadaVazia()
@@ -61,7 +64,7 @@ export function lerJornada(bruto: string | null): DadosJornada {
         const s: unknown = JSON.parse(bruto ?? '{}')
         if (!s || typeof s !== 'object' || Array.isArray(s)) return d
         const o = migrarJornada(s as Record<string, unknown>)
-        d.xp = num(o.xp)
+        d.xp = Math.min(XP_MAX, num(o.xp))
         if (Array.isArray(o.diasConcluidos))
             d.diasConcluidos = [...new Set(o.diasConcluidos.map(num))].filter((n) => n >= 1 && n <= TOTAL_DIAS_TRILHA)
         if (Array.isArray(o.diasPulados))

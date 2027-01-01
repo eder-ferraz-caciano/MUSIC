@@ -3,7 +3,7 @@ import { metronomo } from '../../../compartilhado/metronomo'
 import {
     avaliarToque,
     calibrarLatencia,
-    comProximoClique,
+    desvioDescontado,
     desvioMs,
     lerLatencia,
     precisao,
@@ -55,7 +55,14 @@ export function useTreinoRitmo() {
 
     function tocar() {
         const agora = metronomo.horaAudio()
-        const d = agora === null ? null : desvioMs(agora, comProximoClique(cliques, metronomo.duracaoTempo()))
+        // Treinando, desconta o atraso do aparelho antes de achar o clique; calibrando, ele ainda é desconhecido
+        // e pode passar de meio tempo: aí só valem os cliques que já soaram ou estão por soar
+        const d =
+            agora === null
+                ? null
+                : fase.value === 'calibrando'
+                  ? desvioMs(agora, cliques)
+                  : desvioDescontado(agora, cliques, metronomo.duracaoTempo(), latencia.value ?? 0)
         if (d === null || fase.value === 'parado') return
         if (fase.value === 'calibrando') {
             desviosCalibragem.value = [...desviosCalibragem.value, d]
@@ -70,7 +77,7 @@ export function useTreinoRitmo() {
             desligarClique()
             return
         }
-        ultimo.value = avaliarToque(d, latencia.value ?? 0)
+        ultimo.value = avaliarToque(d, 0)
         avaliacoes.value = [...avaliacoes.value, ultimo.value]
         // A meta da trilha libera assim que é batida, sem precisar parar o treino
         if (avaliacoes.value.length >= TOQUES_CALIBRAGEM) medido.value = precisao(avaliacoes.value)

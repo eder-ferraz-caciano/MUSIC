@@ -51,6 +51,7 @@ describe('cópia do progresso', () => {
         ['é de outro app', '{"app":"x","versao":1,"data":"2027-01-01","dados":{"music-site-username":"Ana"}}'],
         ['está vazio', '{"app":"music","versao":1,"data":"2027-01-01","dados":{}}'],
         ['tem dado estragado', '{"app":"music","versao":1,"data":"2027-01-01","dados":{"music-site-jornada":"{xp"}}'],
+        ['tem dado nulo', '{"app":"music","versao":1,"data":"2027-01-01","dados":{"music-site-jornada":"null"}}'],
         ['é de versão futura', '{"app":"music","versao":2,"data":"2027-01-01","dados":{"music-site-username":"Ana"}}'],
     ])('recusa arquivo que %s', (_, texto) => expect(lerCopia(texto)).toBeNull())
 
@@ -75,7 +76,12 @@ describe('cópia do progresso', () => {
 
     it('toda chave do aluno gravada pelo app está na cópia', () => {
         // Do aparelho ou passageiras: não vão para outro lugar
-        const FORA = ['music-site-latencia-ms', 'music-site-teste-armazenamento', 'music-site-boas-vindas']
+        const FORA = [
+            'music-site-latencia-ms',
+            'music-site-teste-armazenamento',
+            'music-site-restaurada',
+            'music-site-boas-vindas',
+        ]
         const arquivos = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.(ts|vue)$/.test(f))
         const usadas = new Set(
             arquivos.flatMap((f) => readFileSync(join('src', f), 'utf8').match(/music-site-[a-z-]+/g) ?? []),

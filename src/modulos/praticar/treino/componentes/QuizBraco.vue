@@ -3,13 +3,12 @@
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { usePedidoSom } from '../../../../compartilhado/pedido-som'
 import { audio } from '../../../../compartilhado/audio'
-import { formatarAcidentes, type NoteName } from '../../../../compartilhado/teoria'
 import { noteNameAt, type StringNumber } from '../../../../compartilhado/teoria'
 import {
     CASA_MAXIMA,
     chaveNota,
     gerarPerguntaNota,
-    nomeCompleto,
+    nomeNaTela,
     notaCientifica,
     ondeFica,
     posicoesCorretas,
@@ -24,9 +23,6 @@ import PlacarTreino from './PlacarTreino.vue'
 import BracoGuitarra from '../../../../componentes/BracoGuitarra.vue'
 import type { NotaBraco, SelecaoCasa } from '../../../../componentes/BracoGuitarra.tipos'
 import { usePlacar } from '../usePlacar'
-
-/** Na tela, acidente é ♯, como no resto do app. */
-const escrever = (n: NoteName) => formatarAcidentes(nomeCompleto(n))
 
 const nivel = ref<Nivel>('iniciante')
 const placar = usePlacar(() => 'notas')
@@ -68,12 +64,12 @@ async function escolher({ string: corda, fret: casa }: SelecaoCasa) {
     // A resposta aparece já; o som pode demorar na primeira vez
     if (acerto) {
         marcas.value = [marca(corda, casa, 'certo')]
-        feedback.value = `Isso! ${escrever(p.nota)} ${ondeFica([casa])}.`
+        feedback.value = `Isso! ${nomeNaTela(p.nota)} ${ondeFica([casa])}.`
         espera = setTimeout(proxima, 900)
     } else {
         marcas.value = [marca(corda, casa, 'errado'), ...certas.map((c) => marca(p.corda, c, 'revelado'))]
         const clicada = noteNameAt(corda, casa)
-        feedback.value = `Você tocou em ${clicada ? escrever(clicada) : '?'} (corda ${corda}). O ${escrever(p.nota)} fica ${ondeFica(certas)}.`
+        feedback.value = `Você tocou em ${clicada ? nomeNaTela(clicada) : '?'} (corda ${corda}). O ${nomeNaTela(p.nota)} fica ${ondeFica(certas)}.`
     }
     if (await som.ligar()) audio.tocarNota(notaCientifica(p.corda, acerto ? casa : certas[0]!))
 }
@@ -87,7 +83,7 @@ onBeforeUnmount(() => clearTimeout(espera))
     <Cartao class="quiz-braco">
         <SeletorNivel v-model="nivel" />
         <p class="quiz-braco__pergunta" aria-live="polite">
-            Encontre o {{ escrever(pergunta.nota) }} na {{ pergunta.corda }}ª corda
+            Encontre o {{ nomeNaTela(pergunta.nota) }} na {{ pergunta.corda }}ª corda
         </p>
         <BracoGuitarra
             :frets="CASA_MAXIMA"

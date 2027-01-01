@@ -17,7 +17,7 @@ import PassosDia from './componentes/PassosDia.vue'
 import PassoTroca from './componentes/PassoTroca.vue'
 import PassoRitmo from './componentes/PassoRitmo.vue'
 import PassoPrimeiroSom from './componentes/PassoPrimeiroSom.vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { diaDaTrilha, diaLateralizado, idPasso } from './trilha.dados'
 import { MENU_TOPO_PX } from '../../compartilhado/rolagem'
 import { usePreferencias } from '../../compartilhado/preferencias.estado'
@@ -27,6 +27,7 @@ import { concluirPassoDaTrilha, passoInicial, passoSeguinte, xpGanhoNoDia } from
 const props = defineProps<{ dia: string }>()
 const jornada = useJornada()
 const rota = useRoute()
+const roteador = useRouter()
 
 // Só número inteiro puro ("2abc" não é dia)
 const numero = computed(() => (/^\d+$/.test(props.dia) ? Number(props.dia) : NaN))
@@ -62,6 +63,9 @@ watch(
     { immediate: true },
 )
 // #endregion
+
+// Saiu do passo pedido pelo plano: recarregar a página não volta a ele
+watch(atual, () => rota.query.passo && void roteador.replace({ path: rota.path }))
 
 // #region Conclusão de passo e de dia
 // Clique duplo não conclui o passo seguinte sem o aluno vê-lo
