@@ -12,6 +12,7 @@ import { dataLocal } from '../../compartilhado/treino/sequencia'
 import GraficoLinha from './componentes/GraficoLinha.vue'
 import CalendarioPratica from './componentes/CalendarioPratica.vue'
 import AulasDosCursos from './componentes/AulasDosCursos.vue'
+import GuardarProgresso from './componentes/GuardarProgresso.vue'
 import DiaUmHoje from './componentes/DiaUmHoje.vue'
 import { diaUmXHoje, ganho, paresMedidos, seriePorDia } from './evolucao'
 import { useEvolucao } from './evolucao.estado'
@@ -122,6 +123,8 @@ const comparaRitmo = computed(() => diaUmXHoje(serieRitmo.value, 'pontos de prec
                 texto="Faça o ritmo medido da trilha (Dias 5 e 6): a precisão de cada sessão aparece aqui."
             />
         </Cartao>
+
+        <GuardarProgresso />
     </Pagina>
 </template>
 

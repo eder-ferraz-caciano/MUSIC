@@ -38,6 +38,20 @@ export function gravarTexto(chave: string, valor: string): boolean {
     }
 }
 
+/** Apaga uma chave (e a do nome anterior do app, que voltaria a ser lida); devolve se conseguiu. */
+export function apagarChave(chave: string): boolean {
+    try {
+        const s = storage()
+        if (!s) return false
+        s.removeItem(chave)
+        const anterior = CHAVE_ANTERIOR[chave]
+        if (anterior) s.removeItem(anterior)
+        return true
+    } catch {
+        return false
+    }
+}
+
 /** Grava um valor como JSON; devolve se conseguiu. */
 export const gravarJson = (chave: string, valor: unknown): boolean => gravarTexto(chave, JSON.stringify(valor))
 

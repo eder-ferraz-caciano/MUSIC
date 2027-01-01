@@ -56,6 +56,8 @@ async function conferir() {
 async function baixar() {
     if (estado.value === 'baixando') return
     estado.value = 'baixando'
+    // Quem quer usar sem internet não quer que o navegador apague os sons e o progresso para liberar espaço
+    void navigator.storage?.persist?.().catch(() => false)
     try {
         const cache = await caches.open(CACHE_SONS)
         const fila = await faltantes(cache)
