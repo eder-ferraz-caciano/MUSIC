@@ -38,6 +38,13 @@ O teste `tests/compartilhado/som-central.test.ts` falha se qualquer outro arquiv
 | Metrônomo | Clique sintetizado | Clique sintetizado (não é instrumento) |
 | Gravação que não carrega | **FluidR3 (som antigo) até recarregar a página** | Mesma gravação em AAC; se também falhar, aviso e nova tentativa no próximo toque |
 
+## Afinação das gravações
+
+As gravações de nylon, aço e guitarra vieram com notas vizinhas até 30 cents distantes entre si. O desafino de cada uma
+está medido em `samples.afinacao.ts`, e `audio.ts` o corrige ao carregar, sem mexer nos arquivos. Gravação nova precisa
+de medida nova: `samples.test.ts` falha se faltar. O piano fica como veio, porque a leve subida no agudo é a afinação
+normal do instrumento.
+
 ## Peças da bateria
 
 | Peça | Onde entra |

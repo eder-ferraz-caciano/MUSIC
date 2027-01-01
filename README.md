@@ -6,7 +6,7 @@ App web estático para estudo de violão/guitarra, em português.
 - **Formas no braço**: CAGED, pestanas, tríades, drop 2 e drop 3, arpejos e escalas em qualquer tom, no alcance do violão ou da guitarra.
 - **Progressões harmônicas** (pop, blues, jazz, brasileira, modal…) em qualquer uma das levadas, com BPM e ritmo ajustáveis sem parar.
 - **Lições**: notas no braço, acordes CAGED e escalas transponíveis, com fretboard animado.
-- Progresso salvo no navegador (`localStorage`).
+- Progresso salvo no navegador (`localStorage`), com cópia em arquivo para trocar de aparelho (tela Evolução).
 
 ## Preferência da banda
 
