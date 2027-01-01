@@ -10,7 +10,7 @@ import { MUSICAS } from '../../musicas/musicas.dados'
 import type { IdCurso } from '../../../compartilhado/aprendizados/aprendizados'
 import { useAprendizados } from '../../../compartilhado/aprendizados/aprendizados.estado'
 import { planoDoCurso } from '../painel.plano-curso'
-import { minutosDoPlano, planoDoDia, type TipoBloco } from '../painel.plano'
+import { minutosDoPlano, planoDoDia, type BlocoPlano, type TipoBloco } from '../painel.plano'
 
 // #region Plano de hoje montado a partir do que o aluno já fez
 const roteador = useRouter()
@@ -43,6 +43,8 @@ const VERBO = computed<Record<TipoBloco, string>>(() => ({
     aprender: 'Aprender',
     tocar: preferencias.curso === 'vozes' ? 'Cantar' : 'Tocar',
 }))
+// A rota pode trazer a própria busca (?velocidade=50); `query` abre no passo ou andamento do cartão
+const abrir = (b: BlocoPlano) => roteador.push(b.query ? { path: b.rota, query: b.query } : b.rota)
 // #endregion
 </script>
 
@@ -58,7 +60,7 @@ const VERBO = computed<Record<TipoBloco, string>>(() => ({
         <!-- #region Três blocos: aquecer, aprender, tocar -->
         <ol class="plano__lista">
             <li v-for="(b, i) in plano" :key="b.tipo" class="plano__item">
-                <button type="button" class="plano__bloco" @click="roteador.push(b.rota)">
+                <button type="button" class="plano__bloco" @click="abrir(b)">
                     <span class="plano__numero">{{ i + 1 }}</span>
                     <span class="plano__textos">
                         <span class="plano__verbo"

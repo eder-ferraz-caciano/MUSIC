@@ -1,6 +1,7 @@
 import { computed, ref, watch, type Ref } from 'vue'
 import { useTocadorVozes } from '../../../compartilhado/melodias/useTocadorVozes'
 import type { NotaMelodia } from '../../../compartilhado/melodias/melodias.tipos'
+import { useEstatisticasTreino } from '../../../compartilhado/treino/estatisticas.estado'
 import { mod12 } from '../../../compartilhado/teoria'
 import { useAfinador } from '../../../compartilhado/useAfinador'
 import { criarDetectorNotas } from './detector-notas'
@@ -9,6 +10,7 @@ import type { MarcasTeclado } from '../../../componentes/TecladoPiano.tipos'
 // #region Melodia guiada: mostra a próxima tecla e espera; ou toca sozinha para ouvir
 
 export function useMelodiaGuiada(notas: Ref<readonly NotaMelodia[]>, bpm: Ref<number>) {
+    const estatisticas = useEstatisticasTreino()
     const posicao = ref(0)
     const erros = ref(0)
     const errada = ref<number | null>(null)
@@ -25,9 +27,11 @@ export function useMelodiaGuiada(notas: Ref<readonly NotaMelodia[]>, bpm: Ref<nu
     }
     watch(notas, recomecar)
 
+    /** Nota certa na tecla ou no microfone: também conta para a meta do dia. */
     const avancar = () => {
         errada.value = null
         posicao.value++
+        estatisticas.registrarNota()
     }
     /** Tecla tocada na tela: precisa ser a nota na oitava certa. */
     const tocarTecla = (midi: number) => {

@@ -60,7 +60,12 @@ const concluirLicao = () => {
         <CartaoBracoCompleto />
         <CartaoEscalaNatural />
 
-        <FechamentoLicao exercicio="notas" titulo-exercicio="notas nas cordas 6 e 5" @concluir="concluirLicao" />
+        <FechamentoLicao
+            exercicio="notas"
+            titulo-exercicio="notas nas cordas 6 e 5"
+            :feita="progresso.isLessonComplete('intro')"
+            @concluir="concluirLicao"
+        />
     </Pagina>
 </template>
 

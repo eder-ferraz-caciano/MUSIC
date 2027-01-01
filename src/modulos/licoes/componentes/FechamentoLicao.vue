@@ -5,7 +5,7 @@ import { aprovado, type TipoExercicio } from '../../../compartilhado/treino/exer
 import BotaoConcluirModulo from './BotaoConcluirModulo.vue'
 import ExercicioLicao from './ExercicioLicao.vue'
 
-defineProps<{ exercicio: TipoExercicio; tituloExercicio: string; rotulo?: string }>()
+defineProps<{ exercicio: TipoExercicio; tituloExercicio: string; rotulo?: string; feita?: boolean }>()
 defineEmits<{ concluir: [] }>()
 
 const resultado = ref<number | null>(null)
@@ -16,6 +16,7 @@ const resultado = ref<number | null>(null)
     <ExercicioLicao :tipo="exercicio" :titulo="tituloExercicio" @terminar="resultado = $event" />
     <BotaoConcluirModulo
         :rotulo="rotulo"
+        :feita="feita"
         :recomendado="resultado !== null && aprovado(resultado)"
         @concluir="$emit('concluir')"
     />

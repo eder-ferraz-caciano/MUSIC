@@ -153,6 +153,12 @@ export function aplicarCapo(c: DictChord, semitons: number): DictChord {
 
 // #region Busca textual por cifra ou nome por extenso
 
+/** "Cm" é menor: não acha "Cmaj7", que só começa com as mesmas letras. */
+const contemCifra = (texto: string, q: string): boolean => {
+    const i = texto.indexOf(q)
+    return i >= 0 && !(/^[a-g][#b]?m$/.test(q) && texto.startsWith('aj', i + q.length))
+}
+
 /** Acordes cuja cifra/id contém a busca, ou cujo nome por extenso casa palavra a palavra (sem acento). */
 export function buscarAcordesPorTexto(lista: readonly DictChord[], busca: string): DictChord[] {
     // a consulta vai para a forma única: "dó sustenido", "do#" e "C#" buscam igual
@@ -164,7 +170,7 @@ export function buscarAcordesPorTexto(lista: readonly DictChord[], busca: string
     const achados = emSolfejo
         ? lista.filter((c) => [c.name, c.id].some((t) => chaveBusca(t).startsWith(cifra)))
         : lista.filter(
-              (c) => [c.name, c.id].some((t) => chaveBusca(t).includes(q)) || casaNomeExtenso(busca, c.fullName),
+              (c) => [c.name, c.id].some((t) => contemCifra(chaveBusca(t), q)) || casaNomeExtenso(busca, c.fullName),
           )
     // O acorde pedido vem antes dos que só contêm o nome dele ("Cmaj7" antes de "Cmaj7/G")
     const pedidos = cifrasDaFrase(busca).map(chaveBusca)

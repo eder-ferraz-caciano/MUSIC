@@ -2,6 +2,7 @@
 import { ehEspacoLivre } from '../../../compartilhado/atalhos'
 import { navegarGrupoRadio } from '../../../compartilhado/navegacao-setas'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { Hand, Play, Square } from 'lucide-vue-next'
 import Pagina from '../../../componentes/Pagina.vue'
 import CabecalhoPagina from '../../../componentes/CabecalhoPagina.vue'
@@ -16,7 +17,9 @@ import { metronomo } from '../../../compartilhado/metronomo'
 import { COMPASSOS, criarTapTempo, limitarBpm, type Compasso } from '../../../compartilhado/metronomo-calculo'
 
 // #region Estado da tela sincronizado com o motor
-const bpm = ref(80)
+// `?bpm=60`: o plano de hoje abre no andamento que ele pede
+const pedido = Number(useRoute().query.bpm)
+const bpm = ref(pedido ? limitarBpm(pedido) : 80)
 const compasso = ref<Compasso>('4/4')
 const subdividir = ref(false)
 const { tocando, tempoAtual } = metronomo

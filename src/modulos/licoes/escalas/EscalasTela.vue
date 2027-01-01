@@ -117,6 +117,7 @@ const concluirLicao = () => {
             exercicio="intervalos"
             titulo-exercicio="intervalos pelo ouvido"
             rotulo="Concluir lição"
+            :feita="progresso.isLessonComplete('scales')"
             @concluir="concluirLicao"
         />
     </Pagina>

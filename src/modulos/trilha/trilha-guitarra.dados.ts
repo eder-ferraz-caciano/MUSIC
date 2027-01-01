@@ -42,6 +42,7 @@ export const TRILHA_GUITARRA: readonly DiaTrilha[] = [
                 xp: 20,
                 texto: [
                     'Guitarra desafinada com distorção soa suja na hora.',
+                    'Da 6ª corda, a mais grossa, à 1ª, a mais fina: Mi, Lá, Ré, Sol, Si, Mi (E A D G B E).',
                     'Abra o afinador e ajuste corda por corda.',
                 ],
             },

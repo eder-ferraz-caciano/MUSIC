@@ -17,14 +17,16 @@ import PassosDia from './componentes/PassosDia.vue'
 import PassoTroca from './componentes/PassoTroca.vue'
 import PassoRitmo from './componentes/PassoRitmo.vue'
 import PassoPrimeiroSom from './componentes/PassoPrimeiroSom.vue'
+import { useRoute } from 'vue-router'
 import { diaDaTrilha, diaLateralizado, idPasso } from './trilha.dados'
 import { MENU_TOPO_PX } from '../../compartilhado/rolagem'
 import { usePreferencias } from '../../compartilhado/preferencias.estado'
-import { concluirPassoDaTrilha, passoSeguinte, xpGanhoNoDia } from './trilha.regras'
+import { concluirPassoDaTrilha, passoInicial, passoSeguinte, xpGanhoNoDia } from './trilha.regras'
 
 // #region Dia da rota e estado
 const props = defineProps<{ dia: string }>()
 const jornada = useJornada()
+const rota = useRoute()
 
 // Só número inteiro puro ("2abc" não é dia)
 const numero = computed(() => (/^\d+$/.test(props.dia) ? Number(props.dia) : NaN))
@@ -52,8 +54,7 @@ const feitos = computed(
 watch(
     numero,
     () => {
-        const i = feitos.value.indexOf(false)
-        atual.value = i < 0 ? 0 : i
+        atual.value = passoInicial(feitos.value, rota.query.passo)
         novas.value = []
         celebrando.value = false
         antes = new Set(Object.keys(jornada.dados.conquistas))

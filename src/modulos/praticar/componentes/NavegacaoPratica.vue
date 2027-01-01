@@ -49,6 +49,18 @@ onMounted(() => trilho.value?.querySelector('[aria-current]')?.scrollIntoView({ 
     @apply h-3.5 w-3.5;
 }
 
+/* Celular: só o texto, para as quatro ferramentas caberem */
+@media (width < 30rem) {
+    .navegacao-pratica {
+        @apply gap-0;
+    }
+    .navegacao-pratica__link {
+        @apply px-1.5;
+    }
+    .navegacao-pratica__icone {
+        @apply hidden;
+    }
+}
 /* Letra muito ampliada no celular: o nome cabe inteiro na faixa */
 @media (width < 19rem) {
     .navegacao-pratica__link {

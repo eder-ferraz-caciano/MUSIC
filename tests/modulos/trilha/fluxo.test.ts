@@ -14,7 +14,7 @@ vi.stubGlobal('localStorage', {
 const { useProgressStore } = await import('../../../src/compartilhado/progresso.estado')
 const { useJornada } = await import('../../../src/compartilhado/jornada/jornada.estado')
 const { TRILHA } = await import('../../../src/modulos/trilha/trilha.dados')
-const { concluirPassoDaTrilha, passoSeguinte } = await import('../../../src/modulos/trilha/trilha.regras')
+const { concluirPassoDaTrilha, passoInicial, passoSeguinte } = await import('../../../src/modulos/trilha/trilha.regras')
 
 // #region Fluxo completo: nome → 7 dias → primeira música
 describe('fluxo da trilha', () => {
@@ -37,6 +37,12 @@ describe('fluxo da trilha', () => {
         d.passos.forEach((_, i) => concluirPassoDaTrilha(j, d, i))
         const r = d.passos.map((_, i) => concluirPassoDaTrilha(j, d, i))
         expect(r).toEqual([...d.passos.slice(1).map(() => 'passo'), 'dia'])
+    })
+
+    it('abre no passo pedido pelo plano; pedido estranho abre no primeiro pendente', () => {
+        expect(passoInicial([true, true, true], '3')).toBe(2)
+        for (const ruim of [undefined, '0', '9', 'x', ['2']]) expect(passoInicial([true, false, false], ruim)).toBe(1)
+        expect(passoInicial([true, true], undefined)).toBe(0)
     })
 
     it('depois de concluir: pendente adiante, depois o que ficou para trás e, na revisão, o próximo', () => {

@@ -2,7 +2,7 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import './estilos/principal.css'
 import App from './App.vue'
-import router from './rotas'
+import router, { escreverTitulo } from './rotas'
 import { registrarAppOffline } from './compartilhado/versao-nova'
 import { guardarSonsUsados } from './compartilhado/sons-offline'
 
@@ -15,7 +15,11 @@ app.use(router)
 void router
     .isReady()
     .catch(() => undefined)
-    .then(() => app.mount('#app'))
+    .then(() => {
+        app.mount('#app')
+        // Na primeira abertura a rota fica pronta antes de a tela existir: só agora há o nome do item
+        escreverTitulo(router.currentRoute.value)
+    })
 
 // #region Service worker: só em produção; se o navegador bloquear, o app segue online sem erro no console
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

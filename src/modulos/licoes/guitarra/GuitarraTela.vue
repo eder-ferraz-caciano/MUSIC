@@ -104,7 +104,9 @@ const tocar = (c: DictChord) =>
         <!-- #endregion -->
 
         <!-- Fecha o módulo: conta no progresso de lições do Painel -->
-        <Botao class="guitarra__concluir" variante="primario" @click="concluir">Concluir lição</Botao>
+        <Botao class="guitarra__concluir" variante="primario" @click="concluir">{{
+            progresso.isLessonComplete('guitar') ? 'Lição já concluída: voltar ao Início' : 'Concluir lição'
+        }}</Botao>
     </Pagina>
 </template>
 

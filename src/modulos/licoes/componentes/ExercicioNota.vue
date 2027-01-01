@@ -3,6 +3,7 @@
 import { computed, ref } from 'vue'
 import { usePedidoSom } from '../../../compartilhado/pedido-som'
 import { audio } from '../../../compartilhado/audio'
+import { formatarAcidentes, type NoteName } from '../../../compartilhado/teoria'
 import { noteNameAt } from '../../../compartilhado/teoria'
 import {
     CASA_MAXIMA,
@@ -16,6 +17,9 @@ import {
 import BracoGuitarra from '../../../componentes/BracoGuitarra.vue'
 import type { NotaBraco, SelecaoCasa } from '../../../componentes/BracoGuitarra.tipos'
 
+/** Na tela, acidente é ♯, como no resto do app. */
+const escrever = (n: NoteName) => formatarAcidentes(nomeCompleto(n))
+
 const props = defineProps<{ pergunta: PerguntaNota }>()
 const emit = defineEmits<{ responder: [acerto: boolean] }>()
 
@@ -27,7 +31,7 @@ const acertou = ref(false)
 const retorno = computed(() => {
     if (!respondida.value) return ''
     const casas = ondeFica(posicoesCorretas(props.pergunta), 'ou')
-    const nome = nomeCompleto(props.pergunta.nota)
+    const nome = escrever(props.pergunta.nota)
     return acertou.value ? `Certo! ${nome} ${casas}.` : `Não foi dessa vez: o ${nome} fica ${casas} (em verde).`
 })
 
@@ -57,9 +61,7 @@ async function escolher({ string: corda, fret: casa }: SelecaoCasa) {
 
 <template>
     <div class="exercicio-nota">
-        <p class="exercicio-nota__pergunta">
-            Encontre o {{ nomeCompleto(pergunta.nota) }} na {{ pergunta.corda }}ª corda
-        </p>
+        <p class="exercicio-nota__pergunta">Encontre o {{ escrever(pergunta.nota) }} na {{ pergunta.corda }}ª corda</p>
         <BracoGuitarra
             :frets="CASA_MAXIMA"
             :active-notes="marcas"

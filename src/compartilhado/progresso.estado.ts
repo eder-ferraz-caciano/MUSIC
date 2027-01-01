@@ -28,6 +28,10 @@ export function normalizarNome(bruto: string): string {
     return nome.trim().replace(/[\s\-–—.,;:_]+$/u, '')
 }
 
+/** Inicial para o círculo do topo: a primeira letra; nome só de emoji usa o primeiro inteiro, sem partir. */
+export const inicialDoNome = (nome: string): string =>
+    (/[\p{L}\p{N}]/u.exec(nome)?.[0] ?? Array.from(nome)[0] ?? '').toUpperCase()
+
 /** Lê o progresso salvo, tolerando JSON inválido, ausente ou storage bloqueado. */
 export function lerProgresso(texto: string | null = lerTexto(CHAVE_PROGRESSO)): MapaProgresso {
     try {

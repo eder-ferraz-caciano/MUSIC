@@ -90,6 +90,7 @@ const concluirLicao = () => {
             exercicio="acordes"
             titulo-exercicio="maior ou menor?"
             rotulo="Concluir lição"
+            :feita="progresso.isLessonComplete('chords')"
             @concluir="concluirLicao"
         />
     </Pagina>

@@ -24,13 +24,13 @@ const ABAS = [
     { id: 'minha', rotulo: 'Minha', icone: ListPlus },
 ] as const
 
-// A aba fica no endereço (?aba=braco): recarregar ou voltar abre a mesma
+// A aba fica no endereço (?aba=braco): recarregar abre a mesma, e Voltar vai à aba anterior
 const rota = useRoute()
 const roteador = useRouter()
 const daRota = () => ABAS.find((a) => a.id === rota.query.aba)?.id ?? 'acordes'
 const aba = ref<Aba>(daRota())
 watch(aba, (a) => {
-    if (a !== daRota()) void roteador.replace({ query: a === 'acordes' ? {} : { aba: a } })
+    if (a !== daRota()) void roteador.push({ query: a === 'acordes' ? {} : { aba: a } })
 })
 watch(
     () => rota.query.aba,

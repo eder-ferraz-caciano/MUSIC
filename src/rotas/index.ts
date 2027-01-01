@@ -1,5 +1,5 @@
 import { nextTick } from 'vue'
-import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHashHistory, type RouteLocationNormalized, type RouteRecordRaw } from 'vue-router'
 import { useProgressStore } from '../compartilhado/progresso.estado'
 
 // #region Rotas: cada caminho espelha a pasta da tela em src/modulos
@@ -155,13 +155,16 @@ router.beforeEach((destino) => {
 
 // #region Tela nova: título próprio e foco no conteúdo (leitor de tela percebe a troca)
 
+/** Telas de um item (música, ritmo, dia) usam o título que mostram. */
+export function escreverTitulo(para: RouteLocationNormalized) {
+    const daTela = document.querySelector('main h1')?.textContent?.trim()
+    const nome = Object.values(para.params).some(Boolean) && daTela ? daTela : para.meta.titulo
+    document.title = nome ? `${nome} · Music` : 'Music'
+}
+
 router.afterEach((para, de) => {
-    const { titulo } = para.meta
     void nextTick(() => {
-        // Telas de um item (música, ritmo, dia) usam o título que mostram
-        const daTela = document.querySelector('main h1')?.textContent?.trim()
-        const nome = Object.keys(para.params).length && daTela ? daTela : titulo
-        document.title = nome ? `${nome} · Music` : 'Music'
+        escreverTitulo(para)
         // Só quando o foco se perdeu com a tela antiga; a primeira abertura não mexe nele
         const perdido = !document.activeElement || document.activeElement === document.body
         if (!de.matched.length || para.path === de.path || !perdido) return

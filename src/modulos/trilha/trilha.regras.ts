@@ -111,6 +111,12 @@ export interface JornadaConclusao {
 export const passoConcluivel = (p: PassoTrilha, musicasTocadas: readonly string[]): boolean =>
     p.tipo !== 'musica' || musicaConcluivel(p.rota, musicasTocadas)
 
+/** Passo pedido no endereço (`?passo=3`), contado do 1; senão, o primeiro pendente. */
+export function passoInicial(feitos: readonly boolean[], pedido: unknown): number {
+    const n = typeof pedido === 'string' && /^\d+$/.test(pedido) ? Number(pedido) : 0
+    return n >= 1 && n <= feitos.length ? n - 1 : Math.max(0, feitos.indexOf(false))
+}
+
 /** Passo que vem depois de concluir o atual: o pendente seguinte, um que ficou para trás ou, na revisão, o próximo. */
 export function passoSeguinte(feitos: readonly boolean[], atual: number): number {
     const adiante = feitos.findIndex((f, i) => !f && i > atual)

@@ -39,8 +39,8 @@ const provaveis = computed(() =>
         : naipesProvaveis({ grave: grave.value, aguda: aguda.value }).slice(0, 2),
 )
 const semSugestao = computed(() => {
-    if (grave.value === null || aguda.value === null || invertida.value)
-        return 'Meça as duas pontas para ver a sugestão.'
+    if (invertida.value) return 'As pontas estão trocadas ou iguais: meça uma delas de novo para ver a sugestão.'
+    if (grave.value === null || aguda.value === null) return 'Meça as duas pontas para ver a sugestão.'
     return semitons.value < FAIXA_PARA_SUGERIR.minimo
         ? 'As pontas estão muito perto. Desça e suba um pouco mais para ver a sugestão.'
         : 'Extensão bem larga! Ela cobre mais de um naipe. Confira as pontas ou pergunte ao regente.'

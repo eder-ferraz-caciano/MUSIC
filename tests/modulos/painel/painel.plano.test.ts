@@ -64,6 +64,11 @@ describe('plano do dia', () => {
         expect(aquecer!.detalhe).toContain('23')
         // A rota leva ao primeiro dia que treina esse par
         expect(aquecer!.rota).toBe(`/trilha/dia/${trocas.find((t) => t.par === recente.par)!.dia}`)
+        // Abre já no cronômetro dessa troca, não no primeiro passo do dia
+        const passo = TRILHA.find((d) => aquecer!.rota.endsWith(`/${d.dia}`))!.passos[
+            Number(aquecer!.query!.passo) - 1
+        ]!
+        expect(passo.tipo === 'troca' && `${passo.de}→${passo.para}`).toBe(recente.par)
         expect(trocaMaisFraca({})).toBeNull()
     })
 

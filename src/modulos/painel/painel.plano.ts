@@ -22,6 +22,8 @@ export interface BlocoPlano {
     detalhe: string
     minutos: number
     rota: string
+    /** Abre a tela já no passo ou no andamento que o cartão promete. */
+    query?: Record<string, string>
 }
 
 export interface EntradaPlano {
@@ -63,9 +65,19 @@ export function trocaMaisRecente(
     return { par, recorde }
 }
 
+/** Posição do treino do par "de→para" nos passos do dia; -1 se não é desse dia. */
+const passoDaTroca = (d: DiaTrilha, par: string): number =>
+    d.passos.findIndex((p) => p.tipo === 'troca' && `${p.de}→${p.para}` === par)
+
 /** Dia da trilha onde o par "de→para" é treinado (para levar o aluno direto a ele). */
 const diaDaTroca = (trilha: readonly DiaTrilha[], par: string): number | undefined =>
-    trilha.find((d) => d.passos.some((p) => p.tipo === 'troca' && `${p.de}→${p.para}` === par))?.dia
+    trilha.find((d) => passoDaTroca(d, par) >= 0)?.dia
+
+/** Endereço do cronômetro do par: o dia, aberto já no passo da troca. */
+const linkDaTroca = (trilha: readonly DiaTrilha[], par: string): Pick<BlocoPlano, 'rota' | 'query'> => {
+    const d = trilha.find((x) => passoDaTroca(x, par) >= 0)!
+    return { rota: `/trilha/dia/${d.dia}`, query: { passo: String(passoDaTroca(d, par) + 1) } }
+}
 
 const artigoNome = (e: EntradaPlano) => {
     const n = NOME_INSTRUMENTO[e.instrumento ?? 'violao']
@@ -82,7 +94,7 @@ function blocoAquecer(e: EntradaPlano): BlocoPlano {
             titulo: `Troca ${nomeDoPar(e, fraca.par)}`,
             detalhe: `Seu recorde é ${fraca.recorde}/min. Meta de hoje: ${fraca.recorde + 3}.`,
             minutos: 3,
-            rota: `/trilha/dia/${dia}`,
+            ...linkDaTroca(e.trilha, fraca.par),
         }
     // Quem pulou dias pelo diagnóstico mede a troca do último dia pulado, em vez de "afinar"
     const trocaPulada = [...e.trilha]
@@ -96,7 +108,7 @@ function blocoAquecer(e: EntradaPlano): BlocoPlano {
             titulo: `Troca ${nomeDoPar(e, `${trocaPulada.p.de}→${trocaPulada.p.para}`)}`,
             detalhe: 'Você pulou este dia: meça em 1 minuto o seu ponto de partida.',
             minutos: 3,
-            rota: `/trilha/dia/${trocaPulada.dia}`,
+            ...linkDaTroca(e.trilha, `${trocaPulada.p.de}→${trocaPulada.p.para}`),
         }
     if (e.revisoesHoje > 0)
         return {
@@ -153,13 +165,16 @@ export function palmMuteEnsinado(e: EntradaPlano): boolean {
     return e.trilha.some((d) => d.dia < hoje && d.passos.some((p) => p.ilustracao === 'palm-mute'))
 }
 
+const BPM_CORDA_SOLTA = 60
+
 /** Sem acorde ensinado ainda: tocar é a corda solta no tempo (o "Seu primeiro som" do Dia 1). */
 const blocoCordaSolta = (e: EntradaPlano): BlocoPlano => ({
     tipo: 'tocar',
     titulo: 'Corda solta no tempo',
-    detalhe: `Toque a 6ª corda solta d${NOME_INSTRUMENTO[e.instrumento ?? 'violao'].artigo === 'a' ? 'a' : 'o'} ${NOME_INSTRUMENTO[e.instrumento ?? 'violao'].nome}, 4 vezes por compasso, junto com o metrônomo a 60 bpm.`,
+    detalhe: `Toque a 6ª corda solta d${NOME_INSTRUMENTO[e.instrumento ?? 'violao'].artigo === 'a' ? 'a' : 'o'} ${NOME_INSTRUMENTO[e.instrumento ?? 'violao'].nome}, 4 vezes por compasso, junto com o metrônomo a ${BPM_CORDA_SOLTA} bpm.`,
     minutos: 3,
     rota: '/praticar/metronomo',
+    query: { bpm: String(BPM_CORDA_SOLTA) },
 })
 
 /** Tocar (guitarra): riff autoral só com power chords já ensinados, girando conforme o avanço. */

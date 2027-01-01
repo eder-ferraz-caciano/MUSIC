@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAprendizados } from '../compartilhado/aprendizados/aprendizados.estado'
 import { usePreferencias } from '../compartilhado/preferencias.estado'
-import { useProgressStore } from '../compartilhado/progresso.estado'
+import { inicialDoNome, useProgressStore } from '../compartilhado/progresso.estado'
 import { BookOpen, Drum, Dumbbell, GraduationCap, LayoutDashboard, Music } from 'lucide-vue-next'
 import MenuAjustes from './MenuAjustes.vue'
 import LogoMusic from './LogoMusic.vue'
@@ -46,7 +46,7 @@ const navegar = (destino: string) => {
 
 // #region Usuário
 // Inicial do nome para o avatar
-const inicialUsuario = computed(() => (progresso.userName ? progresso.userName.charAt(0).toUpperCase() : ''))
+const inicialUsuario = computed(() => inicialDoNome(progresso.userName))
 // #endregion
 </script>
 
